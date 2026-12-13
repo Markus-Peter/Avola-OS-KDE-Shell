@@ -1,5 +1,5 @@
 // The dropped-down card: three columns.
-//   left:   time, date, calendar
+//   left:   time, date, power buttons, calendar
 //   middle: quick toggles, theme, reminder
 //   right:  dock settings, system meters
 import QtQuick
@@ -14,8 +14,8 @@ Item {
     readonly property real gu: Kirigami.Units.gridUnit
     readonly property real gap: Kirigami.Units.largeSpacing
 
-    Layout.minimumWidth: gu * 50
-    Layout.preferredWidth: gu * 54
+    Layout.minimumWidth: gu * 52
+    Layout.preferredWidth: gu * 56
     Layout.minimumHeight: gu * 25
     Layout.preferredHeight: gu * 27
 
@@ -38,22 +38,31 @@ Item {
 
         // --- Left: time + calendar -----------------------------------------
         ColumnLayout {
-            Layout.preferredWidth: card.gu * 17
+            Layout.preferredWidth: card.gu * 19
             Layout.fillHeight: true
             spacing: card.gap
 
-            ColumnLayout {
-                spacing: 0
-                Layout.leftMargin: Kirigami.Units.smallSpacing
-                PlasmaComponents.Label {
-                    text: card.app ? Qt.formatTime(card.app.now, Qt.locale().timeFormat(Locale.ShortFormat)) : ""
-                    font.pixelSize: card.gu * 2.6
-                    font.weight: Font.Bold
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: card.gap
+                ColumnLayout {
+                    spacing: 0
+                    Layout.leftMargin: Kirigami.Units.smallSpacing
+                    Layout.fillWidth: true
+                    PlasmaComponents.Label {
+                        text: card.app ? Qt.formatTime(card.app.now, Qt.locale().timeFormat(Locale.ShortFormat)) : ""
+                        font.pixelSize: card.gu * 2.6
+                        font.weight: Font.Bold
+                    }
+                    PlasmaComponents.Label {
+                        Layout.fillWidth: true
+                        text: card.app ? card.app.now.toLocaleDateString(Qt.locale(), Locale.LongFormat) : ""
+                        opacity: 0.75
+                        elide: Text.ElideRight
+                    }
                 }
-                PlasmaComponents.Label {
-                    text: card.app ? card.app.now.toLocaleDateString(Qt.locale(), Locale.LongFormat) : ""
-                    opacity: 0.75
-                }
+                // Log out / restart / shut down at once (gladsheim-power)
+                PowerBlock { app: card.app; card: card; Layout.alignment: Qt.AlignTop }
             }
             Tile {
                 Layout.fillWidth: true

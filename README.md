@@ -18,6 +18,7 @@ installs a pinned commit of this repo.
 | `gladsheim-tiling on\|off\|toggle\|status` | automatic tiling (Kröhnkite) on or off, for all workspaces |
 | `gladsheim-dock size <px\|default>`, `gladsheim-dock behaviour always\|covered\|hidden` | dock size and when it hides (bottom panel in the "bottom" layout) |
 | `gladsheim-remind 25 "text"` | notification in 25 minutes (`list`, `cancel <id\|all>`) |
+| `gladsheim-power off\|reboot\|logout` | shut down / restart / log out **at once** – no waiting for every window to close (the Center's power buttons) |
 
 ## Gladsheim Center
 

@@ -19,6 +19,7 @@ that drops down towards the middle of the screen with:
 | Media | player controls (any MPRIS player) – built (`MediaBlock.qml`), but **taken out of the card for now** (2026-12-08 evening): the dock settings took its place; "we will get back to the player later" |
 | Dock | size (slider, default = as high as the top bar) and behaviour: always shown / hide when covered (default) / always hidden – shows again at the bottom edge ("pressed"; for now Plasma's edge reveal). Each layout keeps its own setting (`gladsheim-dock`, state in `~/.local/state/gladsheim/dock-<layout>`), the layouts read it (`@DOCK_HEIGHT@`, `@DOCK_HIDING@`) |
 | System meters | CPU, memory, temperature – "go for it" |
+| Power (2026-12-14) | log out / restart / shut down **at once**, three round buttons next to the clock; click arms (filled, "Click again to …"), second click within 4 s does it. Through `gladsheim-power` → systemd, skipping Plasma's "ask every window to close" round that a browser kept blocking ("permanent solution, not one fix per app") |
 
 Buttons call the existing commands, so all of it also works in a terminal.
 
@@ -28,7 +29,8 @@ Buttons call the existing commands, so all of it also works in a terminal.
 |---|---|
 | `main.qml` | time (shared), hover open/close logic, `exec`, `q()` (shell quoting) |
 | `Clock.qml` | the pill in the bar |
-| `Card.qml` | the card: 3 columns – time+calendar · toggles+theme+reminder · media+meters |
+| `Card.qml` | the card: 3 columns – time+power+calendar · toggles+theme+reminder · dock+meters |
+| `PowerBlock.qml` | power buttons (arm, then confirm), through `gladsheim-power`; shows its error (e.g. an update holding a shutdown lock) under the buttons |
 | `Tile.qml` | look of the blocks |
 | `RoundToggle.qml`, `Glyph.qml` | round icon toggle; Glyph draws Gladsheim's own line icons (24×24 SVG paths, QtQuick.Shapes) in theme colours – add new icons there |
 | `Block.qml` | Loader for blocks with extra Plasma modules – a missing module shows "… not available" instead of breaking the widget |
