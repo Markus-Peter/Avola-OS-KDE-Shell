@@ -1,0 +1,13 @@
+{
+    "KPlugin": {
+        "Id": "org.gladsheim.desktop",
+        "Name": "Gladsheim Desktop",
+        "Description": "Gladsheim live wallpaper (scene: Runes – Carved Yggdrasil) – the carved Yggdrasil glows and slowly cycles through the seven Gladsheim colours",
+        "Authors": [{ "Name": "Markus" }],
+        "License": "GPL-3.0-or-later",
+        "Version": "0.1",
+        "Icon": "preferences-desktop-wallpaper"
+    },
+    "KPackageStructure": "Plasma/Wallpaper",
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

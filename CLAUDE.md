@@ -24,6 +24,11 @@ from `Markus-Peter/themes` (`dist/`), installed to `/usr/share/gladsheim/themes`
 - Widgets live in `plasmoid/<id>/` (Plasma 6 QML). The top-bar clock is
   **Gladsheim Center** – read `docs/center-widget.md` first (decisions, APIs
   used, status, how to test). Keep it up to date when you change the widget.
+- The wallpaper plugin is **Gladsheim Desktop** (`wallpaper/org.gladsheim.desktop`,
+  Plasma 6 `Plasma/Wallpaper` package) – read `docs/desktop-wallpaper.md` first.
+  It plays scenes; the scene pictures are theme content (Runes pack in
+  `Markus-Peter/themes`, `packs/runes/scenes/`). Never set it as the default
+  wallpaper without Markus's OK.
 - Try changes without an image build: `./dev-install.sh` in the VM (home
   folder only, `--remove` undoes it); pin the commit in the Gladsheim repo
   only once Markus is happy.
