@@ -1,13 +1,15 @@
 {
+    "KPackageStructure": "Plasma/Wallpaper",
     "KPlugin": {
+        "Authors": [ { "Name": "Gladsheim" } ],
+        "Category": "",
+        "Description": "Gladsheim's own wallpaper. v0.1: the Carved Yggdrasil scene, light or dark, by day and night (real sunrise and sunset), with optional live colours.",
+        "Icon": "preferences-desktop-wallpaper",
         "Id": "org.gladsheim.desktop",
         "Name": "Gladsheim Desktop",
-        "Description": "Gladsheim live wallpaper (scene: Runes – Carved Yggdrasil) – the carved Yggdrasil glows and slowly cycles through the seven Gladsheim colours",
-        "Authors": [{ "Name": "Markus" }],
-        "License": "GPL-3.0-or-later",
         "Version": "0.1",
-        "Icon": "preferences-desktop-wallpaper"
+        "Website": "https://github.com/Markus-Peter/Gladsheim-KDE-shell"
     },
-    "KPackageStructure": "Plasma/Wallpaper",
+    "X-KDE-ParentApp": "org.kde.plasmashell",
     "X-Plasma-API-Minimum-Version": "6.0"
 }

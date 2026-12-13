@@ -1,67 +1,215 @@
-/*
- * Gladsheim Desktop wallpaper v0.1 – first scene: Runes, carved Yggdrasil.
- * The carving always glows and blends through the seven Gladsheim colours,
- * one colour per SecondsPerColour (default: one hour). The colour is worked out
- * from the clock, so every screen shows the same colour and a restart doesn't reset it.
- * Light on resources: two still pictures plus two glow layers whose opacity
- * changes a few times a minute – no shaders, so it also runs without 3D (VM).
- */
+// Gladsheim Desktop – the wallpaper plugin of Gladsheim-KDE (id org.gladsheim.desktop).
+//
+// v0.1 plays the Carved Yggdrasil scene: a dark and a light picture, and one glow
+// layer per palette that lights the carving. Settings are in config.qml.
+//
+// Scene files come from the themes repo (packs/runes/scenes/yggdrasil): base-dark.jpg,
+// base-light.jpg and glow-<slug>.png. The image build puts them in
+// /usr/share/gladsheim/scenes/yggdrasil. A copy in ~/.local/share/gladsheim/scenes/yggdrasil
+// is used first, so a scene can be tried without an image build.
+//
+// The active theme comes from ~/.local/state/gladsheim/theme (written by gladsheim-theme).
 import QtQuick
-import org.kde.plasma.plasmoid
 import org.kde.kirigami as Kirigami
+import org.kde.plasma.plasmoid
+import org.kde.plasma.plasma5support as P5Support
+import "../code/solar.js" as Solar
+import "../code/palettes.js" as Palettes
 
 WallpaperItem {
     id: root
 
-    readonly property var colours: ["gladsheim", "ember", "moss", "glacier", "bloodmoon", "copper", "aurora"]
-    readonly property int period: Math.max(5, root.configuration.SecondsPerColour || 3600)
-    readonly property int mode: root.configuration.Mode || 0
-    readonly property bool dark: mode === 1 ? true
-                               : mode === 2 ? false
-                               : Kirigami.Theme.backgroundColor.hslLightness < 0.5
+    // --- settings -------------------------------------------------------------
+    readonly property string appearance: root.configuration.Appearance      // scheme | light | dark | dynamic
+    readonly property bool liveColours: root.configuration.LiveColours
+    readonly property string pattern: root.configuration.ColourPattern      // accent | cycle | subset | breathing | random
+    readonly property string colourWindow: root.configuration.ColourWindow  // always | night
+    readonly property int secondsPerColour: Math.max(5, root.configuration.SecondsPerColour)
+    readonly property real glowStrength: Math.max(0, Math.min(100, root.configuration.GlowStrength)) / 100
 
-    // 2.4 = 40 % of the way from colour 2 to colour 3
+    function validSlug(slug) {
+        return Palettes.SLUGS.indexOf(slug) >= 0 ? slug : Palettes.DEFAULT_SLUG;
+    }
+
+    // --- time and sun ---------------------------------------------------------
+    property date clock: new Date()
+    readonly property var sun: Solar.sunTimes(root.clock, root.configuration.Latitude, root.configuration.Longitude)
+    readonly property bool night: Solar.isNight(root.clock, root.sun)
+
+    // --- light or dark picture ------------------------------------------------
+    readonly property real backgroundLuma: 0.299 * Kirigami.Theme.backgroundColor.r
+                                         + 0.587 * Kirigami.Theme.backgroundColor.g
+                                         + 0.114 * Kirigami.Theme.backgroundColor.b
+    readonly property bool dark: {
+        switch (root.appearance) {
+        case "dark": return true;
+        case "light": return false;
+        case "dynamic": return root.night;
+        default: return root.backgroundLuma < 0.5;   // follow the colour scheme
+        }
+    }
+
+    // --- palettes and the colour cycle ----------------------------------------
+    property string themeSlug: Palettes.DEFAULT_SLUG
+    readonly property string fixedSlug: root.configuration.Palette !== ""
+                                        ? root.validSlug(root.configuration.Palette)
+                                        : root.themeSlug
+    readonly property var subset: root.parseSubset(root.configuration.Colours)
+
+    function parseSubset(text) {
+        var list = String(text || "").split(",").map(s => s.trim())
+                                      .filter(s => Palettes.SLUGS.indexOf(s) >= 0);
+        return list.length > 0 ? list : Palettes.SLUGS;   // empty = all seven
+    }
+
+    readonly property bool windowOpen: root.colourWindow !== "night" || root.night
+    readonly property bool active: root.liveColours && root.windowOpen
+    // cycle / subset: the colour comes from the clock (as in the first prototype),
+    // so every screen shows the same colour and a restart doesn't reset it
+    readonly property bool blending: root.active && (root.pattern === "cycle" || root.pattern === "subset")
+    readonly property bool randomPattern: root.active && root.pattern === "random"
+    readonly property bool breathing: root.active && root.pattern === "breathing"
+
+    readonly property var cycleList: root.pattern === "subset" ? root.subset : Palettes.SLUGS
+    // 2.4 = 40 % of the way from colour 2 to colour 3 of cycleList
     property real phase: 0
-    function tick() { phase = (Date.now() / 1000 / period) % colours.length }
+    readonly property string blendFrom: root.cycleList[Math.floor(root.phase) % root.cycleList.length]
+    readonly property string blendTo: root.cycleList[(Math.floor(root.phase) + 1) % root.cycleList.length]
+    readonly property real blendAmount: root.phase - Math.floor(root.phase)
 
     Timer {
         // ~200 steps per colour, never faster than 25 fps, never slower than every 2 s
-        interval: Math.max(40, Math.min(2000, root.period * 1000 / 200))
-        running: true; repeat: true; triggeredOnStart: true
-        onTriggered: root.tick()
+        interval: Math.max(40, Math.min(2000, root.secondsPerColour * 1000 / 200))
+        running: root.blending
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: root.phase = (Date.now() / 1000 / root.secondsPerColour) % root.cycleList.length
     }
 
-    Rectangle { anchors.fill: parent; color: "black" }
+    // random: a new colour (never the same twice in a row) every SecondsPerColour,
+    // cross-faded; each screen picks on its own
+    property string randomSlug: ""
+    Timer {
+        interval: root.secondsPerColour * 1000
+        running: root.randomPattern
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: {
+            const pool = root.subset.filter(s => s !== root.randomSlug);
+            root.randomSlug = pool.length > 0 ? pool[Math.floor(Math.random() * pool.length)] : root.fixedSlug;
+        }
+    }
 
-    // The pictures are 2560×1440; this item has the same geometry as a
-    // "crop to fill" of that picture, so the glow layers line up with the carving.
+    // the single glow colour when not blending (fixed accent, breathing, random, live colours off)
+    readonly property string glowSlug: root.randomPattern && root.randomSlug !== "" ? root.randomSlug : root.fixedSlug
+
+    // "Breathing": the glow layer pulses between 55 % and 100 %
+    property real breathLevel: 1
+    SequentialAnimation {
+        running: root.breathing
+        loops: Animation.Infinite
+        NumberAnimation { target: root; property: "breathLevel"; to: 0.55; duration: 3000; easing.type: Easing.InOutSine }
+        NumberAnimation { target: root; property: "breathLevel"; to: 1.0; duration: 3000; easing.type: Easing.InOutSine }
+    }
+
+    // --- system: scene folder and active theme -------------------------------
+    property string sceneDir: ""
+    readonly property string sceneUrl: root.sceneDir !== "" ? "file://" + root.sceneDir : ""
+
+    // Prints SCENE=<folder> and THEME=<slug mode>. The user copy wins over the image copy.
+    readonly property string shellCommand:
+        'SCENE=$(d="${XDG_DATA_HOME:-$HOME/.local/share}/gladsheim/scenes/yggdrasil"; '
+        + '[ -f "$d/base-dark.jpg" ] && echo "$d" || echo /usr/share/gladsheim/scenes/yggdrasil); '
+        + 'echo "SCENE=$SCENE"; '
+        + 'echo "THEME=$(cat "${XDG_STATE_HOME:-$HOME/.local/state}/gladsheim/theme" 2>/dev/null)"'
+
+    P5Support.DataSource {
+        id: shell
+        engine: "executable"
+        connectedSources: []
+        onNewData: (source, data) => {
+            root.readShell(String(data["stdout"] || ""));
+            shell.disconnectSource(source);
+        }
+    }
+
+    function readShell(out) {
+        const lines = out.split("\n");
+        for (let i = 0; i < lines.length; i++) {
+            if (lines[i].indexOf("SCENE=") === 0) {
+                root.sceneDir = lines[i].substring(6);
+            } else if (lines[i].indexOf("THEME=") === 0) {
+                root.themeSlug = root.validSlug(lines[i].substring(6).split(" ")[0]);
+            }
+        }
+    }
+
+    // Every 30 s: the clock (sun, day/night) and the active theme
+    Timer {
+        interval: 30000
+        running: true
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: {
+            root.clock = new Date();
+            shell.connectSource(root.shellCommand);
+        }
+    }
+
+    // --- the picture ----------------------------------------------------------
+    Rectangle {
+        anchors.fill: parent
+        color: root.dark ? "#161B29" : "#EEF0FF"   // Gladsheim backgrounds, until a picture loads
+    }
+
+    // The base pictures are 2560x1440. The glow layers are 852x852 squares that
+    // sit at (854, 294) in that frame (sizes checked in the themes repo, runes
+    // branch). The frame is scaled like a crop-to-fill of the base, so the glow
+    // lines up with the carving on any screen.
+    readonly property real frameScale: Math.max(root.width / 2560, root.height / 1440)
+
     Item {
         id: frame
-        readonly property real s: Math.max(root.width / 2560, root.height / 1440)
-        width: 2560 * s; height: 1440 * s
+        width: 2560 * root.frameScale
+        height: 1440 * root.frameScale
         anchors.centerIn: parent
 
-        Image {
+        CrossfadeImage {
             anchors.fill: parent
-            source: Qt.resolvedUrl("../images/base-" + (root.dark ? "dark" : "light") + ".jpg")
-            fillMode: Image.Stretch
-            asynchronous: true; smooth: true; cache: false
+            source: root.sceneUrl !== "" ? root.sceneUrl + (root.dark ? "/base-dark.jpg" : "/base-light.jpg") : ""
         }
 
-        Repeater {
-            model: root.colours
+        Item {
+            x: 854 * root.frameScale
+            y: 294 * root.frameScale
+            width: 852 * root.frameScale
+            height: 852 * root.frameScale
+            opacity: root.breathing ? root.breathLevel : 1
+
+            // one colour: fixed accent, breathing, random (cross-faded on change)
+            CrossfadeImage {
+                anchors.fill: parent
+                visible: !root.blending
+                strength: root.glowStrength
+                source: root.sceneUrl !== "" && !root.blending ? root.sceneUrl + "/glow-" + root.glowSlug + ".png" : ""
+            }
+
+            // cycle / subset: the current colour, with the next one blending in over it
             Image {
-                required property int index
-                required property string modelData
-                readonly property int cur: Math.floor(root.phase) % root.colours.length
-                readonly property int next: (cur + 1) % root.colours.length
-                x: 854 * frame.s; y: 294 * frame.s
-                width: 852 * frame.s; height: 852 * frame.s
-                source: Qt.resolvedUrl("../images/glow-" + modelData + ".png")
-                asynchronous: true; smooth: true
-                z: index === next ? 2 : (index === cur ? 1 : 0)
-                opacity: index === cur ? 1 : (index === next ? root.phase - Math.floor(root.phase) : 0)
-                visible: opacity > 0.001
+                anchors.fill: parent
+                visible: root.blending
+                source: root.sceneUrl !== "" && root.blending ? root.sceneUrl + "/glow-" + root.blendFrom + ".png" : ""
+                opacity: root.glowStrength
+                asynchronous: true
+                smooth: true
+            }
+            Image {
+                anchors.fill: parent
+                visible: root.blending && opacity > 0.001
+                source: root.sceneUrl !== "" && root.blending ? root.sceneUrl + "/glow-" + root.blendTo + ".png" : ""
+                opacity: root.glowStrength * root.blendAmount
+                asynchronous: true
+                smooth: true
             }
         }
     }
