@@ -27,4 +27,15 @@ for p in "${SRC}"/plasmoid/*/; do
     chmod -R u=rwX,go=rX "${ROOT}/usr/share/plasma/plasmoids/${id}"
 done
 
+# Start-up splash (after login): our own Look-and-Feel package with only a
+# splash, chosen as the default for every user in /etc/xdg/ksplashrc
+for p in "${SRC}"/lookandfeel/*/; do
+    id=$(basename "${p}")
+    rm -rf "${ROOT}/usr/share/plasma/look-and-feel/${id}"
+    install -d "${ROOT}/usr/share/plasma/look-and-feel"
+    cp -r "${p%/}" "${ROOT}/usr/share/plasma/look-and-feel/${id}"
+    chmod -R u=rwX,go=rX "${ROOT}/usr/share/plasma/look-and-feel/${id}"
+done
+install -Dm644 "${SRC}/share/ksplashrc" "${ROOT}/etc/xdg/ksplashrc"
+
 echo "Gladsheim KDE shell installed into ${ROOT}"

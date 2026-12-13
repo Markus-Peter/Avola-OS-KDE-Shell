@@ -1,0 +1,6 @@
+# Gladsheim: the start-up splash after login (Gladsheim-KDE-shell,
+# lookandfeel/org.gladsheim.splash). A user's own choice in System Settings
+# (~/.config/ksplashrc) wins over this.
+[KSplash]
+Engine=KSplashQML
+Theme=org.gladsheim.splash

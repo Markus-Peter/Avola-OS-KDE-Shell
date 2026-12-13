@@ -47,6 +47,18 @@ and 4 workspaces (`gladsheim-first-look`, once; log in
 To try changes on a running Gladsheim without building an image:
 `./dev-install.sh` (into your home folder; `--remove` undoes it).
 
+## Start-up splash
+
+After login, before the desktop appears, Plasma shows a splash. Gladsheim's
+is `lookandfeel/org.gladsheim.splash` (a Look-and-Feel package with only a
+splash): the Yggdrasil logo in the theme's accent colour on its background,
+fading in, breathing gently while Plasma loads, fading out. Colours come from
+the user's colour scheme, so it follows `gladsheim-theme`. Default for every
+user via `/etc/xdg/ksplashrc` (a choice in System Settings → Colours & Themes →
+Splash Screen wins). Try it: `ksplashqml org.gladsheim.splash --test`.
+It replaces KDE's Breeze splash (allowed – KDE's trademark rules only limit
+*using* their logo, not removing it).
+
 ## Planned
 
 Rounded window corners and a gradient border, Gladsheim icons; more for the

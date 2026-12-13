@@ -13,6 +13,9 @@ from `Markus-Peter/themes` (`dist/`), installed to `/usr/share/gladsheim/themes`
   Markus 2026-12-11): copied links → JDownloader via Klipper's D-Bus signal and
   Click'n'Load (127.0.0.1:9666), because KWin hides the clipboard from
   background X11 apps.
+- The start-up splash after login is `lookandfeel/org.gladsheim.splash`
+  (splash-only Look-and-Feel package, default via `share/ksplashrc` →
+  `/etc/xdg/ksplashrc`; Markus 2026-12-13). Test: `ksplashqml org.gladsheim.splash --test`.
 - Commands talk to Plasma over D-Bus with `busctl --user` (always installed),
   write settings with `kwriteconfig6`, never edit files under `/usr`.
 - Layouts are Plasma desktop scripts (`share/layouts/*.js`), run through

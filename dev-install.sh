@@ -6,6 +6,8 @@
 #   ./dev-install.sh           widgets → ~/.local/share/plasma/plasmoids
 #                              commands → ~/.local/bin (they win over /usr/bin)
 #                              layouts  → ~/.local/share/gladsheim/layouts
+#                              splash   → ~/.local/share/plasma/look-and-feel
+#                                         (try: ksplashqml org.gladsheim.splash --test)
 #   ./dev-install.sh --remove  takes all of that out again, back to the image's versions
 #
 # Remove it again once the image contains the same version – otherwise the
@@ -60,6 +62,13 @@ for p in "${SRC}"/plasmoid/*/; do
     rm -rf "${DATA}/plasma/plasmoids/${id}"
     cp -r "${p%/}" "${DATA}/plasma/plasmoids/${id}"
     echo "${DATA}/plasma/plasmoids/${id}" >> "${LIST}"
+done
+mkdir -p "${DATA}/plasma/look-and-feel"
+for p in "${SRC}"/lookandfeel/*/; do
+    id=$(basename "${p}")
+    rm -rf "${DATA}/plasma/look-and-feel/${id}"
+    cp -r "${p%/}" "${DATA}/plasma/look-and-feel/${id}"
+    echo "${DATA}/plasma/look-and-feel/${id}" >> "${LIST}"
 done
 for f in "${SRC}"/share/layouts/*.js; do
     install -m644 "${f}" "${DATA}/gladsheim/layouts/"

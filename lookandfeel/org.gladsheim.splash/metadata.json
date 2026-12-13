@@ -1,0 +1,16 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Markus Peter"
+            }
+        ],
+        "Description": "Gladsheim start-up splash: the Yggdrasil logo in the theme's colours (splash screen only)",
+        "Id": "org.gladsheim.splash",
+        "License": "GPL-2.0-or-later",
+        "Name": "Gladsheim splash",
+        "Version": "1.0"
+    },
+    "X-Plasma-APIVersion": "2"
+}
