@@ -6,6 +6,7 @@
 #   ./dev-install.sh           widgets → ~/.local/share/plasma/plasmoids
 #                              commands → ~/.local/bin (they win over /usr/bin)
 #                              layouts  → ~/.local/share/gladsheim/layouts
+#                              wallpaper→ ~/.local/share/plasma/wallpapers (Gladsheim Desktop)
 #                              splash   → ~/.local/share/plasma/look-and-feel
 #                                         (try: ksplashqml org.gladsheim.splash --test)
 #   ./dev-install.sh --remove  takes all of that out again, back to the image's versions
@@ -62,6 +63,14 @@ for p in "${SRC}"/plasmoid/*/; do
     rm -rf "${DATA}/plasma/plasmoids/${id}"
     cp -r "${p%/}" "${DATA}/plasma/plasmoids/${id}"
     echo "${DATA}/plasma/plasmoids/${id}" >> "${LIST}"
+done
+mkdir -p "${DATA}/plasma/wallpapers"
+for p in "${SRC}"/wallpaper/*/; do
+    [[ -d ${p} ]] || continue
+    id=$(basename "${p}")
+    rm -rf "${DATA}/plasma/wallpapers/${id}"
+    cp -r "${p%/}" "${DATA}/plasma/wallpapers/${id}"
+    echo "${DATA}/plasma/wallpapers/${id}" >> "${LIST}"
 done
 mkdir -p "${DATA}/plasma/look-and-feel"
 for p in "${SRC}"/lookandfeel/*/; do

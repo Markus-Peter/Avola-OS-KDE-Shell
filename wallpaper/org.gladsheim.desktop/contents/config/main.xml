@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0
+      http://www.kde.org/standards/kcfg/1.0/kcfg.xsd" >
+  <kcfgfile name=""/>
+
+  <group name="General">
+    <!-- scheme (follow the colour scheme) | light | dark | dynamic (sun) -->
+    <entry name="Appearance" type="String">
+      <label>Light or dark picture</label>
+      <default>scheme</default>
+    </entry>
+    <!-- Used for dynamic. Default: Vienna, the place of the first builds. -->
+    <entry name="Latitude" type="Double">
+      <label>Latitude (degrees north)</label>
+      <default>48.21</default>
+    </entry>
+    <entry name="Longitude" type="Double">
+      <label>Longitude (degrees east)</label>
+      <default>16.37</default>
+    </entry>
+    <!-- Palette slug for the glow; empty = the Gladsheim theme that is applied -->
+    <entry name="Palette" type="String">
+      <label>Glow colour</label>
+      <default></default>
+    </entry>
+    <entry name="LiveColours" type="Bool">
+      <label>Carving glows in changing colours</label>
+      <default>false</default>
+    </entry>
+    <!-- accent (fixed) | cycle | subset | breathing | random -->
+    <entry name="ColourPattern" type="String">
+      <label>Colour pattern</label>
+      <default>cycle</default>
+    </entry>
+    <!-- comma-separated palette slugs, used by the subset pattern -->
+    <entry name="Colours" type="String">
+      <label>Colours in the cycle</label>
+      <default>gladsheim,ember,moss,glacier,bloodmoon,copper,aurora</default>
+    </entry>
+    <!-- always | night (fixed colour by day) -->
+    <entry name="ColourWindow" type="String">
+      <label>When the colours change</label>
+      <default>always</default>
+    </entry>
+    <entry name="SecondsPerColour" type="Int">
+      <label>Seconds per colour</label>
+      <default>3600</default>
+    </entry>
+    <entry name="GlowStrength" type="Int">
+      <label>Glow strength (percent)</label>
+      <default>100</default>
+    </entry>
+  </group>
+
+</kcfg>

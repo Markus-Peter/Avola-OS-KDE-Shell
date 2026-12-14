@@ -27,6 +27,16 @@ for p in "${SRC}"/plasmoid/*/; do
     chmod -R u=rwX,go=rX "${ROOT}/usr/share/plasma/plasmoids/${id}"
 done
 
+# Wallpaper plugins (Gladsheim Desktop) – chosen by the user, never forced
+for p in "${SRC}"/wallpaper/*/; do
+    [[ -d ${p} ]] || continue
+    id=$(basename "${p}")
+    rm -rf "${ROOT}/usr/share/plasma/wallpapers/${id}"
+    install -d "${ROOT}/usr/share/plasma/wallpapers"
+    cp -r "${p%/}" "${ROOT}/usr/share/plasma/wallpapers/${id}"
+    chmod -R u=rwX,go=rX "${ROOT}/usr/share/plasma/wallpapers/${id}"
+done
+
 # Start-up splash (after login): our own Look-and-Feel package with only a
 # splash, chosen as the default for every user in /etc/xdg/ksplashrc
 for p in "${SRC}"/lookandfeel/*/; do

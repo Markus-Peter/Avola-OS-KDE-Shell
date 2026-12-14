@@ -41,9 +41,15 @@ and 4 workspaces (`gladsheim-first-look`, once; log in
 | `share/layouts/*.js` | `/usr/share/gladsheim/layouts` (Plasma desktop scripts) |
 | `share/autostart/` | `/etc/xdg/autostart` |
 | `plasmoid/<id>/` | `/usr/share/plasma/plasmoids/<id>` (Plasma widgets) |
+| `wallpaper/<id>/` | `/usr/share/plasma/wallpapers/<id>` (Plasma wallpapers) |
 
 `./install.sh <root>` installs everything. The themes are expected in
 `/usr/share/gladsheim/themes` (the themes repo's `dist/`).
+
+The planned desktop – two layouts and five own extensions, KDE settings first – is
+specified in [docs/desktop-layout.md](docs/desktop-layout.md). The wallpaper plugin
+Gladsheim Desktop (v0.1) is described in [docs/desktop-wallpaper.md](docs/desktop-wallpaper.md);
+its logic tests run without Plasma: `node tests/desktop-logic-test.js`.
 
 To try changes on a running Gladsheim without building an image:
 `./dev-install.sh` (into your home folder; `--remove` undoes it).

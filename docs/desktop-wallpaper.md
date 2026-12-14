@@ -1,0 +1,111 @@
+# Gladsheim Desktop – the wallpaper plugin
+
+`wallpaper/org.gladsheim.desktop` – a Plasma 6 wallpaper package (`KPackageStructure: Plasma/Wallpaper`),
+shown as "Gladsheim Desktop" in Plasma's wallpaper list. It is the **engine** that plays **scenes**;
+the pictures of a scene are theme content and live in `Markus-Peter/themes` →
+`packs/<theme>/scenes/<scene>/` (Runes first). Architecture and names: Claude project
+"Linux immutable", `claude/gladsheim-kde-architecture.md`. **Never set it as the default
+wallpaper without Markus's OK.**
+
+## Status: v0.1 (2026-12-13)
+
+- Written and checked without Plasma: the QML passes `qmllint` (only the missing KDE modules are
+  reported, as expected), the JSON and XML parse, and `node tests/desktop-logic-test.js` passes
+  (sun times and the palette table, in several time zones). **Not yet run in a real Plasma
+  session** – planned together with the next image build (icons, halo, Plasma style).
+- v0.1 combines the first prototype (colour from the clock, glow geometry) with the settings
+  page, dynamic mode and colour patterns.
+- **No pictures are bundled any more.** They are theme content, and the Yggdrasil logo is under
+  review (see "Open points"). The plugin reads them from a scene folder (below); without one it
+  shows a plain Gladsheim background colour.
+
+## What it does
+
+Plays the **Carved Yggdrasil** scene:
+
+| Setting | Values | Default |
+|---|---|---|
+| Light or dark picture | `scheme` (follow the Plasma colour scheme), `light`, `dark`, `dynamic` (dark between sunset and sunrise) | `scheme` |
+| Latitude / longitude | degrees, for `dynamic` and the night window | 48.21 / 16.37 (Vienna) – to be replaced by the system location, see below |
+| Glow colour | empty = the Gladsheim theme that is applied; or one palette | empty |
+| Live colours | the carving glows in changing colours | off |
+| Colour pattern | `accent` (fixed), `cycle` (all palettes), `subset` (a chosen set), `breathing` (one colour, pulses), `random` | `cycle` |
+| Colours in the cycle | checkboxes, for `subset` | all |
+| When the colours change | `always`, or `night` (fixed colour by day) | `always` |
+| Seconds per colour | 5 s to 6 h | 3600 |
+| Glow strength | 0–100 % | 100 |
+
+- `cycle` / `subset`: the colour is worked out from the clock (from the first prototype), so
+  every screen shows the same colour and a restart doesn't reset it. The next colour blends in
+  gradually over the whole period (~200 steps, at most 25 fps, at least every 2 s).
+- `random`: a new colour every period, never the same twice in a row, cross-faded (1.5 s);
+  each screen picks on its own.
+- `breathing`: the glow pulses between 55 % and 100 % (3 s each way, not tuned).
+- Base pictures cross-fade (1.5 s) when light/dark changes.
+- Geometry: base pictures are 2560×1440; glow layers are 852×852 at (854, 294) in that frame.
+  The frame is scaled like a crop-to-fill of the base, so the glow lines up on any screen.
+
+## Where the inputs come from
+
+- **Scene files** (`base-dark.jpg`, `base-light.jpg`, `glow-<palette>.png`): themes repo,
+  `packs/runes/scenes/yggdrasil/`. The plugin looks in
+  `~/.local/share/gladsheim/scenes/yggdrasil` first (dev copies), then
+  `/usr/share/gladsheim/scenes/yggdrasil` (the image). **The image build does not copy them
+  there yet**; later the theme manager installs scene packs.
+- **Active theme:** `~/.local/state/gladsheim/theme` (`<slug> <mode>`, written by
+  `gladsheim-theme set`), read every 30 s through Plasma's `executable` engine.
+- **Dark or light colour scheme:** luminance of Kirigami's background colour.
+- **Palettes:** `contents/code/palettes.js`, generated from the themes repo's `dist/env`:
+  `node tools/make-desktop-palettes.js <themes>/dist/env wallpaper/org.gladsheim.desktop/contents/code/palettes.js`.
+- **Sun times:** `contents/code/solar.js` (NOAA calculation, about a minute of accuracy).
+
+## Files
+
+| File | What |
+|---|---|
+| `metadata.json` | wallpaper package, id `org.gladsheim.desktop` |
+| `contents/config/main.xml` | the settings (kcfg) |
+| `contents/ui/main.qml` | the wallpaper |
+| `contents/ui/CrossfadeImage.qml` | two stacked pictures that fade into each other |
+| `contents/ui/config.qml` | the settings page |
+| `contents/code/solar.js` | sunrise, sunset, day or night (no Plasma imports, testable with node) |
+| `contents/code/palettes.js` | palette slugs and accents (generated – don't edit) |
+| `tools/make-desktop-palettes.js` | generates `palettes.js` |
+| `tests/desktop-logic-test.js` | node tests for `solar.js` and `palettes.js` |
+
+## Try it (VM)
+
+```bash
+./dev-install.sh                       # also copies the plugin to ~/.local/share/plasma/wallpapers
+mkdir -p ~/.local/share/gladsheim/scenes/yggdrasil
+# copy base-dark.jpg, base-light.jpg and glow-*.png from the themes repo,
+# branch runes: packs/runes/scenes/yggdrasil/
+# then: right-click the desktop → Desktop and Wallpaper → Wallpaper type: Gladsheim Desktop
+# or by script (live colours, 20 s per colour):
+busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s \
+  'desktops().forEach(d => { d.wallpaperPlugin = "org.gladsheim.desktop"; d.currentConfigGroup = ["Wallpaper","org.gladsheim.desktop","General"]; d.writeConfig("LiveColours", true); d.writeConfig("SecondsPerColour", 20); })'
+./dev-install.sh --remove              # back to the image's versions
+```
+
+If it doesn't show up: `kbuildsycoca6 --noincremental` and restart plasmashell (untested).
+Errors: `journalctl --user -b | grep -iE 'gladsheim|qml'`.
+
+Test list: light/dark by scheme; `dynamic` switches at sunrise/sunset; `gladsheim-theme set
+ember dark` changes the glow within 30 s; `cycle` with 20 s blends smoothly and two screens
+match; `breathing` pulses; `random` never repeats a colour; `night` window; glow-strength slider.
+
+## Open points
+
+- **KDE first (Markus's rule):** the manual latitude/longitude must go. Use the system location
+  chosen at install – the time zone (e.g. `Europe/Vienna`) and its coordinates from the system's
+  time-zone data (`zone1970.tab`) – so wallpaper and weather share one location.
+- **9 palettes:** gold and silver were added in the themes repo. `palettes.js` and the tests still
+  have 7. Better: read the list from the installed `dist/index.tsv` at run time.
+- **Yggdrasil logo:** it has no rune letters, but its top half (trunk with raised branches)
+  echoes Algiz and the bottom half (roots) the upside-down form, in a circle. Markus to decide
+  (themes chat) – the logo is also used for the splash, login and boot.
+- **Plasma API, not run yet:** `WallpaperItem.configuration`, `Kirigami.Theme` in a wallpaper,
+  the `executable` engine, `cfg_` properties in `config.qml`. Layout follows Plasma's own
+  `wallpapers/color` and `wallpapers/image` plugins.
+- **Not in v0.1:** standing-stones scene (Live / Pictures / Still, seasons, sets), Gladsheim
+  Settings, theme manager, Bing picture of the day.
