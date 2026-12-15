@@ -1,53 +1,106 @@
-// In the bar: a pill with the time and the date. Hover → card opens.
+// In the bar: caffeine · the pill with time and date · tiling (Markus 2026-12-13).
+// Hovering the pill opens the card; the two round icons only switch, they don't open it.
 import QtQuick
 import QtQuick.Layouts
 import org.kde.plasma.components as PlasmaComponents
 import org.kde.kirigami as Kirigami
 
-Item {
-    id: clock
+RowLayout {
+    id: bar
     property var app
+    spacing: Kirigami.Units.smallSpacing
 
-    readonly property bool lit: mouse.containsMouse || (app && app.expanded)
-
-    Layout.minimumWidth: Math.max(row.implicitWidth + Kirigami.Units.gridUnit * 2, Kirigami.Units.gridUnit * 11)
-    Layout.preferredWidth: Layout.minimumWidth
+    Layout.minimumWidth: implicitWidth
+    Layout.preferredWidth: implicitWidth
     Layout.fillHeight: true
 
-    Rectangle {
-        anchors.fill: parent
-        anchors.topMargin: Math.round(parent.height * 0.12)
-        anchors.bottomMargin: anchors.topMargin
-        radius: height / 2
-        color: Kirigami.Theme.highlightColor
-        opacity: clock.lit ? 0.35 : 0.12
-        Behavior on opacity { NumberAnimation { duration: Kirigami.Units.shortDuration } }
+    component BarIcon: Item {
+        id: bi
+        property string glyph
+        property string tip
+        property bool on: false
+        property bool available: true
+        signal clicked()
+        Layout.fillHeight: true
+        Layout.preferredWidth: height
+        Rectangle {
+            anchors.centerIn: parent
+            width: parent.height * 0.76; height: width; radius: width / 2
+            color: Kirigami.Theme.highlightColor
+            opacity: bi.on ? 0.45 : (m.containsMouse ? 0.2 : 0)
+            Behavior on opacity { NumberAnimation { duration: Kirigami.Units.shortDuration } }
+        }
+        Glyph {
+            anchors.centerIn: parent
+            width: parent.height * 0.5; height: width
+            name: bi.glyph
+            color: Kirigami.Theme.textColor
+            opacity: bi.available ? 1 : 0.4
+        }
+        MouseArea {
+            id: m
+            anchors.fill: parent
+            hoverEnabled: true
+            onClicked: bi.clicked()
+        }
+        PlasmaComponents.ToolTip { text: bi.tip; visible: m.containsMouse }
     }
 
-    RowLayout {
-        id: row
-        anchors.centerIn: parent
-        spacing: Kirigami.Units.smallSpacing * 2
+    BarIcon {
+        glyph: bar.app && bar.app.caffeine ? "cup-full" : "cup-empty"
+        on: !!bar.app && bar.app.caffeine
+        tip: bar.app && bar.app.caffeine ? "Caffeine on – the screen stays on (click: off)" : "Caffeine off (click: keep the screen on)"
+        onClicked: bar.app.toggleCaffeine()
+    }
 
-        PlasmaComponents.Label {
-            text: app ? Qt.formatTime(app.now, Qt.locale().timeFormat(Locale.ShortFormat)) : ""
-            font.weight: Font.Bold
+    Item {
+        id: clock
+        readonly property bool lit: mouse.containsMouse || (bar.app && bar.app.expanded)
+        Layout.minimumWidth: Math.max(row.implicitWidth + Kirigami.Units.gridUnit * 2, Kirigami.Units.gridUnit * 11)
+        Layout.preferredWidth: Layout.minimumWidth
+        Layout.fillHeight: true
+
+        Rectangle {
+            anchors.fill: parent
+            anchors.topMargin: Math.round(parent.height * 0.12)
+            anchors.bottomMargin: anchors.topMargin
+            radius: height / 2
+            color: Kirigami.Theme.highlightColor
+            opacity: clock.lit ? 0.35 : 0.12
+            Behavior on opacity { NumberAnimation { duration: Kirigami.Units.shortDuration } }
         }
-        PlasmaComponents.Label {
-            text: "·"
-            opacity: 0.6
+
+        RowLayout {
+            id: row
+            anchors.centerIn: parent
+            spacing: Kirigami.Units.smallSpacing * 2
+
+            PlasmaComponents.Label {
+                text: bar.app ? Qt.formatTime(bar.app.now, Qt.locale().timeFormat(Locale.ShortFormat)) : ""
+                font.weight: Font.Bold
+            }
+            PlasmaComponents.Label { text: "·"; opacity: 0.6 }
+            PlasmaComponents.Label {
+                text: bar.app ? Qt.formatDate(bar.app.now, "ddd d MMM") : ""
+                opacity: 0.85
+            }
         }
-        PlasmaComponents.Label {
-            text: app ? Qt.formatDate(app.now, "ddd d MMM") : ""
-            opacity: 0.85
+
+        MouseArea {
+            id: mouse
+            anchors.fill: parent
+            hoverEnabled: true
+            onContainsMouseChanged: if (bar.app) bar.app.barHovered = containsMouse
+            onClicked: if (bar.app) bar.app.clicked()
         }
     }
 
-    MouseArea {
-        id: mouse
-        anchors.fill: parent
-        hoverEnabled: true
-        onContainsMouseChanged: if (clock.app) clock.app.barHovered = containsMouse
-        onClicked: if (clock.app) clock.app.clicked()
+    BarIcon {
+        glyph: bar.app && bar.app.tiling === "on" ? "tile" : "float"
+        on: !!bar.app && bar.app.tiling === "on"
+        available: !bar.app || bar.app.tiling !== "missing"
+        tip: !bar.app ? "" : bar.app.tiling === "on" ? "Tiling on – windows side by side (click: off)"
+           : bar.app.tiling === "off" ? "Tiling off – windows float (click: on)" : "Tiling not installed (Kröhnkite)"
+        onClicked: bar.app.toggleTiling()
     }
 }

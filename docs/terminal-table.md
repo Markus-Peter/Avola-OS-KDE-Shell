@@ -1,7 +1,8 @@
 # Gladsheim Terminal Table
 
-`plasmoid/org.gladsheim.terminaltable` + `bin/gladsheim-terminal`. Top layout: its own small
-panel in the bottom-right corner (dock's hiding). Bottom layout: before the tray. Without the
+`plasmoid/org.gladsheim.terminaltable` + `bin/gladsheim-terminal`. In the top bar right of the
+centre in both layouts (swapped with the system meters, Markus 2026-12-15), so Yakuake drops down
+right under the button. Without the
 widget installed the layouts fall back to plain launchers (Konsole, Claude CLI tab).
 
 **KDE first:** the terminal is **Yakuake** (KDE's drop-down terminal, an rpm in the image).

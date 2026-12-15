@@ -43,15 +43,16 @@ specified in `docs/desktop-layout.md` – read it before building any of it.
   theme|bing|own`), and boot/login looks through `pkexec
   /usr/libexec/gladsheim-system-look` (admin password every time). Read
   `docs/settings-widget.md` first.
-- **Gladsheim Meters** (`plasmoid/org.gladsheim.meters`, top bar right of the Center):
+- **Gladsheim Meters** (`plasmoid/org.gladsheim.meters`, bottom-right corner / before the tray –
+  swapped with the terminal table 2026-12-15):
   values and two-minute graphs from KDE's sensor service (`org.kde.ksysguard.sensors`),
   "Details" opens KDE's System Monitor. Read `docs/meters-widget.md` first.
 - **Gladsheim Boot Table** (`plasmoid/org.gladsheim.boottable`, bottom-left / after the
   workspaces): opens the Bootc Image Switcher (`Markus-Peter/Linux-Apps`) on the left half via a
   KWin window rule (`bin/gladsheim-boottable`); a dot when a newer image is ready. Read
   `docs/boot-table.md` first.
-- **Gladsheim Terminal Table** (`plasmoid/org.gladsheim.terminaltable`, bottom-right / before
-  the tray): KDE's **Yakuake** on the right half, driven over its D-Bus API
+- **Gladsheim Terminal Table** (`plasmoid/org.gladsheim.terminaltable`, top bar right of the
+  Center): KDE's **Yakuake** on the right half, driven over its D-Bus API
   (`bin/gladsheim-terminal`); a type button (Claude, local AI) always opens a new tab. Read
   `docs/terminal-table.md` first.
 - Commands talk to Plasma over D-Bus with `busctl --user` (always installed),

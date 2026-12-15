@@ -1,7 +1,9 @@
-// The dropped-down card: three columns.
+// The dropped-down card: three columns (Markus's list, 2026-12-13; rearranged 2026-12-15).
 //   left:   time, date, power buttons, calendar
-//   middle: quick toggles, theme, reminder
-//   right:  dock settings, system meters
+//   middle: do not disturb, world clock
+//   right:  media player, reminder
+// Theme, layout, window buttons and the dock are in Gladsheim Settings; the system meters
+// are their own widget; caffeine and tiling sit next to the clock in the bar.
 import QtQuick
 import QtQuick.Layouts
 import org.kde.plasma.components as PlasmaComponents
@@ -71,47 +73,46 @@ Item {
             }
         }
 
-        // --- Middle: toggles, theme, reminder ----------------------------------
+        // --- Middle: do not disturb, world clock ----------------------------------
         ColumnLayout {
             Layout.preferredWidth: card.gu * 18
             Layout.fillHeight: true
             spacing: card.gap
 
             Tile {
-                title: "Quick toggles"
                 Layout.fillWidth: true
-                TogglesBlock { app: card.app; card: card; Layout.fillWidth: true }
+                Block {
+                    app: card.app; card: card; file: "DndBlock.qml"; what: "Do not disturb"
+                    Layout.fillHeight: false
+                }
             }
             Tile {
-                title: "Theme"
+                title: "World clock"
                 Layout.fillWidth: true
-                ThemeBlock { app: card.app; card: card; Layout.fillWidth: true }
+                Layout.fillHeight: true
+                Block { app: card.app; card: card; file: "WorldClockBlock.qml"; what: "World clock" }
+            }
+        }
+
+        // --- Right: media player, reminder ---------------------------------------------
+        ColumnLayout {
+            Layout.preferredWidth: card.gu * 17
+            Layout.fillHeight: true
+            spacing: card.gap
+
+            Tile {
+                title: "Playing"
+                Layout.fillWidth: true
+                Block {
+                    app: card.app; card: card; file: "MediaBlock.qml"; what: "Media controls"
+                    Layout.fillHeight: false
+                }
             }
             Tile {
                 title: "Reminder"
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 ReminderBlock { app: card.app; card: card; Layout.fillWidth: true; Layout.fillHeight: true }
-            }
-        }
-
-        // --- Right: dock settings + meters ------------------------------------------
-        ColumnLayout {
-            Layout.preferredWidth: card.gu * 16
-            Layout.fillHeight: true
-            spacing: card.gap
-
-            // Media controls (MediaBlock.qml) wait here for later – Markus,
-            // 2026-12-08: dock settings first.
-            Tile {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                DockBlock { app: card.app; card: card; Layout.fillWidth: true; Layout.fillHeight: true }
-            }
-            Tile {
-                title: "System"
-                Layout.fillWidth: true
-                Block { app: card.app; card: card; file: "MetersBlock.qml"; what: "System meters" }
             }
         }
     }

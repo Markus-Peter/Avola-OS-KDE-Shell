@@ -1,16 +1,17 @@
-// Gladsheim Center – the clock in the middle of the top bar. Hovering it (or
-// clicking) drops down a wide card: calendar, quick toggles, theme, reminder,
-// media and system meters – inspired by Caelestia's dashboard.
+// Gladsheim Center – the middle of the top bar: caffeine · clock and date · tiling.
+// Hovering the clock (or clicking it) drops down a wide card: do not disturb,
+// calendar, world clock, media player, reminder and the power buttons – inspired
+// by Caelestia's dashboard. (Theme, layout, window buttons and the dock live in
+// Gladsheim Settings since 2026-12-15; the system meters are their own widget.)
 //
-// Buttons call the Gladsheim commands (gladsheim-theme, -layout, -buttons,
-// -caffeine, -remind), so everything also works from a terminal.
+// Buttons call the Gladsheim commands (gladsheim-caffeine, -tiling, -remind,
+// -power), so everything also works from a terminal.
 // Each block of the card is its own file, loaded with a Loader: a block whose
 // Plasma module is missing or changed shows a note instead of breaking the
 // whole widget.
 import QtQuick
 import QtQuick.Layouts
 import org.kde.plasma.plasmoid
-import org.kde.plasma.core as PlasmaCore
 import org.kde.kirigami as Kirigami
 
 PlasmoidItem {
@@ -32,6 +33,29 @@ PlasmoidItem {
     // --- Commands ------------------------------------------------------------
     Exec { id: execSource }
     readonly property var exec: execSource
+
+    // --- Caffeine and tiling: shown in the bar, next to the clock ----------------
+    property bool caffeine: false
+    property string tiling: "off"            // on | off | missing
+    function refreshToggles() {
+        exec.run("gladsheim-caffeine status", (code, out) => root.caffeine = out.trim() === "on");
+        exec.run("gladsheim-tiling status", (code, out) => {
+            const s = out.trim();
+            root.tiling = (s === "on" || s === "off") ? s : "missing";
+        });
+    }
+    function toggleCaffeine() {
+        caffeine = !caffeine;                // show it at once
+        exec.run("gladsheim-caffeine " + (caffeine ? "on" : "off"), () => refreshToggles());
+    }
+    function toggleTiling() {
+        if (tiling === "missing") return;
+        tiling = tiling === "on" ? "off" : "on";
+        exec.run("gladsheim-tiling " + tiling, () => refreshToggles());
+    }
+    Component.onCompleted: refreshToggles()
+    // caffeine can also end elsewhere (gladsheim-caffeine off in a terminal)
+    Timer { interval: 30000; running: true; repeat: true; onTriggered: root.refreshToggles() }
 
     // Shell-quote one argument
     function q(s) { return "'" + String(s).replace(/'/g, "'\\''") + "'"; }

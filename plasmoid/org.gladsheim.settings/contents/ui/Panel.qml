@@ -29,6 +29,8 @@ Item {
     property string layoutName: "top"
     property string barMode: "always"
     property string dockMode: "covered"
+    property int dockSize: 0           // pixels; 0 = default (moved here from the Center card)
+    readonly property int dockDefault: Math.round(Kirigami.Units.gridUnit * (layoutName === "top" ? 1.8 : 2.6))
     property string buttons: "right"
     property string wallpaper: "theme"
     property string bootLook: "std1"
@@ -73,6 +75,10 @@ Item {
         });
         app.exec.run("gladsheim-dock status", (c, out) => {
             const f = out.trim().split(/\s+/);
+            if (f.length >= 2) {
+                panel.dockSize = /^\d+$/.test(f[1]) ? parseInt(f[1]) : 0;
+                dockSlider.value = panel.dockSize > 0 ? panel.dockSize : panel.dockDefault;
+            }
             if (f.length >= 3) panel.dockMode = f[2];
             if (f.length >= 4) panel.barMode = f[3];
         });
@@ -269,6 +275,31 @@ Item {
                     options: [["always", "Always"], ["covered", "Hide when covered"], ["hidden", "Hidden"]]
                     value: panel.dockMode
                     onPicked: (v) => panel.act("gladsheim-dock behaviour " + v)
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    PlasmaComponents.Label { text: "Size"; opacity: 0.8 }
+                    PlasmaComponents.Slider {
+                        id: dockSlider
+                        Layout.fillWidth: true
+                        from: 24; to: 72; stepSize: 2
+                        value: panel.dockDefault
+                        onPressedChanged: if (!pressed) {
+                            panel.dockSize = Math.round(value);
+                            panel.act("gladsheim-dock size " + panel.dockSize);
+                        }
+                    }
+                    PlasmaComponents.Label { text: Math.round(dockSlider.value) + " px" }
+                    PlasmaComponents.ToolButton {
+                        icon.name: "edit-undo"
+                        enabled: panel.dockSize > 0
+                        onClicked: {
+                            panel.dockSize = 0;
+                            dockSlider.value = panel.dockDefault;
+                            panel.act("gladsheim-dock size default");
+                        }
+                        PlasmaComponents.ToolTip { text: "Default size (as high as the top bar)" }
+                    }
                 }
                 PlasmaComponents.Label { text: "Window buttons"; opacity: 0.8 }
                 Seg {

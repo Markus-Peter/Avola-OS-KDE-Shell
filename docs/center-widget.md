@@ -29,17 +29,18 @@ Buttons call the existing commands, so all of it also works in a terminal.
 |---|---|
 | `main.qml` | time (shared), hover open/close logic, `exec`, `q()` (shell quoting) |
 | `Clock.qml` | the pill in the bar |
-| `Card.qml` | the card: 3 columns – time+power+calendar · toggles+theme+reminder · dock+meters |
+| `Clock.qml` (bar) | caffeine · pill with time and date · tiling (since 2026-12-15); the icons switch, only the pill opens the card |
+| `Card.qml` | the card: 3 columns – time+power+calendar · do not disturb+world clock · media player+reminder |
+| `WorldClockBlock.qml` | up to 4 places (widget setting `worldClocks`, `contents/config/main.xml`); times from Plasma's `time` service (Plasma5Support), like KDE's Digital Clock; "Add a place" searches the time zones Plasma knows |
+| `DndBlock.qml` | do not disturb at the top of the card (wraps `DndToggle.qml`) |
 | `PowerBlock.qml` | power buttons (arm, then confirm), through `gladsheim-power`; shows its error (e.g. an update holding a shutdown lock) under the buttons |
 | `Tile.qml` | look of the blocks |
 | `RoundToggle.qml`, `Glyph.qml` | round icon toggle; Glyph draws Gladsheim's own line icons (24×24 SVG paths, QtQuick.Shapes) in theme colours – add new icons there |
 | `Block.qml` | Loader for blocks with extra Plasma modules – a missing module shows "… not available" instead of breaking the widget |
 | `Exec.qml` | runs commands via Plasma5Support's `executable` engine; puts `~/.local/bin` first in PATH (dev installs) |
-| `TogglesBlock.qml`, `DndToggle.qml` | toggles; DND uses `org.kde.notificationmanager` Settings like the tray does |
-| `ThemeBlock.qml` | rotator; parses `gladsheim-theme list` / `status`; applies 0.7 s after the last click |
+| `DndToggle.qml` | DND uses `org.kde.notificationmanager` Settings like the tray does |
 | `ReminderBlock.qml` | uses `gladsheim-remind` |
-| `DockBlock.qml` | dock size + behaviour, through `gladsheim-dock` |
-| `CalendarBlock.qml`, `MediaBlock.qml`, `MetersBlock.qml` | loaded through `Block.qml` (Media currently not in the card) |
+| `CalendarBlock.qml`, `MediaBlock.qml` | loaded through `Block.qml` |
 
 Hover logic: entering the pill opens after 180 ms; leaving pill AND card
 closes after 450 ms; never while the reminder text field has focus. A click
@@ -115,6 +116,16 @@ once the image contains the same version. Then pin the commit in
   switches the Plasma style to "default" when it isn't. To confirm in the VM.
 - Same test: dock too big (was 3.2 grid units) → default now as high as the
   top bar (1.8); dock settings in the card instead of the media player.
+
+- **2026-12-15 (Markus: "build the last applet"), rebuilt to the desktop spec:** caffeine and
+  tiling moved next to the clock in the bar; the card is do not disturb, calendar, world clock,
+  media player (back), reminder, power. **Moved out** (nothing lost): theme rotator → Gladsheim
+  Settings' ◀ ▶ and Dark/Light; layout switch, window buttons, dock behaviour → Settings (already
+  there); **dock size slider → Settings** (new there); system meters → their own widget. Removed
+  files: TogglesBlock, ThemeBlock, DockBlock, MetersBlock. **Weather:** KDE's own Weather widget
+  (`org.kde.plasma.weather`) in the top bar, placed by the layouts beside the terminal table (not
+  right next to the clock, so the clock stays exactly centred); the place is set in its own
+  settings. Not yet run on Plasma: world clock with the real `time` service, the new bar icons.
 
 ## Ideas for later
 

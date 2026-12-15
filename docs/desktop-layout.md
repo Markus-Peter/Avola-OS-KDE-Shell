@@ -128,6 +128,13 @@ Gladsheim Settings).
 
 ## 2. Center (top bar, middle)
 
+**Rebuilt 2026-12-15** to this list (`docs/center-widget.md`): bar caffeine · clock · tiling; card
+DND, calendar, world clock, media, reminder, power; weather = KDE's Weather widget in the top bar.
+
+**Swap (Markus 2026-12-15):** the **terminal table** now sits in the top bar right of the centre
+(Yakuake drops down right under it), the **system meters** moved to the bottom-right corner
+(top layout) / before the tray (bottom layout).
+
 - **Collapsed:** ☕ caffeine · clock and date · tiling on/off. (Weather may add a fourth item.)
 - **Card:** do-not-disturb (top; KDE's own DND) · calendar (KDE's) · world clock, 3–4 cities
   (KDE Digital Clock's time-zone list) · weather, home + another place (KDE's weather service) ·

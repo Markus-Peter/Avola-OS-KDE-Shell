@@ -1,5 +1,5 @@
 // Gladsheim layout "bottom": classic KDE – one panel at the bottom with
-// launcher, workspaces, boot table, task bar, terminal table and tray, plus a slim
+// launcher, workspaces, boot table, task bar, system meters and tray, plus a slim
 // top bar (hides) with the Gladsheim Center clock. Run by gladsheim-layout;
 // @LAUNCHERS@ is replaced with the task bar's pinned apps, @DOCK_HEIGHT@ and
 // @DOCK_HIDING@ with the saved panel settings (gladsheim-dock).
@@ -26,15 +26,15 @@ var tasks = panel.addWidget("org.kde.plasma.icontasks");
 tasks.currentConfigGroup = ["General"];
 tasks.writeConfig("launchers", launchers);
 panel.addWidget("org.kde.plasma.marginsseparator");
-// Terminal table before the tray (Markus 2026-12-14)
-addTerminalTable(panel);
+// System meters before the tray (swapped with the terminal table, Markus 2026-12-15)
+if (hasWidget("org.gladsheim.meters")) panel.addWidget("org.gladsheim.meters");
 panel.addWidget("org.kde.plasma.marginsseparator");
 panel.addWidget("org.kde.plasma.systemtray");
 panel.addWidget("org.kde.plasma.showdesktop");
 
 // Slim top bar with the Gladsheim Center, exactly in the middle; it hides like
-// a dock and slides in at the top edge (Markus 2026-12-14). Settings and the
-// system meters join it once they are built.
+// a dock and slides in at the top edge (Markus 2026-12-14): Settings, the Center and
+// the terminal table.
 var top = new Panel;
 top.location = "top";
 top.height = Math.round(gridUnit * 1.8);
@@ -45,7 +45,10 @@ if (hasWidget("org.gladsheim.settings")) top.addWidget("org.gladsheim.settings")
 top.addWidget("org.kde.plasma.panelspacer");
 top.addWidget(clock);
 top.addWidget("org.kde.plasma.panelspacer");
-if (hasWidget("org.gladsheim.meters")) top.addWidget("org.gladsheim.meters");
+// KDE's own Weather widget (kdeplasma-addons) – the place is set in its own settings.
+// Not right next to the clock, so the clock stays exactly in the middle.
+if (hasWidget("org.kde.plasma.weather")) top.addWidget("org.kde.plasma.weather");
+addTerminalTable(top);      // Yakuake drops down right under it
 top.addWidget("org.kde.plasma.panelspacer");
 
 // Terminal table: our widget (Yakuake, a new tab per type) if installed, else plain

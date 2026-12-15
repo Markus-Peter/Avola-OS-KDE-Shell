@@ -20,14 +20,19 @@ var pager = bar.addWidget("org.kde.plasma.pager");
 pager.currentConfigGroup = ["General"];
 pager.writeConfig("displayedText", "Number");
 bar.hiding = "@BAR_HIDING@";             // gladsheim-dock bar (default: always shown)
-// Gladsheim Settings left of the centre, the Center clock in the middle; the system meters
-// right of it; two spacers on each side keep the clock near the middle
+// Gladsheim Settings left of the centre, the Center clock in the middle, the terminal table
+// right of it; the gaps beside the clock may differ (Markus 2026-12-14).
 bar.addWidget("org.kde.plasma.panelspacer");
 if (hasWidget("org.gladsheim.settings")) bar.addWidget("org.gladsheim.settings");
 bar.addWidget("org.kde.plasma.panelspacer");
 bar.addWidget(clock);
 bar.addWidget("org.kde.plasma.panelspacer");
-if (hasWidget("org.gladsheim.meters")) bar.addWidget("org.gladsheim.meters");
+// Terminal table right of the centre, so Yakuake drops down right under it (swapped with
+// the system meters, Markus 2026-12-15)
+// KDE's own Weather widget (kdeplasma-addons) – the place is set in its own settings.
+// Not right next to the clock, so the clock stays exactly in the middle.
+if (hasWidget("org.kde.plasma.weather")) bar.addWidget("org.kde.plasma.weather");
+addTerminalTable(bar);
 bar.addWidget("org.kde.plasma.panelspacer");
 bar.addWidget("org.kde.plasma.systemtray");
 
@@ -42,19 +47,21 @@ var tasks = dock.addWidget("org.kde.plasma.icontasks");
 tasks.currentConfigGroup = ["General"];
 tasks.writeConfig("launchers", launchers);
 
-// Terminal table (bottom-right corner, Markus 2026-12-14): Terminal and a new
-// Claude CLI tab. Its own small panel next to the dock, with the dock's hiding.
-var term = new Panel;
-term.location = "bottom";
-term.height = @DOCK_HEIGHT@;
-term.floating = true;
-term.lengthMode = "fit";
-term.alignment = "right";
-term.hiding = "@DOCK_HIDING@";
-addTerminalTable(term);
+// System meters (bottom-right corner; swapped with the terminal table, Markus 2026-12-15).
+// Its own small panel next to the dock, with the dock's hiding; its panel opens upwards.
+if (hasWidget("org.gladsheim.meters")) {
+    var corner = new Panel;
+    corner.location = "bottom";
+    corner.height = @DOCK_HEIGHT@;
+    corner.floating = true;
+    corner.lengthMode = "fit";
+    corner.alignment = "right";
+    corner.hiding = "@DOCK_HIDING@";
+    corner.addWidget("org.gladsheim.meters");
+}
 
 // Boot table (bottom-left corner, Markus 2026-12-14): opens the Bootc Image Switcher on
-// the left half. Its own small panel, mirroring the terminal table, with the dock's hiding.
+// the left half. Its own small panel, mirroring the meters corner, with the dock's hiding.
 if (hasWidget("org.gladsheim.boottable")) {
     var boot = new Panel;
     boot.location = "bottom";
