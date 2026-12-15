@@ -1,0 +1,14 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [ { "Name": "Gladsheim" } ],
+        "Category": "System Information",
+        "Description": "Gladsheim Settings for the top bar: ◀ ▶ step through the theme colours, Settings opens the panel with the look, layout, background and system looks.",
+        "Icon": "preferences-desktop-theme-global",
+        "Id": "org.gladsheim.settings",
+        "Name": "Gladsheim Settings",
+        "Version": "0.1",
+        "Website": "https://github.com/Markus-Peter/Gladsheim-KDE-shell"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

@@ -1,0 +1,367 @@
+// The opened panel: compact blocks in two columns (design canvas
+// "Gladsheim Settings – full panel"). Blocks reload their state when the panel
+// opens (app.changed). Every control runs a Gladsheim command, which only sets
+// KDE's own settings.
+import QtQuick
+import QtQuick.Layouts
+import QtQuick.Controls as QQC2
+import org.kde.plasma.components as PlasmaComponents
+import org.kde.kirigami as Kirigami
+
+Item {
+    id: panel
+    property var app
+
+    readonly property real gu: Kirigami.Units.gridUnit
+
+    // Half the screen wide, as high as the content needs (scrolls if more)
+    Layout.minimumWidth: gu * 40
+    Layout.preferredWidth: gu * 48
+    Layout.minimumHeight: gu * 24
+    Layout.preferredHeight: Math.min(grid.implicitHeight + gu * 3, gu * 44)
+
+    // --- state, refreshed from the commands ---------------------------------------
+    property var levels: ({})          // part → level
+    property var missing: ({})         // "part/level" → true when not installed
+    property string textMode: "standard"
+    property string windows: "off"
+    property int strength: 30
+    property string layoutName: "top"
+    property string barMode: "always"
+    property string dockMode: "covered"
+    property string buttons: "right"
+    property string wallpaper: "theme"
+    property string bootLook: "std1"
+    property string loginLook: "std1"
+    property string bootBg: "granite"
+    property bool busy: false
+    property string message: ""
+
+    readonly property var levelNames: [["std1", "Breeze"], ["std2", "Smooth"], ["runes", "Runes"]]
+    readonly property var partNames: [
+        ["plasma-style", "Panels"], ["icons", "Icons"], ["decoration", "Window borders"],
+        ["kvantum", "App controls"], ["cursors", "Pointer"], ["sounds", "Sounds"], ["splash", "Splash"]]
+
+    function refresh() {
+        app.exec.run("gladsheim-look status", (c, out) => {
+            const lv = {};
+            out.split("\n").forEach(l => {
+                const p = l.trim().split(/\s+/);
+                if (p.length < 2) return;
+                if (p[0] === "text") panel.textMode = p[1];
+                else if (p[0] === "windows") {
+                    panel.windows = p[1];
+                    if (p[2] && /^\d+$/.test(p[2])) panel.strength = parseInt(p[2]);
+                } else if (p[0] !== "palette") lv[p[0]] = p[1];
+            });
+            panel.levels = lv;
+        });
+        app.exec.run("gladsheim-look parts", (c, out) => {
+            const miss = {};
+            out.split("\n").forEach(l => {
+                const m = l.trim().match(/^(\S+)\s+(.*)$/);
+                if (!m) return;
+                m[2].split(",").forEach(x => {
+                    const t = x.trim();
+                    if (t.indexOf("(missing)") >= 0) miss[m[1] + "/" + t.split(" ")[0]] = true;
+                });
+            });
+            panel.missing = miss;
+        });
+        app.exec.run("gladsheim-layout status", (c, out) => {
+            panel.layoutName = out.trim() === "bottom" ? "bottom" : "top";
+        });
+        app.exec.run("gladsheim-dock status", (c, out) => {
+            const f = out.trim().split(/\s+/);
+            if (f.length >= 3) panel.dockMode = f[2];
+            if (f.length >= 4) panel.barMode = f[3];
+        });
+        app.exec.run("gladsheim-buttons status", (c, out) => {
+            panel.buttons = out.trim() === "left" ? "left" : "right";
+        });
+        app.exec.run("gladsheim-wallpaper status", (c, out) => {
+            panel.wallpaper = out.trim().split(/\s+/)[0] || "theme";
+        });
+        app.exec.run("/usr/libexec/gladsheim-system-look status", (c, out) => {
+            out.split("\n").forEach(l => {
+                const m = l.trim().match(/^([a-z-]+)=(\S*)$/);
+                if (!m || !m[2]) return;
+                if (m[1] === "boot-look") panel.bootLook = m[2];
+                if (m[1] === "login-look") panel.loginLook = m[2];
+                if (m[1] === "boot-background") panel.bootBg = m[2];
+            });
+        });
+    }
+    Component.onCompleted: refresh()
+    Connections {
+        target: panel.app
+        function onRefreshed() { panel.refresh(); }
+    }
+
+    // Run a command, show its last line, then reload everything
+    function act(cmd) {
+        panel.busy = true;
+        panel.message = "";
+        app.exec.run(cmd, (code, out, err) => {
+            panel.busy = false;
+            const lines = (code === 0 ? out : (err || out)).trim().split("\n");
+            panel.message = (code === 0 ? "" : "⚠ ") + lines[lines.length - 1];
+            panel.refresh();
+        });
+    }
+
+    QQC2.ScrollView {
+        anchors.fill: parent
+        anchors.margins: Kirigami.Units.largeSpacing
+        contentWidth: availableWidth
+
+        GridLayout {
+            id: grid
+            width: parent.width
+            columns: width > panel.gu * 34 ? 2 : 1
+            columnSpacing: Kirigami.Units.largeSpacing
+            rowSpacing: Kirigami.Units.largeSpacing
+
+            // ---- Theme colour ---------------------------------------------------
+            Box {
+                title: "Theme colour"
+                icon: "color-management"
+                Layout.alignment: Qt.AlignTop
+
+                Flow {
+                    Layout.fillWidth: true
+                    spacing: Kirigami.Units.smallSpacing
+                    Repeater {
+                        model: panel.app.slugs
+                        PlasmaComponents.ToolButton {
+                            id: swatch
+                            required property string modelData
+                            implicitWidth: Kirigami.Units.gridUnit * 2
+                            implicitHeight: implicitWidth
+                            checked: panel.app.slug === modelData
+                            onClicked: panel.app.choose(modelData, "")
+                            PlasmaComponents.ToolTip.text: panel.app.names[modelData] || modelData
+                            PlasmaComponents.ToolTip.visible: hovered
+                            contentItem: Rectangle {
+                                radius: width / 2
+                                color: panel.app.accents[swatch.modelData] || Kirigami.Theme.highlightColor
+                                border.width: swatch.checked ? 2 : 0
+                                border.color: Kirigami.Theme.textColor
+                            }
+                        }
+                    }
+                }
+                Seg {
+                    Layout.fillWidth: true
+                    options: [["dark", "Dark"], ["light", "Light"]]
+                    value: panel.app.mode
+                    onPicked: (v) => panel.app.choose("", v)
+                }
+                PlasmaComponents.Label {
+                    visible: panel.app.applying || panel.app.error !== ""
+                    text: panel.app.applying ? "Applying…" : panel.app.error
+                    color: panel.app.error !== "" ? Kirigami.Theme.negativeTextColor : Kirigami.Theme.textColor
+                    font: Kirigami.Theme.smallFont
+                    wrapMode: Text.Wrap
+                    Layout.fillWidth: true
+                }
+            }
+
+            // ---- Look: every part at once, then one by one -----------------------
+            Box {
+                title: "Look"
+                icon: "preferences-desktop-theme"
+                Layout.rowSpan: 2
+                Layout.alignment: Qt.AlignTop
+
+                Seg {
+                    Layout.fillWidth: true
+                    options: panel.levelNames
+                    // all parts on the same level → that level is lit
+                    value: {
+                        const v = panel.partNames.map(p => panel.levels[p[0]]);
+                        return v.every(x => x && x === v[0]) ? v[0] : "";
+                    }
+                    onPicked: (v) => panel.act("gladsheim-look look " + v)
+                }
+                Repeater {
+                    model: panel.partNames
+                    RowLayout {
+                        id: partRow
+                        required property var modelData
+                        Layout.fillWidth: true
+                        PlasmaComponents.Label {
+                            text: partRow.modelData[1]
+                            Layout.preferredWidth: Kirigami.Units.gridUnit * 6
+                            elide: Text.ElideRight
+                            opacity: 0.8
+                        }
+                        Repeater {
+                            model: panel.levelNames
+                            PlasmaComponents.Button {
+                                required property var modelData
+                                readonly property string part: partRow.modelData[0]
+                                Layout.fillWidth: true
+                                text: modelData[1]
+                                checked: panel.levels[part] === modelData[0]
+                                enabled: !panel.missing[part + "/" + modelData[0]]
+                                onClicked: panel.act("gladsheim-look part " + part + " " + modelData[0])
+                            }
+                        }
+                    }
+                }
+                PlasmaComponents.Label {
+                    text: "Text colour"
+                    opacity: 0.8
+                    Layout.topMargin: Kirigami.Units.smallSpacing
+                }
+                Seg {
+                    Layout.fillWidth: true
+                    options: [["standard", "White / black"], ["theme", "Theme colour"]]
+                    value: panel.textMode
+                    onPicked: (v) => panel.act("gladsheim-look text " + v)
+                }
+                PlasmaComponents.Label { text: "Windows in theme colour"; opacity: 0.8 }
+                Seg {
+                    Layout.fillWidth: true
+                    options: [["off", "Off"], ["titlebar", "Title bar"], ["whole", "Whole window"]]
+                    value: panel.windows
+                    onPicked: (v) => panel.act("gladsheim-look windows " + v + " " + panel.strength)
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    visible: panel.windows === "whole"
+                    PlasmaComponents.Label { text: "Strength"; opacity: 0.8 }
+                    PlasmaComponents.Slider {
+                        id: strengthSlider
+                        Layout.fillWidth: true
+                        from: 5; to: 100; stepSize: 5
+                        value: panel.strength
+                        onPressedChanged: if (!pressed) panel.act("gladsheim-look windows whole " + Math.round(value))
+                    }
+                    PlasmaComponents.Label { text: Math.round(strengthSlider.value) + " %" }
+                }
+            }
+
+            // ---- Desktop layout -------------------------------------------------------
+            Box {
+                title: "Desktop layout"
+                icon: "view-split-left-right"
+                Layout.alignment: Qt.AlignTop
+
+                Seg {
+                    Layout.fillWidth: true
+                    options: [["top", "Top bar + dock"], ["bottom", "Bottom panel"]]
+                    value: panel.layoutName
+                    // Run outside Plasma: the switch restarts the shell, which would end it
+                    onPicked: (v) => panel.act('systemd-run --user --quiet --collect --unit=gladsheim-layout-switch-$(date +%s) "$(command -v gladsheim-layout)" ' + v)
+                }
+                PlasmaComponents.Label { text: "Top bar"; opacity: 0.8 }
+                Seg {
+                    Layout.fillWidth: true
+                    options: [["always", "Always"], ["covered", "Hide when covered"], ["hidden", "Hidden"]]
+                    value: panel.barMode
+                    onPicked: (v) => panel.act("gladsheim-dock bar " + v)
+                }
+                PlasmaComponents.Label { text: panel.layoutName === "top" ? "Dock and corner bars" : "Bottom panel"; opacity: 0.8 }
+                Seg {
+                    Layout.fillWidth: true
+                    options: [["always", "Always"], ["covered", "Hide when covered"], ["hidden", "Hidden"]]
+                    value: panel.dockMode
+                    onPicked: (v) => panel.act("gladsheim-dock behaviour " + v)
+                }
+                PlasmaComponents.Label { text: "Window buttons"; opacity: 0.8 }
+                Seg {
+                    Layout.fillWidth: true
+                    options: [["left", "Left"], ["right", "Right"]]
+                    value: panel.buttons
+                    onPicked: (v) => panel.act("gladsheim-buttons " + v)
+                }
+            }
+
+            // ---- Background ----------------------------------------------------------
+            Box {
+                title: "Background"
+                icon: "preferences-desktop-wallpaper"
+                Layout.alignment: Qt.AlignTop
+
+                Seg {
+                    Layout.fillWidth: true
+                    options: [["theme", "Theme"], ["bing", "Bing of the day"], ["own", "Own picture"]]
+                    value: panel.wallpaper
+                    onPicked: (v) => {
+                        if (v === "own") picker.open();
+                        else panel.act("gladsheim-wallpaper " + v);
+                    }
+                }
+                PlasmaComponents.Label {
+                    text: "Bing and own pictures stay when you change the theme."
+                    font: Kirigami.Theme.smallFont
+                    opacity: 0.7
+                    wrapMode: Text.Wrap
+                    Layout.fillWidth: true
+                }
+                Loader {
+                    id: picker
+                    function open() { source = "Picker.qml"; if (item) item.open(); }
+                    onLoaded: item.chosen.connect((path) => panel.act("gladsheim-wallpaper own " + panel.app.q(path)))
+                    onStatusChanged: if (status === Loader.Ready) item.open()
+                }
+            }
+
+            // ---- System looks (admin password) ---------------------------------------------
+            Box {
+                title: "Boot and login (for every user)"
+                icon: "system-lock-screen"
+                Layout.columnSpan: grid.columns
+                Layout.alignment: Qt.AlignTop
+
+                GridLayout {
+                    Layout.fillWidth: true
+                    columns: 2
+                    PlasmaComponents.Label { text: "Boot menu"; opacity: 0.8 }
+                    Seg { id: bootSeg; Layout.fillWidth: true; options: panel.levelNames; value: panel.bootLook; onPicked: (v) => panel.bootLook = v }
+                    PlasmaComponents.Label { text: "Login screen"; opacity: 0.8 }
+                    Seg { id: loginSeg; Layout.fillWidth: true; options: panel.levelNames; value: panel.loginLook; onPicked: (v) => panel.loginLook = v }
+                    PlasmaComponents.Label { text: "Background"; opacity: 0.8 }
+                    Seg { id: bgSeg; Layout.fillWidth: true; options: [["granite", "Granite"], ["stones", "Standing stones"]]; value: panel.bootBg; onPicked: (v) => panel.bootBg = v }
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    PlasmaComponents.Label {
+                        Layout.fillWidth: true
+                        text: "Asks for the admin password. Boot menu at the next start, login at the next login. The boot splash stays as it is for now."
+                        font: Kirigami.Theme.smallFont
+                        opacity: 0.7
+                        wrapMode: Text.Wrap
+                    }
+                    PlasmaComponents.Button {
+                        text: "Apply"
+                        icon.name: "dialog-password"
+                        onClicked: panel.act("pkexec /usr/libexec/gladsheim-system-look set boot-look=" + bootSeg.value
+                                             + " login-look=" + loginSeg.value + " boot-background=" + bgSeg.value)
+                    }
+                }
+            }
+
+            // ---- What happened ------------------------------------------------------------
+            RowLayout {
+                Layout.columnSpan: grid.columns
+                Layout.fillWidth: true
+                visible: panel.busy || panel.message !== ""
+                PlasmaComponents.BusyIndicator {
+                    running: panel.busy
+                    visible: running
+                    Layout.preferredWidth: Kirigami.Units.iconSizes.smallMedium
+                    Layout.preferredHeight: Kirigami.Units.iconSizes.smallMedium
+                }
+                PlasmaComponents.Label {
+                    Layout.fillWidth: true
+                    text: panel.message
+                    wrapMode: Text.Wrap
+                    color: panel.message.startsWith("⚠") ? Kirigami.Theme.negativeTextColor : Kirigami.Theme.textColor
+                }
+            }
+        }
+    }
+}

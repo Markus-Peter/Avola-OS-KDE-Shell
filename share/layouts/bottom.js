@@ -37,9 +37,12 @@ var top = new Panel;
 top.location = "top";
 top.height = Math.round(gridUnit * 1.8);
 top.floating = true;
-top.hiding = "autohide";
+top.hiding = "@BAR_HIDING@";             // gladsheim-dock bar (default: hidden until the top edge is touched)
+top.addWidget("org.kde.plasma.panelspacer");
+if (hasWidget("org.gladsheim.settings")) top.addWidget("org.gladsheim.settings");
 top.addWidget("org.kde.plasma.panelspacer");
 top.addWidget(clock);
+top.addWidget("org.kde.plasma.panelspacer");
 top.addWidget("org.kde.plasma.panelspacer");
 
 // Launcher buttons: KDE's Quicklaunch widget if installed, else one icon widget each
@@ -58,4 +61,8 @@ function addLaunchers(panel, urls) {
             w.writeConfig("url", u);
         });
     }
+}
+
+function hasWidget(id) {
+    return typeof knownWidgetTypes !== "undefined" && knownWidgetTypes.indexOf(id) >= 0;
 }

@@ -7,8 +7,6 @@
 #                              commands → ~/.local/bin (they win over /usr/bin)
 #                              layouts  → ~/.local/share/gladsheim/layouts
 #                              wallpaper→ ~/.local/share/plasma/wallpapers (Gladsheim Desktop)
-#                              splash   → ~/.local/share/plasma/look-and-feel
-#                                         (try: ksplashqml org.gladsheim.splash --test)
 #   ./dev-install.sh --remove  takes all of that out again, back to the image's versions
 #
 # Remove it again once the image contains the same version – otherwise the
@@ -71,13 +69,6 @@ for p in "${SRC}"/wallpaper/*/; do
     rm -rf "${DATA}/plasma/wallpapers/${id}"
     cp -r "${p%/}" "${DATA}/plasma/wallpapers/${id}"
     echo "${DATA}/plasma/wallpapers/${id}" >> "${LIST}"
-done
-mkdir -p "${DATA}/plasma/look-and-feel"
-for p in "${SRC}"/lookandfeel/*/; do
-    id=$(basename "${p}")
-    rm -rf "${DATA}/plasma/look-and-feel/${id}"
-    cp -r "${p%/}" "${DATA}/plasma/look-and-feel/${id}"
-    echo "${DATA}/plasma/look-and-feel/${id}" >> "${LIST}"
 done
 for f in "${SRC}"/share/layouts/*.js; do
     install -m644 "${f}" "${DATA}/gladsheim/layouts/"

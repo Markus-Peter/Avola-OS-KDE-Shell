@@ -38,15 +38,10 @@ for p in "${SRC}"/wallpaper/*/; do
     chmod -R u=rwX,go=rX "${ROOT}/usr/share/plasma/wallpapers/${id}"
 done
 
-# Start-up splash (after login): our own Look-and-Feel package with only a
-# splash, chosen as the default for every user in /etc/xdg/ksplashrc
-for p in "${SRC}"/lookandfeel/*/; do
-    id=$(basename "${p}")
-    rm -rf "${ROOT}/usr/share/plasma/look-and-feel/${id}"
-    install -d "${ROOT}/usr/share/plasma/look-and-feel"
-    cp -r "${p%/}" "${ROOT}/usr/share/plasma/look-and-feel/${id}"
-    chmod -R u=rwX,go=rX "${ROOT}/usr/share/plasma/look-and-feel/${id}"
-done
+# Start-up splash after login: the Runes one (installed by the image from the
+# themes repo), chosen as the default for every user in /etc/xdg/ksplashrc
 install -Dm644 "${SRC}/share/ksplashrc" "${ROOT}/etc/xdg/ksplashrc"
+# Our old splash package is gone (replaced by the Runes one, Markus 2026-12-15)
+rm -rf "${ROOT}/usr/share/plasma/look-and-feel/org.gladsheim.splash"
 
 echo "Gladsheim KDE shell installed into ${ROOT}"

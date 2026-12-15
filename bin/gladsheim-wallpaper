@@ -1,0 +1,73 @@
+#!/usr/bin/bash
+# gladsheim-wallpaper – where the desktop background comes from.
+#
+#   gladsheim-wallpaper theme          the theme's background (KDE's Image wallpaper
+#                                      with the image's default picture)
+#   gladsheim-wallpaper bing           Bing's picture of the day – KDE's own
+#                                      "Picture of the Day" wallpaper downloads it daily
+#   gladsheim-wallpaper own <picture>  a picture of your own
+#   gladsheim-wallpaper status         prints: theme | bing | own <picture>
+#
+# Bing and own pictures stay when the theme, palette or look level changes –
+# only "theme" brings the theme's background back (Markus, 2026-12-15).
+# KDE first: this only switches KDE's wallpaper plugin and its settings.
+set -euo pipefail
+
+STATE=${XDG_STATE_HOME:-$HOME/.local/state}/gladsheim
+THEME_PICTURE=${GLADSHEIM_THEME_WALLPAPER:-/usr/share/wallpapers/F45}
+
+die() { echo "gladsheim-wallpaper: $*" >&2; exit 1; }
+
+js_string() { printf '%s' "$1" | python3 -c 'import json,sys; print(json.dumps(sys.stdin.read()))'; }
+
+evaluate() {
+    busctl --user status org.kde.plasmashell >/dev/null 2>&1 || die "Plasma is not running"
+    busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s "$1" >/dev/null
+}
+
+image_wallpaper() { # <file url>
+    evaluate "var url = $(js_string "$1");
+desktops().forEach(function (d) {
+    d.wallpaperPlugin = \"org.kde.image\";
+    d.currentConfigGroup = [\"Wallpaper\", \"org.kde.image\", \"General\"];
+    d.writeConfig(\"Image\", url);
+});"
+}
+
+save() { mkdir -p "${STATE}"; printf '%s\n' "$*" > "${STATE}/wallpaper"; }
+
+case ${1:-} in
+    theme)
+        image_wallpaper "file://${THEME_PICTURE}"
+        save theme
+        echo "Background: the theme's"
+        ;;
+    bing)
+        evaluate 'var known = typeof knownWallpaperPlugins === "function" ? knownWallpaperPlugins() : {};
+if (Object.keys(known).length && !("org.kde.potd" in known)) {
+    throw "KDE Picture of the Day wallpaper (kdeplasma-addons) is not installed";
+}
+desktops().forEach(function (d) {
+    d.wallpaperPlugin = "org.kde.potd";
+    d.currentConfigGroup = ["Wallpaper", "org.kde.potd", "General"];
+    d.writeConfig("Provider", "bing");
+});'
+        save bing
+        echo "Background: Bing picture of the day"
+        ;;
+    own)
+        f=${2:?usage: gladsheim-wallpaper own <picture>}
+        f=${f#file://}
+        [[ -f ${f} ]] || die "no picture ${f}"
+        f=$(readlink -f "${f}")
+        image_wallpaper "file://${f}"
+        save own "${f}"
+        echo "Background: ${f}"
+        ;;
+    status)
+        cat "${STATE}/wallpaper" 2>/dev/null || echo theme
+        ;;
+    *)
+        sed -n '2,13p' "$0"; exit 1
+        ;;
+esac

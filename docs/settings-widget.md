@@ -1,0 +1,31 @@
+# Gladsheim Settings – the widget (org.gladsheim.settings)
+
+Built 2026-12-15 (build 2). Spec: `docs/desktop-layout.md`, section 1, and the design canvas
+"Gladsheim KDE desktop – first throw" (boards Settings / SettingsFull).
+
+## In the bar
+◀ **Settings** ▶ in one pill, left of the Gladsheim Center. The arrows step through the
+palettes of the active theme (`gladsheim-theme list`), applied 0.7 s after the last click
+(`gladsheim-theme set <palette> <mode>`). "Settings" opens the panel (click, no hover).
+
+## The panel (contents/ui/Panel.qml)
+Compact blocks in two columns (one when narrow), scrolls when higher than ~44 grid units.
+
+| Block | Controls | Command (only switches KDE settings) |
+|---|---|---|
+| Theme colour | palette swatches, Dark/Light | `gladsheim-theme set` |
+| Look | all parts at once; one row per part (Panels, Icons, Window borders, App controls, Pointer, Sounds, Splash) × Breeze/Smooth/Runes; text colour; windows in theme colour + strength | `gladsheim-look look|part|text|windows` |
+| Desktop layout | Top bar + dock / Bottom panel; top bar and dock visibility (always / hide when covered / hidden); window buttons | `gladsheim-layout` (via `systemd-run --user`, it restarts Plasma), `gladsheim-dock bar|behaviour`, `gladsheim-buttons` |
+| Background | Theme / Bing of the day / Own picture (KDE's file picker) | `gladsheim-wallpaper theme|bing|own` |
+| Boot and login | boot menu, login screen (std1/std2/runes), background (granite/stones), Apply | `pkexec /usr/libexec/gladsheim-system-look set …` – KDE's password dialog every time |
+
+Levels that aren't installed are greyed out (`gladsheim-look parts` says "(missing)").
+
+## Not yet in it
+"Shown on the desktop" toggles (the meters and boot table don't exist yet), panel look
+sliders (radius/halo/shadow need our generated Plasma styles), focus blur and glow colours
+(Gladsheim Desktop isn't the wallpaper yet), sounds extras (Lyre), theme downloads, BOOST.
+
+## Testing without Plasma
+`pyside6-qmllint` for syntax; for a run with stubbed Plasma/Kirigami modules see the build-2
+session notes (QtQuick.Controls stands in for PlasmaComponents). The real test is the VM.

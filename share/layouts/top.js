@@ -19,8 +19,14 @@ bar.addWidget("org.kde.plasma.kickoff");
 var pager = bar.addWidget("org.kde.plasma.pager");
 pager.currentConfigGroup = ["General"];
 pager.writeConfig("displayedText", "Number");
+bar.hiding = "@BAR_HIDING@";             // gladsheim-dock bar (default: always shown)
+// Gladsheim Settings left of the centre, the Center clock in the middle; two
+// spacers on each side keep the clock near the middle (meters come later)
+bar.addWidget("org.kde.plasma.panelspacer");
+if (hasWidget("org.gladsheim.settings")) bar.addWidget("org.gladsheim.settings");
 bar.addWidget("org.kde.plasma.panelspacer");
 bar.addWidget(clock);
+bar.addWidget("org.kde.plasma.panelspacer");
 bar.addWidget("org.kde.plasma.panelspacer");
 bar.addWidget("org.kde.plasma.systemtray");
 
@@ -65,3 +71,7 @@ function addLaunchers(panel, urls) {
     }
 }
 
+
+function hasWidget(id) {
+    return typeof knownWidgetTypes !== "undefined" && knownWidgetTypes.indexOf(id) >= 0;
+}

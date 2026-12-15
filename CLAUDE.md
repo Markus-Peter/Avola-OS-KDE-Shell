@@ -28,9 +28,16 @@ specified in `docs/desktop-layout.md` – read it before building any of it.
   follow. State: `~/.local/state/gladsheim/look.json`. Lock screen not applied yet
   (VM check first – a broken lock screen locks the user out).
 - The start-up splash after login is the Runes `runes-afterlogin-std2` (default via
-  `share/ksplashrc` → `/etc/xdg/ksplashrc`; Markus 2026-12-14). The old
-  `lookandfeel/org.gladsheim.splash` stays installed until the Runes splash is seen
-  working in the VM, then it goes. Test: `ksplashqml runes-afterlogin-std2 --test`.
+  `share/ksplashrc` → `/etc/xdg/ksplashrc`; Markus 2026-12-14). Our old
+  `org.gladsheim.splash` was removed after the VM test (2026-12-15).
+  Test: `ksplashqml runes-afterlogin-std2 --test`.
+- **Gladsheim Settings** (`plasmoid/org.gladsheim.settings`, top bar left of the
+  Center): ◀ ▶ step the palettes, "Settings" opens the panel – theme colour, Look +
+  per-part levels, text colour, windows in theme colour, layout, bar/dock visibility
+  (`gladsheim-dock bar|behaviour`), window buttons, background (`gladsheim-wallpaper
+  theme|bing|own`), and boot/login looks through `pkexec
+  /usr/libexec/gladsheim-system-look` (admin password every time). Read
+  `docs/settings-widget.md` first.
 - Commands talk to Plasma over D-Bus with `busctl --user` (always installed),
   write settings with `kwriteconfig6`, never edit files under `/usr`.
 - Layouts are Plasma desktop scripts (`share/layouts/*.js`), run through

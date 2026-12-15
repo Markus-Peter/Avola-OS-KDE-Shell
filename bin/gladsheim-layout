@@ -68,6 +68,8 @@ dock_js() { # <height|hiding> <layout>
         height-*)   echo "Math.round(gridUnit * 2.6)" ;;
         hiding-top) echo dodgewindows ;;
         hiding-*)   echo none ;;
+        barhiding-top) echo none ;;
+        barhiding-*)   echo autohide ;;
     esac
 }
 
@@ -75,7 +77,8 @@ run_script() { # <file> <layout>
     local js
     js=$(sed -e "s|@LAUNCHERS@|$(launchers)|" \
              -e "s|@DOCK_HEIGHT@|$(dock_js height "$2")|" \
-             -e "s|@DOCK_HIDING@|$(dock_js hiding "$2")|" "$1")
+             -e "s|@DOCK_HIDING@|$(dock_js hiding "$2")|" \
+             -e "s|@BAR_HIDING@|$(dock_js barhiding "$2")|" "$1")
     busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s "${js}" >/dev/null
     # Panels removed and re-created in one go can leave a black area where an
     # old panel was (seen in the VM, 2026-12-08). A shell restart redraws

@@ -8,7 +8,9 @@
 #   gladsheim-dock behaviour covered       hides when a window covers it, comes back
 #                                          at the bottom screen edge (default)
 #   gladsheim-dock behaviour hidden        always hidden, comes back at the bottom edge
-#   gladsheim-dock status                  prints: <layout> <size> <behaviour>
+#   gladsheim-dock bar always|covered|hidden   the same for the bar at the top (main
+#                                          bar in layout "top", slim bar in "bottom")
+#   gladsheim-dock status                  prints: <layout> <size> <behaviour> <bar behaviour>
 #
 # Used by the Dock block in the Gladsheim Center card.
 set -euo pipefail
@@ -47,6 +49,9 @@ hiding() {
     esac
 }
 
+# The top bar: always shown in layout "top"; the slim bar of layout "bottom" hides
+bar_default() { [[ $(layout) == top ]] && echo always || echo hidden; }
+
 # Change the running panel right away (no Plasma restart needed)
 apply() {
     busctl --user status org.kde.plasmashell >/dev/null 2>&1 || return 0
@@ -58,10 +63,12 @@ apply() {
     else
         height=${size}
     fi
-    js="var height = ${height}, hiding = \"$(hiding "${behaviour}")\";
+    bar=$(get bar "$(bar_default)")
+    # Every bottom panel: the dock and the corner bars (terminal table) move together
+    js="var height = ${height}, hiding = \"$(hiding "${behaviour}")\", barHiding = \"$(hiding "${bar}")\";
 panels().forEach(function (p) {
+    if (p.location == \"top\") { p.hiding = barHiding; return; }
     if (p.location != \"bottom\") return;
-    if (p.widgets(\"org.kde.plasma.icontasks\").length == 0) return;
     p.height = height;
     p.hiding = hiding;
 });"
@@ -85,8 +92,21 @@ case ${1:-} in
         apply
         echo "$(layout): ${v}"
         ;;
+    bar)
+        v=${2:?usage: gladsheim-dock bar always|covered|hidden}
+        hiding "${v}" >/dev/null
+        put bar "${v}"
+        apply
+        echo "$(layout): bar ${v}"
+        ;;
     status)
-        echo "$(layout) $(get size default) $(get behaviour "$( [[ $(layout) == top ]] && echo covered || echo always )")"
+        echo "$(layout) $(get size default) $(get behaviour "$( [[ $(layout) == top ]] && echo covered || echo always )") $(get bar "$(bar_default)")"
+        ;;
+    js-barhiding) # internal, for gladsheim-layout: Plasma's hiding mode of the top bar for <layout>
+        l=${2:?}; f=${STATE}/dock-${l}
+        v=$(sed -n 's/^bar=//p' "${f}" 2>/dev/null | tail -n1)
+        [[ -n ${v} ]] || { [[ ${l} == top ]] && v=always || v=hidden; }
+        hiding "${v}"
         ;;
     js-height) # internal, for gladsheim-layout: the height as JS for <layout>
         l=${2:?}; f=${STATE}/dock-${l}
