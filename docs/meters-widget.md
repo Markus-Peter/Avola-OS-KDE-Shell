@@ -1,0 +1,22 @@
+# Gladsheim Meters – the widget (org.gladsheim.meters)
+
+Built 2026-12-15 (build 3). Spec: `docs/desktop-layout.md`, section 3; design canvas board "Meters".
+
+- **Bar** (top bar, right of the Center): a settings button (opens KDE System Settings), then
+  CPU · GPU · RAM · CPU ° · GPU ° · DISK · NET – a small label over each value, in one pill.
+  GPU values only show when KDE's sensor service has a GPU (not in a VM). Click opens the panel.
+- **Panel:** one card per resource (CPU, GPU, Memory, Disk, Network): a graph of the last two
+  minutes (one sample a second) on a faint grid, the device name, value pills, "Details ›"
+  (opens KDE's System Monitor). Disk and network draw two lines: read/download in the theme
+  colour, write/upload in the text colour.
+- **KDE first:** every value is a `Sensor` of KDE's sensor service
+  (`import org.kde.ksysguard.sensors`, the same ids as KDE's System Monitor):
+  `cpu/all/usage`, `cpu/all/averageTemperature` (fallback `cpu/cpu0/temperature`),
+  `cpu/all/averageFrequency`, `gpu/gpu0/usage|temperature|usedVram|totalVram`,
+  `memory/physical/usedPercent|used|total`, `disk/all/read|write|usedPercent`,
+  `network/all/download|upload`. Device names: `/proc/cpuinfo`, `lspci`, `lsblk`, `ip route`.
+- **Not yet:** the top process per resource (needs KDE's process model), other looks for the
+  bar values (ring, mini graph, bar – canvas sketches), a light-mode check, real GPU values
+  (TUXEDO/ROG hardware test).
+- Test without Plasma: PySide6 + stub modules (see `docs/settings-widget.md`), plus a stub
+  `org.kde.ksysguard.sensors` with a `Sensor` that returns random values.

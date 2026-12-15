@@ -38,6 +38,9 @@ specified in `docs/desktop-layout.md` – read it before building any of it.
   theme|bing|own`), and boot/login looks through `pkexec
   /usr/libexec/gladsheim-system-look` (admin password every time). Read
   `docs/settings-widget.md` first.
+- **Gladsheim Meters** (`plasmoid/org.gladsheim.meters`, top bar right of the Center):
+  values and two-minute graphs from KDE's sensor service (`org.kde.ksysguard.sensors`),
+  "Details" opens KDE's System Monitor. Read `docs/meters-widget.md` first.
 - Commands talk to Plasma over D-Bus with `busctl --user` (always installed),
   write settings with `kwriteconfig6`, never edit files under `/usr`.
 - Layouts are Plasma desktop scripts (`share/layouts/*.js`), run through

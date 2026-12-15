@@ -43,6 +43,7 @@ if (hasWidget("org.gladsheim.settings")) top.addWidget("org.gladsheim.settings")
 top.addWidget("org.kde.plasma.panelspacer");
 top.addWidget(clock);
 top.addWidget("org.kde.plasma.panelspacer");
+if (hasWidget("org.gladsheim.meters")) top.addWidget("org.gladsheim.meters");
 top.addWidget("org.kde.plasma.panelspacer");
 
 // Launcher buttons: KDE's Quicklaunch widget if installed, else one icon widget each
