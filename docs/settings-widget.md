@@ -29,3 +29,10 @@ sliders (radius/halo/shadow need our generated Plasma styles), focus blur and gl
 ## Testing without Plasma
 `pyside6-qmllint` for syntax; for a run with stubbed Plasma/Kirigami modules see the build-2
 session notes (QtQuick.Controls stands in for PlasmaComponents). The real test is the VM.
+
+## Open: window and text colours (Markus 2026-12-15)
+
+"The applet was ok – it was the colours of the window frames mostly, and the text colour to it"
+(build 2, Runes palettes). With the clean Breeze image those come from Breeze; the "windows in
+theme colour" switch tints with Breeze's highlight. Check once more in the VM; look at it again
+properly when the palettes come back.

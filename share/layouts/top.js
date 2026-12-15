@@ -44,7 +44,6 @@ tasks.writeConfig("launchers", launchers);
 
 // Terminal table (bottom-right corner, Markus 2026-12-14): Terminal and a new
 // Claude CLI tab. Its own small panel next to the dock, with the dock's hiding.
-// (The boot table, bottom-left, follows once the Bootc Image Switcher app exists.)
 var term = new Panel;
 term.location = "bottom";
 term.height = @DOCK_HEIGHT@;
@@ -53,6 +52,19 @@ term.lengthMode = "fit";
 term.alignment = "right";
 term.hiding = "@DOCK_HIDING@";
 addLaunchers(term, ["file:///usr/share/applications/org.kde.konsole.desktop", "file:///usr/share/applications/gladsheim-claude-cli.desktop"]);
+
+// Boot table (bottom-left corner, Markus 2026-12-14): opens the Bootc Image Switcher on
+// the left half. Its own small panel, mirroring the terminal table, with the dock's hiding.
+if (hasWidget("org.gladsheim.boottable")) {
+    var boot = new Panel;
+    boot.location = "bottom";
+    boot.height = @DOCK_HEIGHT@;
+    boot.floating = true;
+    boot.lengthMode = "fit";
+    boot.alignment = "left";
+    boot.hiding = "@DOCK_HIDING@";
+    boot.addWidget("org.gladsheim.boottable");
+}
 
 // Launcher buttons: KDE's Quicklaunch widget if installed, else one icon widget each
 function addLaunchers(panel, urls) {

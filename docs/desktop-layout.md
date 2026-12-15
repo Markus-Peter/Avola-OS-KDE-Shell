@@ -165,6 +165,9 @@ Gladsheim Settings).
 
 ## 4. Boot table (bottom-left corner) – opens the Bootc Image Switcher (Markus 2026-12-14)
 
+**Built 2026-12-15** (`plasmoid/org.gladsheim.boottable`, `docs/boot-table.md`; the app in
+Linux-Apps) – VM test next.
+
 - **Collapsed:** one button (no status buttons) in its own small bar in the bottom-left corner
   (bottom-panel layout: after the workspaces). A dot shows when a newer image is ready.
 - **Click:** opens the **Bootc Image Switcher** app (section 6) on the left half, rising above the

@@ -46,6 +46,10 @@ specified in `docs/desktop-layout.md` – read it before building any of it.
 - **Gladsheim Meters** (`plasmoid/org.gladsheim.meters`, top bar right of the Center):
   values and two-minute graphs from KDE's sensor service (`org.kde.ksysguard.sensors`),
   "Details" opens KDE's System Monitor. Read `docs/meters-widget.md` first.
+- **Gladsheim Boot Table** (`plasmoid/org.gladsheim.boottable`, bottom-left / after the
+  workspaces): opens the Bootc Image Switcher (`Markus-Peter/Linux-Apps`) on the left half via a
+  KWin window rule (`bin/gladsheim-boottable`); a dot when a newer image is ready. Read
+  `docs/boot-table.md` first.
 - Commands talk to Plasma over D-Bus with `busctl --user` (always installed),
   write settings with `kwriteconfig6`, never edit files under `/usr`.
 - Layouts are Plasma desktop scripts (`share/layouts/*.js`), run through

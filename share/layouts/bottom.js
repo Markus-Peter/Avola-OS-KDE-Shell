@@ -1,5 +1,5 @@
 // Gladsheim layout "bottom": classic KDE – one panel at the bottom with
-// launcher, workspaces, task bar, terminal table and tray, plus a slim
+// launcher, workspaces, boot table, task bar, terminal table and tray, plus a slim
 // top bar (hides) with the Gladsheim Center clock. Run by gladsheim-layout;
 // @LAUNCHERS@ is replaced with the task bar's pinned apps, @DOCK_HEIGHT@ and
 // @DOCK_HIDING@ with the saved panel settings (gladsheim-dock).
@@ -20,6 +20,8 @@ panel.addWidget("org.kde.plasma.kickoff");
 var pager = panel.addWidget("org.kde.plasma.pager");
 pager.currentConfigGroup = ["General"];
 pager.writeConfig("displayedText", "Number");
+// Boot table after the workspaces (Markus 2026-12-14)
+if (hasWidget("org.gladsheim.boottable")) panel.addWidget("org.gladsheim.boottable");
 var tasks = panel.addWidget("org.kde.plasma.icontasks");
 tasks.currentConfigGroup = ["General"];
 tasks.writeConfig("launchers", launchers);
