@@ -71,10 +71,11 @@ Box {
         visible: tb.has("glow") || tb.has("transparency")
         Layout.fillWidth: true
         columns: 2
-        columnSpacing: Kirigami.Units.largeSpacing
-        rowSpacing: 0
+        columnSpacing: Kirigami.Units.smallSpacing
+        rowSpacing: 4
+        Layout.topMargin: Kirigami.Units.smallSpacing * 2
 
-        PlasmaComponents.Label { text: "Glow"; opacity: 0.8; visible: tb.has("glow") }
+        PlasmaComponents.Label { text: "Glow"; opacity: 0.75; font: Kirigami.Theme.smallFont; visible: tb.has("glow") }
         ColumnLayout {
             visible: tb.has("glow")
             Layout.fillWidth: true
@@ -95,7 +96,7 @@ Box {
                 PlasmaComponents.Label { text: "Glow"; font: Kirigami.Theme.smallFont }
             }
         }
-        PlasmaComponents.Label { text: "See-through"; opacity: 0.8; visible: tb.has("transparency") }
+        PlasmaComponents.Label { text: "See-through"; opacity: 0.75; font: Kirigami.Theme.smallFont; visible: tb.has("transparency") }
         RowLayout {
             visible: tb.has("transparency")
             Layout.fillWidth: true
@@ -105,7 +106,7 @@ Box {
                 from: 0; to: 100; stepSize: 5
                 onPressedChanged: if (!pressed) tb.run("gladsheim-colours transparency " + Math.round(value))
             }
-            PlasmaComponents.Label { text: Math.round(seeSlider.value) + " %"; Layout.minimumWidth: Kirigami.Units.gridUnit * 2 }
+            PlasmaComponents.Label { text: Math.round(seeSlider.value) + " %"; font: Kirigami.Theme.smallFont; Layout.minimumWidth: Kirigami.Units.gridUnit * 1.8 }
         }
     }
 
@@ -116,6 +117,7 @@ Box {
         PlasmaComponents.Button {
             icon.name: "object-unlocked"
             text: "Unlock colours"
+            font: Kirigami.Theme.smallFont
             onClicked: tb.run("gladsheim-colours unlock")
             PlasmaComponents.ToolTip.text: "Change surfaces, text, lines, accent or status colours one by one"
             PlasmaComponents.ToolTip.visible: hovered
@@ -125,6 +127,7 @@ Box {
             visible: !!tb.current && tb.current.own
             icon.name: "edit-delete"
             text: "Delete preset"
+            font: Kirigami.Theme.smallFont
             onClicked: tb.run("gladsheim-colours delete " + tb.current.id)
         }
     }
@@ -157,7 +160,7 @@ Box {
                 delegate: PlasmaComponents.ToolButton {
                     id: chip
                     required property string modelData
-                    implicitWidth: Kirigami.Units.gridUnit * 1.8
+                    implicitWidth: Kirigami.Units.gridUnit * 1.4
                     implicitHeight: implicitWidth
                     readonly property bool on: (tb.st.colours[tb.role] || "").toUpperCase() === modelData.toUpperCase()
                     onClicked: tb.run("gladsheim-colours pick " + tb.role + " '" + modelData + "'")
@@ -200,6 +203,7 @@ Box {
             PlasmaComponents.Button {
                 icon.name: "object-locked"
                 text: "Lock"
+            font: Kirigami.Theme.smallFont
                 onClicked: tb.lockStep = "ask"
             }
         }

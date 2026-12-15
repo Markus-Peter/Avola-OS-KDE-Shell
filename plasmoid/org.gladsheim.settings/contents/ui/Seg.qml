@@ -1,9 +1,11 @@
-// A row of mutually exclusive buttons (segmented choice).
+// A row of mutually exclusive buttons (segmented choice), compact: small type, little
+// padding, the text may wrap onto a second line instead of making the button wide.
 //   Seg { options: [["std1", "Breeze"], ["std2", "Smooth"]]; value: "std1"; onPicked: (v) => … }
 // The lit button follows `value`; a click only emits picked() – the owner sets value.
 import QtQuick
 import QtQuick.Layouts
 import org.kde.plasma.components as PlasmaComponents
+import org.kde.kirigami as Kirigami
 
 RowLayout {
     id: seg
@@ -16,12 +18,28 @@ RowLayout {
     Repeater {
         model: seg.options
         PlasmaComponents.Button {
+            id: b
             required property var modelData
             Layout.fillWidth: true
+            // longer text gets more room (up to ~5 grid units, then it wraps onto a 2nd line)
+            Layout.preferredWidth: Math.min(lbl.implicitWidth, Kirigami.Units.gridUnit * 5) + leftPadding + rightPadding
+            Layout.fillHeight: true
             text: modelData[1]
             checked: seg.value === modelData[0]
             enabled: seg.enabledAll
             onClicked: seg.picked(modelData[0])
+            topPadding: 3; bottomPadding: 3; leftPadding: 4; rightPadding: 4
+            contentItem: PlasmaComponents.Label {
+                id: lbl
+                text: b.text
+                font: Kirigami.Theme.smallFont
+                wrapMode: Text.WordWrap
+                maximumLineCount: 2
+                elide: Text.ElideRight
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+                color: Kirigami.Theme.textColor
+            }
         }
     }
 }

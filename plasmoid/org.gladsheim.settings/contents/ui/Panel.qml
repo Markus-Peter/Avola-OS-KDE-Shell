@@ -15,10 +15,11 @@ Item {
     readonly property real gu: Kirigami.Units.gridUnit
 
     // Half the screen wide, as high as the content needs (scrolls if more)
-    Layout.minimumWidth: gu * 40
-    Layout.preferredWidth: gu * 48
-    Layout.minimumHeight: gu * 24
-    Layout.preferredHeight: Math.min(grid.implicitHeight + gu * 3, gu * 44)
+    // Compact (Markus 2026-12-15): narrower, small type, labels beside their buttons
+    Layout.minimumWidth: gu * 30
+    Layout.preferredWidth: gu * 36
+    Layout.minimumHeight: gu * 16
+    Layout.preferredHeight: Math.min(grid.implicitHeight + gu * 1.5, gu * 40)
 
     // --- state, refreshed from the commands ---------------------------------------
     property var levels: ({})          // part → level
@@ -124,15 +125,15 @@ Item {
 
     QQC2.ScrollView {
         anchors.fill: parent
-        anchors.margins: Kirigami.Units.largeSpacing
+        anchors.margins: Kirigami.Units.smallSpacing
         contentWidth: availableWidth
 
         GridLayout {
             id: grid
             width: parent.width
-            columns: width > panel.gu * 34 ? 2 : 1
-            columnSpacing: Kirigami.Units.largeSpacing
-            rowSpacing: Kirigami.Units.largeSpacing
+            columns: width > panel.gu * 26 ? 2 : 1
+            columnSpacing: Kirigami.Units.smallSpacing
+            rowSpacing: Kirigami.Units.smallSpacing
 
             // ---- Theme: KDE original / downloaded, sliders, unlock/lock ------------
             ThemeBox {
@@ -147,6 +148,7 @@ Item {
                 icon: "preferences-desktop-sound"
                 Layout.alignment: Qt.AlignTop
                 PlasmaComponents.Switch {
+                    font: Kirigami.Theme.smallFont
                     text: "System sounds"
                     checked: panel.sounds
                     onToggled: panel.act("gladsheim-sounds " + (checked ? "on" : "off"))
@@ -154,6 +156,7 @@ Item {
                     PlasmaComponents.ToolTip.visible: hovered
                 }
                 PlasmaComponents.Switch {
+                    font: Kirigami.Theme.smallFont
                     text: "Folder icons show what's inside"
                     checked: panel.folderIcons
                     onToggled: panel.act("gladsheim-folder-icons " + (checked ? "on" : "off"))
@@ -178,7 +181,7 @@ Item {
                         PlasmaComponents.ToolButton {
                             id: swatch
                             required property string modelData
-                            implicitWidth: Kirigami.Units.gridUnit * 2
+                            implicitWidth: Kirigami.Units.gridUnit * 1.5
                             implicitHeight: implicitWidth
                             checked: panel.app.slug === modelData
                             onClicked: panel.app.choose(modelData, "")
@@ -196,6 +199,7 @@ Item {
                 Seg {
                     visible: themeBox.has("mode")
                     Layout.fillWidth: true
+                    Layout.maximumWidth: panel.gu * 12
                     options: [["dark", "Dark"], ["light", "Light"]]
                     value: panel.app.mode
                     onPicked: (v) => panel.app.choose("", v)
@@ -238,7 +242,8 @@ Item {
                         Layout.fillWidth: true
                         PlasmaComponents.Label {
                             text: partRow.modelData[1]
-                            Layout.preferredWidth: Kirigami.Units.gridUnit * 6
+                            Layout.preferredWidth: Kirigami.Units.gridUnit * 4.2
+                            font: Kirigami.Theme.smallFont
                             elide: Text.ElideRight
                             opacity: 0.8
                         }
@@ -277,17 +282,16 @@ Item {
                 icon: "preferences-system-windows"
                 Layout.alignment: Qt.AlignTop
                 visible: themeBox.has("windows")
-                PlasmaComponents.Label { text: "In the theme colour"; opacity: 0.8 }
+                Field { label: "Theme colour"
                 Seg {
                     Layout.fillWidth: true
                     options: [["off", "Off"], ["titlebar", "Title bar"], ["whole", "Whole window"]]
                     value: panel.windows
                     onPicked: (v) => panel.act("gladsheim-look windows " + v + " " + panel.strength)
                 }
-                RowLayout {
-                    Layout.fillWidth: true
+                }
+                Field { label: "Strength"
                     visible: panel.windows === "whole"
-                    PlasmaComponents.Label { text: "Strength"; opacity: 0.8 }
                     PlasmaComponents.Slider {
                         id: strengthSlider
                         Layout.fillWidth: true
@@ -295,7 +299,7 @@ Item {
                         value: panel.strength
                         onPressedChanged: if (!pressed) panel.act("gladsheim-look windows whole " + Math.round(value))
                     }
-                    PlasmaComponents.Label { text: Math.round(strengthSlider.value) + " %" }
+                    PlasmaComponents.Label { text: Math.round(strengthSlider.value) + " %"; font: Kirigami.Theme.smallFont }
                 }
             }
 
@@ -305,6 +309,7 @@ Item {
                 icon: "view-split-left-right"
                 Layout.alignment: Qt.AlignTop
 
+                Field { label: "Layout"
                 Seg {
                     Layout.fillWidth: true
                     options: [["top", "Top bar + dock"], ["bottom", "Bottom panel"]]
@@ -312,23 +317,24 @@ Item {
                     // Run outside Plasma: the switch restarts the shell, which would end it
                     onPicked: (v) => panel.act('systemd-run --user --quiet --collect --unit=gladsheim-layout-switch-$(date +%s) "$(command -v gladsheim-layout)" ' + v)
                 }
-                PlasmaComponents.Label { text: "Top bar"; opacity: 0.8 }
+                }
+                Field { label: "Top bar"
                 Seg {
                     Layout.fillWidth: true
-                    options: [["always", "Always"], ["covered", "Hide when covered"], ["hidden", "Hidden"]]
+                    options: [["always", "Always"], ["covered", "Hide if covered"], ["hidden", "Hidden"]]
                     value: panel.barMode
                     onPicked: (v) => panel.act("gladsheim-dock bar " + v)
                 }
-                PlasmaComponents.Label { text: panel.layoutName === "top" ? "Dock and corner bars" : "Bottom panel"; opacity: 0.8 }
+                }
+                Field { label: panel.layoutName === "top" ? "Dock + corners" : "Bottom panel"
                 Seg {
                     Layout.fillWidth: true
-                    options: [["always", "Always"], ["covered", "Hide when covered"], ["hidden", "Hidden"]]
+                    options: [["always", "Always"], ["covered", "Hide if covered"], ["hidden", "Hidden"]]
                     value: panel.dockMode
                     onPicked: (v) => panel.act("gladsheim-dock behaviour " + v)
                 }
-                RowLayout {
-                    Layout.fillWidth: true
-                    PlasmaComponents.Label { text: "Size"; opacity: 0.8 }
+                }
+                Field { label: "Size"
                     PlasmaComponents.Slider {
                         id: dockSlider
                         Layout.fillWidth: true
@@ -339,7 +345,7 @@ Item {
                             panel.act("gladsheim-dock size " + panel.dockSize);
                         }
                     }
-                    PlasmaComponents.Label { text: Math.round(dockSlider.value) + " px" }
+                    PlasmaComponents.Label { text: Math.round(dockSlider.value) + " px"; font: Kirigami.Theme.smallFont }
                     PlasmaComponents.ToolButton {
                         icon.name: "edit-undo"
                         enabled: panel.dockSize > 0
@@ -351,12 +357,13 @@ Item {
                         PlasmaComponents.ToolTip { text: "Default size (as high as the top bar)" }
                     }
                 }
-                PlasmaComponents.Label { text: "Window buttons"; opacity: 0.8 }
+                Field { label: "Window buttons"
                 Seg {
                     Layout.fillWidth: true
                     options: [["left", "Left"], ["right", "Right"]]
                     value: panel.buttons
                     onPicked: (v) => panel.act("gladsheim-buttons " + v)
+                }
                 }
             }
 
@@ -402,11 +409,11 @@ Item {
                 GridLayout {
                     Layout.fillWidth: true
                     columns: 2
-                    PlasmaComponents.Label { text: "Boot menu"; opacity: 0.8 }
+                    PlasmaComponents.Label { text: "Boot menu"; opacity: 0.8; font: Kirigami.Theme.smallFont }
                     Seg { id: bootSeg; Layout.fillWidth: true; options: panel.levelNames; value: panel.bootLook; onPicked: (v) => panel.bootLook = v }
-                    PlasmaComponents.Label { text: "Login screen"; opacity: 0.8 }
+                    PlasmaComponents.Label { text: "Login screen"; opacity: 0.8; font: Kirigami.Theme.smallFont }
                     Seg { id: loginSeg; Layout.fillWidth: true; options: panel.levelNames; value: panel.loginLook; onPicked: (v) => panel.loginLook = v }
-                    PlasmaComponents.Label { text: "Background"; opacity: 0.8 }
+                    PlasmaComponents.Label { text: "Background"; opacity: 0.8; font: Kirigami.Theme.smallFont }
                     Seg { id: bgSeg; Layout.fillWidth: true; options: [["granite", "Granite"], ["stones", "Standing stones"]]; value: panel.bootBg; onPicked: (v) => panel.bootBg = v }
                 }
                 RowLayout {

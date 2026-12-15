@@ -44,3 +44,8 @@ swatches (`presets`/`palettes`), Dark/Light (`mode`), "Look" (`look`, text colou
 Glow / See-through sliders and Unlock (`glow`, `transparency`, `unlock`). In the clean image
 (KDE original, no Runes) that leaves Theme, Dark/Light, Windows, Sounds and folders, Desktop
 layout, Background. The ◀ ▶ arrows on the bar always stay.
+
+## Compact layout (Markus 2026-12-15, 23:34: "use too much space … compromise everything a little")
+Panel 36 grid units wide (was 48), small type on buttons and labels, labels beside their buttons
+(`Field.qml`), button text may wrap onto a second line, buttons share the row by text length
+(`Seg.qml`), tighter boxes (`Box.qml`). "Hide when covered" → "Hide if covered".
