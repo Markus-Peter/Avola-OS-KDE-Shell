@@ -34,3 +34,34 @@ dock.hiding = "@DOCK_HIDING@";          // gladsheim-dock behaviour (default: do
 var tasks = dock.addWidget("org.kde.plasma.icontasks");
 tasks.currentConfigGroup = ["General"];
 tasks.writeConfig("launchers", launchers);
+
+// Terminal table (bottom-right corner, Markus 2026-12-14): Terminal and a new
+// Claude CLI tab. Its own small panel next to the dock, with the dock's hiding.
+// (The boot table, bottom-left, follows once the Bootc Image Switcher app exists.)
+var term = new Panel;
+term.location = "bottom";
+term.height = @DOCK_HEIGHT@;
+term.floating = true;
+term.lengthMode = "fit";
+term.alignment = "right";
+term.hiding = "@DOCK_HIDING@";
+addLaunchers(term, ["file:///usr/share/applications/org.kde.konsole.desktop", "file:///usr/share/applications/gladsheim-claude-cli.desktop"]);
+
+// Launcher buttons: KDE's Quicklaunch widget if installed, else one icon widget each
+function addLaunchers(panel, urls) {
+    var known = typeof knownWidgetTypes !== "undefined" ? knownWidgetTypes : [];
+    if (known.indexOf("org.kde.plasma.quicklaunch") >= 0) {
+        var q = panel.addWidget("org.kde.plasma.quicklaunch");
+        q.currentConfigGroup = ["General"];
+        q.writeConfig("launcherUrls", urls);
+        q.writeConfig("showLauncherNames", false);
+        q.writeConfig("maxSectionCount", 1);
+    } else {
+        urls.forEach(function (u) {
+            var w = panel.addWidget("org.kde.plasma.icon");
+            w.currentConfigGroup = ["General"];
+            w.writeConfig("url", u);
+        });
+    }
+}
+

@@ -1,6 +1,6 @@
-# Gladsheim: the start-up splash after login (Gladsheim-KDE-shell,
-# lookandfeel/org.gladsheim.splash). A user's own choice in System Settings
-# (~/.config/ksplashrc) wins over this.
+# Gladsheim: the start-up splash after login – the Runes theme's std2 (glowing
+# logo, rune ring; themes repo, installed by the image). A user's own choice in
+# System Settings or Gladsheim Settings (~/.config/ksplashrc) wins over this.
 [KSplash]
 Engine=KSplashQML
-Theme=org.gladsheim.splash
+Theme=runes-afterlogin-std2

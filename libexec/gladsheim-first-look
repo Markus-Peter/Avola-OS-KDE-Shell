@@ -32,6 +32,9 @@ fi
 
 ok=1
 gladsheim-theme set || ok=0
+# The Runes look levels (Plasma style, window borders, app controls, pointer,
+# sounds, splash) – only if this user has none set yet
+gladsheim-look defaults || ok=0
 gladsheim-layout top || ok=0
 
 if (( ok )); then

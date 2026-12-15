@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Claude CLI
+Comment=A new Claude Code tab in a terminal
+Exec=konsole --profile Gladsheim -e /usr/libexec/gladsheim-claude-tab
+Icon=utilities-terminal
+Terminal=false
+Categories=Development;

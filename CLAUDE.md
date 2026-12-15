@@ -20,9 +20,17 @@ specified in `docs/desktop-layout.md` – read it before building any of it.
   Markus 2026-12-11): copied links → JDownloader via Klipper's D-Bus signal and
   Click'n'Load (127.0.0.1:9666), because KWin hides the clipboard from
   background X11 apps.
-- The start-up splash after login is `lookandfeel/org.gladsheim.splash`
-  (splash-only Look-and-Feel package, default via `share/ksplashrc` →
-  `/etc/xdg/ksplashrc`; Markus 2026-12-13). Test: `ksplashqml org.gladsheim.splash --test`.
+- **Theme levels (Runes):** `bin/gladsheim-look` applies std1/std2/runes per part
+  (Plasma style, icons, window borders, Kvantum, pointer, sounds, splash) with KDE's
+  own commands, from the theme's parts map `/usr/share/gladsheim/packs/runes/pack.json`
+  (installed by the image from `Markus-Peter/themes`, branch `runes`) – never hard-code
+  theme ids. `gladsheim-theme set` calls `gladsheim-look apply` so per-palette parts
+  follow. State: `~/.local/state/gladsheim/look.json`. Lock screen not applied yet
+  (VM check first – a broken lock screen locks the user out).
+- The start-up splash after login is the Runes `runes-afterlogin-std2` (default via
+  `share/ksplashrc` → `/etc/xdg/ksplashrc`; Markus 2026-12-14). The old
+  `lookandfeel/org.gladsheim.splash` stays installed until the Runes splash is seen
+  working in the VM, then it goes. Test: `ksplashqml runes-afterlogin-std2 --test`.
 - Commands talk to Plasma over D-Bus with `busctl --user` (always installed),
   write settings with `kwriteconfig6`, never edit files under `/usr`.
 - Layouts are Plasma desktop scripts (`share/layouts/*.js`), run through

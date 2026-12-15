@@ -10,6 +10,7 @@ install -Dm755 -t "${ROOT}/usr/bin" "${SRC}"/bin/*
 install -Dm755 -t "${ROOT}/usr/libexec" "${SRC}"/libexec/*
 install -Dm644 -t "${ROOT}/usr/share/gladsheim/layouts" "${SRC}"/share/layouts/*.js
 install -Dm644 -t "${ROOT}/etc/xdg/autostart" "${SRC}"/share/autostart/*.desktop
+install -Dm644 -t "${ROOT}/usr/share/applications" "${SRC}"/share/applications/*.desktop
 # User services: re-colour Firefox when it creates a profile
 install -Dm644 -t "${ROOT}/usr/lib/systemd/user" "${SRC}"/share/systemd-user/*
 install -d "${ROOT}/usr/lib/systemd/user/default.target.wants"

@@ -1,7 +1,9 @@
 #!/usr/bin/bash
 # gladsheim-theme – apply a Gladsheim colour theme (from the themes repo) to
 # KDE Plasma, Qt/KDE apps, GTK3 + GTK4/libadwaita apps (Nautilus …), Flatpaks,
-# Konsole – and the apps that ignore all of that: Firefox and VS Code.
+# Konsole – and the apps that ignore all of that: Firefox and VS Code. The
+# theme levels of the other parts (std1/std2/runes) are gladsheim-look's job;
+# set calls it, so they follow the palette and dark/light.
 #
 #   gladsheim-theme list                    all themes (default first)
 #   gladsheim-theme set <theme> [dark|light]  e.g. set bloodmoon, set glacier light
@@ -70,14 +72,10 @@ apply() {
     if command -v plasma-apply-colorscheme >/dev/null; then
         plasma-apply-colorscheme "${ID}" || echo "note: plasma-apply-colorscheme failed (not in a Plasma session?)"
     fi
-    # Panels, dock and widget pop-ups: Plasma style "Breeze" (id "default") is
-    # the one that takes its colours from the colour scheme. Fedora's own look
-    # can leave a fixed dark style there, so a light theme got dark panels
-    # (VM, 2026-12-08).
-    if command -v plasma-apply-desktoptheme >/dev/null \
-       && [[ $(kreadconfig6 --file plasmarc --group Theme --key name --default default 2>/dev/null) != default ]]; then
-        plasma-apply-desktoptheme default || echo "note: could not set the Plasma style to Breeze"
-    fi
+    # Panels, dock and widget pop-ups (Plasma style), icons, window borders,
+    # app controls, pointer, sounds: gladsheim-look applies the level chosen for
+    # each part (std1 = KDE's Breeze, std2, runes) for this palette and mode –
+    # see below, after the colours.
 
     # GTK – after KDE, whose own GTK colour sync runs on a scheme change
     sleep 1
@@ -111,6 +109,14 @@ EOF
 
     mkdir -p "${STATE}"
     printf '%s %s\n' "${slug}" "${mode}" > "${STATE}/theme"
+
+    # The theme levels: parts built per palette or per mode (window borders,
+    # app controls, pointer, Plasma style, icons) follow the new colours
+    local look
+    look=$(command -v gladsheim-look || echo "$(dirname "$(readlink -f "$0")")/gladsheim-look")
+    if [[ -x ${look} ]]; then
+        "${look}" apply || echo "note: gladsheim-look apply failed"
+    fi
 
     # Firefox and VS Code don't follow the KDE colours: their own colour files
     apps

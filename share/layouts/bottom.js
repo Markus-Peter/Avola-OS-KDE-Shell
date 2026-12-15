@@ -1,5 +1,6 @@
 // Gladsheim layout "bottom": classic KDE – one panel at the bottom with
-// launcher, workspaces, task bar, tray and clock. Run by gladsheim-layout;
+// launcher, workspaces, task bar, terminal table and tray, plus a slim
+// top bar (hides) with the Gladsheim Center clock. Run by gladsheim-layout;
 // @LAUNCHERS@ is replaced with the task bar's pinned apps, @DOCK_HEIGHT@ and
 // @DOCK_HIDING@ with the saved panel settings (gladsheim-dock).
 var launchers = @LAUNCHERS@;
@@ -23,6 +24,38 @@ var tasks = panel.addWidget("org.kde.plasma.icontasks");
 tasks.currentConfigGroup = ["General"];
 tasks.writeConfig("launchers", launchers);
 panel.addWidget("org.kde.plasma.marginsseparator");
+// Terminal table before the tray (Markus 2026-12-14)
+addLaunchers(panel, ["file:///usr/share/applications/org.kde.konsole.desktop", "file:///usr/share/applications/gladsheim-claude-cli.desktop"]);
+panel.addWidget("org.kde.plasma.marginsseparator");
 panel.addWidget("org.kde.plasma.systemtray");
-panel.addWidget(clock);
 panel.addWidget("org.kde.plasma.showdesktop");
+
+// Slim top bar with the Gladsheim Center, exactly in the middle; it hides like
+// a dock and slides in at the top edge (Markus 2026-12-14). Settings and the
+// system meters join it once they are built.
+var top = new Panel;
+top.location = "top";
+top.height = Math.round(gridUnit * 1.8);
+top.floating = true;
+top.hiding = "autohide";
+top.addWidget("org.kde.plasma.panelspacer");
+top.addWidget(clock);
+top.addWidget("org.kde.plasma.panelspacer");
+
+// Launcher buttons: KDE's Quicklaunch widget if installed, else one icon widget each
+function addLaunchers(panel, urls) {
+    var known = typeof knownWidgetTypes !== "undefined" ? knownWidgetTypes : [];
+    if (known.indexOf("org.kde.plasma.quicklaunch") >= 0) {
+        var q = panel.addWidget("org.kde.plasma.quicklaunch");
+        q.currentConfigGroup = ["General"];
+        q.writeConfig("launcherUrls", urls);
+        q.writeConfig("showLauncherNames", false);
+        q.writeConfig("maxSectionCount", 1);
+    } else {
+        urls.forEach(function (u) {
+            var w = panel.addWidget("org.kde.plasma.icon");
+            w.currentConfigGroup = ["General"];
+            w.writeConfig("url", u);
+        });
+    }
+}

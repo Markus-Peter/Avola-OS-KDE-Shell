@@ -1,0 +1,11 @@
+#!/usr/bin/bash
+# Started by the "Claude CLI" button of the terminal table: always a NEW Claude
+# Code session (earlier chats: claude --continue / claude --resume). Claude Code
+# is installed into the home folder at the first login; if it isn't there yet,
+# the terminal says so and stays open.
+for c in "${HOME}/.local/bin/claude" "$(command -v claude 2>/dev/null)"; do
+    [[ -n ${c} && -x ${c} ]] && exec "${c}"
+done
+echo "Claude Code is not installed yet – it is set up at the first login when there is a network."
+echo "Install it now with:  curl -fsSL https://claude.ai/install.sh | bash"
+exec "${SHELL:-/bin/bash}" -l
