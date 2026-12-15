@@ -27,10 +27,15 @@ specified in `docs/desktop-layout.md` – read it before building any of it.
   theme ids. `gladsheim-theme set` calls `gladsheim-look apply` so per-palette parts
   follow. State: `~/.local/state/gladsheim/look.json`. Lock screen not applied yet
   (VM check first – a broken lock screen locks the user out).
-- The start-up splash after login is the Runes `runes-afterlogin-std2` (default via
-  `share/ksplashrc` → `/etc/xdg/ksplashrc`; Markus 2026-12-14). Our old
-  `org.gladsheim.splash` was removed after the VM test (2026-12-15).
-  Test: `ksplashqml runes-afterlogin-std2 --test`.
+- **Clean KDE for now (Markus 2026-12-15):** the Runes theme, the Gladsheim colour
+  palettes and the logo are **out of the image** (still on GitHub, for later) – the
+  system is KDE's Breeze, as slim and fast as possible, while the applets are finished
+  one by one. Without palettes `gladsheim-theme set [dark|light]` applies Breeze /
+  Breeze Dark (the ◀ ▶ arrows stay, with nothing to step through). **Kept:** the halo
+  around the dock icons – Plasma style `desktoptheme/gladsheim` (Breeze + only
+  `widgets/tasks.svg`), default via `/etc/xdg/plasmarc`. Splash after login: KDE's.
+  No function of the applets is removed. 3D animated backgrounds (sun, day/night)
+  come later, tested on the real system, not the VM.
 - **Gladsheim Settings** (`plasmoid/org.gladsheim.settings`, top bar left of the
   Center): ◀ ▶ step the palettes, "Settings" opens the panel – theme colour, Look +
   per-part levels, text colour, windows in theme colour, layout, bar/dock visibility

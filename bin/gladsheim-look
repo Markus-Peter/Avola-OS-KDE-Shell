@@ -157,7 +157,9 @@ def apply_part(parts, part, level, scheme, mode):
         tid, level = None, "std1"
 
     if part == "plasma-style":
-        run("plasma-apply-desktoptheme", tid or "default")
+        # KDE's Breeze – or "gladsheim" (Breeze + the halo around the dock icons) if installed
+        breeze = "gladsheim" if installed("plasma-style", "gladsheim") else "default"
+        run("plasma-apply-desktoptheme", tid or breeze)
     elif part == "icons":
         icon = tid or ("breeze-dark" if mode == "dark" else "breeze")
         changer = "/usr/libexec/plasma-changeicons"
@@ -318,7 +320,8 @@ def main(argv):
         if st["levels"]:
             say("a look is set already – left as it is")
             return 0
-        st["levels"] = dict(DEFAULTS)
+        # Without a theme installed (clean Breeze image) every part starts on std1
+        st["levels"] = dict(DEFAULTS) if pack() else {p: "std1" for p in PARTS}
         save_state(st)
         apply_all(st)
         return 0

@@ -5,6 +5,10 @@
 # theme levels of the other parts (std1/std2/runes) are gladsheim-look's job;
 # set calls it, so they follow the palette and dark/light.
 #
+# With no Gladsheim colour themes installed (the image ships clean KDE Breeze
+# for now, Markus 2026-12-15) it applies KDE's own Breeze / Breeze Dark:
+#   gladsheim-theme set [dark|light]        list is then empty.
+#
 #   gladsheim-theme list                    all themes (default first)
 #   gladsheim-theme set <theme> [dark|light]  e.g. set bloodmoon, set glacier light
 #   gladsheim-theme status                  what is applied now
@@ -22,9 +26,11 @@ STATE=${XDG_STATE_HOME:-$HOME/.local/state}/gladsheim
 INDEX=${THEMES}/index.tsv
 
 die() { echo "gladsheim-theme: $*" >&2; exit 1; }
-[[ -f ${INDEX} ]] || die "no themes installed (${INDEX} missing)"
+# No colour themes installed → KDE's own Breeze colours
+BREEZE=0
+[[ -f ${INDEX} ]] || BREEZE=1
 
-default_slug() { sed -n '2p' "${INDEX}" | cut -f1; }
+default_slug() { if (( BREEZE )); then echo breeze; else sed -n '2p' "${INDEX}" | cut -f1; fi; }
 
 # Firefox + VS Code colours (libexec helper; ~/.local/libexec for dev installs)
 apps_helper() {
@@ -123,6 +129,63 @@ EOF
 
     echo "Applied ${NAME}. Apps that are already open pick it up after a restart."
 }
+
+# Clean KDE: Breeze / Breeze Dark colours, KDE's own GTK sync, Konsole's Breeze
+apply_breeze() {
+    local mode=$1 scheme=BreezeDark
+    [[ ${mode} == light ]] && scheme=BreezeLight
+    if command -v plasma-apply-colorscheme >/dev/null; then
+        plasma-apply-colorscheme "${scheme}" || echo "note: plasma-apply-colorscheme failed (not in a Plasma session?)"
+    fi
+    # Our GTK colour blocks out again – KDE's own GTK sync takes over
+    local dir tmp
+    for dir in "${CFG}/gtk-4.0" "${CFG}/gtk-3.0"; do
+        [[ -f ${dir}/gtk.css ]] || continue
+        tmp=$(mktemp)
+        awk -v b="${BEGIN_MARK}" -v e="${END_MARK}" '
+            $0 == b { skip = 1; next }
+            $0 == e { skip = 0; next }
+            !skip' "${dir}/gtk.css" > "${tmp}"
+        mv "${tmp}" "${dir}/gtk.css"
+    done
+    if command -v gsettings >/dev/null; then
+        if [[ ${mode} == dark ]]; then
+            gsettings set org.gnome.desktop.interface color-scheme prefer-dark 2>/dev/null || true
+        else
+            gsettings set org.gnome.desktop.interface color-scheme default 2>/dev/null || true
+        fi
+    fi
+    mkdir -p "${DATA}/konsole"
+    printf '[Appearance]\nColorScheme=Breeze\n\n[General]\nName=Gladsheim\nParent=FALLBACK/\n' > "${DATA}/konsole/Gladsheim.profile"
+    if command -v kwriteconfig6 >/dev/null; then
+        kwriteconfig6 --file konsolerc --group "Desktop Entry" --key DefaultProfile Gladsheim.profile
+    fi
+    mkdir -p "${STATE}"
+    printf 'breeze %s\n' "${mode}" > "${STATE}/theme"
+    local look
+    look=$(command -v gladsheim-look || echo "$(dirname "$(readlink -f "$0")")/gladsheim-look")
+    if [[ -x ${look} ]]; then
+        "${look}" apply || echo "note: gladsheim-look apply failed"
+    fi
+    echo "Applied KDE's Breeze ${mode}."
+}
+
+if (( BREEZE )); then
+    case ${1:-} in
+        list) ;;
+        set)
+            mode=${3:-}
+            [[ ${2:-} == dark || ${2:-} == light ]] && mode=$2
+            mode=${mode:-dark}
+            [[ ${mode} == dark || ${mode} == light ]] || die "mode must be dark or light"
+            apply_breeze "${mode}"
+            ;;
+        status) cat "${STATE}/theme" 2>/dev/null || echo "breeze dark" ;;
+        apps) ;;
+        *) sed -n '2,16p' "$0"; exit 1 ;;
+    esac
+    exit 0
+fi
 
 case ${1:-} in
     list)

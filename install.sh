@@ -38,10 +38,20 @@ for p in "${SRC}"/wallpaper/*/; do
     chmod -R u=rwX,go=rX "${ROOT}/usr/share/plasma/wallpapers/${id}"
 done
 
-# Start-up splash after login: the Runes one (installed by the image from the
-# themes repo), chosen as the default for every user in /etc/xdg/ksplashrc
-install -Dm644 "${SRC}/share/ksplashrc" "${ROOT}/etc/xdg/ksplashrc"
-# Our old splash package is gone (replaced by the Runes one, Markus 2026-12-15)
+# Plasma style "gladsheim": KDE's Breeze plus only the halo around the dock icons
+for p in "${SRC}"/desktoptheme/*/; do
+    id=$(basename "${p}")
+    rm -rf "${ROOT}/usr/share/plasma/desktoptheme/${id}"
+    install -d "${ROOT}/usr/share/plasma/desktoptheme"
+    cp -r "${p%/}" "${ROOT}/usr/share/plasma/desktoptheme/${id}"
+    chmod -R u=rwX,go=rX "${ROOT}/usr/share/plasma/desktoptheme/${id}"
+done
+# ...as the default Plasma style for every user
+install -Dm644 "${SRC}/share/plasmarc" "${ROOT}/etc/xdg/plasmarc"
+
+# Start-up splash after login: KDE's own (the Runes theme is out of the image for
+# now, Markus 2026-12-15); our old splash package is gone
+rm -f "${ROOT}/etc/xdg/ksplashrc"
 rm -rf "${ROOT}/usr/share/plasma/look-and-feel/org.gladsheim.splash"
 
 echo "Gladsheim KDE shell installed into ${ROOT}"
