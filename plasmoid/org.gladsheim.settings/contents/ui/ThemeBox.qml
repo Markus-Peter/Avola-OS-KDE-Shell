@@ -15,7 +15,7 @@ Box {
     icon: "preferences-desktop-theme-global"
 
     property var st: ({ theme: "kde", themes: ["kde"], controls: ["mode", "windows"], presets: [],
-                        colours: {}, unlocked: false, glow: 50, transparency: 35, groups: {} })
+                        colours: {}, unlocked: false, glow: 50, transparency: 20, groups: {} })
     // Markus 2026-12-15: a theme's controls show only while that theme is selected –
     // every theme lists its own (gladsheim-colours status → controls)
     function has(c) { return (st.controls || []).indexOf(c) >= 0; }

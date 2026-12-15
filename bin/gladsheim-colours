@@ -68,7 +68,7 @@ CONTROLS = {
     "runes": ["palettes", "mode", "look", "text", "windows", "bootLogin"],
     "_presets": ["presets", "mode", "glow", "transparency", "unlock"],
 }
-DEFAULTS = {"theme": "kde", "preset": "", "mode": "dark", "glow": 50, "transparency": 35,
+DEFAULTS = {"theme": "kde", "preset": "", "mode": "dark", "glow": 50, "transparency": 20,
             "draft": None}
 
 
@@ -239,7 +239,8 @@ def make(st, p):
     own = p["own"] or bool(st["draft"])
     slug = (p["id"][4:] if p["own"] else p["id"]) + ("-edit" if st["draft"] else "")
     job = {
-        "theme": st["theme"], "preset": p["id"], "name": p["name"], "own": own,
+        "theme": st["theme"], "theme_dir": str(theme_path(st["theme"])),
+        "preset": p["id"], "name": p["name"], "own": own,
         "slug": SLUG.sub("-", slug.lower()).strip("-"),
         "from": p["from"] or p["id"], "mode": mode, "colours": colours,
         "glow": int(st["glow"]), "transparency": int(st["transparency"]),
@@ -306,8 +307,10 @@ def apply_parts(st, p, job, res):
     if have("cursors", cur):
         run("plasma-apply-cursortheme", cur)
     # live parts: folder icons, sounds, splash after login
-    icons = f"{st['theme']}-folders"
-    if have("icons", icons):
+    # folder icons: the colour-maker bakes the accent in and names them ("icons");
+    # older makers: a pre-made set if installed
+    icons = res.get("icons") or f"{st['theme']}-folders"
+    if res.get("icons") or have("icons", icons):
         kwrite("kdeglobals", "Icons", "Theme", icons)
         if Path("/usr/libexec/plasma-changeicons").exists():
             run("/usr/libexec/plasma-changeicons", icons, quiet=True)

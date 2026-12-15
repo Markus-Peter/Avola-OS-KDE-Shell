@@ -22,7 +22,7 @@ branch `supernova` – **not there yet**, so everything here is tested with stan
   edited mode is stored, the other mode comes from the `from` preset
 - `<themes_dir>/<theme>/palettes.json` – own palette colours per role
 - `~/.local/state/gladsheim/colours.json` – theme, preset, mode, glow (−100…100, default 50),
-  transparency (0…100, default 35 – to match the review page), the unlocked mix
+  transparency (0…100, default 20 – the review page's value), the unlocked mix
 
 ## The colour-maker call (the interface the themes chat builds to)
 ```
@@ -37,6 +37,14 @@ own mixes: `SupernovaOwn<Slug><Mode>`, `supernova-own-<slug>-<mode>`). The maker
 `{"colorscheme", "plasma", "aurorae", "kvantum", "wallpaper": "<absolute path>", "roles": {desktop, bar,
 card, window, field, text, dim, border, hairline, accent, glow, onAccent, warning, error}}` – missing
 keys = that part is skipped. `roles` feeds Firefox's colour file (`gladsheim-theme-apps`).
+
+## Themes chat build (2026-12-15 23:45, themes `347badd`) – what changed
+The colour-maker (`kde-themery/colour-maker/`, installed by the image to
+`/usr/share/gladsheim/colour-maker/`) gets `theme_dir` in the job; it also writes the folder icons
+(accent baked, named in the answer's `icons`), puts Kvantum into `~/.config/Kvantum/`, and returns
+`wallpaper` = the right picture of the pre-made package `supernova-shockwave-<p>` if installed (no
+SVG). Transparency default 20. The pre-made parts (pointers, wallpapers, sounds, boot/login) are
+not released yet – they come with the signed download.
 
 ## Applied with KDE's own commands
 colour scheme `plasma-apply-colorscheme`; Plasma style `plasma-apply-desktoptheme` (if it is
