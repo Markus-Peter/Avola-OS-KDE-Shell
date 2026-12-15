@@ -184,6 +184,9 @@ Linux-Apps) – VM test next.
 
 ## 5. Terminal table (bottom-right corner)
 
+**Built 2026-12-15** with Yakuake (`plasmoid/org.gladsheim.terminaltable`, `docs/terminal-table.md`) –
+it slides from the top over the right half (Yakuake can't open from the bottom); VM test next.
+
 - **Collapsed:** one button per terminal type (Terminal, Claude CLI, later more), in its own small bar
   in the bottom-right corner (moved out of the dock, Markus 2026-12-14).
 - **Opens** a terminal over the right half of the screen; default height half the screen,

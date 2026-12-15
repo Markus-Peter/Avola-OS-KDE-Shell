@@ -27,7 +27,7 @@ tasks.currentConfigGroup = ["General"];
 tasks.writeConfig("launchers", launchers);
 panel.addWidget("org.kde.plasma.marginsseparator");
 // Terminal table before the tray (Markus 2026-12-14)
-addLaunchers(panel, ["file:///usr/share/applications/org.kde.konsole.desktop", "file:///usr/share/applications/gladsheim-claude-cli.desktop"]);
+addTerminalTable(panel);
 panel.addWidget("org.kde.plasma.marginsseparator");
 panel.addWidget("org.kde.plasma.systemtray");
 panel.addWidget("org.kde.plasma.showdesktop");
@@ -47,6 +47,13 @@ top.addWidget(clock);
 top.addWidget("org.kde.plasma.panelspacer");
 if (hasWidget("org.gladsheim.meters")) top.addWidget("org.gladsheim.meters");
 top.addWidget("org.kde.plasma.panelspacer");
+
+// Terminal table: our widget (Yakuake, a new tab per type) if installed, else plain
+// launcher buttons for Konsole and a Claude CLI tab
+function addTerminalTable(panel) {
+    if (hasWidget("org.gladsheim.terminaltable")) panel.addWidget("org.gladsheim.terminaltable");
+    else addLaunchers(panel, ["file:///usr/share/applications/org.kde.konsole.desktop", "file:///usr/share/applications/gladsheim-claude-cli.desktop"]);
+}
 
 // Launcher buttons: KDE's Quicklaunch widget if installed, else one icon widget each
 function addLaunchers(panel, urls) {

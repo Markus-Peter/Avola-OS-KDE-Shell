@@ -1,0 +1,140 @@
+#!/usr/bin/bash
+# gladsheim-terminal – the terminal table's commands (bottom-right corner widget).
+#
+#   gladsheim-terminal types          the tab types this machine has, one per line:
+#                                     id <TAB> label <TAB> icon   (only what is installed)
+#   gladsheim-terminal open <type>    terminal: show / hide the terminal
+#                                     claude, claude-local, lms-chat: a NEW tab of that type
+#   gladsheim-terminal defaults       (once) Gladsheim's starting values for Yakuake
+#
+# KDE first: the terminal is KDE's Yakuake – size, place, hiding when you click elsewhere,
+# tabs, the "+" button and F12 are Yakuake's own settings (Yakuake → Configure). We only
+# write starting values once (right half, half height, hides on focus loss) and then drive it
+# over Yakuake's own D-Bus interface. Yakuake always slides down from the top (opening from
+# the bottom is a KDE wish since 2007, bug 150631). Without Yakuake: Konsole windows.
+set -euo pipefail
+
+STATE="${XDG_STATE_HOME:-${HOME}/.local/state}/gladsheim"
+YK=org.kde.yakuake
+
+lms_bin() {
+    local c
+    for c in "${HOME}/.lmstudio/bin/lms" "$(command -v lms 2>/dev/null || true)"; do
+        [[ -n ${c} && -x ${c} ]] && { echo "${c}"; return 0; }
+    done
+    return 1
+}
+claude_bin() {
+    local c
+    for c in "${HOME}/.local/bin/claude" "$(command -v claude 2>/dev/null || true)"; do
+        [[ -n ${c} && -x ${c} ]] && { echo "${c}"; return 0; }
+    done
+    return 1
+}
+
+# label, icon and the command a tab of that type runs
+label() {
+    case $1 in
+    terminal) echo "Terminal" ;; claude) echo "Claude" ;;
+    claude-local) echo "Claude (local)" ;; lms-chat) echo "Local AI chat" ;;
+    esac
+}
+icon() {
+    case $1 in
+    terminal) echo "utilities-terminal" ;; claude) echo "applications-development" ;;
+    claude-local) echo "network-server" ;; lms-chat) echo "dialog-messages" ;;
+    esac
+}
+command_for() {
+    case $1 in
+    claude) echo "/usr/libexec/gladsheim-claude-tab" ;;
+    # LM Studio's Anthropic-compatible server (LM Studio ≥ 0.4.1, port 1234)
+    claude-local) echo "ANTHROPIC_BASE_URL=http://localhost:1234 ANTHROPIC_AUTH_TOKEN=lmstudio /usr/libexec/gladsheim-claude-tab" ;;
+    lms-chat) printf '%q chat\n' "$(lms_bin)" ;;
+    esac
+}
+
+types() {
+    printf '%s\t%s\t%s\n' terminal "$(label terminal)" "$(icon terminal)"
+    # Claude is set up at the first login; the button is there from the start (the tab
+    # explains if it isn't installed yet)
+    printf '%s\t%s\t%s\n' claude "$(label claude)" "$(icon claude)"
+    if lms_bin >/dev/null; then
+        printf '%s\t%s\t%s\n' claude-local "$(label claude-local)" "$(icon claude-local)"
+        printf '%s\t%s\t%s\n' lms-chat "$(label lms-chat)" "$(icon lms-chat)"
+    fi
+}
+
+defaults() {
+    [[ -f ${STATE}/terminal-defaults.done ]] && return 0
+    w() { kwriteconfig6 --file yakuakerc --group "$1" --key "$2" "$3"; }
+    w Window Width 50            # half the screen …
+    w Window Position 100        # … on the right
+    w Window Height 50           # half the height
+    w Window KeepOpen false      # hides when you click elsewhere; tabs keep running
+    w Window ShowSystrayIcon false
+    w Dialogs FirstRun false     # no first-run dialog (F12 stays Yakuake's key)
+    mkdir -p "${STATE}"
+    : > "${STATE}/terminal-defaults.done"
+}
+
+yk() { busctl --user call "${YK}" "$@"; }
+running() { busctl --user status "${YK}" >/dev/null 2>&1; }
+
+# Is Yakuake's window on screen? A hidden Yakuake has no window in KWin, so KWin's own
+# window search (the one KRunner uses) only finds it while it is shown.
+shown() {
+    busctl --user call org.kde.KWin /WindowsRunner org.kde.krunner1 Match s yakuake 2>/dev/null \
+        | grep -qi yakuake
+}
+
+start() {
+    defaults
+    if command -v kstart >/dev/null; then kstart yakuake >/dev/null 2>&1 &
+    else setsid -f yakuake >/dev/null 2>&1; fi
+    for _ in $(seq 50); do running && return 0; sleep 0.1; done
+    echo "Yakuake did not start" >&2
+    exit 1
+}
+
+konsole_fallback() {
+    case $1 in
+    terminal) setsid -f konsole >/dev/null 2>&1 ;;
+    *) setsid -f konsole -e bash -lc "$(command_for "$1")" >/dev/null 2>&1 ;;
+    esac
+}
+
+open() {
+    local type=$1 fresh=false
+    [[ -n $(label "${type}") ]] || { echo "unknown type: ${type}" >&2; exit 2; }
+    if [[ ${type} == claude-local || ${type} == lms-chat ]] && ! lms_bin >/dev/null; then
+        echo "LM Studio's lms command was not found" >&2; exit 3
+    fi
+    if ! command -v yakuake >/dev/null; then konsole_fallback "${type}"; return; fi
+    running || { start; fresh=true; sleep 0.3; }
+
+    if [[ ${type} == terminal ]]; then
+        # the button toggles: shown → hide, hidden → show (a fresh start is hidden)
+        yk /yakuake/window org.kde.yakuake.toggleWindowState >/dev/null
+        return
+    fi
+    local sid tid
+    if ${fresh}; then
+        sid=$(yk /yakuake/sessions org.kde.yakuake.activeSessionId | awk '{print $2}')
+    else
+        sid=$(yk /yakuake/sessions org.kde.yakuake.addSession | awk '{print $2}')
+    fi
+    tid=$(yk /yakuake/sessions org.kde.yakuake.terminalIdsForSessionId i "${sid}" \
+          | awk '{print $2}' | tr -d '"' | cut -d, -f1)
+    yk /yakuake/sessions org.kde.yakuake.runCommandInTerminal is "${tid}" "$(command_for "${type}")" >/dev/null
+    yk /yakuake/tabs org.kde.yakuake.setTabTitle is "${sid}" "$(label "${type}")" >/dev/null 2>&1 || true
+    yk /yakuake/sessions org.kde.yakuake.raiseSession i "${sid}" >/dev/null
+    shown || yk /yakuake/window org.kde.yakuake.toggleWindowState >/dev/null
+}
+
+case "${1:-}" in
+types) types ;;
+open) [[ $# -eq 2 ]] || { echo "usage: gladsheim-terminal open <type>" >&2; exit 2; }; open "$2" ;;
+defaults) defaults ;;
+*) sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+esac

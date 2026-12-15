@@ -51,7 +51,7 @@ term.floating = true;
 term.lengthMode = "fit";
 term.alignment = "right";
 term.hiding = "@DOCK_HIDING@";
-addLaunchers(term, ["file:///usr/share/applications/org.kde.konsole.desktop", "file:///usr/share/applications/gladsheim-claude-cli.desktop"]);
+addTerminalTable(term);
 
 // Boot table (bottom-left corner, Markus 2026-12-14): opens the Bootc Image Switcher on
 // the left half. Its own small panel, mirroring the terminal table, with the dock's hiding.
@@ -64,6 +64,13 @@ if (hasWidget("org.gladsheim.boottable")) {
     boot.alignment = "left";
     boot.hiding = "@DOCK_HIDING@";
     boot.addWidget("org.gladsheim.boottable");
+}
+
+// Terminal table: our widget (Yakuake, a new tab per type) if installed, else plain
+// launcher buttons for Konsole and a Claude CLI tab
+function addTerminalTable(panel) {
+    if (hasWidget("org.gladsheim.terminaltable")) panel.addWidget("org.gladsheim.terminaltable");
+    else addLaunchers(panel, ["file:///usr/share/applications/org.kde.konsole.desktop", "file:///usr/share/applications/gladsheim-claude-cli.desktop"]);
 }
 
 // Launcher buttons: KDE's Quicklaunch widget if installed, else one icon widget each

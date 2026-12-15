@@ -1,0 +1,31 @@
+# Gladsheim Terminal Table
+
+`plasmoid/org.gladsheim.terminaltable` + `bin/gladsheim-terminal`. Top layout: its own small
+panel in the bottom-right corner (dock's hiding). Bottom layout: before the tray. Without the
+widget installed the layouts fall back to plain launchers (Konsole, Claude CLI tab).
+
+**KDE first:** the terminal is **Yakuake** (KDE's drop-down terminal, an rpm in the image).
+Width, place, height, hiding on focus loss, tabs, the "+" button, F12, the pin button in its
+title bar ("keep open") are all Yakuake's own settings (Yakuake → Configure). `gladsheim-terminal
+defaults` writes starting values **once** (Width 50 %, Position 100 = right, Height 50 %,
+KeepOpen off, no tray icon, no first-run dialog) – later changes in Yakuake stay.
+
+| Button | Shown when | Does |
+|---|---|---|
+| Terminal | always | Yakuake shown ↔ hidden (`toggleWindowState`) |
+| Claude | always (the tab explains if Claude Code isn't installed yet) | new tab running `/usr/libexec/gladsheim-claude-tab` (always a NEW Claude session; earlier chats: `claude --continue` / `--resume`) |
+| Claude (local) | LM Studio's `lms` found | new tab, Claude Code against LM Studio's server (`ANTHROPIC_BASE_URL=http://localhost:1234`, LM Studio ≥ 0.4.1) |
+| Local AI chat | `lms` found | new tab running `lms chat` |
+
+New tabs: `addSession` → `runCommandInTerminal` → `setTabTitle` → `raiseSession` (Yakuake's
+D-Bus API, `org.kde.yakuake`), then the window is shown if it isn't. Yakuake has no "is the
+window open?" call; we ask KWin's window search (`/WindowsRunner`, the one KRunner uses) – a
+hidden Yakuake has no window there.
+
+**Known limits:** Yakuake always slides from the **top** (bug 150631, open since 2007), so the
+terminal comes down over the top-right quarter, not up from the corner. Height by dragging isn't
+Yakuake's – it has "Increase/Decrease Window Height" shortcuts and the height setting.
+
+**To check in the VM:** the window-search check (shown/hidden), that clicking the panel button
+while Yakuake is open doesn't first retract it (focus loss) and then reopen it, the right-half
+place under the top bar, and a fresh start (first click) opening with the Claude tab.

@@ -50,6 +50,10 @@ specified in `docs/desktop-layout.md` – read it before building any of it.
   workspaces): opens the Bootc Image Switcher (`Markus-Peter/Linux-Apps`) on the left half via a
   KWin window rule (`bin/gladsheim-boottable`); a dot when a newer image is ready. Read
   `docs/boot-table.md` first.
+- **Gladsheim Terminal Table** (`plasmoid/org.gladsheim.terminaltable`, bottom-right / before
+  the tray): KDE's **Yakuake** on the right half, driven over its D-Bus API
+  (`bin/gladsheim-terminal`); a type button (Claude, local AI) always opens a new tab. Read
+  `docs/terminal-table.md` first.
 - Commands talk to Plasma over D-Bus with `busctl --user` (always installed),
   write settings with `kwriteconfig6`, never edit files under `/usr`.
 - Layouts are Plasma desktop scripts (`share/layouts/*.js`), run through
