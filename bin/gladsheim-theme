@@ -12,6 +12,8 @@
 #   gladsheim-theme list                    all themes (default first)
 #   gladsheim-theme set <theme> [dark|light]  e.g. set bloodmoon, set glacier light
 #   gladsheim-theme status                  what is applied now
+# With a downloaded preset theme active (Supernova …) list/set/status use its presets
+# (gladsheim-colours).
 #   gladsheim-theme apps                    re-colour Firefox / VS Code with the
 #                                           current theme (new profile, new install)
 #
@@ -26,6 +28,24 @@ STATE=${XDG_STATE_HOME:-$HOME/.local/state}/gladsheim
 INDEX=${THEMES}/index.tsv
 
 die() { echo "gladsheim-theme: $*" >&2; exit 1; }
+
+# A downloaded theme with colour presets (Supernova …) is active → its presets are the
+# "theme colours": list / set / the ◀ ▶ arrows go to gladsheim-colours.
+colours_theme() {
+    python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1])).get("theme","kde"))' \
+        "${STATE}/colours.json" 2>/dev/null || echo kde
+}
+if [[ $(colours_theme) != kde ]]; then
+    gc=$(command -v gladsheim-colours || echo "$(dirname "$(readlink -f "$0")")/gladsheim-colours")
+    case ${1:-} in
+        list) exec "${gc}" list ;;
+        set)
+            if [[ ${2:-} == dark || ${2:-} == light ]] && [[ -z ${3:-} ]]; then exec "${gc}" mode "$2"; fi
+            exec "${gc}" set "${@:2}" ;;
+        status) cat "${STATE}/theme" 2>/dev/null || echo "none dark"; exit 0 ;;
+        apps) exec "${gc}" apply ;;
+    esac
+fi
 # No colour themes installed → KDE's own Breeze colours
 BREEZE=0
 [[ -f ${INDEX} ]] || BREEZE=1

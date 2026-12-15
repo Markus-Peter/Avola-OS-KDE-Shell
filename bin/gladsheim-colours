@@ -1,0 +1,504 @@
+#!/usr/bin/python3 -I
+"""gladsheim-colours – the colours of a downloaded "container" theme (first one: Supernova).
+
+A container theme ships colour presets (presets.json, six colours per mode) and has a
+colour-maker that writes the colour-dependent parts (colour scheme, window border, Kvantum,
+Plasma style SVGs, wallpaper) for any preset or own mix. This command keeps the choice,
+calls the colour-maker and applies its output with KDE's own commands – it never replaces
+a KDE setting, it only switches them (KDE first).
+
+  gladsheim-colours status                    everything as JSON (for the Settings panel)
+  gladsheim-colours themes                    installed container themes (+ "kde")
+  gladsheim-colours use <theme>|kde           switch theme; "kde" = KDE original (Breeze)
+  gladsheim-colours list                      presets of the active theme: "<id> <mode> <name>"
+  gladsheim-colours accents                   "<id> #accent" per preset (for the swatches)
+  gladsheim-colours set <preset> [dark|light] apply a preset (ours or own)
+  gladsheim-colours mode dark|light
+  gladsheim-colours glow <-100…100>           left = soft shadow, 0 = flat, right = accent glow
+  gladsheim-colours transparency <0…100>      see-through of bars, dock and pop-ups
+  gladsheim-colours unlock                    start editing the current preset's colours
+  gladsheim-colours pick <s|t|l|a|w|e> <#rrggbb>   change one colour (applied at once)
+  gladsheim-colours lock save <name>          save the mix as an own preset (joins ◀ ▶)
+  gladsheim-colours lock discard              drop the changes, back to the preset
+  gladsheim-colours delete <own-preset-id>    delete an own preset (e.g. own-my-neon)
+  gladsheim-colours palette                   colours offered per group (JSON)
+  gladsheim-colours palette-add <s|t|l|a|w|e> <#rrggbb>   an own colour, kept in the palette
+  gladsheim-colours themes-dir [<folder>]     where downloaded themes live (in the home folder)
+  gladsheim-colours apply                     apply the saved choice again
+
+Files: ~/.config/gladsheim/themes.conf (themes_dir), ~/.local/state/gladsheim/colours.json
+(choice, sliders, unlocked mix), <themes_dir>/<theme>/presets.json (the theme's presets),
+<themes_dir>/<theme>/presets/<slug>.json (own presets), <themes_dir>/<theme>/palettes.json
+(own palette colours). Output of the colour-maker goes to ~/.local/share.
+"""
+
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+HOME = Path.home()
+CFG = Path(os.environ.get("XDG_CONFIG_HOME") or HOME / ".config") / "gladsheim"
+STATE_DIR = Path(os.environ.get("XDG_STATE_HOME") or HOME / ".local/state") / "gladsheim"
+DATA = Path(os.environ.get("XDG_DATA_HOME") or HOME / ".local/share")
+STATE = STATE_DIR / "colours.json"
+CONF = CFG / "themes.conf"
+MAKERS = [os.environ.get("GLADSHEIM_COLOUR_MAKER", ""),
+          "/usr/share/gladsheim/colour-maker/colour_maker.py"]
+
+ROLES = "stlawe"                         # surface, text, line, accent, warning, error
+GROUPS = {"s": "Surfaces", "t": "Text", "l": "Lines", "a": "Accent", "w": "Warning", "e": "Error"}
+HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
+SLUG = re.compile(r"[^a-z0-9]+")
+DEFAULTS = {"theme": "kde", "preset": "", "mode": "dark", "glow": 50, "transparency": 35,
+            "draft": None}
+
+
+def die(msg, code=1):
+    print("gladsheim-colours: " + msg, file=sys.stderr)
+    sys.exit(code)
+
+
+def say(msg):
+    print(msg, flush=True)
+
+
+def run(*cmd, quiet=False):
+    if not shutil.which(cmd[0]):
+        if not quiet:
+            say(f"note: {cmd[0]} not found – skipped")
+        return 127
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    if r.returncode != 0 and not quiet:
+        say(f"note: {' '.join(cmd)} failed: {(r.stderr or r.stdout).strip()[:200]}")
+    return r.returncode
+
+
+def kwrite(file, group, key, value):
+    run("kwriteconfig6", "--file", file, "--group", group, "--key", key, str(value))
+
+
+# --- config and state -----------------------------------------------------------------
+def themes_dir():
+    try:
+        for line in CONF.read_text().splitlines():
+            if line.startswith("themes_dir="):
+                p = Path(line.split("=", 1)[1].strip()).expanduser()
+                return p
+    except OSError:
+        pass
+    return None
+
+
+def set_themes_dir(p):
+    p = Path(p).expanduser().resolve()
+    if not str(p).startswith(str(HOME.resolve()) + os.sep):
+        die("the themes folder must be inside your home folder")
+    p.mkdir(parents=True, exist_ok=True)
+    CFG.mkdir(parents=True, exist_ok=True)
+    CONF.write_text(f"# Gladsheim: where downloaded themes live (picked at the first download)\n"
+                    f"themes_dir={p}\n")
+    return p
+
+
+def load():
+    try:
+        st = json.loads(STATE.read_text())
+    except (OSError, ValueError):
+        st = {}
+    for k, v in DEFAULTS.items():
+        st.setdefault(k, v)
+    return st
+
+
+def save(st):
+    STATE_DIR.mkdir(parents=True, exist_ok=True)
+    tmp = STATE.with_suffix(".tmp")
+    tmp.write_text(json.dumps(st, indent=2) + "\n")
+    tmp.replace(STATE)
+
+
+def theme_path(theme):
+    d = themes_dir()
+    return d / theme if d else None
+
+
+def installed_themes():
+    d = themes_dir()
+    if not d or not d.is_dir():
+        return []
+    return sorted(p.name for p in d.iterdir() if (p / "presets.json").is_file())
+
+
+def clean_colours(c):
+    return {r: c[r].upper() for r in ROLES if isinstance(c.get(r), str) and HEX.match(c[r])}
+
+
+def presets(theme):
+    """Ours first (file order), then own ones (by name). Each: id, name, group, own, from,
+    dark, light."""
+    base = theme_path(theme)
+    out = []
+    try:
+        data = json.loads((base / "presets.json").read_text())
+    except (OSError, ValueError, TypeError):
+        return out
+    items = data.get("presets", data) if isinstance(data, dict) else data
+    for p in items if isinstance(items, list) else []:
+        if not isinstance(p, dict) or not p.get("id"):
+            continue
+        d, l = clean_colours(p.get("dark") or {}), clean_colours(p.get("light") or {})
+        if len(d) == 6 and len(l) == 6:
+            out.append({"id": str(p["id"]), "name": str(p.get("name") or p["id"]),
+                        "group": str(p.get("group") or ""), "own": False, "from": str(p["id"]),
+                        "dark": d, "light": l})
+    ours = {p["id"]: p for p in out}
+    own = []
+    for f in sorted((base / "presets").glob("*.json")) if (base / "presets").is_dir() else []:
+        try:
+            p = json.loads(f.read_text())
+        except (OSError, ValueError):
+            continue
+        frm = ours.get(str(p.get("from") or ""))
+        d, l = clean_colours(p.get("dark") or {}), clean_colours(p.get("light") or {})
+        if frm:                                  # a mode the user never edited: the start preset's
+            d = d if len(d) == 6 else frm["dark"]
+            l = l if len(l) == 6 else frm["light"]
+        if len(d) == 6 and len(l) == 6:
+            own.append({"id": "own-" + f.stem, "name": str(p.get("name") or f.stem), "group": "own",
+                        "own": True, "from": frm["id"] if frm else "", "dark": d, "light": l})
+    return out + sorted(own, key=lambda p: p["name"].lower())
+
+
+def find(theme, pid):
+    for p in presets(theme):
+        if p["id"] == pid:
+            return p
+    return None
+
+
+def camel(s):
+    return "".join(w[:1].upper() + w[1:] for w in SLUG.split(s.lower()) if w)
+
+
+# --- colour-maker + applying ------------------------------------------------------------
+def maker():
+    for m in MAKERS:
+        if m and Path(m).is_file():
+            return m
+    return None
+
+
+def make(st, p):
+    """Ask the colour-maker for every colour-dependent part. Returns its JSON answer."""
+    m = maker()
+    if not m:
+        die("the colour-maker is not installed (/usr/share/gladsheim/colour-maker)")
+    mode = st["mode"]
+    colours = dict(p[mode])
+    if st["draft"] and st["draft"].get("preset") == p["id"] and st["draft"].get("mode") == mode:
+        colours.update(clean_colours(st["draft"]["colours"]))
+    own = p["own"] or bool(st["draft"])
+    slug = (p["id"][4:] if p["own"] else p["id"]) + ("-edit" if st["draft"] else "")
+    job = {
+        "theme": st["theme"], "preset": p["id"], "name": p["name"], "own": own,
+        "slug": SLUG.sub("-", slug.lower()).strip("-"),
+        "from": p["from"] or p["id"], "mode": mode, "colours": colours,
+        "glow": int(st["glow"]), "transparency": int(st["transparency"]),
+        "ids": {   # the names the parts get (contract: claude/kde-shell-handover-supernova.md)
+            "colorscheme": (f"{camel(st['theme'])}Own{camel(slug)}{camel(mode)}" if own
+                            else f"{camel(st['theme'])}{camel(p['id'])}{camel(mode)}"),
+            "aurorae": f"{st['theme']}-{'own-' if own else ''}{SLUG.sub('-', slug.lower()).strip('-')}-{mode}",
+            "kvantum": f"{st['theme']}-{'own-' if own else ''}{SLUG.sub('-', slug.lower()).strip('-')}-{mode}",
+            "plasma": st["theme"],
+        },
+    }
+    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
+        json.dump(job, f)
+        jf = f.name
+    try:
+        r = subprocess.run([sys.executable, "-I", m, "--input", jf, "--out", str(DATA)],
+                           capture_output=True, text=True, timeout=60)
+    finally:
+        os.unlink(jf)
+    if r.returncode != 0:
+        die("colour-maker failed: " + (r.stderr or r.stdout).strip()[-400:])
+    try:
+        res = json.loads(r.stdout.strip().splitlines()[-1])
+    except (ValueError, IndexError):
+        die("colour-maker gave no answer")
+    return job, res
+
+
+def have(kind, tid):
+    """Is a part installed (per user or system-wide)?"""
+    sub = {"icons": "icons", "cursors": "icons", "sounds": "sounds",
+           "lookandfeel": "plasma/look-and-feel", "plasma": "plasma/desktoptheme"}[kind]
+    return any((b / sub / tid).is_dir() for b in (DATA, Path("/usr/share")))
+
+
+def apply_parts(st, p, job, res):
+    mode, frm = st["mode"], job["from"]
+    # colours
+    if res.get("colorscheme"):
+        run("plasma-apply-colorscheme", res["colorscheme"])
+    # Plasma style: same name after a slider move → KDE keeps the old SVGs cached, so
+    # switch away and back (KDE's own command both times)
+    ps = res.get("plasma")
+    if ps:
+        cur = subprocess.run(["kreadconfig6", "--file", "plasmarc", "--group", "Theme", "--key", "name"],
+                             capture_output=True, text=True).stdout.strip() if shutil.which("kreadconfig6") else ""
+        if cur == ps:
+            run("plasma-apply-desktoptheme", "default", quiet=True)
+        run("plasma-apply-desktoptheme", ps)
+    # window border (Aurorae)
+    if res.get("aurorae"):
+        kwrite("kwinrc", "org.kde.kdecoration2", "library", "org.kde.kwin.aurorae")
+        kwrite("kwinrc", "org.kde.kdecoration2", "theme", "__aurorae__svg__" + res["aurorae"])
+        run("busctl", "--user", "call", "org.kde.KWin", "/KWin", "org.kde.KWin", "reconfigure", quiet=True)
+    # app controls (Kvantum)
+    if res.get("kvantum"):
+        if shutil.which("kvantummanager"):
+            run("kvantummanager", "--set", res["kvantum"])
+            kwrite("kdeglobals", "KDE", "widgetStyle", "kvantum")
+        else:
+            say("note: Kvantum is not installed – app controls stay Breeze")
+    # pre-made per preset: pointer (own presets use their start preset's)
+    cur = f"{st['theme']}-cursor-{frm}-{mode}"
+    if have("cursors", cur):
+        run("plasma-apply-cursortheme", cur)
+    # live parts: folder icons, sounds, splash after login
+    icons = f"{st['theme']}-folders"
+    if have("icons", icons):
+        kwrite("kdeglobals", "Icons", "Theme", icons)
+        if Path("/usr/libexec/plasma-changeicons").exists():
+            run("/usr/libexec/plasma-changeicons", icons, quiet=True)
+    snd = f"{st['theme']}-pulse"
+    if have("sounds", snd):
+        kwrite("kdeglobals", "Sounds", "Theme", snd)
+    splash = f"{st['theme']}-afterlogin"
+    if have("lookandfeel", splash):
+        kwrite("ksplashrc", "KSplash", "Theme", splash)
+    # lock screen (supernova-lock): not switched yet – a broken lock screen locks you out;
+    # VM check first (docs/supernova.md)
+    # wallpaper: only when the background source is "theme"
+    wp = res.get("wallpaper")
+    if wp:
+        (STATE_DIR / "theme-wallpaper").write_text(str(wp) + "\n")
+        try:
+            src = (STATE_DIR / "wallpaper").read_text().split()[0]
+        except (OSError, IndexError):
+            src = "theme"
+        if src == "theme":
+            run("gladsheim-wallpaper", "theme", quiet=True)
+    # Firefox / VS Code don't follow KDE's colours: their colour files from the roles
+    roles = res.get("roles") or {}
+    helper = next((h for h in ("/usr/libexec/gladsheim-theme-apps",
+                               str(HOME / ".local/libexec/gladsheim-theme-apps")) if Path(h).exists()), None)
+    if helper and roles:
+        env = dict(os.environ, ID=res.get("colorscheme", ""), MODE=mode,
+                   ACCENT=roles.get("accent", ""), ACCENT2=roles.get("glow", roles.get("accent", "")),
+                   ACCENT_FG=roles.get("onAccent", ""), BG=roles.get("window", ""),
+                   CARD=roles.get("card", ""), CARD2=roles.get("bar", ""), DIM=roles.get("dim", ""),
+                   FG=roles.get("text", ""), GREEN=roles.get("accent", ""), HEADER=roles.get("bar", ""),
+                   RED=roles.get("error", ""), VIEW=roles.get("field", ""), YELLOW=roles.get("warning", ""))
+        subprocess.run([helper, "firefox"], env=env, capture_output=True)
+
+
+def apply(st):
+    if st["theme"] == "kde":
+        return apply_kde(st)
+    p = find(st["theme"], st["preset"])
+    if not p:
+        ps = presets(st["theme"])
+        if not ps:
+            die(f"theme '{st['theme']}' has no presets (is it downloaded?)")
+        p = ps[0]
+        st["preset"] = p["id"]
+    job, res = make(st, p)
+    apply_parts(st, p, job, res)
+    save(st)
+    (STATE_DIR / "theme").write_text(f"{p['id']} {st['mode']}\n")
+    say(f"Applied {p['name']} ({st['mode']})" + (" – unlocked, not saved yet" if st["draft"] else "") + ".")
+
+
+def apply_kde(st):
+    """KDE original: Breeze everything, through the existing commands."""
+    st["draft"] = None
+    save(st)
+    (STATE_DIR / "theme-wallpaper").unlink(missing_ok=True)
+    look = shutil.which("gladsheim-look")
+    if look:
+        subprocess.run([look, "look", "std1"])                      # every part on KDE's own
+    subprocess.run([shutil.which("gladsheim-theme") or "gladsheim-theme", "set", st["mode"]])
+    kwrite("kdeglobals", "Sounds", "Theme", "ocean")
+    try:
+        src = (STATE_DIR / "wallpaper").read_text().split()[0]
+    except (OSError, IndexError):
+        src = "theme"
+    if src == "theme":
+        run("gladsheim-wallpaper", "theme", quiet=True)
+
+
+# --- commands ------------------------------------------------------------------------------
+def palette(st):
+    """Per group: every value that role has in the theme's presets (both modes), then the
+    user's own colours. Status splits into warning and error."""
+    out = {r: [] for r in ROLES}
+    if st["theme"] != "kde":
+        for p in presets(st["theme"]):
+            for m in ("dark", "light"):
+                for r in ROLES:
+                    if p[m][r] not in out[r]:
+                        out[r].append(p[m][r])
+        try:
+            extra = json.loads((theme_path(st["theme"]) / "palettes.json").read_text())
+        except (OSError, ValueError, TypeError):
+            extra = {}
+        for r in ROLES:
+            for c in extra.get(r, []):
+                if isinstance(c, str) and HEX.match(c) and c.upper() not in out[r]:
+                    out[r].append(c.upper())
+    return out
+
+
+def status(st):
+    ps = presets(st["theme"]) if st["theme"] != "kde" else []
+    cur = next((p for p in ps if p["id"] == st["preset"]), ps[0] if ps else None)
+    colours = dict(cur[st["mode"]]) if cur else {}
+    if st["draft"] and cur and st["draft"].get("preset") == cur["id"]:
+        colours.update(clean_colours(st["draft"]["colours"]))
+    print(json.dumps({
+        "theme": st["theme"], "themes": ["kde"] + installed_themes(),
+        "themesDir": str(themes_dir() or ""),
+        "preset": cur["id"] if cur else "", "mode": st["mode"],
+        "glow": st["glow"], "transparency": st["transparency"],
+        "unlocked": bool(st["draft"]), "colours": colours,
+        "presets": [{k: p[k] for k in ("id", "name", "group", "own")} | {"accent": p[st["mode"]]["a"]}
+                    for p in ps],
+        "groups": GROUPS, "maker": bool(maker()), "kvantum": bool(shutil.which("kvantummanager")),
+    }))
+
+
+def main(argv):
+    if not argv:
+        raise SystemExit(__doc__)
+    cmd, a = argv[0], argv[1:]
+    STATE_DIR.mkdir(parents=True, exist_ok=True)
+    st = load()
+    if cmd == "status":
+        status(st)
+    elif cmd == "themes":
+        print("\n".join(["kde"] + installed_themes()))
+    elif cmd == "use" and len(a) == 1:
+        if a[0] != "kde" and a[0] not in installed_themes():
+            die(f"theme '{a[0]}' is not downloaded")
+        st.update(theme=a[0], draft=None)
+        if a[0] != "kde" and not find(a[0], st["preset"]):
+            st["preset"] = presets(a[0])[0]["id"]
+        apply(st)
+    elif cmd == "list":
+        if st["theme"] != "kde":
+            for p in presets(st["theme"]):
+                print(f"{p['id']} {st['mode']} {p['name']}")
+    elif cmd == "accents":
+        if st["theme"] != "kde":
+            for p in presets(st["theme"]):
+                print(f"{p['id']} {p[st['mode']]['a']}")
+    elif cmd == "set" and 1 <= len(a) <= 2:
+        if st["theme"] == "kde":
+            die("no theme with presets is active (gladsheim-colours use <theme>)")
+        if not find(st["theme"], a[0]):
+            die(f"no preset '{a[0]}' – see: gladsheim-colours list")
+        if st["draft"]:
+            die("colours are unlocked – lock them first (save or discard)")
+        st["preset"] = a[0]
+        if len(a) == 2:
+            if a[1] not in ("dark", "light"):
+                die("mode must be dark or light")
+            st["mode"] = a[1]
+        apply(st)
+    elif cmd == "mode" and len(a) == 1 and a[0] in ("dark", "light"):
+        if st["draft"]:
+            die("colours are unlocked – lock them first (save or discard)")
+        st["mode"] = a[0]
+        apply(st)
+    elif cmd in ("glow", "transparency") and len(a) == 1 and re.fullmatch(r"-?\d+", a[0]):
+        v = int(a[0])
+        lo = -100 if cmd == "glow" else 0
+        st[cmd] = max(lo, min(100, v))
+        apply(st)
+    elif cmd == "unlock":
+        if st["theme"] == "kde":
+            die("KDE original has no presets to unlock")
+        if not st["draft"]:
+            p = find(st["theme"], st["preset"]) or presets(st["theme"])[0]
+            st["draft"] = {"preset": p["id"], "mode": st["mode"], "colours": dict(p[st["mode"]])}
+            save(st)
+        say("unlocked")
+    elif cmd == "pick" and len(a) == 2 and a[0] in ROLES and HEX.match(a[1]):
+        if not st["draft"]:
+            die("unlock first")
+        st["draft"]["colours"][a[0]] = a[1].upper()
+        apply(st)
+    elif cmd == "lock" and a and a[0] == "discard":
+        st["draft"] = None
+        apply(st)
+    elif cmd == "lock" and len(a) == 2 and a[0] == "save":
+        if not st["draft"]:
+            die("nothing unlocked")
+        name = a[1].strip()[:40]
+        slug = SLUG.sub("-", name.lower()).strip("-")
+        if not slug:
+            die("give the preset a name")
+        p = find(st["theme"], st["draft"]["preset"])
+        d = theme_path(st["theme"]) / "presets"
+        d.mkdir(parents=True, exist_ok=True)
+        mode = st["draft"]["mode"]
+        own = {"id": "own-" + slug, "name": name, "from": p["from"] if p else "",
+               mode: clean_colours(st["draft"]["colours"])}
+        (d / f"{slug}.json").write_text(json.dumps(own, indent=2) + "\n")
+        st.update(draft=None, preset="own-" + slug)
+        apply(st)
+    elif cmd == "delete" and len(a) == 1 and a[0].startswith("own-"):
+        f = theme_path(st["theme"]) / "presets" / (a[0][4:] + ".json") if st["theme"] != "kde" else None
+        if not f or not f.is_file() or "/" in a[0]:
+            die(f"no own preset '{a[0]}'")
+        f.unlink()
+        if st["preset"] == a[0]:                 # it was the active one: back to the first preset
+            st.update(preset=presets(st["theme"])[0]["id"], draft=None)
+            apply(st)
+        else:
+            say("deleted")
+    elif cmd == "palette":
+        print(json.dumps(palette(st)))
+    elif cmd == "palette-add" and len(a) == 2 and a[0] in ROLES and HEX.match(a[1]):
+        if st["theme"] == "kde":
+            die("no theme active")
+        f = theme_path(st["theme"]) / "palettes.json"
+        try:
+            extra = json.loads(f.read_text())
+        except (OSError, ValueError):
+            extra = {}
+        lst = extra.setdefault(a[0], [])
+        if a[1].upper() not in lst:
+            lst.append(a[1].upper())
+        f.write_text(json.dumps(extra, indent=2) + "\n")
+        say("added")
+    elif cmd == "themes-dir":
+        if a:
+            print(set_themes_dir(a[0]))
+        else:
+            print(themes_dir() or "")
+    elif cmd == "apply":
+        apply(st)
+    else:
+        raise SystemExit(__doc__)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

@@ -2,7 +2,8 @@
 # gladsheim-wallpaper – where the desktop background comes from.
 #
 #   gladsheim-wallpaper theme          the theme's background (KDE's Image wallpaper
-#                                      with the image's default picture)
+#                                      with the image's default picture, or the active
+#                                      downloaded theme's picture for its colours)
 #   gladsheim-wallpaper bing           Bing's picture of the day – KDE's own
 #                                      "Picture of the Day" wallpaper downloads it daily
 #   gladsheim-wallpaper own <picture>  a picture of your own
@@ -38,7 +39,13 @@ save() { mkdir -p "${STATE}"; printf '%s\n' "$*" > "${STATE}/wallpaper"; }
 
 case ${1:-} in
     theme)
-        image_wallpaper "file://${THEME_PICTURE}"
+        # a downloaded theme (Supernova …) writes its own picture for the current colours
+        pic=${THEME_PICTURE}
+        if [[ -s ${STATE}/theme-wallpaper ]]; then
+            tw=$(head -n1 "${STATE}/theme-wallpaper")
+            [[ -e ${tw} ]] && pic=${tw}
+        fi
+        image_wallpaper "file://${pic}"
         save theme
         echo "Background: the theme's"
         ;;

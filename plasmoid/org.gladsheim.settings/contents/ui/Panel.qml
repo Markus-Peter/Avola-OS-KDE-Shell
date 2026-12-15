@@ -36,6 +36,8 @@ Item {
     property string bootLook: "std1"
     property string loginLook: "std1"
     property string bootBg: "granite"
+    property bool sounds: true
+    property bool folderIcons: false
     property bool busy: false
     property string message: ""
 
@@ -45,6 +47,10 @@ Item {
         ["kvantum", "App controls"], ["cursors", "Pointer"], ["sounds", "Sounds"], ["splash", "Splash"]]
 
     function refresh() {
+        themeBox.refresh();
+        panel.app.refreshPalettes();
+        app.exec.run("gladsheim-sounds status", (c, o) => panel.sounds = o.trim() !== "off");
+        app.exec.run("gladsheim-folder-icons status", (c, o) => panel.folderIcons = o.trim() === "on");
         app.exec.run("gladsheim-look status", (c, out) => {
             const lv = {};
             out.split("\n").forEach(l => {
@@ -128,6 +134,34 @@ Item {
             columnSpacing: Kirigami.Units.largeSpacing
             rowSpacing: Kirigami.Units.largeSpacing
 
+            // ---- Theme: KDE original / downloaded, sliders, unlock/lock ------------
+            ThemeBox {
+                id: themeBox
+                panel: panel
+                Layout.alignment: Qt.AlignTop
+            }
+
+            // ---- Sounds and folders ----------------------------------------------
+            Box {
+                title: "Sounds and folders"
+                icon: "preferences-desktop-sound"
+                Layout.alignment: Qt.AlignTop
+                PlasmaComponents.Switch {
+                    text: "System sounds"
+                    checked: panel.sounds
+                    onToggled: panel.act("gladsheim-sounds " + (checked ? "on" : "off"))
+                    PlasmaComponents.ToolTip.text: "KDE's own event sounds on or off – the sound theme stays"
+                    PlasmaComponents.ToolTip.visible: hovered
+                }
+                PlasmaComponents.Switch {
+                    text: "Folder icons show what's inside"
+                    checked: panel.folderIcons
+                    onToggled: panel.act("gladsheim-folder-icons " + (checked ? "on" : "off"))
+                    PlasmaComponents.ToolTip.text: "Pictures, videos, music, documents – folders in your home folder only"
+                    PlasmaComponents.ToolTip.visible: hovered
+                }
+            }
+
             // ---- Theme colour ---------------------------------------------------
             Box {
                 title: "Theme colour"
@@ -176,6 +210,9 @@ Item {
             // ---- Look: every part at once, then one by one -----------------------
             Box {
                 title: "Look"
+                // a downloaded theme (Supernova …) brings its own parts – these levels are
+                // for KDE original and the Runes pack
+                visible: themeBox.st.theme === "kde"
                 icon: "preferences-desktop-theme"
                 Layout.rowSpan: 2
                 Layout.alignment: Qt.AlignTop

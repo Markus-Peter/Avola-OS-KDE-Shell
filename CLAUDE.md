@@ -55,6 +55,11 @@ specified in `docs/desktop-layout.md` – read it before building any of it.
   Center): KDE's **Yakuake** on the right half, driven over its D-Bus API
   (`bin/gladsheim-terminal`); a type button (Claude, local AI) always opens a new tab. Read
   `docs/terminal-table.md` first.
+- **Supernova / downloaded themes with colour presets** (`bin/gladsheim-colours`): presets,
+  dark/light, glow + transparency sliders, Unlock/Lock own mixes, the colour-maker call;
+  `gladsheim-theme` hands list/set to it while such a theme is active. Also `gladsheim-sounds`
+  (KDE's `[Sounds] Enable`) and the folder content script (`gladsheim-folder-icons`). Read
+  `docs/supernova.md` first; the contract is the project doc `claude/kde-shell-handover-supernova.md`.
 - Commands talk to Plasma over D-Bus with `busctl --user` (always installed),
   write settings with `kwriteconfig6`, never edit files under `/usr`.
 - Layouts are Plasma desktop scripts (`share/layouts/*.js`), run through

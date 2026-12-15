@@ -46,12 +46,15 @@ PlasmoidItem {
             });
             root.names = map;
             root.slugs = order;
-            // Accent colours for the swatches: ACCENT= in each palette's env file
-            exec.run("grep -H '^ACCENT=' /usr/share/gladsheim/themes/env/*-dark.env", (c2, out2) => {
+            // Accent colours for the swatches: the active downloaded theme's presets
+            // (gladsheim-colours accents), else ACCENT= in each palette's env file
+            exec.run("gladsheim-colours accents 2>/dev/null; grep -H '^ACCENT=' /usr/share/gladsheim/themes/env/*-dark.env 2>/dev/null", (c2, out2) => {
                 const acc = {};
                 out2.split("\n").forEach(l => {
-                    const m = l.match(/\/([^\/]+)-dark\.env:ACCENT=['"]?(#?[0-9A-Fa-f]{6})/);
-                    if (m) acc[m[1]] = m[2].startsWith("#") ? m[2] : "#" + m[2];
+                    let m = l.match(/^(\S+) (#[0-9A-Fa-f]{6})$/);
+                    if (m) { acc[m[1]] = m[2]; return; }
+                    m = l.match(/\/([^\/]+)-dark\.env:ACCENT=['"]?(#?[0-9A-Fa-f]{6})/);
+                    if (m && !(m[1] in acc)) acc[m[1]] = m[2].startsWith("#") ? m[2] : "#" + m[2];
                 });
                 root.accents = acc;
             });

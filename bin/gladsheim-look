@@ -240,7 +240,20 @@ def apply_colours(st, parts, scheme):
     run("plasma-apply-colorscheme", sid)
 
 
+def container_active():
+    """A downloaded preset theme (Supernova …) owns the parts while it is active –
+    gladsheim-colours applies them; switching to "KDE original" hands them back."""
+    try:
+        f = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "gladsheim/colours.json"
+        return json.loads(f.read_text()).get("theme", "kde") != "kde"
+    except (OSError, ValueError):
+        return False
+
+
 def apply_all(st, only=None):
+    if container_active():
+        say("a downloaded theme is active – its parts come from gladsheim-colours (nothing changed)")
+        return
     parts = pack()
     slug, mode = palette_mode()
     scheme = scheme_id(slug, mode)

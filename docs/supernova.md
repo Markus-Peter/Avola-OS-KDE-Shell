@@ -1,0 +1,63 @@
+# Supernova – the shell side (downloaded theme with colour presets)
+
+Contract with the themes chat: project doc `claude/kde-shell-handover-supernova.md` (names, files,
+switches). Design: `claude/gladsheim-colour-roles-spec.md`. Built 2026-12-15 (late evening) against
+the contract; the theme files (`presets.json`, parts, colour-maker) come from `Markus-Peter/themes`,
+branch `supernova` – **not there yet**, so everything here is tested with stand-ins only.
+
+## Commands
+| Command | What |
+|---|---|
+| `gladsheim-colours` | the engine: theme choice (KDE original / downloaded), presets (ours + own), dark/light, glow/shadow and transparency sliders, Unlock → pick → Lock (save as own preset / discard), palettes with own colours, delete own preset, themes folder. Calls the colour-maker and applies its output with KDE's own commands |
+| `gladsheim-theme` | unchanged for KDE original; **while a downloaded theme is active** `list` / `set` / `status` go to `gladsheim-colours` – so the ◀ ▶ arrows and the swatches step through the theme's presets |
+| `gladsheim-look` | does nothing while a downloaded theme is active (its parts are the theme's); "KDE original" runs `gladsheim-look look std1` = every part KDE's own again |
+| `gladsheim-wallpaper theme` | uses the picture the colour-maker wrote for the current colours (`~/.local/state/gladsheim/theme-wallpaper`), else the image's |
+| `gladsheim-sounds on/off/status` | KDE's own switch `kdeglobals [Sounds] Enable` (checked in knotifications: read and watched live) – the sound theme stays |
+| `gladsheim-folder-icons on/off/status/scan` | the folder content script (`libexec/gladsheim-folder-icons`, user service `gladsheim-folder-icons.service`, **off by default**) |
+
+## Files
+- `~/.config/gladsheim/themes.conf` – `themes_dir=` (the folder in the home folder picked at the first download)
+- `<themes_dir>/<theme>/presets.json` – the theme's presets (contract section 2)
+- `<themes_dir>/<theme>/presets/<slug>.json` – own presets: `{id, name, from, <mode>: {s,t,l,a,w,e}}`; only the
+  edited mode is stored, the other mode comes from the `from` preset
+- `<themes_dir>/<theme>/palettes.json` – own palette colours per role
+- `~/.local/state/gladsheim/colours.json` – theme, preset, mode, glow (−100…100, default 50),
+  transparency (0…100, default 35 – to match the review page), the unlocked mix
+
+## The colour-maker call (the interface the themes chat builds to)
+```
+python3 -I <colour_maker.py> --input <job.json> --out ~/.local/share
+```
+Found at `$GLADSHEIM_COLOUR_MAKER` (dev) or `/usr/share/gladsheim/colour-maker/colour_maker.py` (image).
+`job.json`: `theme, preset, name, own, slug, from, mode, colours {s,t,l,a,w,e}, glow, transparency,
+ids {colorscheme, aurorae, kvantum, plasma}` – the engine names the parts (contract section 4;
+own mixes: `SupernovaOwn<Slug><Mode>`, `supernova-own-<slug>-<mode>`). The maker writes into
+`--out` (`color-schemes/`, `aurorae/themes/`, `Kvantum/`, `plasma/desktoptheme/supernova/`,
+`wallpapers/`) and prints **one JSON line** on stdout:
+`{"colorscheme", "plasma", "aurorae", "kvantum", "wallpaper": "<absolute path>", "roles": {desktop, bar,
+card, window, field, text, dim, border, hairline, accent, glow, onAccent, warning, error}}` – missing
+keys = that part is skipped. `roles` feeds Firefox's colour file (`gladsheim-theme-apps`).
+
+## Applied with KDE's own commands
+colour scheme `plasma-apply-colorscheme`; Plasma style `plasma-apply-desktoptheme` (if it is
+already active: `default` first, so KDE drops its cached SVGs after a slider move – check in the
+VM); window border kwinrc Aurorae + KWin reconfigure; Kvantum `kvantummanager --set` + widgetStyle
+(skipped if Kvantum isn't installed – **the clean image has no Kvantum**); pointer
+`supernova-cursor-<from>-<mode>` if installed; folder icons `supernova-folders`; sounds
+`supernova-pulse`; splash after login `supernova-afterlogin`. **Lock screen not switched** (a
+broken lock screen locks you out – VM first). **Boot menu / boot splash / login per preset: not
+yet** – they need the system route (admin password) from the downloaded files, which belongs with
+the signed downloads.
+
+## Settings panel
+"Theme" box: KDE original / Supernova, Glow (Shadow · Flat · Glow) and See-through sliders,
+Unlock colours → Surfaces / Text / Lines / Accent / Status (Warning, Error) → palette + "+" (own
+colour, kept) → Lock → "Save as a new preset?" Yes (name + Save) / No (discard) / Keep editing;
+Delete preset for own ones. "Sounds and folders" box: the two switches. The per-part "Look" box
+hides while a downloaded theme is active.
+
+## Not yet / to check
+- Downloads (signed index, folder choice at the first download) – separate step; for testing,
+  put an unpacked theme in `<themes_dir>/supernova/` and run `gladsheim-colours themes-dir <dir>`.
+- VM: the Plasma style reload after a slider move, Kvantum, the cursor, `custom-icon-name` in
+  Nautilus, the sounds switch.

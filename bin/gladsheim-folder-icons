@@ -1,0 +1,7 @@
+#!/usr/bin/bash
+# gladsheim-folder-icons on | off | status | scan – see /usr/libexec/gladsheim-folder-icons
+for h in "$(dirname "$(readlink -f "$0")")/../libexec/gladsheim-folder-icons" \
+         "${HOME}/.local/libexec/gladsheim-folder-icons" /usr/libexec/gladsheim-folder-icons; do
+    [[ -x ${h} ]] && exec "${h}" "$@"
+done
+echo "gladsheim-folder-icons: helper not found" >&2; exit 1

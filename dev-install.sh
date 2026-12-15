@@ -56,6 +56,15 @@ for f in "${SRC}"/libexec/*; do
     install -m755 "${f}" "${HOME}/.local/libexec/"
     echo "${HOME}/.local/libexec/$(basename "${f}")" >> "${LIST}"
 done
+# user services: a copy pointing at the dev helpers (wins over /usr/lib/systemd/user)
+mkdir -p "${HOME}/.config/systemd/user"
+for f in "${SRC}"/share/systemd-user/gladsheim-folder-icons.service; do
+    sed "s#/usr/libexec/#${HOME}/.local/libexec/#; s#/usr/bin/#${BIN}/#" "${f}" \
+        > "${HOME}/.config/systemd/user/$(basename "${f}")"
+    echo "${HOME}/.config/systemd/user/$(basename "${f}")" >> "${LIST}"
+done
+systemctl --user daemon-reload 2>/dev/null || true
+
 for p in "${SRC}"/plasmoid/*/; do
     id=$(basename "${p}")
     rm -rf "${DATA}/plasma/plasmoids/${id}"

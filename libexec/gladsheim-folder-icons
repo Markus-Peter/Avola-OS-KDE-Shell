@@ -1,0 +1,296 @@
+#!/usr/bin/python3 -I
+"""gladsheim-folder-icons – give folders in the home folder an icon for what's inside.
+
+  gladsheim-folder-icons on | off | status    switch the user service (off also removes
+                                              every icon it set)
+  gladsheim-folder-icons scan                 check every folder once
+  gladsheim-folder-icons watch                (the user service) watch and re-check
+                                              folders that change
+
+Mostly pictures → folder-pictures, videos → folder-videos, music → folder-music,
+documents → folder-documents; a folder named Dropbox → folder-dropbox. Mixed or empty →
+the plain folder icon again. Standard icon names only, so it works with Breeze and any
+icon theme. Only folders in the home folder (3 levels deep, no hidden ones); the special
+folders (Pictures, Music …) keep their own icons; a folder icon you set yourself is never
+touched – only icons this script set are changed or removed (kept in
+~/.local/state/gladsheim/folder-icons.json).
+
+Where the icon goes depends on the file manager (KDE first: the one the system opens
+folders with): Nautilus → GIO metadata (metadata::custom-icon-name, nothing written into
+the folder); Dolphin → the folder's hidden .directory file.
+"""
+
+import ctypes
+import ctypes.util
+import json
+import mimetypes
+import os
+import select
+import struct
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+HOME = Path.home()
+STATE = Path(os.environ.get("XDG_STATE_HOME") or HOME / ".local/state") / "gladsheim/folder-icons.json"
+UNIT = "gladsheim-folder-icons.service"
+DEPTH = 3
+MIN_FILES = 3          # fewer files = no opinion
+SHARE = 0.7            # one kind must be at least 70 % of the files
+DOC_TYPES = ("application/pdf", "application/msword", "application/rtf", "application/epub+zip",
+             "application/vnd.oasis.opendocument", "application/vnd.openxmlformats-officedocument",
+             "application/vnd.ms-", "text/")
+
+
+def kind(name):
+    t, _ = mimetypes.guess_type(name)
+    if not t:
+        return None
+    for prefix, k in (("image/", "pictures"), ("video/", "videos"), ("audio/", "music")):
+        if t.startswith(prefix):
+            return k
+    if t.startswith(DOC_TYPES):
+        return "documents"
+    return None
+
+
+def special_dirs():
+    out = {HOME}
+    try:
+        for line in (HOME / ".config/user-dirs.dirs").read_text().splitlines():
+            if line.startswith("XDG_") and "=" in line:
+                v = line.split("=", 1)[1].strip().strip('"').replace("$HOME", str(HOME))
+                out.add(Path(v))
+    except OSError:
+        pass
+    return out
+
+
+def icon_for(d):
+    if d.name.lower() == "dropbox":
+        return "folder-dropbox"
+    counts, total = {}, 0
+    try:
+        with os.scandir(d) as it:
+            for e in it:
+                if e.name.startswith(".") or not e.is_file(follow_symlinks=False):
+                    continue
+                total += 1
+                k = kind(e.name)
+                if k:
+                    counts[k] = counts.get(k, 0) + 1
+    except OSError:
+        return None
+    if total < MIN_FILES or not counts:
+        return None
+    k, n = max(counts.items(), key=lambda kv: kv[1])
+    return f"folder-{k}" if n / total >= SHARE else None
+
+
+# --- where the icon is stored ---------------------------------------------------------------
+def file_manager():
+    try:
+        r = subprocess.run(["xdg-mime", "query", "default", "inode/directory"],
+                           capture_output=True, text=True, timeout=5)
+        return "dolphin" if "dolphin" in r.stdout.lower() else "nautilus"
+    except (OSError, subprocess.SubprocessError):
+        return "nautilus"
+
+
+def get_icon(d, fm):
+    if fm == "dolphin":
+        try:
+            for line in (d / ".directory").read_text().splitlines():
+                if line.startswith("Icon="):
+                    return line[5:].strip()
+        except OSError:
+            pass
+        return ""
+    r = subprocess.run(["gio", "info", "-a", "metadata::custom-icon-name", str(d)],
+                       capture_output=True, text=True)
+    for line in r.stdout.splitlines():
+        if "metadata::custom-icon-name:" in line:
+            return line.split(":", 3)[-1].strip()
+    return ""
+
+
+def set_icon(d, icon, fm):
+    if fm == "dolphin":
+        f = d / ".directory"
+        try:
+            lines = f.read_text().splitlines()
+        except OSError:
+            lines = []
+        lines = [l for l in lines if not l.startswith("Icon=")]
+        if icon:
+            if "[Desktop Entry]" not in lines:
+                lines.insert(0, "[Desktop Entry]")
+            lines.insert(lines.index("[Desktop Entry]") + 1, "Icon=" + icon)
+        if [l for l in lines if l.strip() and l.strip() != "[Desktop Entry]"]:
+            f.write_text("\n".join(lines) + "\n")
+        else:
+            f.unlink(missing_ok=True)
+        return
+    if icon:
+        subprocess.run(["gio", "set", "-t", "string", str(d), "metadata::custom-icon-name", icon],
+                       capture_output=True)
+    else:
+        subprocess.run(["gio", "set", "-t", "unset", str(d), "metadata::custom-icon-name"],
+                       capture_output=True)
+
+
+def load():
+    try:
+        return json.loads(STATE.read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def save(st):
+    STATE.parent.mkdir(parents=True, exist_ok=True)
+    STATE.write_text(json.dumps(st, indent=1))
+
+
+def check(d, st, fm, special):
+    """Set or clear the icon of one folder; never touch an icon we didn't set."""
+    if d in special or not d.is_dir():
+        if str(d) in st and not d.is_dir():
+            st.pop(str(d))
+        return
+    mine = st.get(str(d))
+    now = get_icon(d, fm)
+    if now and now != mine:                 # the user's own icon (or another tool's)
+        st.pop(str(d), None)
+        return
+    want = icon_for(d)
+    if want == now:
+        return
+    set_icon(d, want, fm)
+    if want:
+        st[str(d)] = want
+    else:
+        st.pop(str(d), None)
+
+
+def folders():
+    out = []
+    def walk(d, depth):
+        try:
+            with os.scandir(d) as it:
+                for e in it:
+                    if e.name.startswith(".") or not e.is_dir(follow_symlinks=False):
+                        continue
+                    p = Path(e.path)
+                    out.append(p)
+                    if depth < DEPTH:
+                        walk(p, depth + 1)
+        except OSError:
+            pass
+    walk(HOME, 1)
+    return out
+
+
+def scan():
+    st, fm, special = load(), file_manager(), special_dirs()
+    for d in folders():
+        check(d, st, fm, special)
+    save(st)
+
+
+def clear_all():
+    st, fm = load(), file_manager()
+    for d, icon in list(st.items()):
+        p = Path(d)
+        if p.is_dir() and get_icon(p, fm) == icon:
+            set_icon(p, "", fm)
+    save({})
+
+
+# --- watching (inotify, standard library through ctypes) ------------------------------------
+IN_CREATE, IN_DELETE, IN_MOVED_FROM, IN_MOVED_TO = 0x100, 0x200, 0x40, 0x80
+IN_CLOSE_WRITE, IN_DELETE_SELF, IN_ISDIR = 0x8, 0x400, 0x40000000
+MASK = IN_CREATE | IN_DELETE | IN_MOVED_FROM | IN_MOVED_TO | IN_CLOSE_WRITE | IN_DELETE_SELF
+
+
+def watch():
+    libc = ctypes.CDLL(ctypes.util.find_library("c"), use_errno=True)
+    fd = libc.inotify_init1(os.O_NONBLOCK | os.O_CLOEXEC)
+    if fd < 0:
+        sys.exit("inotify not available")
+    wd2dir = {}
+
+    def add(d):
+        if len(d.relative_to(HOME).parts) > DEPTH:
+            return
+        w = libc.inotify_add_watch(fd, str(d).encode(), MASK)
+        if w >= 0:
+            wd2dir[w] = d
+
+    add(HOME)
+    for d in folders():
+        add(d)
+    scan()
+    pending, last_scan = {}, time.time()
+    while True:
+        r, _, _ = select.select([fd], [], [], 2.0)
+        if r:
+            try:
+                buf = os.read(fd, 65536)
+            except BlockingIOError:
+                buf = b""
+            i = 0
+            while i + 16 <= len(buf):
+                w, mask, _, ln = struct.unpack_from("iIII", buf, i)
+                name = buf[i + 16:i + 16 + ln].split(b"\0", 1)[0].decode(errors="replace")
+                i += 16 + ln
+                d = wd2dir.get(w)
+                if d is None:
+                    continue
+                if mask & IN_DELETE_SELF:
+                    wd2dir.pop(w, None)
+                    continue
+                if mask & IN_ISDIR and mask & (IN_CREATE | IN_MOVED_TO) and not name.startswith("."):
+                    add(d / name)
+                    pending[d / name] = time.time()
+                if d != HOME:
+                    pending[d] = time.time()
+        # a folder is checked once it has been quiet for 3 s (copying many files = one check)
+        now = time.time()
+        ready = [d for d, t in pending.items() if now - t >= 3]
+        if ready:
+            st, fm, special = load(), file_manager(), special_dirs()
+            for d in ready:
+                pending.pop(d, None)
+                check(d, st, fm, special)
+            save(st)
+        if now - last_scan > 6 * 3600:          # once in a while: folders changed elsewhere
+            scan()
+            last_scan = now
+
+
+def systemctl(*a):
+    return subprocess.run(["systemctl", "--user", *a], capture_output=True, text=True)
+
+
+def main(argv):
+    cmd = argv[0] if argv else ""
+    if cmd == "on":
+        systemctl("enable", "--now", UNIT)
+        print("folder icons: on")
+    elif cmd == "off":
+        systemctl("disable", "--now", UNIT)
+        clear_all()
+        print("folder icons: off (the icons it set are removed)")
+    elif cmd == "status":
+        print("on" if systemctl("is-enabled", UNIT).stdout.strip() == "enabled" else "off")
+    elif cmd == "scan":
+        scan()
+    elif cmd == "watch":
+        watch()
+    else:
+        sys.exit(__doc__)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
