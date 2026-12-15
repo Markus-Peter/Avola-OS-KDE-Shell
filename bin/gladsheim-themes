@@ -1,0 +1,550 @@
+#!/usr/bin/python3 -I
+"""gladsheim-themes – download, update and remove themes (format 2, signed).
+
+  gladsheim-themes list [--refresh]        the theme list (index.json) + what is installed (JSON)
+  gladsheim-themes install <id>            download, check and install (or update) a theme
+  gladsheim-themes install-file <file>     install a theme FILE – only with the test switch on;
+                                           accepts unsigned files (marked "unsigned test theme")
+  gladsheim-themes remove <id> [--drop-presets]   uninstall; own presets are kept unless asked
+  gladsheim-themes test on|off|status      the test switch (off by default)
+  gladsheim-themes folder [<dir>]          the themes folder in the home folder (asked at the
+                                           first download)
+
+Contract: project doc claude/theme-downloads-handover.md (format 2). Check order: signature of
+index.json → signature of the file → its sha256 from index.json → safe unpack (no absolute paths,
+no "..", only files/folders/links, links stay in their folder) → FILES.sha256 → format, kind,
+requires, requires_features → install. Signatures: ssh-keygen -Y verify, namespace
+gladsheim-theme, identity themes@gladsheim, key in /usr/share/gladsheim/keys/allowed_signers.
+
+Folders: <themes dir>/<id>/versions/<version>/ (the unpacked file; the current one + one older),
+<themes dir>/<id>/current -> versions/<version>, <themes dir>/<id>/presets/ (own presets, never
+touched by updates). Parts go per user: pointers → ~/.local/share/icons, wallpapers →
+~/.local/share/wallpapers, sounds → ~/.local/share/sounds, lock screen / splash → kpackagetool6.
+Boot menu / login (system parts) are not installed yet – they need the admin-password route.
+Progress lines start with "» ".
+"""
+
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+import time
+import urllib.request
+from pathlib import Path
+
+ENGINE = 1
+FORMAT = 2
+KINDS = {"style-kit"}
+FEATURES = {"presets", "own-presets", "colour-maker", "glow", "transparency", "boot-login",
+            "wallpaper-per-preset"}
+INDEX_URL = os.environ.get("GLADSHEIM_THEME_INDEX",
+                           "https://github.com/Markus-Peter/themes/releases/download/theme-index/index.json")
+SIGNERS = Path(os.environ.get("GLADSHEIM_THEME_SIGNERS", "/usr/share/gladsheim/keys/allowed_signers"))
+IDENTITY, NAMESPACE = "themes@gladsheim", "gladsheim-theme"
+COLOUR_MAKER = Path("/usr/share/gladsheim/colour-maker/themekit/__init__.py")
+
+HOME = Path.home()
+CFG = Path(os.environ.get("XDG_CONFIG_HOME") or HOME / ".config") / "gladsheim"
+CONF = CFG / "themes.conf"
+CACHE = Path(os.environ.get("XDG_CACHE_HOME") or HOME / ".cache") / "gladsheim" / "themes"
+DATA = Path(os.environ.get("XDG_DATA_HOME") or HOME / ".local/share")
+STATE = Path(os.environ.get("XDG_STATE_HOME") or HOME / ".local/state") / "gladsheim"
+ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,40}$")
+VER_RE = re.compile(r"^\d+(\.\d+){1,3}$")
+USER_PARTS = {"cursors": "icons", "wallpapers": "wallpapers", "sounds": "sounds"}
+LNF_PARTS = ("lock", "splash")
+
+
+def die(msg, code=1):
+    print("gladsheim-themes: " + msg, file=sys.stderr)
+    sys.exit(code)
+
+
+def say(msg):
+    print("» " + msg, flush=True)
+
+
+# --- config ------------------------------------------------------------------------------
+def conf():
+    out = {}
+    try:
+        for line in CONF.read_text().splitlines():
+            if "=" in line and not line.lstrip().startswith("#"):
+                k, v = line.split("=", 1)
+                out[k.strip()] = v.strip()
+    except OSError:
+        pass
+    return out
+
+
+def write_conf(c):
+    CFG.mkdir(parents=True, exist_ok=True)
+    CONF.write_text("# Gladsheim themes (gladsheim-themes / gladsheim-colours)\n"
+                    + "".join(f"{k}={v}\n" for k, v in c.items()))
+
+
+def themes_dir():
+    d = conf().get("themes_dir")
+    return Path(d).expanduser() if d else None
+
+
+def set_folder(p):
+    p = Path(p).expanduser().resolve()
+    if not str(p).startswith(str(HOME.resolve()) + os.sep):
+        die("the themes folder must be inside your home folder")
+    p.mkdir(parents=True, exist_ok=True)
+    c = conf()
+    c["themes_dir"] = str(p)
+    write_conf(c)
+    return p
+
+
+def test_mode():
+    return conf().get("test_themes", "false") == "true"
+
+
+# --- versions ------------------------------------------------------------------------------
+def vkey(v):
+    return [int(x) for x in v.split(".")] if VER_RE.match(v or "") else [-1]
+
+
+def need(spec, have):
+    """'>=1' / '>=6.0' against a version string; unknown or missing → False."""
+    m = re.fullmatch(r"\s*>=\s*([\d.]+)\s*", spec or "")
+    if not m or not have:
+        return False
+    a, b = vkey(have), vkey(m.group(1))
+    n = max(len(a), len(b))
+    return a + [0] * (n - len(a)) >= b + [0] * (n - len(b))
+
+
+def plasma_version():
+    for cmd in (["plasmashell", "--version"], ["kreadconfig6", "--file", "/usr/share/plasma/version", "--key", "x"]):
+        try:
+            out = subprocess.run(cmd, capture_output=True, text=True, timeout=10).stdout
+            m = re.search(r"(\d+\.\d+(\.\d+)?)", out)
+            if m:
+                return m.group(1)
+        except (OSError, subprocess.SubprocessError):
+            pass
+    return os.environ.get("GLADSHEIM_PLASMA_VERSION", "")
+
+
+def colour_maker_version():
+    try:
+        m = re.search(r"__version__\s*=\s*['\"]([\d.]+)['\"]", COLOUR_MAKER.read_text())
+        return m.group(1) if m else ""
+    except OSError:
+        return os.environ.get("GLADSHEIM_COLOUR_MAKER_VERSION", "")
+
+
+def compatible(t):
+    """'' if this system can use theme t, else the reason (→ "Needs a system update")."""
+    if t.get("format", FORMAT) != FORMAT:
+        return f"theme format {t.get('format')}"
+    if t.get("kind") not in KINDS:
+        return f"kind '{t.get('kind')}'"
+    unknown = [f for f in t.get("requires_features", []) if f not in FEATURES]
+    if unknown:
+        return "features " + ", ".join(unknown)
+    req = t.get("requires") or {}
+    have = {"engine": str(ENGINE), "plasma": plasma_version(), "colour_maker": colour_maker_version()}
+    for k, spec in req.items():
+        if k in have and not need(spec, have[k]):
+            return f"{k} {spec} (this system: {have[k] or 'none'})"
+    return ""
+
+
+# --- signatures and downloads ----------------------------------------------------------------
+def sha256(p):
+    h = hashlib.sha256()
+    with open(p, "rb") as f:
+        for b in iter(lambda: f.read(1 << 20), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+def verify_sig(f, sig, what=None):
+    if not SIGNERS.is_file():
+        die("this system has no key to check theme signatures yet (allowed_signers) – a system update brings it")
+    with open(f, "rb") as data:
+        r = subprocess.run(["ssh-keygen", "-Y", "verify", "-f", str(SIGNERS), "-I", IDENTITY,
+                            "-n", NAMESPACE, "-s", str(sig)], stdin=data, capture_output=True, text=True)
+    if r.returncode != 0:
+        die(f"the signature of {what or Path(f).name} is not valid – not installed")
+
+
+def fetch(url, dst, label=None, size=0):
+    if not url.startswith("https://") and not os.environ.get("GLADSHEIM_THEME_ALLOW_HTTP"):
+        die("only https downloads")
+    req = urllib.request.Request(url, headers={"User-Agent": "gladsheim-themes"})
+    with urllib.request.urlopen(req, timeout=60) as r, open(dst, "wb") as out:
+        total = size or int(r.headers.get("Content-Length") or 0)
+        done, last = 0, -1
+        while True:
+            b = r.read(1 << 16)
+            if not b:
+                break
+            out.write(b)
+            done += len(b)
+            if label and total:
+                pc = int(done * 100 / total)
+                if pc // 10 != last // 10:
+                    say(f"{label} {pc} %")
+                    last = pc
+
+
+def index(refresh=False):
+    """The checked theme list (cached ~1 h). Returns (themes, error)."""
+    CACHE.mkdir(parents=True, exist_ok=True)
+    f, s = CACHE / "index.json", CACHE / "index.json.sig"
+    fresh = f.exists() and time.time() - f.stat().st_mtime < 3600
+    err = ""
+    if refresh or not fresh:
+        try:
+            tf, ts = f.with_suffix(".new"), s.with_suffix(".new")
+            fetch(INDEX_URL, tf)
+            fetch(INDEX_URL + ".sig", ts)
+            verify_sig(tf, ts, "the theme list")
+            tf.replace(f)
+            ts.replace(s)
+        except SystemExit as e:
+            err = str(e.code) if isinstance(e.code, str) else "the theme list could not be checked"
+        except Exception as e:                                  # offline, 404 (not published yet) …
+            err = f"the theme list could not be read ({e.__class__.__name__})"
+    try:
+        data = json.loads(f.read_text())
+        if data.get("format") != FORMAT:
+            return [], "the theme list has a newer format – a system update is needed"
+        return [t for t in data.get("themes", []) if ID_RE.match(str(t.get("id", "")))], err
+    except (OSError, ValueError):
+        return [], err or "no theme list yet"
+
+
+# --- unpack and check -------------------------------------------------------------------------
+def safe_unpack(pkg, dst):
+    """Steps 4–6: safe unpack into dst, FILES.sha256, format/kind/requires. Returns (root, info)."""
+    with tarfile.open(pkg) as tar:
+        members = tar.getmembers()
+        tops = {m.name.split("/")[0] for m in members}
+        if len(tops) != 1:
+            die("the theme file must have exactly one top folder")
+        top = tops.pop()
+        if not ID_RE.match(top):
+            die(f"bad top folder '{top}'")
+        for m in members:
+            if m.name.startswith("/") or ".." in m.name.split("/") or not (m.isfile() or m.isdir() or m.issym()):
+                die(f"unsafe entry in the theme file: {m.name}")
+            if m.issym() and ("/" in m.linkname or m.linkname.startswith("..")):
+                die(f"link leaves its folder: {m.name} → {m.linkname}")
+        tar.extractall(dst, filter="data")
+    root = Path(dst) / top
+    try:
+        info = json.loads((root / "theme-package.json").read_text())
+    except (OSError, ValueError):
+        die("theme-package.json missing or broken")
+    if info.get("id") != top or not VER_RE.match(str(info.get("version", ""))):
+        die("theme-package.json: id or version does not match")
+    lst = (root / "FILES.sha256").read_text().splitlines()
+    listed = set()
+    for line in lst:
+        if not line.strip():
+            continue
+        h, name = line.split("  ", 1)
+        f = Path(dst) / name
+        listed.add(name)
+        if not name.startswith(top + "/") or ".." in name.split("/") or not f.is_file() or sha256(f) != h:
+            die(f"checksum wrong: {name}")
+    for f in root.rglob("*"):
+        rel = str(f.relative_to(dst))
+        if f.is_file() and not f.is_symlink() and rel not in listed \
+                and f.name not in ("theme-package.json", "FILES.sha256"):
+            die(f"file not in FILES.sha256: {rel}")
+        if f.suffix in (".sh", ".py", ".js", ".so", ".exe", ".service"):
+            die(f"program file in a theme file: {rel}")
+    why = compatible(info)
+    if why:
+        die("this theme needs a system update: " + why, 3)
+    return root, info
+
+
+# --- install parts ------------------------------------------------------------------------------
+def install_parts(root, info):
+    done = {"dirs": [], "lnf": []}
+    parts = root / "parts"
+    for folder, target in USER_PARTS.items():
+        src = parts / folder
+        if not src.is_dir():
+            continue
+        dst = DATA / target
+        dst.mkdir(parents=True, exist_ok=True)
+        for d in sorted(src.iterdir()):
+            if not d.is_dir() or not ID_RE.match(d.name):
+                continue
+            t = dst / d.name
+            if t.exists() or t.is_symlink():
+                shutil.rmtree(t) if t.is_dir() and not t.is_symlink() else t.unlink()
+            shutil.copytree(d, t, symlinks=True)
+            done["dirs"].append(str(t))
+        say(f"{folder}: {sum(1 for _ in src.iterdir())} installed")
+    for folder in LNF_PARTS:
+        src = parts / folder
+        if not src.is_dir():
+            continue
+        for d in sorted(src.iterdir()):
+            if not d.is_dir():
+                continue
+            kp = shutil.which("kpackagetool6")
+            if not kp:
+                say(f"{folder}: kpackagetool6 missing – skipped")
+                continue
+            r = subprocess.run([kp, "--type", "Plasma/LookAndFeel", "--upgrade", str(d)], capture_output=True, text=True)
+            if r.returncode != 0:
+                r = subprocess.run([kp, "--type", "Plasma/LookAndFeel", "--install", str(d)], capture_output=True, text=True)
+            if r.returncode == 0:
+                done["lnf"].append(d.name)
+            else:
+                say(f"{folder} {d.name}: not installed ({(r.stderr or r.stdout).strip()[:120]})")
+    if info.get("system_parts"):
+        say("boot menu and login: not installed yet (they need the admin-password route – coming)")
+    return done
+
+
+def uninstall_parts(rec):
+    for t in rec.get("dirs", []):
+        p = Path(t)
+        if str(p).startswith(str(DATA) + os.sep) and (p.is_dir() or p.is_symlink()):
+            shutil.rmtree(p) if p.is_dir() and not p.is_symlink() else p.unlink()
+    kp = shutil.which("kpackagetool6")
+    for name in rec.get("lnf", []):
+        if kp:
+            subprocess.run([kp, "--type", "Plasma/LookAndFeel", "--remove", name], capture_output=True)
+
+
+def tdir(tid):
+    d = themes_dir()
+    if not d:
+        die("no themes folder yet – choose one first (gladsheim-themes folder <dir>)", 4)
+    return d / tid
+
+
+def installed():
+    d = themes_dir()
+    out = {}
+    if not d or not d.is_dir():
+        return out
+    for t in sorted(d.iterdir()):
+        cur = t / "current"
+        try:
+            info = json.loads((cur / "theme-package.json").read_text())
+        except (OSError, ValueError):
+            continue
+        out[t.name] = {"version": info.get("version"), "name": info.get("name", t.name),
+                       "description": info.get("description", ""),
+                       "unsigned": (t / "UNSIGNED").exists(), "card": str(cur / "preview/card.webp")}
+    return out
+
+
+def put_in_place(root, info, unsigned=False):
+    """Move the checked folder to versions/<version>, install the parts, switch current, prune."""
+    tid, ver = info["id"], info["version"]
+    base = tdir(tid)
+    (base / "versions").mkdir(parents=True, exist_ok=True)
+    free = shutil.disk_usage(base).free
+    if free < int(info.get("bytes_unpacked", 0)) * 2:
+        die("not enough free space in the themes folder")
+    target = base / "versions" / ver
+    if target.exists():
+        shutil.rmtree(target)
+    shutil.move(str(root), str(target))
+    say("installing the parts")
+    old = {}
+    try:
+        old = json.loads((base / "installed.json").read_text())
+    except (OSError, ValueError):
+        pass
+    rec = install_parts(target, info)
+    # parts that the old version had and the new one doesn't
+    gone = {"dirs": [x for x in old.get("dirs", []) if x not in rec["dirs"]],
+            "lnf": [x for x in old.get("lnf", []) if x not in rec["lnf"]]}
+    uninstall_parts(gone)
+    (base / "installed.json").write_text(json.dumps(rec, indent=1))
+    cur = base / "current"
+    tmp = base / "current.new"
+    if tmp.is_symlink() or tmp.exists():
+        tmp.unlink()
+    tmp.symlink_to(Path("versions") / ver)
+    tmp.replace(cur)
+    if unsigned:
+        (base / "UNSIGNED").write_text("installed from a file with the test switch – not signed\n")
+    else:
+        (base / "UNSIGNED").unlink(missing_ok=True)
+    # keep the current version + the one before it
+    vers = sorted((p.name for p in (base / "versions").iterdir() if VER_RE.match(p.name)), key=vkey)
+    for v in vers[:-2]:
+        shutil.rmtree(base / "versions" / v, ignore_errors=True)
+    # the active theme: apply again (a removed preset falls back to the first one)
+    try:
+        st = json.loads((STATE / "colours.json").read_text())
+    except (OSError, ValueError):
+        st = {}
+    if st.get("theme") == tid:
+        say("applying the new version")
+        subprocess.run([shutil.which("gladsheim-colours") or "gladsheim-colours", "apply"])
+    say(f"{info.get('name', tid)} {ver} installed" + (" (unsigned test theme)" if unsigned else ""))
+
+
+# --- commands --------------------------------------------------------------------------------
+def cmd_list(refresh):
+    themes, err = index(refresh)
+    inst = installed()
+    out = []
+    CACHE.mkdir(parents=True, exist_ok=True)
+    for t in themes:
+        tid = t["id"]
+        i = inst.get(tid)
+        why = compatible(t)
+        if why:
+            state = "needs-update"
+        elif not i:
+            state = "download"
+        elif vkey(t.get("version")) > vkey(i["version"]):
+            state = "update"
+        else:
+            state = "installed"
+        card = CACHE / f"{tid}-{t.get('version')}-card.webp"
+        if not card.exists() and str(t.get("preview", "")).startswith("https://"):
+            try:
+                fetch(t["preview"], card)
+            except Exception:
+                pass
+        out.append({"id": tid, "name": t.get("name", tid), "version": t.get("version"),
+                    "description": t.get("description", ""), "bytes": t.get("bytes", 0),
+                    "bytesUnpacked": t.get("bytes_unpacked", 0), "state": state, "why": why,
+                    "installedVersion": i["version"] if i else "", "unsigned": bool(i and i["unsigned"]),
+                    "card": str(card) if card.exists() else ""})
+    known = {t["id"] for t in themes}
+    for tid, i in inst.items():                  # installed but not (or no longer) in the list
+        if tid not in known:
+            out.append({"id": tid, "name": i["name"], "version": i["version"], "description": i["description"],
+                        "bytes": 0, "bytesUnpacked": 0, "state": "installed", "why": "",
+                        "installedVersion": i["version"], "unsigned": i["unsigned"],
+                        "card": i["card"] if Path(i["card"]).exists() else ""})
+    print(json.dumps({"themes": out, "error": err, "folder": str(themes_dir() or ""),
+                      "test": test_mode(), "signing": SIGNERS.is_file()}))
+
+
+def cmd_install(tid):
+    if not ID_RE.match(tid):
+        die("bad theme id")
+    tdir(tid)                                     # a themes folder must be chosen first
+    themes, err = index(refresh=True)
+    t = next((x for x in themes if x["id"] == tid), None)
+    if not t:
+        die(err or f"'{tid}' is not in the theme list")
+    why = compatible(t)
+    if why:
+        die("this theme needs a system update: " + why, 3)
+    with tempfile.TemporaryDirectory(dir=str(themes_dir())) as tmp:
+        tmp = Path(tmp)
+        pkg = tmp / Path(t["package"]).name
+        say(f"downloading {t.get('name', tid)} {t.get('version')}")
+        fetch(t["package"], pkg, "download", int(t.get("bytes") or 0))
+        fetch(t["signature"], tmp / (pkg.name + ".sig"))
+        say("checking the signature")
+        verify_sig(pkg, tmp / (pkg.name + ".sig"))
+        if sha256(pkg) != t.get("sha256"):
+            die("the file does not match the theme list (sha256) – not installed")
+        say("checking the files")
+        root, info = safe_unpack(pkg, tmp / "x")
+        if info["id"] != tid or info["version"] != t.get("version"):
+            die("the file is not the theme the list names")
+        put_in_place(root, info)
+
+
+def cmd_install_file(f):
+    if not test_mode():
+        die("installing a theme file needs the test switch (Settings → Themes)")
+    f = Path(f).expanduser()
+    if not f.is_file():
+        die(f"no file {f}")
+    if not themes_dir():
+        die("no themes folder yet – choose one first", 4)
+    sig = f.with_name(f.name + ".sig")
+    unsigned = True
+    if sig.is_file() and SIGNERS.is_file():
+        say("checking the signature")
+        verify_sig(f, sig)
+        unsigned = False
+    with tempfile.TemporaryDirectory(dir=str(themes_dir())) as tmp:
+        say("checking the files")
+        root, info = safe_unpack(f, Path(tmp) / "x")
+        put_in_place(root, info, unsigned=unsigned)
+
+
+def cmd_remove(tid, drop_presets):
+    base = tdir(tid)
+    if not (base / "current").exists() and not (base / "versions").exists() and not drop_presets:
+        die(f"'{tid}' is not installed")
+    try:
+        st = json.loads((STATE / "colours.json").read_text())
+    except (OSError, ValueError):
+        st = {}
+    if st.get("theme") == tid:
+        say("switching to KDE original first")
+        subprocess.run([shutil.which("gladsheim-colours") or "gladsheim-colours", "use", "kde"])
+    try:
+        uninstall_parts(json.loads((base / "installed.json").read_text()))
+    except (OSError, ValueError):
+        pass
+    # what the colour-maker wrote for this theme (it is gone with the theme)
+    camel = "".join(w[:1].upper() + w[1:] for w in tid.split("-"))
+    kv = Path(os.environ.get("XDG_CONFIG_HOME") or HOME / ".config") / "Kvantum"
+    for d, pat in ((DATA / "icons", f"{tid}-folders"), (DATA / "plasma/desktoptheme", tid),
+                   (DATA / "aurorae/themes", f"{tid}-*"), (kv, f"{tid}-*"),
+                   (DATA / "color-schemes", f"{camel}*.colors")):
+        for f in d.glob(pat) if d.is_dir() else []:
+            shutil.rmtree(f, ignore_errors=True) if f.is_dir() and not f.is_symlink() else f.unlink(missing_ok=True)
+    shutil.rmtree(base / "versions", ignore_errors=True)
+    for p in ("current", "installed.json", "UNSIGNED"):
+        (base / p).unlink(missing_ok=True)
+    if drop_presets:
+        shutil.rmtree(base / "presets", ignore_errors=True)
+        (base / "palettes.json").unlink(missing_ok=True)
+    if not any(base.iterdir()):
+        base.rmdir()
+    say(f"{tid} removed" + ("" if drop_presets else " (your own presets are kept)"))
+
+
+def main(argv):
+    if not argv:
+        raise SystemExit(__doc__)
+    c, a = argv[0], argv[1:]
+    if c == "list":
+        cmd_list("--refresh" in a)
+    elif c == "install" and len(a) == 1:
+        cmd_install(a[0])
+    elif c == "install-file" and len(a) == 1:
+        cmd_install_file(a[0])
+    elif c == "remove" and a:
+        cmd_remove(a[0], "--drop-presets" in a[1:])
+    elif c == "test" and a and a[0] in ("on", "off"):
+        cc = conf()
+        cc["test_themes"] = "true" if a[0] == "on" else "false"
+        write_conf(cc)
+        print("test switch: " + a[0])
+    elif c == "test":
+        print("on" if test_mode() else "off")
+    elif c == "folder":
+        print(set_folder(a[0]) if a else (themes_dir() or ""))
+    else:
+        raise SystemExit(__doc__)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

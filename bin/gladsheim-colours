@@ -114,8 +114,13 @@ def set_themes_dir(p):
         die("the themes folder must be inside your home folder")
     p.mkdir(parents=True, exist_ok=True)
     CFG.mkdir(parents=True, exist_ok=True)
-    CONF.write_text(f"# Gladsheim: where downloaded themes live (picked at the first download)\n"
-                    f"themes_dir={p}\n")
+    keep = []
+    try:                                        # keep the other keys (e.g. the test switch)
+        keep = [l for l in CONF.read_text().splitlines() if l.strip() and not l.startswith(("#", "themes_dir="))]
+    except OSError:
+        pass
+    CONF.write_text("# Gladsheim themes (gladsheim-themes / gladsheim-colours)\n"
+                    + f"themes_dir={p}\n" + "".join(l + "\n" for l in keep))
     return p
 
 
@@ -137,8 +142,18 @@ def save(st):
 
 
 def theme_path(theme):
+    """The theme's own folder: own presets, own palette colours, versions/."""
     d = themes_dir()
     return d / theme if d else None
+
+
+def theme_data(theme):
+    """The installed theme files: <dir>/<id>/current (downloads, format 2), else the folder itself
+    (an unpacked theme put there by hand)."""
+    base = theme_path(theme)
+    if base and (base / "current" / "presets.json").is_file():
+        return base / "current"
+    return base
 
 
 def runes_installed():
@@ -152,19 +167,21 @@ def installed_themes():
     d = themes_dir()
     if d and d.is_dir():
         out += sorted(p.name for p in d.iterdir()
-                      if p.name not in NATIVE and (p / "presets.json").is_file())
+                      if p.name not in NATIVE and ((p / "current" / "presets.json").is_file()
+                                                   or (p / "presets.json").is_file()))
     return out
 
 
 def controls(theme):
     if theme in CONTROLS:
         return CONTROLS[theme]
-    try:
-        c = json.loads((theme_path(theme) / "theme.json").read_text()).get("controls")
-        if isinstance(c, list) and all(isinstance(x, str) for x in c):
-            return c
-    except (OSError, ValueError, AttributeError, TypeError):
-        pass
+    for f in ("theme-package.json", "theme.json"):          # downloads carry it in theme-package.json
+        try:
+            c = json.loads((theme_data(theme) / f).read_text()).get("controls")
+            if isinstance(c, list) and all(isinstance(x, str) for x in c):
+                return c
+        except (OSError, ValueError, AttributeError, TypeError):
+            pass
     return CONTROLS["_presets"]
 
 
@@ -178,7 +195,7 @@ def presets(theme):
     base = theme_path(theme)
     out = []
     try:
-        data = json.loads((base / "presets.json").read_text())
+        data = json.loads((theme_data(theme) / "presets.json").read_text())
     except (OSError, ValueError, TypeError):
         return out
     items = data.get("presets", data) if isinstance(data, dict) else data
@@ -239,7 +256,7 @@ def make(st, p):
     own = p["own"] or bool(st["draft"])
     slug = (p["id"][4:] if p["own"] else p["id"]) + ("-edit" if st["draft"] else "")
     job = {
-        "theme": st["theme"], "theme_dir": str(theme_path(st["theme"])),
+        "theme": st["theme"], "theme_dir": str(theme_data(st["theme"])),
         "preset": p["id"], "name": p["name"], "own": own,
         "slug": SLUG.sub("-", slug.lower()).strip("-"),
         "from": p["from"] or p["id"], "mode": mode, "colours": colours,

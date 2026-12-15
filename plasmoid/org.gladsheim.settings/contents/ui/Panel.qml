@@ -49,6 +49,7 @@ Item {
 
     function refresh() {
         themeBox.refresh();
+        downloadsBox.refresh(false);
         panel.app.refreshPalettes();
         app.exec.run("gladsheim-sounds status", (c, o) => panel.sounds = o.trim() !== "off");
         app.exec.run("gladsheim-folder-icons status", (c, o) => panel.folderIcons = o.trim() === "on");
@@ -138,6 +139,13 @@ Item {
             // ---- Theme: KDE original / downloaded, sliders, unlock/lock ------------
             ThemeBox {
                 id: themeBox
+                panel: panel
+                Layout.alignment: Qt.AlignTop
+            }
+
+            // ---- Get themes: the signed list, downloads, the test switch -------------
+            DownloadsBox {
+                id: downloadsBox
                 panel: panel
                 Layout.alignment: Qt.AlignTop
             }
