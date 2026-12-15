@@ -167,8 +167,10 @@ Item {
                 title: "Theme colour"
                 icon: "color-management"
                 Layout.alignment: Qt.AlignTop
+                visible: themeBox.has("presets") || themeBox.has("palettes") || themeBox.has("mode")
 
                 Flow {
+                    visible: themeBox.has("presets") || themeBox.has("palettes")
                     Layout.fillWidth: true
                     spacing: Kirigami.Units.smallSpacing
                     Repeater {
@@ -192,6 +194,7 @@ Item {
                     }
                 }
                 Seg {
+                    visible: themeBox.has("mode")
                     Layout.fillWidth: true
                     options: [["dark", "Dark"], ["light", "Light"]]
                     value: panel.app.mode
@@ -210,9 +213,9 @@ Item {
             // ---- Look: every part at once, then one by one -----------------------
             Box {
                 title: "Look"
-                // a downloaded theme (Supernova …) brings its own parts – these levels are
-                // for KDE original and the Runes pack
-                visible: themeBox.st.theme === "kde"
+                // Runes only: its parts at three levels (KDE original is all Breeze,
+                // a downloaded theme brings its own parts)
+                visible: themeBox.has("look")
                 icon: "preferences-desktop-theme"
                 Layout.rowSpan: 2
                 Layout.alignment: Qt.AlignTop
@@ -254,17 +257,27 @@ Item {
                     }
                 }
                 PlasmaComponents.Label {
+                    visible: themeBox.has("text")
                     text: "Text colour"
                     opacity: 0.8
                     Layout.topMargin: Kirigami.Units.smallSpacing
                 }
                 Seg {
+                    visible: themeBox.has("text")
                     Layout.fillWidth: true
                     options: [["standard", "White / black"], ["theme", "Theme colour"]]
                     value: panel.textMode
                     onPicked: (v) => panel.act("gladsheim-look text " + v)
                 }
-                PlasmaComponents.Label { text: "Windows in theme colour"; opacity: 0.8 }
+            }
+
+            // ---- Windows in theme colour (KDE original, Runes) -----------------------
+            Box {
+                title: "Windows"
+                icon: "preferences-system-windows"
+                Layout.alignment: Qt.AlignTop
+                visible: themeBox.has("windows")
+                PlasmaComponents.Label { text: "In the theme colour"; opacity: 0.8 }
                 Seg {
                     Layout.fillWidth: true
                     options: [["off", "Off"], ["titlebar", "Title bar"], ["whole", "Whole window"]]
@@ -380,6 +393,8 @@ Item {
             // ---- System looks (admin password) ---------------------------------------------
             Box {
                 title: "Boot and login (for every user)"
+                // the boot menu / login levels belong to a theme (Runes now; Supernova later)
+                visible: themeBox.has("bootLogin")
                 icon: "system-lock-screen"
                 Layout.columnSpan: grid.columns
                 Layout.alignment: Qt.AlignTop

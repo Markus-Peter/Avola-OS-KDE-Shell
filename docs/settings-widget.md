@@ -36,3 +36,11 @@ session notes (QtQuick.Controls stands in for PlasmaComponents). The real test i
 (build 2, Runes palettes). With the clean Breeze image those come from Breeze; the "windows in
 theme colour" switch tints with Breeze's highlight. Check once more in the VM; look at it again
 properly when the palettes come back.
+
+## Only the selected theme's controls (Markus 2026-12-15, 23:22)
+Sections show by the active theme's `controls` (see `docs/supernova.md`): "Theme colour"
+swatches (`presets`/`palettes`), Dark/Light (`mode`), "Look" (`look`, text colour `text`),
+"Windows" (`windows`, moved out of Look into its own box), "Boot and login" (`bootLogin`), the
+Glow / See-through sliders and Unlock (`glow`, `transparency`, `unlock`). In the clean image
+(KDE original, no Runes) that leaves Theme, Dark/Light, Windows, Sounds and folders, Desktop
+layout, Background. The ◀ ▶ arrows on the bar always stay.

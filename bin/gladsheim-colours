@@ -8,8 +8,9 @@ calls the colour-maker and applies its output with KDE's own commands – it nev
 a KDE setting, it only switches them (KDE first).
 
   gladsheim-colours status                    everything as JSON (for the Settings panel)
-  gladsheim-colours themes                    installed container themes (+ "kde")
+  gladsheim-colours themes                    selectable themes: kde, runes (if installed), downloaded
   gladsheim-colours use <theme>|kde           switch theme; "kde" = KDE original (Breeze)
+  (status also lists the active theme's "controls" – the Settings panel shows only those)
   gladsheim-colours list                      presets of the active theme: "<id> <mode> <name>"
   gladsheim-colours accents                   "<id> #accent" per preset (for the swatches)
   gladsheim-colours set <preset> [dark|light] apply a preset (ours or own)
@@ -54,6 +55,19 @@ ROLES = "stlawe"                         # surface, text, line, accent, warning,
 GROUPS = {"s": "Surfaces", "t": "Text", "l": "Lines", "a": "Accent", "w": "Warning", "e": "Error"}
 HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
 SLUG = re.compile(r"[^a-z0-9]+")
+# Themes the engine knows itself: KDE original (always) and Runes (only if its pack is installed –
+# it uses gladsheim-look / gladsheim-theme's palettes). Everything else is a downloaded theme
+# with presets (Supernova …), driven from here.
+NATIVE = ("kde", "runes")
+RUNES_PACKS = [Path("/usr/share/gladsheim/packs/runes/pack.json")]
+# The controls each theme shows in Settings (Markus 2026-12-15: a theme's controls only while
+# that theme is selected). A downloaded theme may list its own in <theme>/theme.json
+# {"controls": [...]}; unknown names are ignored by the panel.
+CONTROLS = {
+    "kde": ["mode", "windows"],
+    "runes": ["palettes", "mode", "look", "text", "windows", "bootLogin"],
+    "_presets": ["presets", "mode", "glow", "transparency", "unlock"],
+}
 DEFAULTS = {"theme": "kde", "preset": "", "mode": "dark", "glow": 50, "transparency": 35,
             "draft": None}
 
@@ -127,11 +141,31 @@ def theme_path(theme):
     return d / theme if d else None
 
 
-def installed_themes():
+def runes_installed():
     d = themes_dir()
-    if not d or not d.is_dir():
-        return []
-    return sorted(p.name for p in d.iterdir() if (p / "presets.json").is_file())
+    return any(p.is_file() for p in RUNES_PACKS + ([d / "runes" / "pack.json"] if d else []))
+
+
+def installed_themes():
+    """Selectable themes besides KDE original: Runes if installed, then downloaded ones."""
+    out = ["runes"] if runes_installed() else []
+    d = themes_dir()
+    if d and d.is_dir():
+        out += sorted(p.name for p in d.iterdir()
+                      if p.name not in NATIVE and (p / "presets.json").is_file())
+    return out
+
+
+def controls(theme):
+    if theme in CONTROLS:
+        return CONTROLS[theme]
+    try:
+        c = json.loads((theme_path(theme) / "theme.json").read_text()).get("controls")
+        if isinstance(c, list) and all(isinstance(x, str) for x in c):
+            return c
+    except (OSError, ValueError, AttributeError, TypeError):
+        pass
+    return CONTROLS["_presets"]
 
 
 def clean_colours(c):
@@ -312,6 +346,8 @@ def apply_parts(st, p, job, res):
 def apply(st):
     if st["theme"] == "kde":
         return apply_kde(st)
+    if st["theme"] == "runes":
+        return apply_runes(st)
     p = find(st["theme"], st["preset"])
     if not p:
         ps = presets(st["theme"])
@@ -326,15 +362,33 @@ def apply(st):
     say(f"Applied {p['name']} ({st['mode']})" + (" – unlocked, not saved yet" if st["draft"] else "") + ".")
 
 
+def apply_runes(st):
+    """Runes: the existing palette + level engine (gladsheim-theme / gladsheim-look)."""
+    st["draft"] = None
+    save(st)
+    (STATE_DIR / "theme-wallpaper").unlink(missing_ok=True)
+    gt = shutil.which("gladsheim-theme") or "gladsheim-theme"
+    first = subprocess.run([gt, "list"], capture_output=True, text=True).stdout.split()
+    slug = st["preset"] if st["preset"] in first else (first[0] if first else "")
+    if slug:
+        subprocess.run([gt, "set", slug, st["mode"]])
+
+
 def apply_kde(st):
     """KDE original: Breeze everything, through the existing commands."""
+    try:                                     # keep dark/light as it is now
+        m = (STATE_DIR / "theme").read_text().split()[1]
+        if m in ("dark", "light"):
+            st["mode"] = m
+    except (OSError, IndexError):
+        pass
     st["draft"] = None
     save(st)
     (STATE_DIR / "theme-wallpaper").unlink(missing_ok=True)
     look = shutil.which("gladsheim-look")
     if look:
         subprocess.run([look, "look", "std1"])                      # every part on KDE's own
-    subprocess.run([shutil.which("gladsheim-theme") or "gladsheim-theme", "set", st["mode"]])
+    subprocess.run([shutil.which("gladsheim-theme") or "gladsheim-theme", "set", st["mode"]])   # Breeze
     kwrite("kdeglobals", "Sounds", "Theme", "ocean")
     try:
         src = (STATE_DIR / "wallpaper").read_text().split()[0]
@@ -349,7 +403,7 @@ def palette(st):
     """Per group: every value that role has in the theme's presets (both modes), then the
     user's own colours. Status splits into warning and error."""
     out = {r: [] for r in ROLES}
-    if st["theme"] != "kde":
+    if st["theme"] not in NATIVE:
         for p in presets(st["theme"]):
             for m in ("dark", "light"):
                 for r in ROLES:
@@ -367,13 +421,14 @@ def palette(st):
 
 
 def status(st):
-    ps = presets(st["theme"]) if st["theme"] != "kde" else []
+    ps = presets(st["theme"]) if st["theme"] not in NATIVE else []
     cur = next((p for p in ps if p["id"] == st["preset"]), ps[0] if ps else None)
     colours = dict(cur[st["mode"]]) if cur else {}
     if st["draft"] and cur and st["draft"].get("preset") == cur["id"]:
         colours.update(clean_colours(st["draft"]["colours"]))
     print(json.dumps({
         "theme": st["theme"], "themes": ["kde"] + installed_themes(),
+        "controls": controls(st["theme"]),
         "themesDir": str(themes_dir() or ""),
         "preset": cur["id"] if cur else "", "mode": st["mode"],
         "glow": st["glow"], "transparency": st["transparency"],
@@ -398,19 +453,19 @@ def main(argv):
         if a[0] != "kde" and a[0] not in installed_themes():
             die(f"theme '{a[0]}' is not downloaded")
         st.update(theme=a[0], draft=None)
-        if a[0] != "kde" and not find(a[0], st["preset"]):
+        if a[0] not in NATIVE and not find(a[0], st["preset"]):
             st["preset"] = presets(a[0])[0]["id"]
         apply(st)
     elif cmd == "list":
-        if st["theme"] != "kde":
+        if st["theme"] not in NATIVE:
             for p in presets(st["theme"]):
                 print(f"{p['id']} {st['mode']} {p['name']}")
     elif cmd == "accents":
-        if st["theme"] != "kde":
+        if st["theme"] not in NATIVE:
             for p in presets(st["theme"]):
                 print(f"{p['id']} {p[st['mode']]['a']}")
     elif cmd == "set" and 1 <= len(a) <= 2:
-        if st["theme"] == "kde":
+        if st["theme"] in NATIVE:
             die("no theme with presets is active (gladsheim-colours use <theme>)")
         if not find(st["theme"], a[0]):
             die(f"no preset '{a[0]}' – see: gladsheim-colours list")
@@ -433,7 +488,7 @@ def main(argv):
         st[cmd] = max(lo, min(100, v))
         apply(st)
     elif cmd == "unlock":
-        if st["theme"] == "kde":
+        if st["theme"] in NATIVE:
             die("KDE original has no presets to unlock")
         if not st["draft"]:
             p = find(st["theme"], st["preset"]) or presets(st["theme"])[0]
@@ -465,7 +520,7 @@ def main(argv):
         st.update(draft=None, preset="own-" + slug)
         apply(st)
     elif cmd == "delete" and len(a) == 1 and a[0].startswith("own-"):
-        f = theme_path(st["theme"]) / "presets" / (a[0][4:] + ".json") if st["theme"] != "kde" else None
+        f = theme_path(st["theme"]) / "presets" / (a[0][4:] + ".json") if st["theme"] not in NATIVE else None
         if not f or not f.is_file() or "/" in a[0]:
             die(f"no own preset '{a[0]}'")
         f.unlink()
@@ -477,7 +532,7 @@ def main(argv):
     elif cmd == "palette":
         print(json.dumps(palette(st)))
     elif cmd == "palette-add" and len(a) == 2 and a[0] in ROLES and HEX.match(a[1]):
-        if st["theme"] == "kde":
+        if st["theme"] in NATIVE:
             die("no theme active")
         f = theme_path(st["theme"]) / "palettes.json"
         try:

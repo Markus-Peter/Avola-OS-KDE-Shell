@@ -14,8 +14,11 @@ Box {
     title: "Theme"
     icon: "preferences-desktop-theme-global"
 
-    property var st: ({ theme: "kde", themes: ["kde"], presets: [], colours: {}, unlocked: false,
-                        glow: 50, transparency: 35, groups: {} })
+    property var st: ({ theme: "kde", themes: ["kde"], controls: ["mode", "windows"], presets: [],
+                        colours: {}, unlocked: false, glow: 50, transparency: 35, groups: {} })
+    // Markus 2026-12-15: a theme's controls show only while that theme is selected –
+    // every theme lists its own (gladsheim-colours status → controls)
+    function has(c) { return (st.controls || []).indexOf(c) >= 0; }
     property var pal: ({})
     property string role: "a"          // the group being recoloured
     property string lockStep: ""       // "" | "ask" | "name"
@@ -36,6 +39,7 @@ Box {
     }
     function run(cmd) { panel.act(cmd); }
     function label(t) { return t === "kde" ? "KDE original" : t.charAt(0).toUpperCase() + t.slice(1); }
+    readonly property bool presetTheme: container && st.theme !== "runes"
 
     // --- which theme ----------------------------------------------------------------------
     Seg {
@@ -54,7 +58,7 @@ Box {
         text: "Downloaded themes show up here. KDE original = KDE's own Breeze."
     }
     PlasmaComponents.Label {
-        visible: tb.container && !tb.st.maker
+        visible: tb.presetTheme && !tb.st.maker
         Layout.fillWidth: true
         wrapMode: Text.Wrap
         color: Kirigami.Theme.negativeTextColor
@@ -64,14 +68,15 @@ Box {
 
     // --- sliders ---------------------------------------------------------------------------
     GridLayout {
-        visible: tb.container
+        visible: tb.has("glow") || tb.has("transparency")
         Layout.fillWidth: true
         columns: 2
         columnSpacing: Kirigami.Units.largeSpacing
         rowSpacing: 0
 
-        PlasmaComponents.Label { text: "Glow"; opacity: 0.8 }
+        PlasmaComponents.Label { text: "Glow"; opacity: 0.8; visible: tb.has("glow") }
         ColumnLayout {
+            visible: tb.has("glow")
             Layout.fillWidth: true
             spacing: 0
             PlasmaComponents.Slider {
@@ -90,8 +95,9 @@ Box {
                 PlasmaComponents.Label { text: "Glow"; font: Kirigami.Theme.smallFont }
             }
         }
-        PlasmaComponents.Label { text: "See-through"; opacity: 0.8 }
+        PlasmaComponents.Label { text: "See-through"; opacity: 0.8; visible: tb.has("transparency") }
         RowLayout {
+            visible: tb.has("transparency")
             Layout.fillWidth: true
             PlasmaComponents.Slider {
                 id: seeSlider
@@ -105,7 +111,7 @@ Box {
 
     // --- Unlock / Lock ------------------------------------------------------------------------
     RowLayout {
-        visible: tb.container && !tb.st.unlocked
+        visible: tb.has("unlock") && !tb.st.unlocked
         Layout.fillWidth: true
         PlasmaComponents.Button {
             icon.name: "object-unlocked"
@@ -124,7 +130,7 @@ Box {
     }
 
     ColumnLayout {
-        visible: tb.container && tb.st.unlocked
+        visible: tb.has("unlock") && tb.st.unlocked
         Layout.fillWidth: true
         spacing: Kirigami.Units.smallSpacing
 

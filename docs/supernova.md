@@ -49,6 +49,22 @@ broken lock screen locks you out – VM first). **Boot menu / boot splash / logi
 yet** – they need the system route (admin password) from the downloaded files, which belongs with
 the signed downloads.
 
+## Each theme shows only its own controls (Markus 2026-12-15, 23:22)
+"Theme specific controls should only be shown when the theme is selected and downloaded, also for
+future themes." `gladsheim-colours status` → `controls` for the active theme; the panel shows a
+section only if its name is listed:
+
+| Theme | controls |
+|---|---|
+| KDE original (always) | `mode` (Dark/Light), `windows` (windows in the theme colour) |
+| Runes (only if its pack is installed) | `palettes`, `mode`, `look` (Breeze/Smooth/Runes per part), `text` (text colour), `windows`, `bootLogin` |
+| a downloaded preset theme (default) | `presets`, `mode`, `glow`, `transparency`, `unlock` |
+| … or its own list | `<themes_dir>/<theme>/theme.json` → `{"controls": [...]}` (unknown names ignored) |
+
+Always shown, not tied to a theme: Theme choice, Sounds and folders, Desktop layout, Background.
+With KDE original the Runes palettes are not offered (Breeze only); `gladsheim-look` and the
+palette engine run only for KDE original and Runes.
+
 ## Settings panel
 "Theme" box: KDE original / Supernova, Glow (Shadow · Flat · Glow) and See-through sliders,
 Unlock colours → Surfaces / Text / Lines / Accent / Status (Warning, Error) → palette + "+" (own

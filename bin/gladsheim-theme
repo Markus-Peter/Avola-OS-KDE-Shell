@@ -35,7 +35,8 @@ colours_theme() {
     python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1])).get("theme","kde"))' \
         "${STATE}/colours.json" 2>/dev/null || echo kde
 }
-if [[ $(colours_theme) != kde ]]; then
+ct=$(colours_theme)
+if [[ ${ct} != kde && ${ct} != runes ]]; then
     gc=$(command -v gladsheim-colours || echo "$(dirname "$(readlink -f "$0")")/gladsheim-colours")
     case ${1:-} in
         list) exec "${gc}" list ;;
@@ -49,6 +50,9 @@ fi
 # No colour themes installed → KDE's own Breeze colours
 BREEZE=0
 [[ -f ${INDEX} ]] || BREEZE=1
+# KDE original: Breeze only – the Runes palettes belong to the Runes theme (Markus 2026-12-15:
+# a theme's controls only while that theme is selected)
+[[ ${ct} == kde ]] && BREEZE=1
 
 default_slug() { if (( BREEZE )); then echo breeze; else sed -n '2p' "${INDEX}" | cut -f1; fi; }
 

@@ -245,7 +245,7 @@ def container_active():
     gladsheim-colours applies them; switching to "KDE original" hands them back."""
     try:
         f = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "gladsheim/colours.json"
-        return json.loads(f.read_text()).get("theme", "kde") != "kde"
+        return json.loads(f.read_text()).get("theme", "kde") not in ("kde", "runes")
     except (OSError, ValueError):
         return False
 
