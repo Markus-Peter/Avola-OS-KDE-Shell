@@ -19,7 +19,10 @@ PlasmoidItem {
     property string checkedText: ""
     property string checkError: ""  // the switcher could not check (e.g. running image not configured)
 
-    preferredRepresentation: compactRepresentation
+    // Button-only widget: the buttons ARE the full representation, shown in the panel.
+    // With only a compactRepresentation, Plasma 6.8 creates no item at all (seen in the VM
+    // 2026-12-16: the widget got a 24 px slot and stayed empty).
+    preferredRepresentation: fullRepresentation
     toolTipMainText: "System images"
     toolTipSubText: !installed ? "The Bootc Image Switcher is not installed."
         : checkError ? "Could not check for updates: " + checkError + "."
@@ -58,7 +61,7 @@ PlasmoidItem {
     }
     Timer { id: recheck; interval: 60 * 1000; onTriggered: root.check() }
 
-    compactRepresentation: MouseArea {
+    fullRepresentation: MouseArea {
         id: button
         hoverEnabled: true
         onClicked: root.open()

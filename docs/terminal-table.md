@@ -30,3 +30,9 @@ Yakuake's – it has "Increase/Decrease Window Height" shortcuts and the height 
 **To check in the VM:** the window-search check (shown/hidden), that clicking the panel button
 while Yakuake is open doesn't first retract it (focus loss) and then reopen it, the right-half
 place under the top bar, and a fresh start (first click) opening with the Claude tab.
+
+## Fixed 2026-12-16 (VM)
+
+The buttons were invisible (an empty 24 px slot): with only a `compactRepresentation`, Plasma 6.8
+created no item. The buttons are now the `fullRepresentation`, shown in the panel
+(`preferredRepresentation: fullRepresentation`). See `vm-findings.md`.

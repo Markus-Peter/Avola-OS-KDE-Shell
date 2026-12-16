@@ -21,7 +21,10 @@ PlasmoidItem {
     ]
     property string error: ""
 
-    preferredRepresentation: compactRepresentation
+    // Button-only widget: the buttons ARE the full representation, shown in the panel.
+    // With only a compactRepresentation, Plasma 6.8 creates no item at all (seen in the VM
+    // 2026-12-16: the widget got a 24 px slot and stayed empty).
+    preferredRepresentation: fullRepresentation
     toolTipMainText: "Terminal table"
     toolTipSubText: error || "Terminal shows or hides the terminal; the other buttons open a new tab."
 
@@ -44,7 +47,7 @@ PlasmoidItem {
     // LM Studio may get installed later
     Timer { interval: 10 * 60 * 1000; running: true; repeat: true; onTriggered: root.load() }
 
-    compactRepresentation: RowLayout {
+    fullRepresentation: RowLayout {
         spacing: 0
         Layout.minimumWidth: implicitWidth
         Layout.preferredWidth: implicitWidth
