@@ -28,6 +28,11 @@ Fix: both declare the buttons as `fullRepresentation` with
 the VM: Terminal table 64 px with both buttons drawn (screenshot), Boot table item created
 (24 px). Center, Settings and Meters have a `fullRepresentation` and were never affected.
 
+### Meters bar kept its size (Markus's report, fixed)
+The meters pill grew and shrank with the numbers (mostly NET), so the bar moved. Columns now have
+fixed widths from the widest possible text; width stayed 306 px from 368 B/s to 36.7 MB/s in
+the VM. See `meters-widget.md`.
+
 ### Smaller fixes (same branch)
 - Boot table tooltip shows the switcher's check `error` (here: "the running image is not one of
   the configured images" – `:dev` is not in the Bootc Image Switcher's list).

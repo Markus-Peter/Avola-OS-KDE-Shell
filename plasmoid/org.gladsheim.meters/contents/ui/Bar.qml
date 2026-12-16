@@ -28,19 +28,27 @@ Item {
     readonly property var values: {
         const a = bar.app;
         a.tick;   // re-evaluate every second
+        // [label, value, widest value this column can show – it fixes the column's width]
         const v = [
-            ["CPU", a.pct(a.num(cpuUsageProxy()))],
-            ["RAM", a.pct(a.num(memProxy()))],
-            ["CPU °", a.deg(a.cpuTemperature)],
-            ["DISK", a.bytes(a.num(diskReadProxy()) + a.num(diskWriteProxy()), true)],
-            ["NET", a.bytes(a.num(netDownProxy()) + a.num(netUpProxy()), true)]
+            ["CPU", a.pct(a.num(cpuUsageProxy())), bar.widestPct],
+            ["RAM", a.pct(a.num(memProxy())), bar.widestPct],
+            ["CPU °", a.deg(a.cpuTemperature), bar.widestDeg],
+            ["DISK", a.bytes(a.num(diskReadProxy()) + a.num(diskWriteProxy()), true), bar.widestRate],
+            ["NET", a.bytes(a.num(netDownProxy()) + a.num(netUpProxy()), true), bar.widestRate]
         ];
         if (a.hasGpu) {
-            v.splice(1, 0, ["GPU", a.pct(a.num(gpuUsageProxy()))]);
-            v.splice(4, 0, ["GPU °", a.deg(a.num(gpuTempProxy()))]);
+            v.splice(1, 0, ["GPU", a.pct(a.num(gpuUsageProxy())), bar.widestPct]);
+            v.splice(4, 0, ["GPU °", a.deg(a.num(gpuTempProxy())), bar.widestDeg]);
         }
         return v;
     }
+    // Fixed widths (Markus 2026-12-16): the pill must not grow and shrink – and so move the
+    // whole bar – as the numbers change (NET 12 KB/s → 1.4 MB/s). Each column is as wide as
+    // the widest text it can show; bytes() gives at most 3 significant digits + unit.
+    readonly property string widestPct: "100%"
+    readonly property string widestDeg: "100°"
+    readonly property string widestRate: "88.8 MB/s"
+
     // The sensors live in main.qml; reach them through the app's children by id
     function cpuUsageProxy() { return bar.app.sensor("cpu"); }
     function memProxy() { return bar.app.sensor("mem"); }
@@ -65,20 +73,30 @@ Item {
             PlasmaComponents.ToolTip.text: text
             PlasmaComponents.ToolTip.visible: hovered
         }
+        // A count, not the array: the columns stay, only their texts change each second
         Repeater {
-            model: bar.values
+            model: bar.values.length
             ColumnLayout {
-                required property var modelData
+                id: col
+                required property int index
+                readonly property var entry: bar.values[index] || ["", "", ""]
                 spacing: -2
+                Layout.preferredWidth: Math.ceil(Math.max(nameText.implicitWidth, widest.advanceWidth))
+                Layout.minimumWidth: Layout.preferredWidth
+                Layout.maximumWidth: Layout.preferredWidth
+                TextMetrics { id: widest; font: valueText.font; text: col.entry[2] }
                 PlasmaComponents.Label {
+                    id: nameText
                     Layout.alignment: Qt.AlignHCenter
-                    text: modelData[0]
+                    text: col.entry[0]
                     font.pixelSize: Math.max(8, Kirigami.Theme.smallFont.pixelSize * 0.8)
                     opacity: 0.6
                 }
                 PlasmaComponents.Label {
-                    Layout.alignment: Qt.AlignHCenter
-                    text: modelData[1]
+                    id: valueText
+                    Layout.fillWidth: true
+                    horizontalAlignment: Text.AlignHCenter
+                    text: col.entry[1]
                     font.weight: Font.DemiBold
                     font.features: { "tnum": 1 }
                 }

@@ -20,3 +20,11 @@ Built 2026-12-15 (build 3). Spec: `docs/desktop-layout.md`, section 3; design ca
   (TUXEDO/ROG hardware test).
 - Test without Plasma: PySide6 + stub modules (see `docs/settings-widget.md`), plus a stub
   `org.kde.ksysguard.sensors` with a `Sensor` that returns random values.
+
+## Fixed width in the bar (Markus 2026-12-16)
+
+The pill grew and shrank with the numbers (NET 12 KB/s → 1.4 MB/s), which moved the whole bar.
+Each column now has a fixed width – the widest text it can show (`100%`, `100°`,
+`88.8 MB/s`, measured with `TextMetrics` in the value font), values centred in it. The
+`Repeater` takes the column count, not the array, so the columns are no longer rebuilt every
+second. Checked in the VM: width stayed 306 px from 368 B/s to 36.7 MB/s.
