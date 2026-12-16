@@ -1,0 +1,234 @@
+#!/usr/bin/python3 -I
+"""gladsheim-theme-system – a downloaded theme's boot menu and login screen, for every user.
+
+Runs as root through pkexec (admin password every time, nothing remembered). Settings calls it
+only when the user presses "Use for boot and login" (Markus 2026-12-16: separate from the
+colour switch – changing presets never asks for a password).
+
+  pkexec gladsheim-theme-system apply <theme file .gtheme.tar.gz> <preset id>
+  pkexec gladsheim-theme-system reset        back to the image's own boot menu and login
+  gladsheim-theme-system status              what is set (no password)
+
+Nothing is taken from the unpacked folder in the home folder. The helper copies the theme FILE
+(and its .sig) away from the user, checks the signature with the image's key
+(/usr/share/gladsheim/keys/allowed_signers – unsigned test themes are refused), then extracts
+only <id>/parts/grub/<id>-grub-<preset>/ and <id>/parts/sddm/<id>-login-<preset>/ – regular files
+only, safe names, each checked against FILES.sha256 – into /var/lib/gladsheim/themes/.
+Boot menu: gladsheim-grub-sync renders it into /boot now (boot-theme= in
+/etc/gladsheim/system-look.conf). Login: SDDM's ThemeDir/Current in
+/etc/sddm.conf.d/90-gladsheim-theme-login.conf (a Current= line in /etc/sddm.conf, which would
+win, is put aside and restored on reset). Contract: project doc claude/theme-downloads-handover.md.
+"""
+
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+from pathlib import Path
+
+SIGNERS = Path("/usr/share/gladsheim/keys/allowed_signers")
+IDENTITY, NAMESPACE = "themes@gladsheim", "gladsheim-theme"
+BASE = Path("/var/lib/gladsheim/themes")
+SDDM_DIR = Path("/var/lib/gladsheim/sddm-themes")
+LOOK_CONF = Path("/etc/gladsheim/system-look.conf")
+SDDM_CONF = Path("/etc/sddm.conf.d/90-gladsheim-theme-login.conf")
+SDDM_MAIN = Path("/etc/sddm.conf")
+MARK = "# gladsheim-theme-system put this aside: "
+ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,40}$")
+MAX_BYTES = 300 * 1024 * 1024
+
+
+def die(msg):
+    print("gladsheim-theme-system: " + msg, file=sys.stderr)
+    sys.exit(1)
+
+
+def sha256(b):
+    return hashlib.sha256(b).hexdigest()
+
+
+def read_conf():
+    out = []
+    try:
+        out = LOOK_CONF.read_text().splitlines()
+    except OSError:
+        pass
+    return out
+
+
+def write_conf(lines):
+    LOOK_CONF.parent.mkdir(parents=True, exist_ok=True)
+    tmp = LOOK_CONF.with_name(".system-look.tmp")
+    tmp.write_text("\n".join(lines).rstrip("\n") + "\n")
+    os.chmod(tmp, 0o644)
+    tmp.replace(LOOK_CONF)
+
+
+def set_keys(**kv):
+    lines = [l for l in read_conf() if not any(l.startswith(k.replace("_", "-") + "=") for k in kv)]
+    if not lines:
+        lines = ["# Gladsheim system looks – written by Gladsheim Settings"]
+    for k, v in kv.items():
+        if v:
+            lines.append(f"{k.replace('_', '-')}={v}")
+    write_conf(lines)
+
+
+def sddm_main_aside(restore):
+    """/etc/sddm.conf is read last and wins: put its Current= aside (or back)."""
+    try:
+        lines = SDDM_MAIN.read_text().splitlines()
+    except OSError:
+        return
+    out, changed = [], False
+    for l in lines:
+        if not restore and re.match(r"^\s*Current\s*=", l):
+            out.append(MARK + l)
+            changed = True
+        elif restore and l.startswith(MARK):
+            out.append(l[len(MARK):])
+            changed = True
+        else:
+            out.append(l)
+    if changed:
+        SDDM_MAIN.write_text("\n".join(out) + "\n")
+
+
+def grub_sync():
+    if Path("/usr/libexec/gladsheim-grub-sync").exists():
+        r = subprocess.run(["/usr/libexec/gladsheim-grub-sync"])
+        if r.returncode != 0:
+            print("note: the boot menu is updated at the next start")
+
+
+def apply(pkg, preset):
+    if os.geteuid() != 0:
+        die("needs the admin password – run through pkexec")
+    if not ID_RE.match(preset):
+        die("bad preset id")
+    if not SIGNERS.is_file():
+        die("this system has no theme key – boot menu and login only from signed themes")
+    src = Path(pkg)
+    sig = src.with_name(src.name + ".sig")
+    if not src.name.endswith(".gtheme.tar.gz") or not src.is_file() or not sig.is_file():
+        die("no signed theme file there (needs <file> and <file>.sig – test themes can't change boot and login)")
+    if src.stat().st_size > MAX_BYTES:
+        die("theme file too big")
+    with tempfile.TemporaryDirectory(prefix="gladsheim-theme-system-") as tmp:
+        tmp = Path(tmp)
+        own, own_sig = tmp / "theme.gtheme.tar.gz", tmp / "theme.sig"
+        shutil.copyfile(src, own)                 # from now on only the copy is used
+        shutil.copyfile(sig, own_sig)
+        with open(own, "rb") as data:
+            r = subprocess.run(["ssh-keygen", "-Y", "verify", "-f", str(SIGNERS), "-I", IDENTITY,
+                                "-n", NAMESPACE, "-s", str(own_sig)], stdin=data, capture_output=True)
+        if r.returncode != 0:
+            die("the theme file's signature is not valid")
+        with tarfile.open(own) as tar:
+            members = {m.name: m for m in tar.getmembers()}
+            tops = {n.split("/")[0] for n in members}
+            if len(tops) != 1:
+                die("bad theme file")
+            tid = tops.pop()
+            if not ID_RE.match(tid):
+                die("bad theme id")
+            info = json.loads(tar.extractfile(members[f"{tid}/theme-package.json"]).read())
+            if info.get("format") != 2 or info.get("id") != tid or info.get("kind") != "style-kit":
+                die("theme format not known here")
+            sums = {}
+            for line in tar.extractfile(members[f"{tid}/FILES.sha256"]).read().decode().splitlines():
+                if "  " in line:
+                    h, name = line.split("  ", 1)
+                    sums[name] = h
+            want = {"grub": f"{tid}-grub-{preset}", "sddm": f"{tid}-login-{preset}"}
+            staged = {}
+            for part, pid in want.items():
+                prefix = f"{tid}/parts/{part}/{pid}/"
+                files = [m for n, m in members.items() if n.startswith(prefix)]
+                if not any(m.isfile() for m in files):
+                    die(f"the theme has no {part} part for preset '{preset}'")
+                dst = tmp / part / pid
+                for m in files:
+                    rel = m.name[len(prefix):]
+                    if m.isdir():
+                        continue
+                    if not m.isfile() or not rel or rel.startswith("/") or ".." in rel.split("/"):
+                        die(f"unsafe entry: {m.name}")
+                    data = tar.extractfile(m).read()
+                    if sums.get(m.name) != sha256(data):
+                        die(f"checksum wrong: {m.name}")
+                    out = dst / rel
+                    out.parent.mkdir(parents=True, exist_ok=True)
+                    out.write_bytes(data)
+                    os.chmod(out, 0o644)
+                staged[part] = (pid, dst)
+        if not (staged["grub"][1] / "theme.txt").is_file():
+            die("the boot menu has no theme.txt")
+        if not (staged["sddm"][1] / "Main.qml").is_file():
+            die("the login screen has no Main.qml")
+        # into place: /var/lib/gladsheim/themes/<id>/grub/<pid>, /var/lib/gladsheim/sddm-themes/<pid>
+        targets = {"grub": BASE / tid / "grub" / staged["grub"][0], "sddm": SDDM_DIR / staged["sddm"][0]}
+        for part, t in targets.items():
+            t.parent.mkdir(parents=True, exist_ok=True)
+            for d in (t.parent, BASE, SDDM_DIR):
+                os.chmod(d, 0o755) if d.exists() else None
+            if t.exists():
+                shutil.rmtree(t)
+            shutil.copytree(staged[part][1], t)
+            for p in [t] + list(t.rglob("*")):
+                os.chmod(p, 0o755 if p.is_dir() else 0o644)
+    # SELinux: the image labels these folders like /usr/share/sddm/themes – apply that label
+    for d in (BASE, SDDM_DIR):
+        if shutil.which("restorecon") and d.exists():
+            subprocess.run(["restorecon", "-R", str(d)], capture_output=True)
+    # boot menu
+    set_keys(boot_theme=str(targets["grub"]), login_theme=staged["sddm"][0])
+    grub_sync()
+    # login screen (next login)
+    SDDM_CONF.parent.mkdir(parents=True, exist_ok=True)
+    SDDM_CONF.write_text(f"# Gladsheim: login screen from the theme {tid} (gladsheim-theme-system)\n"
+                         f"[Theme]\nThemeDir={SDDM_DIR}\nCurrent={staged['sddm'][0]}\n")
+    os.chmod(SDDM_CONF, 0o644)
+    sddm_main_aside(restore=False)
+    print(f"Boot menu and login: {info.get('name', tid)} – {preset} (boot menu at the next start, login at the next login)")
+
+
+def reset():
+    if os.geteuid() != 0:
+        die("needs the admin password – run through pkexec")
+    set_keys(boot_theme="", login_theme="")
+    SDDM_CONF.unlink(missing_ok=True)
+    sddm_main_aside(restore=True)
+    grub_sync()
+    print("Boot menu and login: the image's own again")
+
+
+def status():
+    vals = {}
+    for l in read_conf():
+        if "=" in l and not l.startswith("#"):
+            k, v = l.split("=", 1)
+            vals[k] = v
+    print(json.dumps({"bootTheme": vals.get("boot-theme", ""), "loginTheme": vals.get("login-theme", ""),
+                      "key": SIGNERS.is_file()}))
+
+
+def main(a):
+    if a[:1] == ["apply"] and len(a) == 3:
+        apply(a[1], a[2])
+    elif a == ["reset"]:
+        reset()
+    elif a == ["status"]:
+        status()
+    else:
+        sys.exit(__doc__)
+
+
+if __name__ == "__main__":
+    os.environ["PATH"] = "/usr/sbin:/usr/bin"
+    main(sys.argv[1:])

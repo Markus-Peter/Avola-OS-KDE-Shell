@@ -350,7 +350,7 @@ def installed():
     return out
 
 
-def put_in_place(root, info, unsigned=False):
+def put_in_place(root, info, unsigned=False, pkg=None, sig=None):
     """Move the checked folder to versions/<version>, install the parts, switch current, prune."""
     tid, ver = info["id"], info["version"]
     base = tdir(tid)
@@ -384,10 +384,16 @@ def put_in_place(root, info, unsigned=False):
         (base / "UNSIGNED").write_text("installed from a file with the test switch – not signed\n")
     else:
         (base / "UNSIGNED").unlink(missing_ok=True)
+    # keep the signed file: boot menu and login are installed from it (and checked again) as root
+    if pkg and sig and not unsigned:
+        shutil.copyfile(pkg, base / "versions" / f"{ver}.gtheme.tar.gz")
+        shutil.copyfile(sig, base / "versions" / f"{ver}.gtheme.tar.gz.sig")
     # keep the current version + the one before it
     vers = sorted((p.name for p in (base / "versions").iterdir() if VER_RE.match(p.name)), key=vkey)
     for v in vers[:-2]:
         shutil.rmtree(base / "versions" / v, ignore_errors=True)
+        for f in (f"{v}.gtheme.tar.gz", f"{v}.gtheme.tar.gz.sig"):
+            (base / "versions" / f).unlink(missing_ok=True)
     # the active theme: apply again (a removed preset falls back to the first one)
     try:
         st = json.loads((STATE / "colours.json").read_text())
@@ -464,7 +470,7 @@ def cmd_install(tid):
         root, info = safe_unpack(pkg, tmp / "x")
         if info["id"] != tid or info["version"] != t.get("version"):
             die("the file is not the theme the list names")
-        put_in_place(root, info)
+        put_in_place(root, info, pkg=pkg, sig=tmp / (pkg.name + ".sig"))
 
 
 def cmd_install_file(f):
@@ -484,7 +490,7 @@ def cmd_install_file(f):
     with tempfile.TemporaryDirectory(dir=str(themes_dir())) as tmp:
         say("checking the files")
         root, info = safe_unpack(f, Path(tmp) / "x")
-        put_in_place(root, info, unsigned=unsigned)
+        put_in_place(root, info, unsigned=unsigned, pkg=f, sig=sig if not unsigned else None)
 
 
 def cmd_remove(tid, drop_presets):
@@ -547,4 +553,7 @@ def main(argv):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    try:
+        main(sys.argv[1:])
+    except OSError as e:                  # network down, server error, disk full …
+        die(f"{e.__class__.__name__}: {getattr(e, 'reason', None) or e}")

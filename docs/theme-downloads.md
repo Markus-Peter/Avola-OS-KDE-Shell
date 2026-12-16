@@ -40,10 +40,27 @@ reason it needs a system update / "Unsigned test theme"; Download / Update, "Ins
 refresh button, **Test themes** switch → "Install a theme file…". The first download asks for
 the folder (KDE's folder dialog).
 
+## Boot menu and login (Markus 2026-12-16: separate from the colours)
+Changing presets or themes never asks for a password. Settings → Theme shows **"Use <preset>"**
+and **"Image's own"** for themes with the feature `boot-login` (a signed file only – test themes
+can't): `gladsheim-colours boot-login [reset]` → `pkexec /usr/libexec/gladsheim-theme-system
+apply <themes dir>/<id>/versions/<v>.gtheme.tar.gz <preset>` (own presets: their `from`).
+The helper (root, admin password every time) copies the theme FILE away from the user, checks its
+signature with the image's key, extracts only `parts/grub/<id>-grub-<preset>/` and
+`parts/sddm/<id>-login-<preset>/` (regular files, safe names, each against FILES.sha256) into
+`/var/lib/gladsheim/themes/<id>/grub/…` and `/var/lib/gladsheim/sddm-themes/…` (SELinux: labelled
+like `/usr/share/sddm/themes`, set in the image's 55-login.sh; `restorecon` after copying), writes
+`boot-theme=` / `login-theme=` into `/etc/gladsheim/system-look.conf`, runs
+`gladsheim-grub-sync` (boot menu now in /boot; it accepts `boot-theme` only under
+`/var/lib/gladsheim/themes/`), and points SDDM there
+(`/etc/sddm.conf.d/90-gladsheim-theme-login.conf`; a `Current=` in `/etc/sddm.conf` is put aside and
+restored by `reset`). `gladsheim-themes` keeps the signed file + `.sig` in `versions/` for this.
+The boot splash (Plymouth) stays the image's.
+
 ## Not yet
-- The public key: `allowed_signers` goes into the image once Markus has made the key pair
-  (until then the list can't be checked and nothing installs, except test files).
-- Extras (optional downloads) – none exist yet; system parts (boot menu, login).
+- Extras (optional downloads) – none exist yet.
+- The public key is in the image (`/usr/share/gladsheim/keys/allowed_signers`, Markus's key of
+  2026-12-16); downloads work once the themes chat publishes the list.
 - Tested here with a signed format-2 test file from a local server: install, update (own presets
   kept, two versions kept), tampered checksum, link out of its folder, wrong key, edited list,
   unknown kind, test-switch file, remove (with and without presets). Not tried in Plasma yet.

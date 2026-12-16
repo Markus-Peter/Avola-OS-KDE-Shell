@@ -21,6 +21,9 @@ a KDE setting, it only switches them (KDE first).
   gladsheim-colours pick <s|t|l|a|w|e> <#rrggbb>   change one colour (applied at once)
   gladsheim-colours lock save <name>          save the mix as an own preset (joins ◀ ▶)
   gladsheim-colours lock discard              drop the changes, back to the preset
+  gladsheim-colours boot-login [reset]        the theme's boot menu + login for the current preset
+                                              (own presets: their start preset's) – asks for the
+                                              admin password (pkexec gladsheim-theme-system)
   gladsheim-colours delete <own-preset-id>    delete an own preset (e.g. own-my-neon)
   gladsheim-colours palette                   colours offered per group (JSON)
   gladsheim-colours palette-add <s|t|l|a|w|e> <#rrggbb>   an own colour, kept in the palette
@@ -440,6 +443,27 @@ def palette(st):
     return out
 
 
+def boot_login_info(st):
+    """Can the active theme set the boot menu and login? (feature boot-login, a signed file)"""
+    if st["theme"] in NATIVE:
+        return {"possible": False, "why": ""}
+    data = theme_data(st["theme"])
+    try:
+        info = json.loads((data / "theme-package.json").read_text())
+    except (OSError, ValueError, TypeError):
+        return {"possible": False, "why": ""}
+    if "boot-login" not in info.get("features", []):
+        return {"possible": False, "why": ""}
+    base = theme_path(st["theme"])
+    pkg = base / "versions" / f"{info.get('version')}.gtheme.tar.gz"
+    if (base / "UNSIGNED").exists() or not pkg.is_file() or not Path(str(pkg) + ".sig").is_file():
+        return {"possible": False, "why": "test themes can't change boot and login", "feature": True}
+    p = find(st["theme"], st["preset"])
+    preset = (p["from"] if p and p["own"] else (p["id"] if p else "")) or ""
+    return {"possible": bool(preset), "why": "", "feature": True, "package": str(pkg), "preset": preset,
+            "presetName": (find(st["theme"], preset) or {}).get("name", preset)}
+
+
 def status(st):
     ps = presets(st["theme"]) if st["theme"] not in NATIVE else []
     cur = next((p for p in ps if p["id"] == st["preset"]), ps[0] if ps else None)
@@ -456,6 +480,7 @@ def status(st):
         "presets": [{k: p[k] for k in ("id", "name", "group", "own")} | {"accent": p[st["mode"]]["a"]}
                     for p in ps],
         "groups": GROUPS, "maker": bool(maker()), "kvantum": bool(shutil.which("kvantummanager")),
+        "bootLogin": boot_login_info(st),
     }))
 
 
@@ -549,6 +574,17 @@ def main(argv):
             apply(st)
         else:
             say("deleted")
+    elif cmd == "boot-login":
+        helper = next((h for h in ("/usr/libexec/gladsheim-theme-system",
+                                   str(HOME / ".local/libexec/gladsheim-theme-system")) if Path(h).exists()), None)
+        if not helper:
+            die("gladsheim-theme-system is not installed")
+        if a == ["reset"]:
+            sys.exit(subprocess.run(["pkexec", helper, "reset"]).returncode)
+        bl = boot_login_info(st)
+        if not bl["possible"]:
+            die(bl.get("why") or "this theme has no boot menu or login")
+        sys.exit(subprocess.run(["pkexec", helper, "apply", bl["package"], bl["preset"]]).returncode)
     elif cmd == "palette":
         print(json.dumps(palette(st)))
     elif cmd == "palette-add" and len(a) == 2 and a[0] in ROLES and HEX.match(a[1]):
