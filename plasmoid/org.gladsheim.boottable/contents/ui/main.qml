@@ -17,10 +17,12 @@ PlasmoidItem {
     property bool ready: false       // newer image in the registry
     property bool waiting: false     // an image is staged for the next start
     property string checkedText: ""
+    property string checkError: ""  // the switcher could not check (e.g. running image not configured)
 
     preferredRepresentation: compactRepresentation
     toolTipMainText: "System images"
     toolTipSubText: !installed ? "The Bootc Image Switcher is not installed."
+        : checkError ? "Could not check for updates: " + checkError + "."
         : waiting ? "A newer image starts with the next boot."
         : ready ? "A newer image is ready."
         : "Keep, lock, update or switch the system image." + (checkedText ? "\n" + checkedText : "")
@@ -32,6 +34,7 @@ PlasmoidItem {
             root.installed = !r.missing;
             root.ready = !!r.ready;
             root.waiting = !!r.staged;
+            root.checkError = r.error ? String(r.error) : "";
             root.checkedText = r.checked ? "Checked " + new Date(r.checked * 1000).toLocaleString(Qt.locale(), Locale.ShortFormat) : "";
         });
     }

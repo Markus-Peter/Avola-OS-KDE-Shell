@@ -89,5 +89,7 @@ specified in `docs/desktop-layout.md` – read it before building any of it.
   only once Markus is happy.
 - Test on a real Plasma session (VM): `gladsheim-layout top`, `gladsheim-theme set
   <theme>`, and the first-login run (`rm ~/.local/state/gladsheim/first-look.done`, log in again).
+- Session notes (what was checked/changed, open points for other repos): `docs/notes/` –
+  latest `docs/notes/2026-12-16-vm-check.md`.
 - Working rules: explain before pushing, push only after Markus's OK; the look
   starts fresh – no Valhalla icon sets.

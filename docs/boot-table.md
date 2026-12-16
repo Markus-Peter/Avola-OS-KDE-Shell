@@ -14,6 +14,9 @@ the panel after the workspaces.
   `backend check 21600` (registry asked at most every 6 h; checked hourly, and a minute after
   the window was opened).
 - Without the app installed the icon is dimmed and the tooltip says so.
+- When the check itself fails (the app's JSON has `error`, e.g. "the running image is not one
+  of the configured images" after `bootc switch` to an image the app doesn't list) the tooltip
+  says "Could not check for updates: …" instead of looking up to date (2026-12-16).
 - Everything else (cards, lock, keep, update, switch, passwords) is the app's job – see its
   README in Linux-Apps.
 

@@ -97,10 +97,12 @@ PlasmoidItem {
 
     // Blocks reload their state when the panel opens or something was applied
     signal refreshed()
-    onExpandedChanged: if (expanded) refreshed()
+    onExpandedChanged: () => { if (root.expanded) root.refreshed(); }
 
     toolTipMainText: "Gladsheim Settings"
-    toolTipSubText: slug ? ((names[slug] || slug) + " · " + mode + " – ◀ ▶ change the colour") : ""
+    // No palettes installed (clean Breeze image): the arrows stay, the tooltip says why they do nothing
+    toolTipSubText: slug ? ((names[slug] || slug) + " · " + mode + " – ◀ ▶ change the colour")
+        : "Breeze · " + mode + " – no theme colours installed, so ◀ ▶ have nothing to step through"
 
     preferredRepresentation: compactRepresentation
     compactRepresentation: Bar { app: root }

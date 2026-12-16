@@ -71,9 +71,10 @@ PlasmoidItem {
         else { openTimer.stop(); closeTimer.restart(); }
     }
     onCardHoveredChanged: cardHovered ? closeTimer.stop() : closeTimer.restart()
-    onExpandedChanged: {
-        if (expanded) { openedAt = Date.now(); }
-        else { keepOpen = false; cardHovered = false; }
+    // Arrow function: Qt deprecates the implicitly injected "expanded" parameter
+    onExpandedChanged: () => {
+        if (root.expanded) { root.openedAt = Date.now(); }
+        else { root.keepOpen = false; root.cardHovered = false; }
     }
 
     Timer {

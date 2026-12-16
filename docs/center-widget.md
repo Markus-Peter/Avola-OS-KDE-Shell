@@ -91,6 +91,9 @@ once the image contains the same version. Then pin the commit in
 
 ## Status
 
+- 2026-12-16 (VM check, `gladsheim-tuxedo-dx:dev`): all blocks load. Fixed the Qt
+  warning `Parameter "expanded" is not declared` (main.qml) – `onExpandedChanged` is now an
+  arrow function using `root.expanded` (same in the Settings widget).
 - 2026-12-08: first version written and tried in the VM: "works close to
   perfect" – all blocks load, hover open/close works, in both layouts.
 - Fixed after the test: top → bottom worked, but back to top didn't. The
