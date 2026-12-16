@@ -20,7 +20,7 @@ Folders: <themes dir>/<id>/versions/<version>/ (the unpacked file; the current o
 <themes dir>/<id>/current -> versions/<version>, <themes dir>/<id>/presets/ (own presets, never
 touched by updates). Parts go per user: pointers → ~/.local/share/icons, wallpapers →
 ~/.local/share/wallpapers, sounds → ~/.local/share/sounds, lock screen / splash → kpackagetool6.
-Boot menu / login (system parts) are not installed yet – they need the admin-password route.
+Boot menu / login (system parts): only on request – "Use <preset>" in Settings (gladsheim-theme-system).
 Progress lines start with "» ".
 """
 
@@ -311,7 +311,7 @@ def install_parts(root, info):
             else:
                 say(f"{folder} {d.name}: not installed ({(r.stderr or r.stdout).strip()[:120]})")
     if info.get("system_parts"):
-        say("boot menu and login: not installed yet (they need the admin-password route – coming)")
+        say("boot menu and login: Settings → Theme → \"Use <preset>\" (asks for the admin password)")
     return done
 
 
