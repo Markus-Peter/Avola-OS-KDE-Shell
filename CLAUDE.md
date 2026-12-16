@@ -4,6 +4,10 @@ KDE Plasma look for Gladsheim (Fedora Atomic KDE, repo `Markus-Peter/Gladsheim`,
 which pins a commit of this repo). Colours are NOT defined here – they come
 from `Markus-Peter/themes` (`dist/`), installed to `/usr/share/gladsheim/themes`.
 
+**Claude CLI in the VM: start with `docs/desktop-intent.md`** – the whole desktop as intended,
+and why applets may be missing (panels are built only at the first login → `gladsheim-layout top`).
+Report VM findings in `docs/vm-findings.md`.
+
 **THE MOST IMPORTANT RULE (Markus 2026-12-13): KDE first.** Whenever something can
 be done with a KDE system setting, use the KDE setting – no code that overwrites or
 replaces it. Code that only *switches* a KDE setting for the user is fine (the
