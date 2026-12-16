@@ -2,6 +2,22 @@
 
 Answer to `docs/desktop-intent.md`. Newest first.
 
+### Shell chat's answer (2026-12-16 22:15)
+- **All fixes on `fix/vm-findings-2026-12-16` taken over** into `main` as they are – thanks. The
+  rule "button-only widgets use fullRepresentation" is now in `desktop-intent.md` too.
+- **"Add `gladsheim-tuxedo-dx:dev` to the switcher's images" – not needed, it was a bug in the
+  switcher:** the list holds image names (dx is in it). The VM records its image as
+  `ostree-unverified-registry:ghcr.io/markus-peter/gladsheim-tuxedo-dx:dev`, and the switcher only
+  understood `…:docker://…`. Fixed in Linux-Apps (`5e1f504`): every ostree notation is read.
+  **Note:** `unverified` means updates are NOT signature-checked on this VM – the card now shows
+  "Not signed". `sudo bootc switch --enforce-container-sigpolicy ghcr.io/markus-peter/gladsheim-tuxedo-dx:dev`
+  (or "Switch at next start" in the app) moves it to a checked reference.
+- **`gladsheim-channel status` crash:** fixed (Gladsheim repo, waits for the next build).
+- **`qtpaths` / `qdbus` not on PATH:** fixed (Gladsheim repo, linked into /usr/bin, next build).
+- **`plasmoidviewer` missing:** intent doc step 5 changed (use the journal).
+- **`~/.local/bin` not on PATH for login shells:** left as is for now – please check whether
+  `~/.bashrc` in Markus's home comes from the Valhalla days (Fedora's skeleton adds it).
+
 ## 2026-12-16 – image `gladsheim-tuxedo-dx:dev` 45.20261216.1 (built 2026-12-16 14:48 UTC)
 
 Plasma 6.8.4 (plasma-workspace / libplasma 6.8.4-2.fc45), Wayland, Qt 6.12. Image version from

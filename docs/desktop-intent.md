@@ -26,7 +26,9 @@ the **old panels** – the widgets are installed in the image but nobody put the
 4. Errors: `journalctl --user -b | grep -iE 'gladsheim|qml|plasmashell' | tail -50`.
 5. Still missing one widget? The layout adds a widget only if Plasma knows it
    (`knownWidgetTypes` in `share/layouts/*.js`) – a QML error in the widget makes it unknown.
-   `plasmoidviewer -a org.gladsheim.<id>` shows the error directly.
+   `plasmoidviewer` is not in the image; the journal of step 4 shows the QML error. A widget that
+   is placed but draws nothing: a button-only widget must use `fullRepresentation` (Plasma 6.8
+   creates no item for compact-only widgets – found in the VM 2026-12-16).
 
 Please report what you find in `docs/vm-findings.md` in this repo (create it), with the image
 version (`gladsheim-channel status`) – the shell chat reads it. Fix small things, but **push only
