@@ -85,3 +85,10 @@ hides while a downloaded theme is active.
   put an unpacked theme in `<themes_dir>/supernova/` and run `gladsheim-colours themes-dir <dir>`.
 - VM: the Plasma style reload after a slider move, Kvantum, the cursor, `custom-icon-name` in
   Nautilus, the sounds switch.
+
+## Twin names (VM 2026-12-17)
+KDE ignores `plasma-apply-colorscheme <name>` when `<name>` is already active ("already set as the
+theme for the current Plasma session"). In an unlocked mix every pick after the first one, and
+every glow / see-through move, rewrote the files under the same name – and nothing changed on
+screen. Now, when the name would repeat, `make()` gives the colour scheme, window border and Kvantum
+theme a twin name (`…B`, `…-b`); the next apply flips back, and the unused twin's files are removed.

@@ -95,6 +95,13 @@ def run(*cmd, quiet=False):
     return r.returncode
 
 
+def kread(file, group, key):
+    if not shutil.which("kreadconfig6"):
+        return ""
+    return subprocess.run(["kreadconfig6", "--file", file, "--group", group, "--key", key],
+                          capture_output=True, text=True).stdout.strip()
+
+
 def kwrite(file, group, key, value):
     run("kwriteconfig6", "--file", file, "--group", group, "--key", key, str(value))
 
@@ -272,6 +279,19 @@ def make(st, p):
             "plasma": st["theme"],
         },
     }
+    # KDE ignores a colour scheme whose name is already active ("already set as the theme for
+    # the current Plasma session") – seen in the VM 2026-12-17: every pick after the first one
+    # in an unlocked mix, and every glow/see-through move, changed nothing. So when the name is
+    # the active one, the parts get a twin name (…B / …-b); the next apply flips back. Window
+    # border and Kvantum follow, so KWin and Kvantum load fresh files too.
+    ids = job["ids"]
+    twin = {"colorscheme": ids["colorscheme"] + "B", "aurorae": ids["aurorae"] + "-b",
+            "kvantum": ids["kvantum"] + "-b"}
+    if kread("kdeglobals", "General", "ColorScheme") == ids["colorscheme"]:
+        job["unused"] = {k: ids[k] for k in twin}
+        ids.update(twin)
+    else:
+        job["unused"] = twin
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
         json.dump(job, f)
         jf = f.name
@@ -380,9 +400,28 @@ def apply(st):
         st["preset"] = p["id"]
     job, res = make(st, p)
     apply_parts(st, p, job, res)
+    drop_unused(job.get("unused") or {})
     save(st)
     (STATE_DIR / "theme").write_text(f"{p['id']} {st['mode']}\n")
     say(f"Applied {p['name']} ({st['mode']})" + (" – unlocked, not saved yet" if st["draft"] else "") + ".")
+
+
+def drop_unused(ids):
+    """Remove the other twin's files (see make()) – it is not active, so nothing uses them."""
+    for key, base, ext in (("colorscheme", DATA / "color-schemes", ".colors"),
+                           ("aurorae", DATA / "aurorae/themes", ""),
+                           ("kvantum", HOME / ".config/Kvantum", "")):
+        name = ids.get(key) or ""
+        if not name or "/" in name or name.startswith("."):
+            continue          # never touch the folder itself
+        path = base / (name + ext)
+        try:
+            if path.is_dir() and not path.is_symlink():
+                shutil.rmtree(path)
+            elif path.exists() or path.is_symlink():
+                path.unlink()
+        except OSError:
+            pass
 
 
 def apply_runes(st):
