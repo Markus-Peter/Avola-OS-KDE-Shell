@@ -108,6 +108,21 @@ def kwrite(file, group, key, value):
     run("kwriteconfig6", "--file", file, "--group", group, "--key", key, str(value))
 
 
+def gtk_icons(name):
+    """GTK apps (Nautilus, other GNOME/libadwaita apps) don't read kdeglobals:
+    they take the icon theme from GSettings (through the desktop portal on
+    Wayland) and from gtk-3.0/gtk-4.0 settings.ini. KDE's own GTK sync doesn't
+    run for a theme set from a script, so set both here (VM 2026-12-17:
+    Nautilus kept Breeze folders)."""
+    if shutil.which("gsettings"):
+        run("gsettings", "set", "org.gnome.desktop.interface", "icon-theme", name)
+    cfg = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+    for v in ("gtk-3.0", "gtk-4.0"):
+        (cfg / v).mkdir(parents=True, exist_ok=True)
+        run("kwriteconfig6", "--file", str(cfg / v / "settings.ini"),
+            "--group", "Settings", "--key", "gtk-icon-theme-name", name)
+
+
 # --- config and state -----------------------------------------------------------------
 def themes_dir():
     try:
@@ -380,6 +395,7 @@ def apply_parts(st, p, job, res):
         kwrite("kdeglobals", "Icons", "Theme", icons)
         if Path("/usr/libexec/plasma-changeicons").exists():
             run("/usr/libexec/plasma-changeicons", icons, quiet=True)
+        gtk_icons(icons)
     snd = f"{st['theme']}-pulse"
     if have("sounds", snd):
         kwrite("kdeglobals", "Sounds", "Theme", snd)
