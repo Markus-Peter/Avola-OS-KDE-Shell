@@ -26,14 +26,16 @@ RowLayout {
         Layout.preferredWidth: height
         Rectangle {
             anchors.centerIn: parent
-            width: parent.height * 0.76; height: width; radius: width / 2
+            width: parent.height * 0.9; height: width; radius: width / 2
             color: Kirigami.Theme.highlightColor
             opacity: bi.on ? 0.45 : (m.containsMouse ? 0.2 : 0)
             Behavior on opacity { NumberAnimation { duration: Kirigami.Units.shortDuration } }
         }
+        // Glyph at 70 % of the bar (was 50 % – too small on a slim bar, Markus 2026-12-17);
+        // the bar height itself is KDE's panel setting
         Glyph {
             anchors.centerIn: parent
-            width: parent.height * 0.5; height: width
+            width: Math.max(parent.height * 0.7, Kirigami.Units.iconSizes.small); height: width
             name: bi.glyph
             color: Kirigami.Theme.textColor
             opacity: bi.available ? 1 : 0.4
