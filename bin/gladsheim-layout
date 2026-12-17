@@ -70,6 +70,7 @@ dock_js() { # <height|hiding> <layout>
         hiding-*)   echo none ;;
         barhiding-top) echo none ;;
         barhiding-*)   echo autohide ;;
+        barheight-*)   echo "Math.round(gridUnit * 1.8)" ;;
     esac
 }
 
@@ -78,8 +79,11 @@ run_script() { # <file> <layout>
     js=$(sed -e "s|@LAUNCHERS@|$(launchers)|" \
              -e "s|@DOCK_HEIGHT@|$(dock_js height "$2")|" \
              -e "s|@DOCK_HIDING@|$(dock_js hiding "$2")|" \
-             -e "s|@BAR_HIDING@|$(dock_js barhiding "$2")|" "$1")
+             -e "s|@BAR_HIDING@|$(dock_js barhiding "$2")|" \
+             -e "s|@BAR_HEIGHT@|$(dock_js barheight "$2")|" "$1")
     busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s "${js}" >/dev/null
+    # The new widgets get the saved bar-button size and opacity (gladsheim-dock buttons)
+    if command -v gladsheim-dock >/dev/null; then gladsheim-dock buttons apply >/dev/null 2>&1 || true; fi
     # Panels removed and re-created in one go can leave a black area where an
     # old panel was (seen in the VM, 2026-12-08). A shell restart redraws
     # everything cleanly; windows and apps stay open.

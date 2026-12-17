@@ -11,6 +11,10 @@ import org.kde.kirigami as Kirigami
 
 PlasmoidItem {
     id: root
+    // Bar buttons: icon size (share of the bar height) and pill strength – set from Settings
+    // through gladsheim-dock buttons, which writes this widget's config and reloads it
+    readonly property real iconScale: Math.max(0.5, Math.min(1, (Plasmoid.configuration.buttonSize || 70) / 100))
+    readonly property real pillOpacity: Math.max(0, Math.min(1, (Plasmoid.configuration.buttonOpacity ?? 12) / 100))
 
     Exec { id: exec }
 
@@ -47,25 +51,43 @@ PlasmoidItem {
     // LM Studio may get installed later
     Timer { interval: 10 * 60 * 1000; running: true; repeat: true; onTriggered: root.load() }
 
-    fullRepresentation: RowLayout {
-        spacing: 0
-        Layout.minimumWidth: implicitWidth
-        Layout.preferredWidth: implicitWidth
-        Repeater {
-            model: root.types
-            delegate: MouseArea {
-                id: btn
-                required property var modelData
-                hoverEnabled: true
-                Layout.fillHeight: true
-                Layout.preferredWidth: height
-                Layout.minimumWidth: Kirigami.Units.iconSizes.medium
-                onClicked: root.open(modelData.id)
-                Kirigami.Icon {
-                    anchors.fill: parent
-                    anchors.margins: Kirigami.Units.smallSpacing
-                    source: btn.modelData.icon
-                    active: btn.containsMouse
+    // The buttons sit on one pill like the other bar widgets; icon size and pill strength
+    // follow Settings → Bar ("Button size", "Button strength")
+    fullRepresentation: Item {
+        Layout.minimumWidth: row.implicitWidth
+        Layout.preferredWidth: row.implicitWidth
+        Layout.fillHeight: true
+        Rectangle {
+            anchors.fill: parent
+            anchors.topMargin: Math.round(parent.height * 0.12)
+            anchors.bottomMargin: anchors.topMargin
+            radius: height / 2
+            color: Kirigami.Theme.highlightColor
+            opacity: pillHover.hovered ? Math.min(1, root.pillOpacity + 0.23) : root.pillOpacity
+            Behavior on opacity { NumberAnimation { duration: Kirigami.Units.shortDuration } }
+        }
+        HoverHandler { id: pillHover }
+        RowLayout {
+            id: row
+            anchors.fill: parent
+            spacing: 0
+            Repeater {
+                model: root.types
+                delegate: MouseArea {
+                    id: btn
+                    required property var modelData
+                    hoverEnabled: true
+                    Layout.fillHeight: true
+                    Layout.preferredWidth: height
+                    Layout.minimumWidth: Kirigami.Units.iconSizes.medium
+                    onClicked: root.open(modelData.id)
+                    Kirigami.Icon {
+                        anchors.centerIn: parent
+                        width: Math.max(Math.round(btn.height * root.iconScale), Kirigami.Units.iconSizes.small)
+                        height: width
+                        source: btn.modelData.icon
+                        active: btn.containsMouse
+                    }
                 }
             }
         }

@@ -23,7 +23,8 @@ Item {
         anchors.bottomMargin: anchors.topMargin
         radius: height / 2
         color: Kirigami.Theme.highlightColor
-        opacity: (hover.hovered || (bar.app && bar.app.expanded)) ? 0.35 : 0.12
+        opacity: !bar.app ? 0.12 : ((hover.hovered || bar.app.expanded)
+                 ? Math.min(1, bar.app.pillOpacity + 0.23) : bar.app.pillOpacity)
         Behavior on opacity { NumberAnimation { duration: Kirigami.Units.shortDuration } }
     }
     HoverHandler { id: hover }
@@ -41,6 +42,8 @@ Item {
                 id: b1
                 anchors.fill: parent
                 icon.name: "go-previous"
+                icon.width: bar.app ? Math.round(bar.height * bar.app.iconScale) : Kirigami.Units.iconSizes.small
+                icon.height: icon.width
                 icon.color: Kirigami.Theme.highlightColor
                 display: PlasmaComponents.AbstractButton.IconOnly
                 text: "Previous theme colour"
@@ -56,6 +59,8 @@ Item {
                 id: b2
                 anchors.fill: parent
                 icon.name: "configure"
+                icon.width: bar.app ? Math.round(bar.height * bar.app.iconScale) : Kirigami.Units.iconSizes.small
+                icon.height: icon.width
                 icon.color: Kirigami.Theme.highlightColor
                 text: "Settings"
                 checked: bar.app && bar.app.expanded
@@ -70,6 +75,8 @@ Item {
                 id: b3
                 anchors.fill: parent
                 icon.name: "go-next"
+                icon.width: bar.app ? Math.round(bar.height * bar.app.iconScale) : Kirigami.Units.iconSizes.small
+                icon.height: icon.width
                 icon.color: Kirigami.Theme.highlightColor
                 display: PlasmaComponents.AbstractButton.IconOnly
                 text: "Next theme colour"

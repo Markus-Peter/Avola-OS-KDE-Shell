@@ -51,3 +51,17 @@ tooltip says "Breeze · dark – no theme colours installed, so ◀ ▶ have not
 Panel 36 grid units wide (was 48), small type on buttons and labels, labels beside their buttons
 (`Field.qml`), button text may wrap onto a second line, buttons share the row by text length
 (`Seg.qml`), tighter boxes (`Box.qml`). "Hide when covered" → "Hide if covered".
+
+## Bar height, button size, button strength (Markus 2026-12-17)
+Three sliders under "Top bar":
+- **Bar height** (24–64 px, ↺ = default 1.8 grid units) – `gladsheim-dock barsize`. It is KDE's own
+  panel height (Edit mode → height), only switched here; `gladsheim-layout` builds the bar with it.
+- **Button size** (50–100 %, default 70) – icon size of the bar buttons (caffeine, tiling, ◀ ⚙ ▶,
+  the meters' gear, the terminal table) as a share of the bar height.
+- **Button strength** (0–100 %, default 12) – the pill behind the bar buttons; hover adds about a
+  quarter. Low looks right on the grey presets, higher makes the buttons pop in colour.
+Size and strength are our widgets' own look: `gladsheim-dock buttons size|opacity` writes them into
+every Gladsheim widget's settings (`[General] buttonSize`, `buttonOpacity`) with Plasma's scripting
+and `reloadConfig()`, so they change at once; `gladsheim-layout` applies them to new panels.
+Not here: the **bar's background** see-through. KDE has only Adaptive / Opaque / Translucent for a
+panel, no slider; the strength comes from the Plasma style (Supernova: its see-through slider).

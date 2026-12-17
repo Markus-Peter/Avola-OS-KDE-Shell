@@ -37,7 +37,7 @@ panel.addWidget("org.kde.plasma.showdesktop");
 // the terminal table.
 var top = new Panel;
 top.location = "top";
-top.height = Math.round(gridUnit * 1.8);
+top.height = @BAR_HEIGHT@;            // gladsheim-dock barsize (default 1.8 grid units)
 top.floating = true;
 top.hiding = "@BAR_HIDING@";             // gladsheim-dock bar (default: hidden until the top edge is touched)
 top.addWidget("org.kde.plasma.panelspacer");

@@ -13,7 +13,7 @@ panels().forEach(function (p) { p.remove(); });
 
 var bar = new Panel;
 bar.location = "top";
-bar.height = Math.round(gridUnit * 1.8);
+bar.height = @BAR_HEIGHT@;            // gladsheim-dock barsize (default 1.8 grid units)
 bar.floating = true;
 bar.addWidget("org.kde.plasma.kickoff");
 var pager = bar.addWidget("org.kde.plasma.pager");

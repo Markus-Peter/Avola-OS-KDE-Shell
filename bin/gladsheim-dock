@@ -10,7 +10,18 @@
 #   gladsheim-dock behaviour hidden        always hidden, comes back at the bottom edge
 #   gladsheim-dock bar always|covered|hidden   the same for the bar at the top (main
 #                                          bar in layout "top", slim bar in "bottom")
-#   gladsheim-dock status                  prints: <layout> <size> <behaviour> <bar behaviour>
+#   gladsheim-dock barsize <pixels|default>   height of the top bar (KDE's panel height;
+#                                          default 1.8 grid units)
+#   gladsheim-dock buttons size <50-100>   icon size of the bar buttons, % of the bar height
+#                                          (default 70)
+#   gladsheim-dock buttons opacity <0-100> strength of the pill behind the bar buttons
+#                                          (default 12; hover adds about a quarter)
+#   gladsheim-dock buttons status          prints: <size> <opacity>
+#   gladsheim-dock status                  prints: <layout> <size> <behaviour> <bar behaviour> <bar size>
+#
+# Bar and dock heights are KDE's own panel setting (Edit mode → height). The button values
+# live in each Gladsheim widget's own settings (written with Plasma's scripting, which
+# makes the widgets reload them – no restart).
 #
 # Used by the Dock block in the Gladsheim Center card.
 set -euo pipefail
@@ -18,6 +29,42 @@ set -euo pipefail
 STATE=${XDG_STATE_HOME:-$HOME/.local/state}/gladsheim
 
 die() { echo "gladsheim-dock: $*" >&2; exit 1; }
+
+# Plasma desktop script; busctl returns 0 even when the script throws, so only the
+# printed "gladsheim-ok" counts (same as gladsheim-wallpaper)
+evaluate() {
+    busctl --user status org.kde.plasmashell >/dev/null 2>&1 || return 0
+    local out
+    out=$(busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s \
+          "$1
+print(\"gladsheim-ok\");" 2>&1) || die "Plasma refused the script: ${out}"
+    [[ ${out} == *gladsheim-ok* ]] || die "Plasma could not change the panels: ${out#s }"
+}
+
+BUTTONS=${STATE}/bar-buttons
+bget() { local v; v=$(sed -n "s/^$1=//p" "${BUTTONS}" 2>/dev/null | tail -n1); echo "${v:-$2}"; }
+bput() {
+    mkdir -p "${STATE}"; local tmp; tmp=$(mktemp)
+    { grep -v "^$1=" "${BUTTONS}" 2>/dev/null || true; echo "$1=$2"; } > "${tmp}"; mv "${tmp}" "${BUTTONS}"
+}
+# Writes the button values into every Gladsheim widget's settings ([General] buttonSize,
+# buttonOpacity) and lets it reload them
+apply_buttons() {
+    evaluate "var size = $(bget size 70), opacity = $(bget opacity 12);
+panels().forEach(function (p) {
+    p.widgets().forEach(function (w) {
+        if (w.type.indexOf(\"org.gladsheim.\") !== 0) return;
+        w.currentConfigGroup = [\"General\"];
+        w.writeConfig(\"buttonSize\", size);
+        w.writeConfig(\"buttonOpacity\", opacity);
+        w.reloadConfig();
+    });
+});"
+}
+bar_height() { # <layout> – the top bar's height as JS
+    local v; v=$(sed -n 's/^barsize=//p' "${STATE}/dock-$1" 2>/dev/null | tail -n1)
+    [[ ${v} =~ ^[0-9]+$ ]] && echo "${v}" || echo "Math.round(gridUnit * 1.8)"
+}
 
 layout() {
     local l
@@ -65,14 +112,14 @@ apply() {
     fi
     bar=$(get bar "$(bar_default)")
     # Every bottom panel: the dock and the corner bars (terminal table) move together
-    js="var height = ${height}, hiding = \"$(hiding "${behaviour}")\", barHiding = \"$(hiding "${bar}")\";
+    js="var height = ${height}, barHeight = $(bar_height "$(layout)"), hiding = \"$(hiding "${behaviour}")\", barHiding = \"$(hiding "${bar}")\";
 panels().forEach(function (p) {
-    if (p.location == \"top\") { p.hiding = barHiding; return; }
+    if (p.location == \"top\") { p.height = barHeight; p.hiding = barHiding; return; }
     if (p.location != \"bottom\") return;
     p.height = height;
     p.hiding = hiding;
 });"
-    busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s "${js}" >/dev/null
+    evaluate "${js}"
 }
 
 case ${1:-} in
@@ -99,8 +146,35 @@ case ${1:-} in
         apply
         echo "$(layout): bar ${v}"
         ;;
+    barsize)
+        v=${2:?usage: gladsheim-dock barsize <pixels|default>}
+        if [[ ${v} != default ]]; then
+            [[ ${v} =~ ^[0-9]+$ ]] && (( v >= 20 && v <= 96 )) || die "bar size must be 20–96 pixels or default"
+        fi
+        put barsize "${v}"
+        apply
+        echo "$(layout): bar size ${v}"
+        ;;
+    buttons)
+        case ${2:-} in
+            size)
+                v=${3:?usage: gladsheim-dock buttons size <50-100>}
+                [[ ${v} =~ ^[0-9]+$ ]] && (( v >= 50 && v <= 100 )) || die "button size must be 50–100 (%)"
+                bput size "${v}"; apply_buttons; echo "buttons: size ${v} %" ;;
+            opacity)
+                v=${3:?usage: gladsheim-dock buttons opacity <0-100>}
+                [[ ${v} =~ ^[0-9]+$ ]] && (( v <= 100 )) || die "button opacity must be 0–100 (%)"
+                bput opacity "${v}"; apply_buttons; echo "buttons: opacity ${v} %" ;;
+            apply)  apply_buttons ;;   # for gladsheim-layout, after new panels
+            status) echo "$(bget size 70) $(bget opacity 12)" ;;
+            *) die "usage: gladsheim-dock buttons size <50-100>|opacity <0-100>|status" ;;
+        esac
+        ;;
     status)
-        echo "$(layout) $(get size default) $(get behaviour "$( [[ $(layout) == top ]] && echo covered || echo always )") $(get bar "$(bar_default)")"
+        echo "$(layout) $(get size default) $(get behaviour "$( [[ $(layout) == top ]] && echo covered || echo always )") $(get bar "$(bar_default)") $(get barsize default)"
+        ;;
+    js-barheight) # internal, for gladsheim-layout: the top bar's height as JS for <layout>
+        bar_height "${2:?}"
         ;;
     js-barhiding) # internal, for gladsheim-layout: Plasma's hiding mode of the top bar for <layout>
         l=${2:?}; f=${STATE}/dock-${l}
@@ -122,6 +196,6 @@ case ${1:-} in
         hiding "${v}"
         ;;
     *)
-        sed -n '2,15p' "$0"; exit 1
+        sed -n '2,24p' "$0"; exit 1
         ;;
 esac

@@ -13,6 +13,10 @@ import org.kde.ksysguard.sensors as Sensors
 
 PlasmoidItem {
     id: root
+    // Bar buttons: icon size (share of the bar height) and pill strength – set from Settings
+    // through gladsheim-dock buttons, which writes this widget's config and reloads it
+    readonly property real iconScale: Math.max(0.5, Math.min(1, (Plasmoid.configuration.buttonSize || 70) / 100))
+    readonly property real pillOpacity: Math.max(0, Math.min(1, (Plasmoid.configuration.buttonOpacity ?? 12) / 100))
 
     Exec { id: execSource }
     readonly property var exec: execSource

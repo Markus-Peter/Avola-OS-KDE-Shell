@@ -32,6 +32,8 @@ Item {
     property string dockMode: "covered"
     property int dockSize: 0           // pixels; 0 = default (moved here from the Center card)
     readonly property int dockDefault: Math.round(Kirigami.Units.gridUnit * (layoutName === "top" ? 1.8 : 2.6))
+    property int barSize: 0            // pixels; 0 = default (1.8 grid units) – KDE's panel height
+    readonly property int barDefault: Math.round(Kirigami.Units.gridUnit * 1.8)
     property string buttons: "right"
     property string wallpaper: "theme"
     property string bootLook: "std1"
@@ -89,6 +91,14 @@ Item {
             }
             if (f.length >= 3) panel.dockMode = f[2];
             if (f.length >= 4) panel.barMode = f[3];
+            if (f.length >= 5) {
+                panel.barSize = /^\d+$/.test(f[4]) ? parseInt(f[4]) : 0;
+                barSlider.value = panel.barSize > 0 ? panel.barSize : panel.barDefault;
+            }
+        });
+        app.exec.run("gladsheim-dock buttons status", (c, out) => {
+            const f = out.trim().split(/\s+/);
+            if (f.length >= 2) { btnSizeSlider.value = parseInt(f[0]); btnStrengthSlider.value = parseInt(f[1]); }
         });
         app.exec.run("gladsheim-buttons status", (c, out) => {
             panel.buttons = out.trim() === "left" ? "left" : "right";
@@ -347,6 +357,51 @@ Item {
                     value: panel.barMode
                     onPicked: (v) => panel.act("gladsheim-dock bar " + v)
                 }
+                }
+                // Bar height = KDE's own panel height (Edit mode → height), just switched here
+                Field { label: "Bar height"
+                    PlasmaComponents.Slider {
+                        id: barSlider
+                        Layout.fillWidth: true
+                        from: 24; to: 64; stepSize: 2
+                        value: panel.barDefault
+                        onPressedChanged: if (!pressed) {
+                            panel.barSize = Math.round(value);
+                            panel.act("gladsheim-dock barsize " + panel.barSize);
+                        }
+                    }
+                    PlasmaComponents.Label { text: Math.round(barSlider.value) + " px"; font: Kirigami.Theme.smallFont }
+                    PlasmaComponents.ToolButton {
+                        icon.name: "edit-undo"
+                        enabled: panel.barSize > 0
+                        onClicked: {
+                            panel.barSize = 0;
+                            barSlider.value = panel.barDefault;
+                            panel.act("gladsheim-dock barsize default");
+                        }
+                        PlasmaComponents.ToolTip { text: "Default height" }
+                    }
+                }
+                // Our widgets' own look: icon size and the pill behind the bar buttons
+                Field { label: "Button size"
+                    PlasmaComponents.Slider {
+                        id: btnSizeSlider
+                        Layout.fillWidth: true
+                        from: 50; to: 100; stepSize: 5
+                        value: 70
+                        onPressedChanged: if (!pressed) panel.act("gladsheim-dock buttons size " + Math.round(value))
+                    }
+                    PlasmaComponents.Label { text: Math.round(btnSizeSlider.value) + " %"; font: Kirigami.Theme.smallFont }
+                }
+                Field { label: "Button strength"
+                    PlasmaComponents.Slider {
+                        id: btnStrengthSlider
+                        Layout.fillWidth: true
+                        from: 0; to: 100; stepSize: 5
+                        value: 12
+                        onPressedChanged: if (!pressed) panel.act("gladsheim-dock buttons opacity " + Math.round(value))
+                    }
+                    PlasmaComponents.Label { text: Math.round(btnStrengthSlider.value) + " %"; font: Kirigami.Theme.smallFont }
                 }
                 Field { label: panel.layoutName === "top" ? "Dock + corners" : "Bottom panel"
                 Seg {

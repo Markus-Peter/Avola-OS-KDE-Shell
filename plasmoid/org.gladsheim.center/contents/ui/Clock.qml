@@ -28,14 +28,15 @@ RowLayout {
             anchors.centerIn: parent
             width: parent.height * 0.9; height: width; radius: width / 2
             color: Kirigami.Theme.highlightColor
-            opacity: bi.on ? 0.45 : (m.containsMouse ? 0.2 : 0)
+            opacity: !bar.app ? 0 : (bi.on ? Math.min(1, bar.app.pillOpacity + 0.33)
+                     : (m.containsMouse ? Math.min(1, bar.app.pillOpacity + 0.08) : 0))
             Behavior on opacity { NumberAnimation { duration: Kirigami.Units.shortDuration } }
         }
-        // Glyph at 70 % of the bar (was 50 % – too small on a slim bar, Markus 2026-12-17);
-        // the bar height itself is KDE's panel setting
+        // Glyph size = the "Button size" setting (default 70 % of the bar; was a fixed 50 %,
+        // too small on a slim bar – Markus 2026-12-17); the bar height is KDE's panel setting
         Glyph {
             anchors.centerIn: parent
-            width: Math.max(parent.height * 0.7, Kirigami.Units.iconSizes.small); height: width
+            width: Math.max(parent.height * (bar.app ? bar.app.iconScale : 0.7), Kirigami.Units.iconSizes.small); height: width
             name: bi.glyph
             color: Kirigami.Theme.textColor
             opacity: bi.available ? 1 : 0.4
@@ -74,7 +75,7 @@ RowLayout {
             anchors.bottomMargin: anchors.topMargin
             radius: height / 2
             color: Kirigami.Theme.highlightColor
-            opacity: clock.lit ? 0.35 : 0.12
+            opacity: !bar.app ? 0.12 : (clock.lit ? Math.min(1, bar.app.pillOpacity + 0.23) : bar.app.pillOpacity)
             Behavior on opacity { NumberAnimation { duration: Kirigami.Units.shortDuration } }
         }
 
