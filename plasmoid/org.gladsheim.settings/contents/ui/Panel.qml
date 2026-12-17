@@ -244,6 +244,19 @@ Item {
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }
+                // Button strength belongs to the theme (Markus 2026-12-17; per-preset defaults come from
+                // the theme – claude/bar-look-handover.md). Shown for every theme until releases
+                // list the "buttons" control – then: visible: themeBox.has("buttons").
+                Field { label: "Button strength"
+                    PlasmaComponents.Slider {
+                        id: btnStrengthSlider
+                        Layout.fillWidth: true
+                        from: 0; to: 100; stepSize: 5
+                        value: 12
+                        onPressedChanged: if (!pressed) panel.act("gladsheim-dock buttons opacity " + Math.round(value))
+                    }
+                    PlasmaComponents.Label { text: Math.round(btnStrengthSlider.value) + " %"; font: Kirigami.Theme.smallFont }
+                }
             }
 
             // ---- Look: every part at once, then one by one -----------------------
@@ -392,16 +405,6 @@ Item {
                         onPressedChanged: if (!pressed) panel.act("gladsheim-dock buttons size " + Math.round(value))
                     }
                     PlasmaComponents.Label { text: Math.round(btnSizeSlider.value) + " %"; font: Kirigami.Theme.smallFont }
-                }
-                Field { label: "Button strength"
-                    PlasmaComponents.Slider {
-                        id: btnStrengthSlider
-                        Layout.fillWidth: true
-                        from: 0; to: 100; stepSize: 5
-                        value: 12
-                        onPressedChanged: if (!pressed) panel.act("gladsheim-dock buttons opacity " + Math.round(value))
-                    }
-                    PlasmaComponents.Label { text: Math.round(btnStrengthSlider.value) + " %"; font: Kirigami.Theme.smallFont }
                 }
                 Field { label: panel.layoutName === "top" ? "Dock + corners" : "Bottom panel"
                 Seg {

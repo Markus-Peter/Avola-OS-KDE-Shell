@@ -53,7 +53,8 @@ Panel 36 grid units wide (was 48), small type on buttons and labels, labels besi
 (`Seg.qml`), tighter boxes (`Box.qml`). "Hide when covered" → "Hide if covered".
 
 ## Bar height, button size, button strength (Markus 2026-12-17)
-Three sliders under "Top bar":
+Two sliders under "Top bar", one in the theme colour box (moved there the same night – it
+belongs to the theme; contract `claude/bar-look-handover.md`):
 - **Bar height** (24–64 px, ↺ = default 1.8 grid units) – `gladsheim-dock barsize`. It is KDE's own
   panel height (Edit mode → height), only switched here; `gladsheim-layout` builds the bar with it.
 - **Button size** (50–100 %, default 70) – icon size of the bar buttons (caffeine, tiling, ◀ ⚙ ▶,
@@ -63,5 +64,7 @@ Three sliders under "Top bar":
 Size and strength are our widgets' own look: `gladsheim-dock buttons size|opacity` writes them into
 every Gladsheim widget's settings (`[General] buttonSize`, `buttonOpacity`) with Plasma's scripting
 and `reloadConfig()`, so they change at once; `gladsheim-layout` applies them to new panels.
-Not here: the **bar's background** see-through. KDE has only Adaptive / Opaque / Translucent for a
-panel, no slider; the strength comes from the Plasma style (Supernova: its see-through slider).
+Coming from the themes (`claude/bar-look-handover.md`): **Bar & dock see-through** 0–100 % (100 =
+invisible panel background) as theme control `panels`, and per-preset defaults for the button
+strength (control `buttons`). KDE has only Adaptive / Opaque / Translucent for a panel, no slider –
+the strength lives in the Plasma style, so the themes' colour-maker writes it (KDE original too).
