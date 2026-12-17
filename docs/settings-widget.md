@@ -67,4 +67,5 @@ and `reloadConfig()`, so they change at once; `gladsheim-layout` applies them to
 Coming from the themes (`claude/bar-look-handover.md`): **Bar & dock see-through** 0–100 % (100 =
 invisible panel background) as theme control `panels`, and per-preset defaults for the button
 strength (control `buttons`). KDE has only Adaptive / Opaque / Translucent for a panel, no slider –
-the strength lives in the Plasma style, so the themes' colour-maker writes it (KDE original too).
+the strength lives in the Plasma style, so the themes' colour-maker writes it. KDE original stays
+untouched – no panel see-through there (Markus 2026-12-17).
