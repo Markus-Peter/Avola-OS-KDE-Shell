@@ -92,3 +92,10 @@ theme for the current Plasma session"). In an unlocked mix every pick after the 
 every glow / see-through move, rewrote the files under the same name – and nothing changed on
 screen. Now, when the name would repeat, `make()` gives the colour scheme, window border and Kvantum
 theme a twin name (`…B`, `…-b`); the next apply flips back, and the unused twin's files are removed.
+
+## Pointers in ~/.icons (VM 2026-12-17)
+KDE's pointer list (`plasma-apply-cursortheme --list-themes`) does not search
+`~/.local/share/icons` while `XCURSOR_PATH` is empty – the 34 Supernova pointers were installed but
+invisible, the pointer stayed Breeze. `gladsheim-themes` now installs pointers into `~/.icons`, where
+KDE's own "Get New Cursors" puts them (KDE first – no XCURSOR_PATH script). Pointers from older
+installs are linked into `~/.icons` the next time a preset is applied; remove cleans both places.

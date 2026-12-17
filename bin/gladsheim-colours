@@ -313,7 +313,23 @@ def have(kind, tid):
     """Is a part installed (per user or system-wide)?"""
     sub = {"icons": "icons", "cursors": "icons", "sounds": "sounds",
            "lookandfeel": "plasma/look-and-feel", "plasma": "plasma/desktoptheme"}[kind]
+    if kind == "cursors" and (HOME / ".icons" / tid).is_dir():
+        return True
     return any((b / sub / tid).is_dir() for b in (DATA, Path("/usr/share")))
+
+
+def cursor_visible(tid):
+    """KDE lists user pointers only from ~/.icons (with XCURSOR_PATH empty). Pointers installed
+    before 2026-12-17 sit in ~/.local/share/icons – link them into ~/.icons once."""
+    old, new = DATA / "icons" / tid, HOME / ".icons" / tid
+    if old.is_dir() and not new.exists():
+        try:
+            new.parent.mkdir(parents=True, exist_ok=True)
+            if new.is_symlink():
+                new.unlink()          # dangling link from a removed theme
+            new.symlink_to(old)
+        except OSError:
+            pass
 
 
 def apply_parts(st, p, job, res):
@@ -345,6 +361,7 @@ def apply_parts(st, p, job, res):
     # pre-made per preset: pointer (own presets use their start preset's)
     cur = f"{st['theme']}-cursor-{frm}-{mode}"
     if have("cursors", cur):
+        cursor_visible(cur)
         run("plasma-apply-cursortheme", cur)
     # live parts: folder icons, sounds, splash after login
     # folder icons: the colour-maker bakes the accent in and names them ("icons");

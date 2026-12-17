@@ -56,7 +56,10 @@ DATA = Path(os.environ.get("XDG_DATA_HOME") or HOME / ".local/share")
 STATE = Path(os.environ.get("XDG_STATE_HOME") or HOME / ".local/state") / "gladsheim"
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,40}$")
 VER_RE = re.compile(r"^\d+(\.\d+){1,3}$")
-USER_PARTS = {"cursors": "icons", "wallpapers": "wallpapers", "sounds": "sounds"}
+# Pointers go to ~/.icons – where KDE's own "Get New Cursors" puts them. KDE's pointer list does
+# not look in ~/.local/share/icons while XCURSOR_PATH is empty (VM 2026-12-17: all 34 Supernova
+# pointers installed there, plasma-apply-cursortheme listed only Breeze).
+USER_PARTS = {"cursors": HOME / ".icons", "wallpapers": DATA / "wallpapers", "sounds": DATA / "sounds"}
 LNF_PARTS = ("lock", "splash")
 
 
@@ -281,7 +284,7 @@ def install_parts(root, info):
         src = parts / folder
         if not src.is_dir():
             continue
-        dst = DATA / target
+        dst = target
         dst.mkdir(parents=True, exist_ok=True)
         for d in sorted(src.iterdir()):
             if not d.is_dir() or not ID_RE.match(d.name):
@@ -318,7 +321,8 @@ def install_parts(root, info):
 def uninstall_parts(rec):
     for t in rec.get("dirs", []):
         p = Path(t)
-        if str(p).startswith(str(DATA) + os.sep) and (p.is_dir() or p.is_symlink()):
+        inside = any(str(p).startswith(str(r) + os.sep) for r in (DATA, HOME / ".icons"))
+        if inside and (p.is_dir() or p.is_symlink()):
             shutil.rmtree(p) if p.is_dir() and not p.is_symlink() else p.unlink()
     kp = shutil.which("kpackagetool6")
     for name in rec.get("lnf", []):
@@ -512,6 +516,7 @@ def cmd_remove(tid, drop_presets):
     camel = "".join(w[:1].upper() + w[1:] for w in tid.split("-"))
     kv = Path(os.environ.get("XDG_CONFIG_HOME") or HOME / ".config") / "Kvantum"
     for d, pat in ((DATA / "icons", f"{tid}-folders"), (DATA / "plasma/desktoptheme", tid),
+                   (HOME / ".icons", f"{tid}-cursor-*"),      # pointers, or links to older installs
                    (DATA / "aurorae/themes", f"{tid}-*"), (kv, f"{tid}-*"),
                    (DATA / "color-schemes", f"{camel}*.colors")):
         for f in d.glob(pat) if d.is_dir() else []:
