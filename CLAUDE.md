@@ -47,7 +47,7 @@ specified in `docs/desktop-layout.md` – read it before building any of it.
   theme|bing|own`), and boot/login looks through `pkexec
   /usr/libexec/gladsheim-system-look` (admin password every time). Read
   `docs/settings-widget.md` first.
-- **Gladsheim Meters** (`plasmoid/org.gladsheim.meters`, bottom-right corner / before the tray –
+- **Gladsheim Meters** (`plasmoid/org.gladsheim.meters`, top bar right of the clock / before the tray – moved up 2026-12-17;
   swapped with the terminal table 2026-12-15):
   values and two-minute graphs from KDE's sensor service (`org.kde.ksysguard.sensors`),
   "Details" opens KDE's System Monitor. Read `docs/meters-widget.md` first.

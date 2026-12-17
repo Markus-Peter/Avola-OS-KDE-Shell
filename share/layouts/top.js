@@ -27,6 +27,9 @@ if (hasWidget("org.gladsheim.settings")) bar.addWidget("org.gladsheim.settings")
 bar.addWidget("org.kde.plasma.panelspacer");
 bar.addWidget(clock);
 bar.addWidget("org.kde.plasma.panelspacer");
+// System meters right of the clock, before the weather (Markus 2026-12-17: "the meters up
+// there" – they were in their own corner panel at the bottom right); its panel drops down.
+if (hasWidget("org.gladsheim.meters")) bar.addWidget("org.gladsheim.meters");
 // Terminal table right of the centre, so Yakuake drops down right under it (swapped with
 // the system meters, Markus 2026-12-15)
 // KDE's own Weather widget (kdeplasma-addons) – the place is set in its own settings.
@@ -47,21 +50,8 @@ var tasks = dock.addWidget("org.kde.plasma.icontasks");
 tasks.currentConfigGroup = ["General"];
 tasks.writeConfig("launchers", launchers);
 
-// System meters (bottom-right corner; swapped with the terminal table, Markus 2026-12-15).
-// Its own small panel next to the dock, with the dock's hiding; its panel opens upwards.
-if (hasWidget("org.gladsheim.meters")) {
-    var corner = new Panel;
-    corner.location = "bottom";
-    corner.height = @DOCK_HEIGHT@;
-    corner.floating = true;
-    corner.lengthMode = "fit";
-    corner.alignment = "right";
-    corner.hiding = "@DOCK_HIDING@";
-    corner.addWidget("org.gladsheim.meters");
-}
-
 // Boot table (bottom-left corner, Markus 2026-12-14): opens the Bootc Image Switcher on
-// the left half. Its own small panel, mirroring the meters corner, with the dock's hiding.
+// the left half. Its own small panel at the bottom left, with the dock's hiding.
 if (hasWidget("org.gladsheim.boottable")) {
     var boot = new Panel;
     boot.location = "bottom";

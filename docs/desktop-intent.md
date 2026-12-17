@@ -49,12 +49,13 @@ after Markus's OK** (his rule for every repo), and never while an image build ru
 ### Top layout ("GNOME style", default)
 ```
 TOP BAR (full width, floating):
-[Kickoff] [Pager 1 2 3 4]   ……   [◀ Settings ▶]   [☕ 23:34 · Tue 15 Dec ▦]   [Weather] [Terminal table]   ……   [Tray]
+[Kickoff] [Pager 1 2 3 4]   ……   [◀ Settings ▶]   [☕ 23:34 · Tue 15 Dec ▦]   [System meters] [Weather] [Terminal table]   ……   [Tray]
                                    Gladsheim Settings   Gladsheim Center (exactly centred)   KDE weather + ours
 
 BOTTOM (three separate small floating panels, same hiding as the dock):
-[Boot table]                         [ Dock: pinned + running apps (icon task manager) ]                  [System meters]
-bottom-left corner                    centre, grows outward, halo on running apps                        bottom-right corner
+[Boot table]                         [ Dock: pinned + running apps (icon task manager) ]
+bottom-left corner                    centre, grows outward, halo on running apps
+(the meters moved from the bottom-right corner into the top bar – Markus 2026-12-17)
 ```
 ### Bottom layout ("KDE style")
 ```
@@ -71,7 +72,7 @@ covered / Hidden), dock size there too (`gladsheim-dock`).
 | **Gladsheim Center** `org.gladsheim.center` | top bar, exact centre | caffeine cup · time + date pill · tiling icon | hover the pill → card: do not disturb, calendar, world clock (up to 4 places), media player, reminder, log out / restart / shut down | `center-widget.md` |
 | **Gladsheim Settings** `org.gladsheim.settings` | top bar, left of the Center | ◀ Settings ▶ pill (arrows step the theme's colour presets) | panel on the left half: Theme (KDE original / downloaded), Get themes, Theme colour + Dark/Light, Sounds and folders, Windows (KDE original), Desktop layout, Background; theme-specific controls only for that theme | `settings-widget.md`, `supernova.md`, `theme-downloads.md` |
 | **Terminal table** `org.gladsheim.terminaltable` | top bar, right of the Center (swapped with the meters 2026-12-15) | Terminal + Claude buttons (+ local AI with LM Studio) | KDE's **Yakuake** drops down on the right half; Claude = always a new tab; hides on focus loss | `terminal-table.md` |
-| **System meters** `org.gladsheim.meters` | bottom-right corner (bottom layout: before the tray) | CPU · GPU · RAM · temps · disk · net | panel with graphs; "Details" → KDE System Monitor | `meters-widget.md` |
+| **System meters** `org.gladsheim.meters` | top bar, right of the clock (bottom layout: before the tray) | CPU · GPU · RAM · temps · disk · net | panel with graphs; "Details" → KDE System Monitor | `meters-widget.md` |
 | **Boot table** `org.gladsheim.boottable` | bottom-left corner (bottom layout: after the workspaces) | one button, a dot when a newer image is ready | opens the **Bootc Image Switcher** (Linux-Apps) on the left half | `boot-table.md` |
 | KDE **Weather** `org.kde.plasma.weather` | top bar, right of the centre | KDE's own | place set in its own settings | – |
 

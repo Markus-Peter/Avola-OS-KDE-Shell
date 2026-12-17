@@ -133,6 +133,7 @@ DND, calendar, world clock, media, reminder, power; weather = KDE's Weather widg
 
 **Swap (Markus 2026-12-15):** the **terminal table** now sits in the top bar right of the centre
 (Yakuake drops down right under it), the **system meters** moved to the bottom-right corner
+(and on 2026-12-17 up into the top bar, right of the clock, before the weather – Markus)
 (top layout) / before the tray (bottom layout).
 
 - **Collapsed:** ☕ caffeine · clock and date · tiling on/off. (Weather may add a fourth item.)
