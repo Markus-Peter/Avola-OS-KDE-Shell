@@ -15,7 +15,8 @@
 #   gladsheim-dock buttons size <50-100>   icon size of the bar buttons, % of the bar height
 #                                          (default 70)
 #   gladsheim-dock buttons opacity <0-100> strength of the pill behind the bar buttons
-#                                          (default 12; hover adds about a quarter)
+#                                          (default 12; hover adds about a quarter) – kept per
+#                                          downloaded theme; KDE original always has the default
 #   gladsheim-dock buttons status          prints: <size> <opacity>
 #   gladsheim-dock status                  prints: <layout> <size> <behaviour> <bar behaviour> <bar size>
 #
@@ -42,6 +43,13 @@ print(\"gladsheim-ok\");" 2>&1) || die "Plasma refused the script: ${out}"
 }
 
 BUTTONS=${STATE}/bar-buttons
+# The active colour theme (gladsheim-colours); "kde" = KDE original
+theme() {
+    python3 -I -c 'import json,sys
+try: print(json.load(open(sys.argv[1])).get("theme") or "kde")
+except Exception: print("kde")' "${STATE}/colours.json" 2>/dev/null || echo kde
+}
+opacity_now() { local t; t=$(theme); [[ ${t} == kde ]] && echo 12 || bget "opacity.${t}" 12; }
 bget() { local v; v=$(sed -n "s/^$1=//p" "${BUTTONS}" 2>/dev/null | tail -n1); echo "${v:-$2}"; }
 bput() {
     mkdir -p "${STATE}"; local tmp; tmp=$(mktemp)
@@ -50,7 +58,7 @@ bput() {
 # Writes the button values into every Gladsheim widget's settings ([General] buttonSize,
 # buttonOpacity) and lets it reload them
 apply_buttons() {
-    evaluate "var size = $(bget size 70), opacity = $(bget opacity 12);
+    evaluate "var size = $(bget size 70), opacity = $(opacity_now);
 panels().forEach(function (p) {
     p.widgets().forEach(function (w) {
         if (w.type.indexOf(\"org.gladsheim.\") !== 0) return;
@@ -164,9 +172,11 @@ case ${1:-} in
             opacity)
                 v=${3:?usage: gladsheim-dock buttons opacity <0-100>}
                 [[ ${v} =~ ^[0-9]+$ ]] && (( v <= 100 )) || die "button opacity must be 0–100 (%)"
-                bput opacity "${v}"; apply_buttons; echo "buttons: opacity ${v} %" ;;
+                t=$(theme)
+                [[ ${t} != kde ]] || die "KDE original keeps KDE's look – button strength is a theme setting"
+                bput "opacity.${t}" "${v}"; apply_buttons; echo "buttons: opacity ${v} % (${t})" ;;
             apply)  apply_buttons ;;   # for gladsheim-layout, after new panels
-            status) echo "$(bget size 70) $(bget opacity 12)" ;;
+            status) echo "$(bget size 70) $(opacity_now)" ;;
             *) die "usage: gladsheim-dock buttons size <50-100>|opacity <0-100>|status" ;;
         esac
         ;;

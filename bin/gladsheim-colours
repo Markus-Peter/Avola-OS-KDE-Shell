@@ -69,7 +69,9 @@ RUNES_PACKS = [Path("/usr/share/gladsheim/packs/runes/pack.json")]
 CONTROLS = {
     "kde": ["mode", "windows"],
     "runes": ["palettes", "mode", "look", "text", "windows", "bootLogin"],
-    "_presets": ["presets", "mode", "glow", "transparency", "unlock"],
+    # "buttons" (Button strength) until theme releases list their own controls – KDE original
+    # has none (Markus 2026-12-17: "delete it from there"; claude/bar-look-handover.md)
+    "_presets": ["presets", "mode", "glow", "transparency", "unlock", "buttons"],
 }
 DEFAULTS = {"theme": "kde", "preset": "", "mode": "dark", "glow": 50, "transparency": 20,
             "draft": None}
@@ -581,6 +583,8 @@ def main(argv):
         if a[0] not in NATIVE and not find(a[0], st["preset"]):
             st["preset"] = presets(a[0])[0]["id"]
         apply(st)
+        # The bar-button pills follow the theme: its own strength, KDE original the default
+        run("gladsheim-dock", "buttons", "apply", quiet=True)
     elif cmd == "list":
         if st["theme"] not in NATIVE:
             for p in presets(st["theme"]):

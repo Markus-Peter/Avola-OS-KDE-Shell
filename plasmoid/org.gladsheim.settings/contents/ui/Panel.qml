@@ -246,8 +246,9 @@ Item {
                 }
                 // Button strength belongs to the theme (Markus 2026-12-17; per-preset defaults come from
                 // the theme – claude/bar-look-handover.md). Shown for every theme until releases
-                // list the "buttons" control – then: visible: themeBox.has("buttons").
+                // list the "buttons" control. KDE original: hidden (Markus 2026-12-17).
                 Field { label: "Button strength"
+                    visible: themeBox.has("buttons")
                     PlasmaComponents.Slider {
                         id: btnStrengthSlider
                         Layout.fillWidth: true

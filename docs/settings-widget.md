@@ -60,7 +60,10 @@ belongs to the theme; contract `claude/bar-look-handover.md`):
 - **Button size** (50–100 %, default 70) – icon size of the bar buttons (caffeine, tiling, ◀ ⚙ ▶,
   the meters' gear, the terminal table) as a share of the bar height.
 - **Button strength** (0–100 %, default 12) – the pill behind the bar buttons; hover adds about a
-  quarter. Low looks right on the grey presets, higher makes the buttons pop in colour.
+  quarter. Low looks right on the grey presets, higher makes the buttons pop in colour. In the
+  theme colour box, only for downloaded themes (control `buttons`); kept per theme. **KDE original
+  has no such slider and always the default 12** (Markus 2026-12-17); switching themes
+  (`gladsheim-colours use`) re-applies the theme's value.
 Size and strength are our widgets' own look: `gladsheim-dock buttons size|opacity` writes them into
 every Gladsheim widget's settings (`[General] buttonSize`, `buttonOpacity`) with Plasma's scripting
 and `reloadConfig()`, so they change at once; `gladsheim-layout` applies them to new panels.
