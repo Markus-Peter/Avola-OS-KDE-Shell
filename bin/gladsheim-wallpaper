@@ -21,9 +21,16 @@ die() { echo "gladsheim-wallpaper: $*" >&2; exit 1; }
 
 js_string() { printf '%s' "$1" | python3 -c 'import json,sys; print(json.dumps(sys.stdin.read()))'; }
 
+# Runs a Plasma desktop script. busctl returns 0 even when the script throws (VM 2026-12-17:
+# Bing "worked" but nothing changed), so every script ends with print("gladsheim-ok") and
+# only that counts as success; anything else Plasma printed is shown as the error.
 evaluate() {
     busctl --user status org.kde.plasmashell >/dev/null 2>&1 || die "Plasma is not running"
-    busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s "$1" >/dev/null
+    local out
+    out=$(busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s \
+          "$1
+print(\"gladsheim-ok\");" 2>&1) || die "Plasma refused the script: ${out}"
+    [[ ${out} == *gladsheim-ok* ]] || die "Plasma could not change the background: ${out#s }"
 }
 
 image_wallpaper() { # <file url>
@@ -50,11 +57,11 @@ case ${1:-} in
         echo "Background: the theme's"
         ;;
     bing)
-        evaluate 'var known = typeof knownWallpaperPlugins === "function" ? knownWallpaperPlugins() : {};
-if (Object.keys(known).length && !("org.kde.potd" in known)) {
-    throw "KDE Picture of the Day wallpaper (kdeplasma-addons) is not installed";
-}
-desktops().forEach(function (d) {
+        # KDE's own Picture of the Day wallpaper. Checked by its folder: in Plasma 6.8
+        # knownWallpaperPlugins() is keyed by display name, so the old id check always failed.
+        [[ -d /usr/share/plasma/wallpapers/org.kde.potd || -d ${XDG_DATA_HOME:-${HOME}/.local/share}/plasma/wallpapers/org.kde.potd ]] \
+            || die "KDE's Picture of the Day wallpaper (kdeplasma-addons) is not installed"
+        evaluate 'desktops().forEach(function (d) {
     d.wallpaperPlugin = "org.kde.potd";
     d.currentConfigGroup = ["Wallpaper", "org.kde.potd", "General"];
     d.writeConfig("Provider", "bing");
