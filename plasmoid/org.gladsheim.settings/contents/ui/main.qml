@@ -99,10 +99,13 @@ PlasmoidItem {
     signal refreshed()
     onExpandedChanged: () => { if (root.expanded) root.refreshed(); }
 
-    toolTipMainText: "Gladsheim Settings"
-    // No palettes installed (clean Breeze image): the arrows stay, the tooltip says why they do nothing
-    toolTipSubText: slug ? ((names[slug] || slug) + " · " + mode + " – ◀ ▶ change the colour")
-        : "Breeze · " + mode + " – no theme colours installed, so ◀ ▶ have nothing to step through"
+    // No widget-wide tooltip: it covered the whole bar. Each button in Bar.qml has its own
+    // short one; the Settings button shows the current colour (Markus 2026-12-17).
+    toolTipMainText: ""
+    toolTipSubText: ""
+    // No palettes installed (clean Breeze image): say why ◀ ▶ do nothing
+    readonly property string tipText: slug ? ((names[slug] || slug) + " · " + mode)
+        : "Breeze · " + mode + " – no theme colours to step through"
 
     preferredRepresentation: compactRepresentation
     compactRepresentation: Bar { app: root }

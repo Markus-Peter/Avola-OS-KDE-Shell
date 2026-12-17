@@ -3,6 +3,7 @@
 import QtQuick
 import QtQuick.Layouts
 import org.kde.plasma.components as PlasmaComponents
+import org.kde.plasma.core as PlasmaCore
 import org.kde.kirigami as Kirigami
 
 RowLayout {
@@ -37,13 +38,18 @@ RowLayout {
             color: Kirigami.Theme.textColor
             opacity: bi.available ? 1 : 0.4
         }
-        MouseArea {
-            id: m
+        // Plasma's own tooltip (below the bar, never over the icon); the MouseArea sits inside
+        // it so the hover reaches both
+        PlasmaCore.ToolTipArea {
             anchors.fill: parent
-            hoverEnabled: true
-            onClicked: bi.clicked()
+            mainText: bi.tip
+            MouseArea {
+                id: m
+                anchors.fill: parent
+                hoverEnabled: true
+                onClicked: bi.clicked()
+            }
         }
-        PlasmaComponents.ToolTip { text: bi.tip; visible: m.containsMouse }
     }
 
     BarIcon {

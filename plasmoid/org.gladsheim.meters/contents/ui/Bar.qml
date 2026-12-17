@@ -70,8 +70,7 @@ Item {
             display: PlasmaComponents.AbstractButton.IconOnly
             text: "System Settings"
             onClicked: bar.app.openSystemSettings()
-            PlasmaComponents.ToolTip.text: text
-            PlasmaComponents.ToolTip.visible: hovered
+            // no Qt ToolTip here: in the bar it covers the button (Markus 2026-12-17)
         }
         // A count, not the array: the columns stay, only their texts change each second
         Repeater {

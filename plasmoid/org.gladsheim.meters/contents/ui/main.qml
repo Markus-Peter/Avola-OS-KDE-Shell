@@ -97,7 +97,7 @@ PlasmoidItem {
     function openSystemSettings() { exec.run("systemsettings >/dev/null 2>&1 &", null); }
 
     toolTipMainText: "System"
-    toolTipSubText: "CPU " + pct(num(cpuUsage)) + " · RAM " + pct(num(memPct)) + " – click for graphs"
+    toolTipSubText: "CPU " + pct(num(cpuUsage)) + " · RAM " + pct(num(memPct)) + " – click for graphs, ⚙ for System Settings"
 
     preferredRepresentation: compactRepresentation
     compactRepresentation: Bar { app: root }
