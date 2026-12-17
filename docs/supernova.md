@@ -86,6 +86,22 @@ hides while a downloaded theme is active.
 - VM: the Plasma style reload after a slider move, Kvantum, the cursor, `custom-icon-name` in
   Nautilus, the sounds switch.
 
+## GTK apps (Nautilus) – VM 2026-12-17
+GTK/libadwaita apps read neither `kdeglobals` nor KDE colour schemes, and KDE's own GTK sync
+doesn't run for themes set from a script. Nautilus kept Breeze folders and KDE's default grey/blue.
+Now, for every apply:
+- **Colours:** `gtk_colours()` turns the applied `.colors` scheme into libadwaita's named colours
+  (`@define-color window_bg_color …`) **and** CSS variables (`--window-bg-color`, libadwaita 1.6+),
+  written as the same marked block gladsheim-theme uses at the end of `gtk-4.0/gtk.css` and
+  `gtk-3.0/gtk.css` (the user's own lines and KDE's `@import "colors.css"` stay); plus
+  `gsettings … color-scheme` for dark/light and the Flatpak read access. Mapping: Window → window,
+  sidebar; View → view; Header → headerbar; Button → card, dialog, thumbnail; Tooltip → popover;
+  Selection → accent; View Negative/Positive/Neutral → destructive+error / success / warning.
+- **Icons:** `gtk_icons()` sets `org.gnome.desktop.interface icon-theme` and
+  `gtk-icon-theme-name` in `gtk-3.0`/`gtk-4.0` `settings.ini` (also in gladsheim-look for KDE/Runes).
+- Existing setups get it with the next theme apply (pick a preset again, or `gladsheim-colours apply`);
+  open Nautilus windows may need a restart.
+
 ## Twin names (VM 2026-12-17)
 KDE ignores `plasma-apply-colorscheme <name>` when `<name>` is already active ("already set as the
 theme for the current Plasma session"). In an unlocked mix every pick after the first one, and
