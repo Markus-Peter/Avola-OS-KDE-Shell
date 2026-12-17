@@ -387,7 +387,11 @@ def apply_parts(st, p, job, res):
     # lock screen (supernova-lock): not switched yet – a broken lock screen locks you out;
     # VM check first (docs/supernova.md)
     # wallpaper: only when the background source is "theme"
-    wp = res.get("wallpaper")
+    # The whole wallpaper package, so Plasma picks the picture closest to each screen's shape
+    # and images_dark/ for a dark scheme (themes handover 2026-12-16, Supernova 2026.12.2).
+    # Colour-makers before themes 7305e7d return only one picture – sometimes the 32:9 one –
+    # so the package folder is worked out from that path: <pkg>/contents/images[_dark]/<pic>.
+    wp = res.get("wallpaper_package") or package_of(res.get("wallpaper"))
     if wp:
         (STATE_DIR / "theme-wallpaper").write_text(str(wp) + "\n")
         try:
@@ -428,6 +432,19 @@ def apply(st):
     save(st)
     (STATE_DIR / "theme").write_text(f"{p['id']} {st['mode']}\n")
     say(f"Applied {p['name']} ({st['mode']})" + (" – unlocked, not saved yet" if st["draft"] else "") + ".")
+
+
+def package_of(picture):
+    """<pkg>/contents/images[_dark]/x.jpg → <pkg> (if it is a Plasma wallpaper package),
+    else the picture itself."""
+    if not picture:
+        return None
+    p = Path(picture)
+    if p.parent.name in ("images", "images_dark") and p.parent.parent.name == "contents":
+        pkg = p.parent.parent.parent
+        if (pkg / "metadata.json").exists() or (pkg / "metadata.desktop").exists():
+            return str(pkg)
+    return str(p)
 
 
 def drop_unused(ids):

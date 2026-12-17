@@ -107,3 +107,10 @@ grey, Grey) showed only their accent – a red dot for Black. `presets.json` may
 presets take their `from` preset's kind. `gladsheim-colours accents` then prints
 `<id> <accent> surface <s> <l> <a>` (dark-mode colours, whatever the mode), and the Settings panel
 draws the surface with a thin ring in the line colour and a small accent heart.
+
+## Wallpaper = the whole package (themes handover 2026-12-16, Supernova 2026.12.2)
+Each `supernova-shockwave-<p>` package has six pictures per mode, one per screen shape (16:9 at two
+sizes, 16:10, 21:9, 32:9, portrait). `gladsheim-colours` sets the **package folder** as the wallpaper
+(the colour-maker's `wallpaper_package`, or worked out from `wallpaper` with older colour-makers),
+so Plasma picks the closest picture per screen and `images_dark/` for a dark scheme – the way
+KDE's own default wallpaper is set. Before, one picture chosen by name could be the 32:9 one.
