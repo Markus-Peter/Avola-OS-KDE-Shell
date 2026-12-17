@@ -115,21 +115,21 @@ open() {
 
     if [[ ${type} == terminal ]]; then
         # the button toggles: shown → hide, hidden → show (a fresh start is hidden)
-        yk /yakuake/window org.kde.yakuake.toggleWindowState >/dev/null
+        yk /yakuake/window org.kde.yakuake toggleWindowState >/dev/null
         return
     fi
     local sid tid
     if ${fresh}; then
-        sid=$(yk /yakuake/sessions org.kde.yakuake.activeSessionId | awk '{print $2}')
+        sid=$(yk /yakuake/sessions org.kde.yakuake activeSessionId | awk '{print $2}')
     else
-        sid=$(yk /yakuake/sessions org.kde.yakuake.addSession | awk '{print $2}')
+        sid=$(yk /yakuake/sessions org.kde.yakuake addSession | awk '{print $2}')
     fi
-    tid=$(yk /yakuake/sessions org.kde.yakuake.terminalIdsForSessionId i "${sid}" \
+    tid=$(yk /yakuake/sessions org.kde.yakuake terminalIdsForSessionId i "${sid}" \
           | awk '{print $2}' | tr -d '"' | cut -d, -f1)
-    yk /yakuake/sessions org.kde.yakuake.runCommandInTerminal is "${tid}" "$(command_for "${type}")" >/dev/null
-    yk /yakuake/tabs org.kde.yakuake.setTabTitle is "${sid}" "$(label "${type}")" >/dev/null 2>&1 || true
-    yk /yakuake/sessions org.kde.yakuake.raiseSession i "${sid}" >/dev/null
-    shown || yk /yakuake/window org.kde.yakuake.toggleWindowState >/dev/null
+    yk /yakuake/sessions org.kde.yakuake runCommandInTerminal is "${tid}" "$(command_for "${type}")" >/dev/null
+    yk /yakuake/tabs org.kde.yakuake setTabTitle is "${sid}" "$(label "${type}")" >/dev/null 2>&1 || true
+    yk /yakuake/sessions org.kde.yakuake raiseSession i "${sid}" >/dev/null
+    shown || yk /yakuake/window org.kde.yakuake toggleWindowState >/dev/null
 }
 
 case "${1:-}" in
