@@ -24,6 +24,9 @@ PlasmoidItem {
     property var slugs: []          // palette slugs, default first
     property var names: ({})       // slug → short name
     property var accents: ({})     // slug → accent colour (from the theme's env file)
+    // slug → {s, l, a} for presets named after their surface (Black, Dark grey, Grey): the swatch
+    // shows the surface with a ring and a small accent heart (Supernova contract section 10)
+    property var surfaces: ({})
     property string slug: ""
     property string mode: "dark"
     property bool applying: false
@@ -49,14 +52,19 @@ PlasmoidItem {
             // Accent colours for the swatches: the active downloaded theme's presets
             // (gladsheim-colours accents), else ACCENT= in each palette's env file
             exec.run("gladsheim-colours accents 2>/dev/null; grep -H '^ACCENT=' /usr/share/gladsheim/themes/env/*-dark.env 2>/dev/null", (c2, out2) => {
-                const acc = {};
+                const acc = {}, surf = {};
                 out2.split("\n").forEach(l => {
-                    let m = l.match(/^(\S+) (#[0-9A-Fa-f]{6})$/);
-                    if (m) { acc[m[1]] = m[2]; return; }
+                    let m = l.match(/^(\S+) (#[0-9A-Fa-f]{6})(?: surface (#[0-9A-Fa-f]{6}) (#[0-9A-Fa-f]{6}) (#[0-9A-Fa-f]{6}))?$/);
+                    if (m) {
+                        acc[m[1]] = m[2];
+                        if (m[3]) surf[m[1]] = { s: m[3], l: m[4], a: m[5] };
+                        return;
+                    }
                     m = l.match(/\/([^\/]+)-dark\.env:ACCENT=['"]?(#?[0-9A-Fa-f]{6})/);
                     if (m && !(m[1] in acc)) acc[m[1]] = m[2].startsWith("#") ? m[2] : "#" + m[2];
                 });
                 root.accents = acc;
+                root.surfaces = surf;
             });
             exec.run("gladsheim-theme status", (c3, out3) => {
                 const p = out3.trim().split(/\s+/);

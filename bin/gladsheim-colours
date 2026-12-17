@@ -214,9 +214,15 @@ def presets(theme):
             continue
         d, l = clean_colours(p.get("dark") or {}), clean_colours(p.get("light") or {})
         if len(d) == 6 and len(l) == 6:
+            group = str(p.get("group") or "")
+            # Swatch kind (Supernova contract section 10): "surface" for presets named after their
+            # surface (Black, Dark grey, Grey) – until a release carries the key, group "neutral"
+            # means "surface". Missing or unknown → "accent".
+            sw = p.get("swatch")
+            sw = sw if sw in ("accent", "surface") else ("surface" if group == "neutral" else "accent")
             out.append({"id": str(p["id"]), "name": str(p.get("name") or p["id"]),
-                        "group": str(p.get("group") or ""), "own": False, "from": str(p["id"]),
-                        "dark": d, "light": l})
+                        "group": group, "own": False, "from": str(p["id"]),
+                        "swatch": sw, "dark": d, "light": l})
     ours = {p["id"]: p for p in out}
     own = []
     for f in sorted((base / "presets").glob("*.json")) if (base / "presets").is_dir() else []:
@@ -231,7 +237,8 @@ def presets(theme):
             l = l if len(l) == 6 else frm["light"]
         if len(d) == 6 and len(l) == 6:
             own.append({"id": "own-" + f.stem, "name": str(p.get("name") or f.stem), "group": "own",
-                        "own": True, "from": frm["id"] if frm else "", "dark": d, "light": l})
+                        "own": True, "from": frm["id"] if frm else "",
+                        "swatch": frm["swatch"] if frm else "accent", "dark": d, "light": l})
     return out + sorted(own, key=lambda p: p["name"].lower())
 
 
@@ -563,8 +570,14 @@ def main(argv):
                 print(f"{p['id']} {st['mode']} {p['name']}")
     elif cmd == "accents":
         if st["theme"] not in NATIVE:
+            # "<id> <accent>" – plus, for a surface swatch, "surface <s> <l> <a>" from DARK mode
+            # (the swatch names the preset; the Dark/Light switch sits under it)
             for p in presets(st["theme"]):
-                print(f"{p['id']} {p[st['mode']]['a']}")
+                line = f"{p['id']} {p[st['mode']]['a']}"
+                if p.get("swatch") == "surface":
+                    d = p["dark"]
+                    line += f" surface {d['s']} {d['l']} {d['a']}"
+                print(line)
     elif cmd == "set" and 1 <= len(a) <= 2:
         if st["theme"] in NATIVE:
             die("no theme with presets is active (gladsheim-colours use <theme>)")

@@ -99,3 +99,11 @@ KDE's pointer list (`plasma-apply-cursortheme --list-themes`) does not search
 invisible, the pointer stayed Breeze. `gladsheim-themes` now installs pointers into `~/.icons`, where
 KDE's own "Get New Cursors" puts them (KDE first – no XCURSOR_PATH script). Pointers from older
 installs are linked into `~/.icons` the next time a preset is applied; remove cleans both places.
+
+## Surface swatches (contract section 10, 2026-12-17)
+A swatch normally shows the preset's accent. Presets named after their **surface** (Black, Dark
+grey, Grey) showed only their accent – a red dot for Black. `presets.json` may mark them
+`"swatch": "surface"`; until a release carries the key, `"group": "neutral"` counts as that. Own
+presets take their `from` preset's kind. `gladsheim-colours accents` then prints
+`<id> <accent> surface <s> <l> <a>` (dark-mode colours, whatever the mode), and the Settings panel
+draws the surface with a thin ring in the line colour and a small accent heart.

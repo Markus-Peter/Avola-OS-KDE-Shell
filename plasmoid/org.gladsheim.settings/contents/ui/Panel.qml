@@ -195,11 +195,25 @@ Item {
                             onClicked: panel.app.choose(modelData, "")
                             PlasmaComponents.ToolTip.text: panel.app.names[modelData] || modelData
                             PlasmaComponents.ToolTip.visible: hovered
+                            // Accent swatch: a dot in the accent. Surface swatch (Black, Dark
+                            // grey, Grey): the surface, a thin ring in the line colour so black
+                            // shows on a dark panel, and a small accent heart.
+                            readonly property var surf: panel.app.surfaces[modelData]
                             contentItem: Rectangle {
                                 radius: width / 2
-                                color: panel.app.accents[swatch.modelData] || Kirigami.Theme.highlightColor
-                                border.width: swatch.checked ? 2 : 0
-                                border.color: Kirigami.Theme.textColor
+                                color: swatch.surf ? swatch.surf.s
+                                     : (panel.app.accents[swatch.modelData] || Kirigami.Theme.highlightColor)
+                                border.width: swatch.checked ? 2 : (swatch.surf ? 1 : 0)
+                                border.color: swatch.checked ? Kirigami.Theme.textColor
+                                            : (swatch.surf ? swatch.surf.l : "transparent")
+                                Rectangle {
+                                    visible: !!swatch.surf
+                                    anchors.centerIn: parent
+                                    width: parent.width * 0.34
+                                    height: width
+                                    radius: width / 2
+                                    color: swatch.surf ? swatch.surf.a : "transparent"
+                                }
                             }
                         }
                     }
