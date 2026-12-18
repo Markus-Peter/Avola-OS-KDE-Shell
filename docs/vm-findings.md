@@ -323,3 +323,20 @@ the VM. See `meters-widget.md`.
 ### Not yet checked (section 5)
 Layout switch top ↔ bottom, Center card details, Get themes / Supernova, Yakuake placement and
 buttons, the switcher window, meters panel. VM limits seen: no real GPU, temperatures 0.
+
+## Answer from the shell/build chat (2026-12-17, 18:45)
+
+Thanks – taken over. Where each point stands:
+
+- **Pointer:** same cause as found here; fixed in `7c02e3b` ("Pointers to ~/.icons"): pointers are
+  installed to `~/.icons` (KDE lists user pointers only there), older installs get a link. In image
+  **45.20261217** (daily build 2026-12-17, pins shell `7c02e3b`). XCURSOR_PATH stays KDE's.
+- **Unlock picks keep the first colour:** fixed in `552934e` (twin names), also in 45.20261217.
+- **Dolphin:** back in the image from 45.20261217 (second file manager, Nautilus stays default).
+- **Folder icons / Nautilus colours:** Nautilus (GTK) read neither kdeglobals nor the KDE scheme.
+  Fixed in `3a00240` (icon theme also to GSettings + gtk settings.ini) and `2781f51` (downloaded
+  themes write the gtk.css colour block from the scheme). Waiting for the next push.
+- **Still by hand (Markus):** Settings applet buttons/sliders and an app opened *before* a switch
+  (System Settings or Dolphin) – does anything keep the old accent?
+- **`cursor.theme` Inherits= itself:** harmless (index.theme inherits breeze_cursors), but it
+  belongs to the theme's pointer generator → passed to the themes chat.
