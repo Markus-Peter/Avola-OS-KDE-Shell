@@ -30,7 +30,7 @@ notify() { # <text>
     # Critical urgency: stays on screen until clicked away
     busctl --user call org.freedesktop.Notifications /org/freedesktop/Notifications \
         org.freedesktop.Notifications Notify 'susssasa{sv}i' \
-        Gladsheim 0 appointment-soon "Reminder" "$1" 0 1 urgency y 2 0 >/dev/null
+        "Avola OS" 0 appointment-soon "Reminder" "$1" 0 1 urgency y 2 0 >/dev/null
 }
 
 case ${1:-} in

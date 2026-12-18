@@ -1,14 +1,14 @@
 {
     "KPackageStructure": "Plasma/Applet",
     "KPlugin": {
-        "Authors": [ { "Name": "Gladsheim" } ],
+        "Authors": [ { "Name": "Avola OS" } ],
         "Category": "System Information",
         "Description": "Gladsheim terminal table: one button per terminal type (Terminal, Claude, local AI when LM Studio is installed). Opens KDE's Yakuake terminal on the right half; a type button always opens a new tab.",
         "Icon": "utilities-terminal",
         "Id": "org.gladsheim.terminaltable",
         "Name": "Gladsheim Terminal Table",
         "Version": "0.1",
-        "Website": "https://github.com/Markus-Peter/Gladsheim-KDE-shell"
+        "Website": "https://github.com/Markus-Peter/Avola-OS-KDE-Shell"
     },
     "X-Plasma-API-Minimum-Version": "6.0"
 }

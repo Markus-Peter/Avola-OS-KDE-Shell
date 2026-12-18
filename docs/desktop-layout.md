@@ -236,7 +236,7 @@ it slides from the top over the right half (Yakuake can't open from the bottom);
   can be applied completely. Large extras (more wallpaper sets) can be offered as optional downloads.
 - **Only own, signed themes** in the list: each package is signed; the engine checks the signature
   with the key shipped in the image before installing (theme packages can contain code). The list
-  itself is a signed index on GitHub (a fixed release in `Markus-Peter/themes`), read when the panel
+  itself is a signed index on GitHub (a fixed release in `Markus-Peter/Avola-OS-Themes`), read when the panel
   opens. Foreign themes stay the separate, careful "Themes import" idea.
 - **Where it installs:** per-user parts under `~/.local/share/…`; system parts (boot menu, login) with
   the admin password into `/var/lib/gladsheim/themes/` – GRUB via `gladsheim-grub-sync`, SDDM via its

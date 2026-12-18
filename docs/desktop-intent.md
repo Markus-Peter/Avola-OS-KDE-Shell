@@ -3,7 +3,7 @@
 Written 2026-12-16 by the "KDE shell extension" chat (claude.ai) for Claude CLI running in Markus's
 VM. Markus: "there are many of my applets not visible in the VM – Claude CLI should know everything
 about the build intention". This is the whole intention in one place; the details per piece are in
-the other files of `docs/` (named below). Image: `ghcr.io/markus-peter/gladsheim-tuxedo-dx:dev`,
+the other files of `docs/` (named below). Image: `ghcr.io/markus-peter/avola-os-kde-tuxedo-dx:dev`,
 45.20261216 or later, pins this repo (`KDE_SHELL_COMMIT` in the Gladsheim repo's
 `build_files/versions.env`).
 
@@ -85,7 +85,7 @@ kdeplasma-addons (weather, picture of the day), libksysguard + ksystemstats (met
 
 - **KDE original** (default): Breeze; Settings shows only Dark/Light and "Windows in theme colour".
   The ◀ ▶ arrows stay but have nothing to step through.
-- **Settings → Get themes:** the signed list from `Markus-Peter/themes` (release `theme-index`).
+- **Settings → Get themes:** the signed list from `Markus-Peter/Avola-OS-Themes` (release `theme-index`).
   Supernova 2026.12.1 is online. Download asks once for a themes folder in the home folder.
   Everything is checked (signature with the image's key, sha256, safe unpack, every file's
   checksum). Test switch (off by default) allows an unsigned file.

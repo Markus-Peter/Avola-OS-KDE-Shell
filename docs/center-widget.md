@@ -80,7 +80,7 @@ Errors: `journalctl --user -b | grep -iE 'gladsheim|qml'`.
 In the VM (Gladsheim installed, logged in to Plasma):
 
 ```bash
-git clone https://github.com/Markus-Peter/Gladsheim-KDE-shell ~/gladsheim-kde-shell   # first time
+git clone https://github.com/Markus-Peter/Avola-OS-KDE-Shell ~/gladsheim-kde-shell   # first time
 cd ~/gladsheim-kde-shell && git pull && ./dev-install.sh
 ```
 
@@ -91,7 +91,7 @@ once the image contains the same version. Then pin the commit in
 
 ## Status
 
-- 2026-12-16 (VM check, `gladsheim-tuxedo-dx:dev`): all blocks load. Fixed the Qt
+- 2026-12-16 (VM check, `avola-os-kde-tuxedo-dx:dev`): all blocks load. Fixed the Qt
   warning `Parameter "expanded" is not declared` (main.qml) – `onExpandedChanged` is now an
   arrow function using `root.expanded` (same in the Settings widget).
 - 2026-12-08: first version written and tried in the VM: "works close to

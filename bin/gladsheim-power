@@ -18,7 +18,7 @@ set -euo pipefail
 
 fail() {
     echo "gladsheim-power: $*" >&2
-    command -v notify-send >/dev/null && notify-send -a Gladsheim -i system-shutdown "Gladsheim" "$*" || true
+    command -v notify-send >/dev/null && notify-send -a "Avola OS" -i system-shutdown "Avola OS" "$*" || true
     exit 1
 }
 

@@ -1,4 +1,4 @@
-// Get themes: the signed theme list from Markus-Peter/themes (gladsheim-themes list) with
+// Get themes: the signed theme list from Markus-Peter/Avola-OS-Themes (gladsheim-themes list) with
 // Download / Update / Remove, and – behind the test switch – installing an unsigned theme
 // file. Contract: project doc claude/theme-downloads-handover.md.
 import QtQuick

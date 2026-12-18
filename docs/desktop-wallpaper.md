@@ -2,7 +2,7 @@
 
 `wallpaper/org.gladsheim.desktop` – a Plasma 6 wallpaper package (`KPackageStructure: Plasma/Wallpaper`),
 shown as "Gladsheim Desktop" in Plasma's wallpaper list. It is the **engine** that plays **scenes**;
-the pictures of a scene are theme content and live in `Markus-Peter/themes` →
+the pictures of a scene are theme content and live in `Markus-Peter/Avola-OS-Themes` →
 `packs/<theme>/scenes/<scene>/` (Runes first). Architecture and names: Claude project
 "Linux immutable", `claude/gladsheim-kde-architecture.md`. **Never set it as the default
 wallpaper without Markus's OK.**

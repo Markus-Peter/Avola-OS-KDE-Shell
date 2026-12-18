@@ -22,7 +22,7 @@ turn_on() {
         # Plasma's own tool: blocks sleep and the screen locker / dimming
         cmd=(kde-inhibit --power --screenSaver sleep infinity)
     else
-        cmd=(systemd-inhibit --what=idle:sleep --who=Gladsheim --why="Caffeine is on" sleep infinity)
+        cmd=(systemd-inhibit --what=idle:sleep --who="Avola OS" --why="Caffeine is on" sleep infinity)
     fi
     systemctl --user reset-failed "${UNIT}" 2>/dev/null || true
     systemd-run --user --quiet --unit="${UNIT%.service}" \

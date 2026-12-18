@@ -41,7 +41,7 @@ def clipboard():
 
 def send(urls):
     data = urllib.parse.urlencode({"urls": "\r\n".join(urls),
-                                   "source": "Gladsheim clipboard"}).encode()
+                                   "source": "Avola OS clipboard"}).encode()
     try:
         urllib.request.urlopen(urllib.request.Request(CNL, data=data), timeout=3).read()
         log("sent to JDownloader:", " ".join(urls))

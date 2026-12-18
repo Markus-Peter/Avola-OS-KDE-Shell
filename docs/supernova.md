@@ -2,7 +2,7 @@
 
 Contract with the themes chat: project doc `claude/kde-shell-handover-supernova.md` (names, files,
 switches). Design: `claude/gladsheim-colour-roles-spec.md`. Built 2026-12-15 (late evening) against
-the contract; the theme files (`presets.json`, parts, colour-maker) come from `Markus-Peter/themes`,
+the contract; the theme files (`presets.json`, parts, colour-maker) come from `Markus-Peter/Avola-OS-Themes`,
 branch `supernova` – **not there yet**, so everything here is tested with stand-ins only.
 
 ## Commands

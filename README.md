@@ -1,9 +1,10 @@
-# Gladsheim KDE shell
+# Avola OS KDE shell
 
-The KDE-specific part of Gladsheim's look: panel layouts, switches and the
-theme command. The colours themselves come from the
-[themes](https://github.com/Markus-Peter/themes) repo. The Gladsheim image
-installs a pinned commit of this repo.
+The KDE-specific part of **Avola OS Gladsheim** (the KDE edition of Avola OS – "A Vault Of Lovely
+Apps"): panel layouts, widgets, switches and the theme commands. The colours themselves come from
+the [Avola-OS-Themes](https://github.com/Markus-Peter/Avola-OS-Themes) repo. The
+[Avola-OS-KDE](https://github.com/Markus-Peter/Avola-OS-KDE) image installs a pinned commit of
+this repo.
 
 ## Commands
 

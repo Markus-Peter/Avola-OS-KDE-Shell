@@ -5,6 +5,6 @@ import QtQuick.Dialogs
 FileDialog {
     signal chosen(string path)
     title: "Install a theme file (test)"
-    nameFilters: ["Gladsheim themes (*.gtheme.tar.gz)"]
+    nameFilters: ["Avola OS themes (*.gtheme.tar.gz)"]
     onAccepted: chosen(decodeURIComponent(String(selectedFile).replace(/^file:\/\//, "")))
 }
