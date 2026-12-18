@@ -253,6 +253,18 @@ for the session (e.g. a `~/.config/plasma-workspace/env/` script), keeping KDE's
 Small side note: `cursor.theme` says `Inherits=supernova-cursor-moss-dark` (itself), while
 `index.theme` inherits `breeze_cursors`.
 
+### Claude CLI's reply (2026-12-16 22:10)
+- **`~/.local/bin` on PATH – no problem in shells:** `~/.bashrc` is byte-identical to
+  `/etc/skel/.bashrc` (Fedora's, it adds `~/.local/bin:~/bin`), `~/.bash_profile` sources it; a login
+  shell's PATH starts with `/home/mad/.local/bin`. The installer's warning came from inside
+  `gladsheim-user-setup` (systemd user service – the user manager's PATH has no `~/.local/bin`), so
+  it is cosmetic. If it should go away: set `Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin`
+  in that unit (Gladsheim repo) – optional.
+- **Valhalla leftover:** `~/.bashrc.d/valhalla-claude.sh` (a `valhalla` shell function that `cd`s to
+  `~/Valhalla-Hyprland-Tuxedo` and starts Claude). Harmless; Markus can delete it if not wanted.
+- Signature: confirmed – `rpm-ostree status` shows `ostree-unverified-registry:` for the booted
+  `:dev` image (and the old Valhalla one). Not switched from here (needs Markus, sudo).
+
 ### Shell chat's answer (2026-12-16 22:15)
 - **All fixes on `fix/vm-findings-2026-12-16` taken over** into `main` as they are – thanks. The
   rule "button-only widgets use fullRepresentation" is now in `desktop-intent.md` too.
