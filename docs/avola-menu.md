@@ -14,7 +14,7 @@ It is the widget `org.avola.settings` (shown as "Avola Menu" in Plasma's widget 
 | log out, restart, shut down | `avola-power`; **one click arms** (red pill, tooltip "Click again to …"), **a second click within 4 s does it** | Avola Center's card |
 | Avola settings | two lines ("Avola" / "settings") to stay slim; opens the settings panel. No ◀ ▶ in the bar any more – colours are switched in the panel; no widget tooltip | "◀ Settings ▶" |
 | do not disturb | Plasma's own notification setting (as the tray's button: on "for a year" until switched off) | Avola Center's card |
-| caffeine, tiling | `avola-caffeine`, `avola-tiling` (KDE's Kröhnkite script + KWin reconfigure) | beside the clock |
+| caffeine, tiling | `avola-caffeine`, `avola-tiling` (Kröhnkite: on = its Tile layout, off = its Floating layout – it stays loaded, see below) | beside the clock |
 
 **Same look everywhere** (Markus: "make it more consistent"): every pill – clock, meters,
 Avola menu buttons, Avola settings, terminal buttons – uses the same three settings
@@ -42,3 +42,28 @@ in separate pieces. Now each bar is **one full-width floating panel** again, wit
 
 **To check in the VM:** the one-piece bars (tray inside, no gap), tray icon scaling (`desktopById` of the tray's inner
 containment), the menu's tooltips and the 2-click power buttons, the update dot.
+
+## Tiling off (fix 2026-12-19, build chat handover `claude/tiling-off-bug-handover.md`)
+After tiling on → off, windows still snapped back to their tiled places although KWin said the
+script was unloaded: Kröhnkite is a declarative KWin script, and its JavaScript connections
+outlived `unloadScript` in KWin's shared engine (a "zombie"; the next "on" started a second copy).
+
+What `avola-tiling` does now:
+- Kröhnkite is never unloaded. "on" switches to its **Tile** layout and "off" to its **Floating**
+  layout, both through its own global shortcuts (`KrohnkiteTileLayout`,
+  `KrohnkiteFloatingLayout`, kglobalaccel component `kwin`). Floating puts windows on the
+  normal layer, so `keepBelow` goes off, at their pre-tiling places.
+- Its settings (kwinrc `[Script-krohnkite]`): `layoutPerDesktop=false` and
+  `layoutPerActivity=false`, so one switch covers every workspace. Its layout order puts the
+  chosen layout first, so it starts that way after a login. These are read when Kröhnkite
+  starts, so **log out once** after the update; until then the switch covers the current
+  workspace only.
+- `status` = loaded and the choice is on (`~/.local/state/avola/tiling`; before the fix:
+  KDE's `krohnkiteEnabled`).
+
+VM checks:
+1. on → off → move a window: it stays where it's dropped.
+2. on/off several times quickly: tiling works every time.
+3. A tiled window is no longer "keep below" after off.
+4. After a log-out with tiling off, windows open floating.
+

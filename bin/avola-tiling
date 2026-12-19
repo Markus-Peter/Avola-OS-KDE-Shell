@@ -2,17 +2,26 @@
 # avola-tiling – automatic tiling on or off (Kröhnkite, a KWin script).
 #
 #   avola-tiling on       new and existing windows are arranged side by side
-#   avola-tiling off      windows float again (they keep their current size)
+#   avola-tiling off      windows float again (each goes back to where it was before tiling)
 #   avola-tiling toggle
 #   avola-tiling status   prints on or off (or "missing" if Kröhnkite isn't installed)
 #
-# The switch is for all workspaces at once. Same setting as System Settings →
-# Window Management → KWin Scripts → Kröhnkite. Used by the Avola Center
-# widget's tiling toggle.
+# Used by the Avola menu's tiling button. KDE first: only Kröhnkite's own switches are used –
+# its layouts (the same as its shortcuts "Krohnkite: Tile Layout" / "Floating Layout") and its
+# settings in kwinrc [Script-krohnkite], as its settings page would write them.
+#
+# Why not unload the script for "off" (2026-12-19, build chat handover claude/tiling-off-bug-
+# handover.md): Kröhnkite is a declarative KWin script; KWin's unloadScript removed its QML
+# item, but its JavaScript connections lived on in KWin's shared engine – a "zombie" that kept
+# putting windows back on their tiled places (keepBelow, left half …), and a second copy started
+# on the next "on". So once Kröhnkite is on it stays loaded, and "off" switches it to its
+# Floating layout: windows float on the normal layer (keepBelow off) at their own places.
 set -euo pipefail
 
 SCRIPT=krohnkite
 DATA=${XDG_DATA_HOME:-$HOME/.local/share}
+STATE=${XDG_STATE_HOME:-$HOME/.local/state}/avola
+GROUP="Script-${SCRIPT}"
 
 die() { echo "avola-tiling: $*" >&2; exit 1; }
 
@@ -25,47 +34,78 @@ scripting() { # <method> [signature args…] – KWin's script loader over D-Bus
     busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting "$@"
 }
 
-# What KDE's own "KWin Scripts" settings page does after a change: KWin rereads kwinrc and
-# loads / unloads scripts by their [Plugins] switch (VM 2026-12-17: after "off" the windows
-# still could not be moved – unloadScript alone did not stop Kröhnkite).
-reconfigure() {
-    busctl --user call org.kde.KWin /KWin org.kde.KWin reconfigure >/dev/null 2>&1 || true
+loaded() { [[ $(scripting isScriptLoaded s "${SCRIPT}" 2>/dev/null || true) == "b true" ]]; }
+
+# Kröhnkite's own shortcut, run the way KDE runs any global shortcut
+shortcut() {
+    busctl --user call org.kde.kglobalaccel /component/kwin org.kde.kglobalaccel.Component \
+        invokeShortcut s "$1" >/dev/null 2>&1
 }
 
-is_on() {
-    # Loaded right now? Fall back to the saved setting if KWin can't be asked.
-    local r
-    if r=$(scripting isScriptLoaded s "${SCRIPT}" 2>/dev/null); then
-        [[ ${r} == "b true" ]]
+# Kröhnkite's settings: one layout for every workspace (not per desktop / activity), and the
+# layout it starts with after a login = the one chosen here (its layout order: first = start)
+settings() { # on|off
+    kwriteconfig6 --file kwinrc --group "${GROUP}" --key layoutPerDesktop --type bool false
+    kwriteconfig6 --file kwinrc --group "${GROUP}" --key layoutPerActivity --type bool false
+    if [[ $1 == on ]]; then
+        kwriteconfig6 --file kwinrc --group "${GROUP}" --key tileLayoutOrder 1
+        kwriteconfig6 --file kwinrc --group "${GROUP}" --key floatingLayoutOrder 9
     else
-        [[ $(kreadconfig6 --file kwinrc --group Plugins --key "${SCRIPT}Enabled" --default false) == true ]]
+        kwriteconfig6 --file kwinrc --group "${GROUP}" --key floatingLayoutOrder 1
+        kwriteconfig6 --file kwinrc --group "${GROUP}" --key tileLayoutOrder 2
     fi
+    mkdir -p "${STATE}"
+    echo "$1" > "${STATE}/tiling"
+}
+
+# First use: KDE's own "KWin Scripts" switch, then KWin loads it (only when it isn't loaded –
+# loading a second copy next to a running one is what went wrong before)
+ensure_loaded() {
+    kwriteconfig6 --file kwinrc --group Plugins --key "${SCRIPT}Enabled" true
+    if ! loaded; then
+        busctl --user call org.kde.KWin /KWin org.kde.KWin reconfigure >/dev/null 2>&1 || true
+        scripting start >/dev/null 2>&1 || true
+        local i
+        for i in 1 2 3 4 5 6 7 8 9 10; do loaded && return 0; sleep 0.3; done
+        return 1
+    fi
+}
+
+# The choice; before 2026-12-19 there was no file – then KDE's own script switch tells it
+state() {
+    cat "${STATE}/tiling" 2>/dev/null \
+        || kreadconfig6 --file kwinrc --group Plugins --key "${SCRIPT}Enabled" --default false \
+           | sed 's/^true$/on/; s/^false$/off/'
 }
 
 case ${1:-} in
     on)
         installed || die "Kröhnkite is not installed"
-        kwriteconfig6 --file kwinrc --group Plugins --key "${SCRIPT}Enabled" true
-        reconfigure
-        scripting start >/dev/null 2>&1 || true     # loads newly enabled scripts
+        settings on
+        ensure_loaded || die "KWin did not load Kröhnkite"
+        sleep 0.3
+        shortcut KrohnkiteTileLayout || die "Kröhnkite's Tile layout could not be switched on"
         echo on
         ;;
     off)
-        kwriteconfig6 --file kwinrc --group Plugins --key "${SCRIPT}Enabled" false
-        scripting unloadScript s "${SCRIPT}" >/dev/null 2>&1 || true
-        reconfigure
+        settings off
+        # Not loaded: nothing tiles. Loaded: its Floating layout – windows float again on the
+        # normal layer (keepBelow off) at the places they had before tiling.
+        if loaded; then
+            shortcut KrohnkiteFloatingLayout || die "Kröhnkite's Floating layout could not be switched on"
+        fi
         echo off
         ;;
     toggle)
-        if is_on; then "$0" off; else "$0" on; fi
+        if [[ $("$0" status) == on ]]; then "$0" off; else "$0" on; fi
         ;;
     status)
         if ! installed; then echo missing
-        elif is_on; then echo on
+        elif loaded && [[ $(state) == on ]]; then echo on
         else echo off
         fi
         ;;
     *)
-        sed -n '2,11p' "$0"; exit 1
+        sed -n '2,10p' "$0"; exit 1
         ;;
 esac
