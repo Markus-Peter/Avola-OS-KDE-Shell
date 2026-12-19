@@ -1,6 +1,6 @@
-// Gladsheim layout "top": a slim bar at the top (launcher, workspaces, the Avola menu, clock
-// in the middle, meters, weather, terminal buttons), the system tray as its own pill panel at
-// the right end, and a floating dock at the bottom that makes room for windows. Run by gladsheim-layout through PlasmaShell.evaluateScript;
+// Gladsheim layout "top": three islands at the top – [launcher, workspaces, Avola menu],
+// [clock] in the middle, [meters, weather, terminal buttons, tray] – and a floating dock at the
+// bottom that makes room for windows. Run by gladsheim-layout through PlasmaShell.evaluateScript;
 // @LAUNCHERS@ is replaced with the dock's pinned apps, @DOCK_HEIGHT@ and
 // @DOCK_HIDING@ with the saved dock settings (gladsheim-dock).
 var launchers = @LAUNCHERS@;
@@ -11,20 +11,25 @@ var clock = typeof knownWidgetTypes !== "undefined" && knownWidgetTypes.indexOf(
 
 panels().forEach(function (p) { p.remove(); });
 
-var bar = new Panel;
-bar.location = "top";
-bar.height = @BAR_HEIGHT@;            // gladsheim-dock barsize (default 1.8 grid units)
-bar.floating = true;
-// The tray gets its own pill panel at the right end (Markus 2026-12-19), so the bar ends
-// before it: KDE's own "custom length" setting. TRAY_ROOM is generous; Plasma has no "fill
-// up to the next panel".
-var TRAY_ROOM = Math.round(bar.height * 9);
-var screenWidth = screenGeometry(bar.screen).width;
-bar.lengthMode = "custom";
-bar.alignment = "left";
-bar.maximumLength = screenWidth - TRAY_ROOM;
-bar.minimumLength = screenWidth - TRAY_ROOM;
-var launcher = bar.addWidget("org.kde.plasma.kickoff");
+// Islands (Markus 2026-12-19): the top bar is three floating "fit content" panels – KDE draws
+// each as a pill, and none needs a guessed length (a fixed reserve for the tray left a gap).
+// Each hides on its own (KDE has no linked hiding); gladsheim-dock gives all top panels the
+// bar's height and hiding.
+function island(alignment) {
+    var p = new Panel;
+    p.location = "top";
+    p.height = @BAR_HEIGHT@;            // gladsheim-dock barsize (default 1.8 grid units)
+    p.floating = true;
+    p.lengthMode = "fit";
+    p.alignment = alignment;
+    p.hiding = "@BAR_HIDING@";          // gladsheim-dock bar (default: always shown)
+    return p;
+}
+
+// Left: launcher, workspaces and the Avola menu – always there, no off switch
+// (image switcher | log out, restart, shut down | Avola settings | do not disturb, caffeine, tiling)
+var left = island("left");
+var launcher = left.addWidget("org.kde.plasma.kickoff");
 // The app launcher shows the Avola OS logo (hicolor icon "avola-os", from the image) – KDE's own
 // Kickoff icon setting; gladsheim-layout fills it in only if the icon is installed
 var launcherIcon = "@LAUNCHER_ICON@";
@@ -32,38 +37,22 @@ if (launcherIcon) {
     launcher.currentConfigGroup = ["General"];
     launcher.writeConfig("icon", launcherIcon);
 }
-var pager = bar.addWidget("org.kde.plasma.pager");
+var pager = left.addWidget("org.kde.plasma.pager");
 pager.currentConfigGroup = ["General"];
 pager.writeConfig("displayedText", "Number");
-bar.hiding = "@BAR_HIDING@";             // gladsheim-dock bar (default: always shown)
-// The Avola menu right after the workspaces – always there, no off switch (Markus 2026-12-19):
-// image switcher | log out, restart, shut down | Avola settings | do not disturb, caffeine, tiling
-if (hasWidget("org.gladsheim.settings")) bar.addWidget("org.gladsheim.settings");
-// The Center clock in the middle; the gaps beside it may differ (Markus 2026-12-14)
-bar.addWidget("org.kde.plasma.panelspacer");
-bar.addWidget(clock);
-bar.addWidget("org.kde.plasma.panelspacer");
-// System meters right of the clock, before the weather (Markus 2026-12-17: "the meters up
-// there" – they were in their own corner panel at the bottom right); its panel drops down.
-if (hasWidget("org.gladsheim.meters")) bar.addWidget("org.gladsheim.meters");
-// Terminal table right of the centre, so Yakuake drops down right under it (swapped with
-// the system meters, Markus 2026-12-15)
-// KDE's own Weather widget (kdeplasma-addons) – the place is set in its own settings.
-// Not right next to the clock, so the clock stays exactly in the middle.
-if (hasWidget("org.kde.plasma.weather")) bar.addWidget("org.kde.plasma.weather");
-addTerminalTable(bar);
+if (hasWidget("org.gladsheim.settings")) left.addWidget("org.gladsheim.settings");
 
-// The system tray in its own floating "fit content" panel at the right end – KDE draws such a
-// panel as a pill (Markus 2026-12-19). Same height and hiding as the bar (gladsheim-dock
-// applies the bar's settings to every top panel).
-var trayPanel = new Panel;
-trayPanel.location = "top";
-trayPanel.height = bar.height;
-trayPanel.floating = true;
-trayPanel.lengthMode = "fit";
-trayPanel.alignment = "right";
-trayPanel.hiding = "@BAR_HIDING@";
-addTray(trayPanel);
+// Middle: the Center clock, exactly in the middle of the screen
+island("center").addWidget(clock);
+
+// Right: system meters, KDE's weather, the terminal table (Yakuake drops down under it) and
+// the system tray, its icons scaled to the bar height
+var right = island("right");
+if (hasWidget("org.gladsheim.meters")) right.addWidget("org.gladsheim.meters");
+// KDE's own Weather widget (kdeplasma-addons) – the place is set in its own settings
+if (hasWidget("org.kde.plasma.weather")) right.addWidget("org.kde.plasma.weather");
+addTerminalTable(right);
+addTray(right);
 
 var dock = new Panel;
 dock.location = "bottom";

@@ -26,16 +26,22 @@ Avola menu buttons, Avola settings, terminal buttons – uses the same three set
   widget config `[General] buttonRadius`.
 One thin divider between the four parts of the menu.
 
-**System tray as a pill:** KDE's tray is its own small floating panel with "fit content" length
-at the right end (top bar / bottom panel); KDE draws such a panel as a rounded box. The main
-bar/panel gets KDE's "custom length" = screen width − 9 × its height, so it ends before the tray
-(`gladsheim-dock` keeps that in step when the height changes). The tray's icons use KDE's own
-"Panel icon size: scale with panel height" (`scaleIconsToFit`), so they follow **Bar height**.
-The tray panel's corners come from the Plasma style, not from Pill roundness.
+**Islands (Markus 2026-12-19, after the VM test of 45.20261219.1):** the first try – the tray as its
+own panel, the bar with a fixed "custom length" ending before it – left a gap (a tray's width
+changes with its icons; KDE has no "fill up to the next panel"). Now the bars are **islands**:
+floating "fit content" panels, each drawn by KDE as a pill, none with a guessed length.
+- Top layout: left [launcher · workspaces · Avola menu] · centre [clock] · right [meters · weather ·
+  terminal table · tray]; the dock as before.
+- Bottom layout: bottom left [launcher · workspaces · Avola menu · task bar] · bottom right
+  [meters · tray · show desktop]; a slim top island [clock · weather · terminal table].
+- Every island hides **on its own** (KDE has no linked hiding): "Always" keeps all; "Hide if
+  covered" hides only the island a window covers; "Auto-hide" brings back only the island whose
+  edge the mouse touches. Linked hiding (own code, e.g. a KWin script) only after the VM test.
+- Tray icons: KDE's "scale with panel height" (`scaleIconsToFit`), so they follow Bar height. The
+  islands' corners come from the Plasma style, not from Pill roundness.
 
-**Bottom layout:** the slim top bar keeps the clock, the weather and the terminal buttons
+**Bottom layout:** the slim top island keeps the clock, the weather and the terminal buttons
 (Yakuake drops down from the top).
 
-**To check in the VM:** the tray panel next to the bar (no overlap, no gap that looks wrong, on
-the VM's and the TUXEDO's resolution), tray icon scaling (`desktopById` of the tray's inner
+**To check in the VM:** the islands (look, gaps, each one's hiding), tray icon scaling (`desktopById` of the tray's inner
 containment), the menu's tooltips and the 2-click power buttons, the update dot.

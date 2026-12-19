@@ -47,7 +47,7 @@ specified in `docs/desktop-layout.md` – read it before building any of it.
 - **The Avola menu** (`plasmoid/org.gladsheim.settings`, "Avola Menu"; always on the panel next to
   the workspaces, both layouts, no off switch – Markus 2026-12-19): image switcher | log out,
   restart, shut down (click twice) | Avola settings | do not disturb, caffeine, tiling. Read
-  `docs/avola-menu.md` first. The system tray is its own pill panel at the right end.
+  `docs/avola-menu.md` first. The bars are **islands** (floating fit-content panels, each a pill).
 - **Avola settings** (the panel of `org.gladsheim.settings`): theme colour, Look +
   per-part levels, text colour, windows in theme colour, layout, bar/dock visibility
   (`gladsheim-dock bar|behaviour`), window buttons, background (`gladsheim-wallpaper

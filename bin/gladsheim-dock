@@ -123,22 +123,14 @@ apply() {
         height=${size}
     fi
     bar=$(get bar "$(bar_default)")
-    # Every bottom panel: the dock and the corner bars (terminal table) move together
+    # Every top panel (the islands) gets the bar's height and hiding, every bottom panel the
+    # dock's (the dock, or the bottom layout's islands)
     js="var height = ${height}, barHeight = $(bar_height "$(layout)"), hiding = \"$(hiding "${behaviour}")\", barHiding = \"$(hiding "${bar}")\";
-// a panel with a custom length ends before the tray's own pill panel (layouts, 2026-12-19):
-// keep that room in step with the new height
-function fitBeforeTray(p) {
-    if (p.lengthMode != \"custom\") return;
-    var l = screenGeometry(p.screen).width - Math.round(p.height * 9);
-    p.maximumLength = l;
-    p.minimumLength = l;
-}
 panels().forEach(function (p) {
-    if (p.location == \"top\") { p.height = barHeight; p.hiding = barHiding; fitBeforeTray(p); return; }
+    if (p.location == \"top\") { p.height = barHeight; p.hiding = barHiding; return; }
     if (p.location != \"bottom\") return;
     p.height = height;
     p.hiding = hiding;
-    fitBeforeTray(p);
 });"
     evaluate "${js}"
 }
