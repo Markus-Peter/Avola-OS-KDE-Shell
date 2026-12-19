@@ -49,13 +49,14 @@ if [[ ${ct} != kde && ${ct} != runes ]]; then
 fi
 # No colour themes installed → KDE's own Breeze colours
 BREEZE=0
-[[ -f ${INDEX} ]] || BREEZE=1
+[[ -f ${INDEX} || -f ${THEMES}/env/avola-dark.env ]] || BREEZE=1
 # Avola (the theme id "kde"): its own palette "avola" – AvolaDark / AvolaLight, the wallpapers'
 # colours with Avola gold (Markus 2026-12-19, claude/avola-default-look-handover.md) – when the
 # image has it; else KDE's Breeze. It has one theme colour: no other palette is offered.
 AVOLA_ONLY=0
 if [[ ${ct} == kde ]]; then
-    if (( ! BREEZE )) && grep -q $'^avola\t' "${INDEX}"; then AVOLA_ONLY=1; else BREEZE=1; fi
+    # the image ships only Avola's palette files (env/, gtk/; no index.tsv – build chat 2026-12-19)
+    if [[ -f ${THEMES}/env/avola-dark.env && -f ${THEMES}/env/avola-light.env ]]; then AVOLA_ONLY=1; else BREEZE=1; fi
 fi
 
 default_slug() { if (( BREEZE )); then echo breeze; elif (( AVOLA_ONLY )); then echo avola; else sed -n '2p' "${INDEX}" | cut -f1; fi; }
@@ -226,8 +227,11 @@ fi
 
 case ${1:-} in
     list)
+        if (( AVOLA_ONLY )); then
+            printf '%-10s %-5s  %s\n' avola dark "Avola Dark" avola light "Avola Light"
+            exit 0
+        fi
         tail -n +2 "${INDEX}" | while IFS=$'\t' read -r slug mode _ name; do
-            (( AVOLA_ONLY )) && [[ ${slug} != avola ]] && continue
             printf '%-10s %-5s  %s\n' "${slug}" "${mode}" "${name}"
         done
         ;;
