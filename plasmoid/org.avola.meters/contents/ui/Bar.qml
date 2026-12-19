@@ -1,4 +1,4 @@
-// In the bar: [settings] CPU GPU RAM CPU° GPU° DISK NET – a small label over each
+// In the bar: [settings] CPU GPU RAM CPU° GPU° NET (Disk dropped, Markus 2026-12-19) – a small label over each
 // value, all in one pill. Click (anywhere but the settings button) opens the panel.
 import QtQuick
 import QtQuick.Layouts
@@ -34,7 +34,6 @@ Item {
             ["CPU", a.pct(a.num(cpuUsageProxy())), bar.widestPct],
             ["RAM", a.pct(a.num(memProxy())), bar.widestPct],
             ["CPU °", a.deg(a.cpuTemperature), bar.widestDeg],
-            ["DISK", a.bytes(a.num(diskReadProxy()) + a.num(diskWriteProxy()), true), bar.widestRate],
             ["NET", a.bytes(a.num(netDownProxy()) + a.num(netUpProxy()), true), bar.widestRate]
         ];
         if (a.hasGpu) {
@@ -55,8 +54,6 @@ Item {
     function memProxy() { return bar.app.sensor("mem"); }
     function gpuUsageProxy() { return bar.app.sensor("gpu"); }
     function gpuTempProxy() { return bar.app.sensor("gpuTemp"); }
-    function diskReadProxy() { return bar.app.sensor("diskR"); }
-    function diskWriteProxy() { return bar.app.sensor("diskW"); }
     function netDownProxy() { return bar.app.sensor("netD"); }
     function netUpProxy() { return bar.app.sensor("netU"); }
 

@@ -36,7 +36,7 @@ tasks.currentConfigGroup = ["General"];
 tasks.writeConfig("launchers", launchers);
 panel.addWidget("org.kde.plasma.marginsseparator");
 // System meters before the tray, then show desktop
-if (hasWidget("org.avola.meters")) panel.addWidget("org.avola.meters");
+if (show("meters") && hasWidget("org.avola.meters")) panel.addWidget("org.avola.meters");
 addTray(panel);
 panel.addWidget("org.kde.plasma.showdesktop");
 
@@ -53,7 +53,7 @@ top.addWidget(clock);
 top.addWidget("org.kde.plasma.panelspacer");
 // KDE's own Weather widget (kdeplasma-addons) – the place is set in its own settings.
 // Not right next to the clock, so the clock stays exactly in the middle.
-if (hasWidget("org.kde.plasma.weather")) top.addWidget("org.kde.plasma.weather");
+addWeather(top);
 addTerminalTable(top);      // Yakuake drops down right under it
 top.addWidget("org.kde.plasma.panelspacer");
 
@@ -77,6 +77,7 @@ function addTray(panel) {
 // Terminal table: our widget (Yakuake, a new tab per type) if installed, else plain
 // launcher buttons for Konsole and a Claude CLI tab
 function addTerminalTable(panel) {
+    if (!show("terminals")) return;
     if (hasWidget("org.avola.terminaltable")) panel.addWidget("org.avola.terminaltable");
     else addLaunchers(panel, ["file:///usr/share/applications/org.kde.konsole.desktop", "file:///usr/share/applications/avola-claude-cli.desktop"]);
 }
@@ -101,4 +102,23 @@ function addLaunchers(panel, urls) {
 
 function hasWidget(id) {
     return typeof knownWidgetTypes !== "undefined" && knownWidgetTypes.indexOf(id) >= 0;
+}
+
+// Avola settings → Desktop → "In the bar" (avola-applets): weather, terminals and meters can be
+// switched off; avola-layout puts APPLETS and the weather's saved settings in front of this script.
+function show(name) {
+    return typeof APPLETS === "undefined" || APPLETS[name] !== false;
+}
+function addWeather(panel) {
+    if (!show("weather") || !hasWidget("org.kde.plasma.weather")) return;
+    var w = panel.addWidget("org.kde.plasma.weather");
+    if (typeof WEATHER_CONFIG !== "undefined" && WEATHER_CONFIG.keys) {
+        restoreConfig(w, WEATHER_CONFIG, []);
+        w.reloadConfig();
+    }
+}
+function restoreConfig(w, o, path) {
+    w.currentConfigGroup = path;
+    for (var k in o.keys) w.writeConfig(k, o.keys[k]);
+    for (var g in o.groups) restoreConfig(w, o.groups[g], path.concat([g]));
 }

@@ -41,9 +41,9 @@ bar.addWidget("org.kde.plasma.panelspacer");
 
 // Right: system meters, KDE's weather, the terminal table (Yakuake drops down under it) and
 // the system tray, its icons scaled to the bar height
-if (hasWidget("org.avola.meters")) bar.addWidget("org.avola.meters");
+if (show("meters") && hasWidget("org.avola.meters")) bar.addWidget("org.avola.meters");
 // KDE's own Weather widget (kdeplasma-addons) – the place is set in its own settings
-if (hasWidget("org.kde.plasma.weather")) bar.addWidget("org.kde.plasma.weather");
+addWeather(bar);
 addTerminalTable(bar);
 addTray(bar);
 
@@ -63,6 +63,7 @@ tasks.writeConfig("launchers", launchers);
 // Terminal table: our widget (Yakuake, a new tab per type) if installed, else plain
 // launcher buttons for Konsole and a Claude CLI tab
 function addTerminalTable(panel) {
+    if (!show("terminals")) return;
     if (hasWidget("org.avola.terminaltable")) panel.addWidget("org.avola.terminaltable");
     else addLaunchers(panel, ["file:///usr/share/applications/org.kde.konsole.desktop", "file:///usr/share/applications/avola-claude-cli.desktop"]);
 }
@@ -106,4 +107,23 @@ function addTray(panel) {
 
 function hasWidget(id) {
     return typeof knownWidgetTypes !== "undefined" && knownWidgetTypes.indexOf(id) >= 0;
+}
+
+// Avola settings → Desktop → "In the bar" (avola-applets): weather, terminals and meters can be
+// switched off; avola-layout puts APPLETS and the weather's saved settings in front of this script.
+function show(name) {
+    return typeof APPLETS === "undefined" || APPLETS[name] !== false;
+}
+function addWeather(panel) {
+    if (!show("weather") || !hasWidget("org.kde.plasma.weather")) return;
+    var w = panel.addWidget("org.kde.plasma.weather");
+    if (typeof WEATHER_CONFIG !== "undefined" && WEATHER_CONFIG.keys) {
+        restoreConfig(w, WEATHER_CONFIG, []);
+        w.reloadConfig();
+    }
+}
+function restoreConfig(w, o, path) {
+    w.currentConfigGroup = path;
+    for (var k in o.keys) w.writeConfig(k, o.keys[k]);
+    for (var g in o.groups) restoreConfig(w, o.groups[g], path.concat([g]));
 }

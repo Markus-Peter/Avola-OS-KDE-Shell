@@ -1,4 +1,4 @@
-// The opened panel: one card per resource (CPU, GPU, memory, disk, network),
+// The opened panel: one card per resource (CPU, GPU, memory, network),
 // each with two minutes of history. Values: KDE's sensor service.
 import QtQuick
 import QtQuick.Layouts
@@ -69,18 +69,6 @@ Item {
                     panel.a.tick;
                     return [["Used", panel.a.pct(panel.s("mem"))],
                             ["", panel.a.bytes(panel.s("memUsed")) + " / " + panel.a.bytes(panel.s("memTotal"))]];
-                }
-            }
-            Card {
-                app: panel.a
-                title: "Disk"
-                device: panel.a.diskName
-                series: { panel.a.tick; return [panel.a.hist.diskR, panel.a.hist.diskW]; }
-                pills: {
-                    panel.a.tick;
-                    return [["Read", panel.a.bytes(panel.s("diskR"), true)],
-                            ["Write", panel.a.bytes(panel.s("diskW"), true)],
-                            ["Full", panel.a.pct(panel.s("diskPct"))]];
                 }
             }
             Card {

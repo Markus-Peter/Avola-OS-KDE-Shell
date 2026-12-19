@@ -1,5 +1,6 @@
-// The opened panel: compact blocks in two columns (design canvas
-// "Avola Settings – full panel"). Blocks reload their state when the panel
+// The opened panel (Markus 2026-12-19, version 1): two parts side by side – Look (theme
+// gallery, theme colour, windows, sounds and folders) and Desktop (bars, dock, roundness, what
+// is in the bar, background). Runes adds its parts and boot/login looks below. Blocks reload their state when the panel
 // opens (app.changed). Every control runs an Avola command, which only sets
 // KDE's own settings.
 import QtQuick
@@ -17,7 +18,7 @@ Item {
     // Half the screen wide, as high as the content needs (scrolls if more)
     // Compact (Markus 2026-12-15): narrower, small type, labels beside their buttons
     Layout.minimumWidth: gu * 30
-    Layout.preferredWidth: gu * 36
+    Layout.preferredWidth: gu * 40
     Layout.minimumHeight: gu * 16
     Layout.preferredHeight: Math.min(grid.implicitHeight + gu * 1.5, gu * 40)
 
@@ -43,6 +44,8 @@ Item {
     property string bootBg: "granite"
     property bool sounds: true
     property bool folderIcons: false
+    // In the bar (avola-applets): weather, terminals, meters – on unless switched off
+    property var applets: ({ weather: true, terminals: true, meters: true })
     property bool busy: false
     property string message: ""
 
@@ -53,7 +56,12 @@ Item {
 
     function refresh() {
         themeBox.refresh();
-        downloadsBox.refresh(false);
+        gallery.refresh(false);
+        app.exec.run("avola-applets status", (c, out) => {
+            const a = {};
+            out.split("\n").forEach(l => { const p = l.trim().split(/\s+/); if (p.length === 2) a[p[0]] = p[1] !== "off"; });
+            panel.applets = a;
+        });
         panel.app.refreshPalettes();
         app.exec.run("avola-sounds status", (c, o) => panel.sounds = o.trim() !== "off");
         app.exec.run("avola-folder-icons status", (c, o) => panel.folderIcons = o.trim() === "on");
@@ -150,54 +158,24 @@ Item {
         GridLayout {
             id: grid
             width: parent.width
-            columns: width > panel.gu * 26 ? 2 : 1
+            columns: width > panel.gu * 30 ? 2 : 1
             columnSpacing: Kirigami.Units.smallSpacing
             rowSpacing: Kirigami.Units.smallSpacing
 
-            // ---- Theme: KDE original / downloaded, sliders, unlock/lock ------------
-            ThemeBox {
-                id: themeBox
-                panel: panel
-                Layout.alignment: Qt.AlignTop
-            }
-
-            // ---- Get themes: the signed list, downloads, the test switch -------------
-            DownloadsBox {
-                id: downloadsBox
-                panel: panel
-                Layout.alignment: Qt.AlignTop
-            }
-
-            // ---- Sounds and folders ----------------------------------------------
+            // ==== Look: the theme gallery and everything the theme changes =================
             Box {
-                title: "Sounds and folders"
-                icon: "preferences-desktop-sound"
+                title: "Look"
+                icon: "preferences-desktop-theme-global"
                 Layout.alignment: Qt.AlignTop
-                PlasmaComponents.Switch {
-                    font: Kirigami.Theme.smallFont
-                    text: "System sounds"
-                    checked: panel.sounds
-                    onToggled: panel.act("avola-sounds " + (checked ? "on" : "off"))
-                    PlasmaComponents.ToolTip.text: "KDE's own event sounds on or off – the sound theme stays"
-                    PlasmaComponents.ToolTip.visible: hovered
-                }
-                PlasmaComponents.Switch {
-                    font: Kirigami.Theme.smallFont
-                    text: "Folder icons show what's inside"
-                    checked: panel.folderIcons
-                    onToggled: panel.act("avola-folder-icons " + (checked ? "on" : "off"))
-                    PlasmaComponents.ToolTip.text: "Pictures, videos, music, documents – folders in your home folder only"
-                    PlasmaComponents.ToolTip.visible: hovered
-                }
-            }
+                Layout.preferredWidth: grid.columns > 1 ? (grid.width - grid.columnSpacing) * 0.55 : grid.width
 
-            // ---- Theme colour ---------------------------------------------------
-            Box {
-                title: "Theme colour"
-                icon: "color-management"
-                Layout.alignment: Qt.AlignTop
-                visible: themeBox.has("presets") || themeBox.has("palettes") || themeBox.has("mode")
+                ThemeGallery {
+                    id: gallery
+                    panel: panel
+                    tb: themeBox
+                }
 
+                // Theme colour: the theme's presets as swatches, then dark / light
                 Flow {
                     visible: themeBox.has("presets") || themeBox.has("palettes")
                     Layout.fillWidth: true
@@ -236,13 +214,14 @@ Item {
                         }
                     }
                 }
-                Seg {
+                Field { label: "Theme colour"
                     visible: themeBox.has("mode")
-                    Layout.fillWidth: true
-                    Layout.maximumWidth: panel.gu * 12
-                    options: [["dark", "Dark"], ["light", "Light"]]
-                    value: panel.app.mode
-                    onPicked: (v) => panel.app.choose("", v)
+                    Seg {
+                        Layout.fillWidth: true
+                        options: [["dark", "Dark"], ["light", "Light"]]
+                        value: panel.app.mode
+                        onPicked: (v) => panel.app.choose("", v)
+                    }
                 }
                 PlasmaComponents.Label {
                     visible: panel.app.applying || panel.app.error !== ""
@@ -252,116 +231,73 @@ Item {
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }
-                // Button strength belongs to the theme (Markus 2026-12-17; per-preset defaults come from
-                // the theme – claude/bar-look-handover.md). Shown for every theme until releases
-                // list the "buttons" control. KDE original: hidden (Markus 2026-12-17).
+
+                // the active theme's own controls (sliders, unlock / lock, login screen)
+                ThemeBox {
+                    id: themeBox
+                    panel: panel
+                }
+                // Button strength belongs to the theme (claude/bar-look-handover.md); hidden for Avola
                 Field { label: "Button strength"
                     visible: themeBox.has("buttons")
-                    PlasmaComponents.Slider {
+                    Sleek {
                         id: btnStrengthSlider
                         Layout.fillWidth: true
-                        from: 0; to: 100; stepSize: 5
+                        from: 0; to: 100; step: 5
                         value: 12
-                        onPressedChanged: if (!pressed) panel.act("avola-dock buttons opacity " + Math.round(value))
+                        onPressedChanged: if (!pressed) panel.act("avola-dock buttons opacity " + v)
                     }
-                    PlasmaComponents.Label { text: Math.round(btnStrengthSlider.value) + " %"; font: Kirigami.Theme.smallFont }
+                    PlasmaComponents.Label { text: btnStrengthSlider.v + " %"; font: Kirigami.Theme.smallFont }
                 }
-            }
 
-            // ---- Look: every part at once, then one by one -----------------------
-            Box {
-                title: "Look"
-                // Runes only: its parts at three levels (KDE original is all Breeze,
-                // a downloaded theme brings its own parts)
-                visible: themeBox.has("look")
-                icon: "preferences-desktop-theme"
-                Layout.rowSpan: 2
-                Layout.alignment: Qt.AlignTop
-
-                Seg {
-                    Layout.fillWidth: true
-                    options: panel.levelNames
-                    // all parts on the same level → that level is lit
-                    value: {
-                        const v = panel.partNames.map(p => panel.levels[p[0]]);
-                        return v.every(x => x && x === v[0]) ? v[0] : "";
-                    }
-                    onPicked: (v) => panel.act("avola-look look " + v)
-                }
-                Repeater {
-                    model: panel.partNames
-                    RowLayout {
-                        id: partRow
-                        required property var modelData
+                // Windows in the theme colour – KDE's own colour-scheme keys (accentActiveTitlebar,
+                // TintFactor), written into a copy of the scheme by avola-look
+                Field { label: "Windows in theme colour"
+                    visible: themeBox.has("windows")
+                    Seg {
                         Layout.fillWidth: true
-                        PlasmaComponents.Label {
-                            text: partRow.modelData[1]
-                            Layout.preferredWidth: Kirigami.Units.gridUnit * 4.2
-                            font: Kirigami.Theme.smallFont
-                            elide: Text.ElideRight
-                            opacity: 0.8
-                        }
-                        Repeater {
-                            model: panel.levelNames
-                            PlasmaComponents.Button {
-                                required property var modelData
-                                readonly property string part: partRow.modelData[0]
-                                Layout.fillWidth: true
-                                text: modelData[1]
-                                checked: panel.levels[part] === modelData[0]
-                                enabled: !panel.missing[part + "/" + modelData[0]]
-                                onClicked: panel.act("avola-look part " + part + " " + modelData[0])
-                            }
-                        }
+                        options: [["off", "Off"], ["titlebar", "Title bar"], ["whole", "Whole window"]]
+                        value: panel.windows
+                        onPicked: (v) => panel.act("avola-look windows " + v + " " + panel.strength)
                     }
-                }
-                PlasmaComponents.Label {
-                    visible: themeBox.has("text")
-                    text: "Text colour"
-                    opacity: 0.8
-                    Layout.topMargin: Kirigami.Units.smallSpacing
-                }
-                Seg {
-                    visible: themeBox.has("text")
-                    Layout.fillWidth: true
-                    options: [["standard", "White / black"], ["theme", "Theme colour"]]
-                    value: panel.textMode
-                    onPicked: (v) => panel.act("avola-look text " + v)
-                }
-            }
-
-            // ---- Windows in theme colour (KDE original, Runes) -----------------------
-            Box {
-                title: "Windows"
-                icon: "preferences-system-windows"
-                Layout.alignment: Qt.AlignTop
-                visible: themeBox.has("windows")
-                Field { label: "Theme colour"
-                Seg {
-                    Layout.fillWidth: true
-                    options: [["off", "Off"], ["titlebar", "Title bar"], ["whole", "Whole window"]]
-                    value: panel.windows
-                    onPicked: (v) => panel.act("avola-look windows " + v + " " + panel.strength)
-                }
                 }
                 Field { label: "Strength"
-                    visible: panel.windows === "whole"
-                    PlasmaComponents.Slider {
+                    visible: themeBox.has("windows") && panel.windows === "whole"
+                    Sleek {
                         id: strengthSlider
                         Layout.fillWidth: true
-                        from: 5; to: 100; stepSize: 5
+                        from: 5; to: 100; step: 5
                         value: panel.strength
-                        onPressedChanged: if (!pressed) panel.act("avola-look windows whole " + Math.round(value))
+                        onPressedChanged: if (!pressed) panel.act("avola-look windows whole " + v)
                     }
-                    PlasmaComponents.Label { text: Math.round(strengthSlider.value) + " %"; font: Kirigami.Theme.smallFont }
+                    PlasmaComponents.Label { text: strengthSlider.v + " %"; font: Kirigami.Theme.smallFont }
+                }
+
+                // Sounds and folders
+                PlasmaComponents.Switch {
+                    font: Kirigami.Theme.smallFont
+                    text: "System sounds"
+                    checked: panel.sounds
+                    onToggled: panel.act("avola-sounds " + (checked ? "on" : "off"))
+                    PlasmaComponents.ToolTip.text: "KDE's own event sounds on or off – the sound theme stays"
+                    PlasmaComponents.ToolTip.visible: hovered
+                }
+                PlasmaComponents.Switch {
+                    font: Kirigami.Theme.smallFont
+                    text: "Folder icons show what's inside"
+                    checked: panel.folderIcons
+                    onToggled: panel.act("avola-folder-icons " + (checked ? "on" : "off"))
+                    PlasmaComponents.ToolTip.text: "Pictures, videos, music, documents – folders in your home folder only"
+                    PlasmaComponents.ToolTip.visible: hovered
                 }
             }
 
-            // ---- Desktop layout -------------------------------------------------------
+            // ==== Desktop: bars, dock, sizes, what is in the bar, background ================
             Box {
-                title: "Desktop layout"
+                title: "Desktop"
                 icon: "view-split-left-right"
                 Layout.alignment: Qt.AlignTop
+                Layout.preferredWidth: grid.columns > 1 ? (grid.width - grid.columnSpacing) * 0.45 : grid.width
 
                 Field { label: "Layout"
                 Seg {
@@ -382,17 +318,17 @@ Item {
                 }
                 // Bar height = KDE's own panel height (Edit mode → height), just switched here
                 Field { label: "Bar height"
-                    PlasmaComponents.Slider {
+                    Sleek {
                         id: barSlider
                         Layout.fillWidth: true
-                        from: 24; to: 64; stepSize: 2
+                        from: 24; to: 64; step: 2
                         value: panel.barDefault
                         onPressedChanged: if (!pressed) {
-                            panel.barSize = Math.round(value);
+                            panel.barSize = v;
                             panel.act("avola-dock barsize " + panel.barSize);
                         }
                     }
-                    PlasmaComponents.Label { text: Math.round(barSlider.value) + " px"; font: Kirigami.Theme.smallFont }
+                    PlasmaComponents.Label { text: barSlider.v + " px"; font: Kirigami.Theme.smallFont }
                     PlasmaComponents.ToolButton {
                         icon.name: "edit-undo"
                         enabled: panel.barSize > 0
@@ -404,30 +340,32 @@ Item {
                         PlasmaComponents.ToolTip { text: "Default height" }
                     }
                 }
-                // Our widgets' own look: icon size and the pill behind the bar buttons
+                // Our widgets' own look: icon size in the bar
                 Field { label: "Button size"
-                    PlasmaComponents.Slider {
+                    Sleek {
                         id: btnSizeSlider
                         Layout.fillWidth: true
-                        from: 50; to: 100; stepSize: 5
+                        from: 50; to: 100; step: 5
                         value: 70
-                        onPressedChanged: if (!pressed) panel.act("avola-dock buttons size " + Math.round(value))
+                        onPressedChanged: if (!pressed) panel.act("avola-dock buttons size " + v)
                     }
-                    PlasmaComponents.Label { text: Math.round(btnSizeSlider.value) + " %"; font: Kirigami.Theme.smallFont }
+                    PlasmaComponents.Label { text: btnSizeSlider.v + " %"; font: Kirigami.Theme.smallFont }
                 }
-                // One roundness for every pill: clock, meters, Avola menu, terminal buttons
-                // (Markus 2026-12-19: "make it more consistent") – 0 square … 100 round ends
-                Field { label: "Pill roundness"
-                    PlasmaComponents.Slider {
+                // One roundness for the desktop (Markus 2026-12-19): every pill and button of our
+                // widgets – clock, meters, Avola menu, terminal buttons – and the buttons of this
+                // menu. 0 square … 100 round ends. (KDE's own task bar, dock and tray keep the
+                // Plasma style's corners – that would need our own code, not asked for yet.)
+                Field { label: "Roundness"
+                    Sleek {
                         id: roundSlider
                         Layout.fillWidth: true
-                        from: 0; to: 100; stepSize: 5
+                        from: 0; to: 100; step: 5
                         value: 100
-                        onPressedChanged: if (!pressed) panel.act("avola-dock buttons radius " + Math.round(value))
+                        onPressedChanged: if (!pressed) panel.act("avola-dock buttons radius " + v)
                     }
-                    PlasmaComponents.Label { text: Math.round(roundSlider.value) + " %"; font: Kirigami.Theme.smallFont }
+                    PlasmaComponents.Label { text: roundSlider.v + " %"; font: Kirigami.Theme.smallFont }
                 }
-                Field { label: panel.layoutName === "top" ? "Dock + corners" : "Bottom panel"
+                Field { label: panel.layoutName === "top" ? "Dock" : "Bottom panel"
                 Seg {
                     Layout.fillWidth: true
                     options: [["always", "Always"], ["covered", "Hide if covered"], ["hidden", "Hidden"]]
@@ -435,18 +373,18 @@ Item {
                     onPicked: (v) => panel.act("avola-dock behaviour " + v)
                 }
                 }
-                Field { label: "Size"
-                    PlasmaComponents.Slider {
+                Field { label: panel.layoutName === "top" ? "Dock size" : "Panel size"
+                    Sleek {
                         id: dockSlider
                         Layout.fillWidth: true
-                        from: 24; to: 72; stepSize: 2
+                        from: 24; to: 72; step: 2
                         value: panel.dockDefault
                         onPressedChanged: if (!pressed) {
-                            panel.dockSize = Math.round(value);
+                            panel.dockSize = v;
                             panel.act("avola-dock size " + panel.dockSize);
                         }
                     }
-                    PlasmaComponents.Label { text: Math.round(dockSlider.value) + " px"; font: Kirigami.Theme.smallFont }
+                    PlasmaComponents.Label { text: dockSlider.v + " px"; font: Kirigami.Theme.smallFont }
                     PlasmaComponents.ToolButton {
                         icon.name: "edit-undo"
                         enabled: panel.dockSize > 0
@@ -466,16 +404,38 @@ Item {
                     onPicked: (v) => panel.act("avola-buttons " + v)
                 }
                 }
-            }
 
-            // ---- Background ----------------------------------------------------------
-            // Three sources (claude/wallpaper-switcher-handover.md): the theme's wallpapers with
-            // ◀ ▶, Bing's picture of the day, an own folder (KDE's slideshow on/off, ◀ ▶ too).
-            Box {
-                title: "Background"
-                icon: "preferences-desktop-wallpaper"
-                Layout.alignment: Qt.AlignTop
+                // In the bar (Markus 2026-12-19): KDE's weather, the terminal buttons, the meters –
+                // avola-applets takes the widget out of the panel or puts it back at its place
+                Sub { text: "In the bar" }
+                Repeater {
+                    model: [["weather", "Weather", "KDE's weather – the place is set in its own settings"],
+                            ["terminals", "Terminals", "Claude CLI and terminal (Yakuake)"],
+                            ["meters", "Meters", "CPU · GPU · RAM · CPU ° · GPU ° · Network"]]
+                    RowLayout {
+                        required property var modelData
+                        Layout.fillWidth: true
+                        PlasmaComponents.Switch {
+                            text: modelData[1]
+                            font: Kirigami.Theme.smallFont
+                            checked: panel.applets[modelData[0]] !== false
+                            enabled: !panel.busy
+                            onToggled: panel.act("avola-applets " + modelData[0] + " " + (checked ? "on" : "off"))
+                        }
+                        PlasmaComponents.Label {
+                            Layout.fillWidth: true
+                            horizontalAlignment: Text.AlignRight
+                            elide: Text.ElideRight
+                            text: modelData[2]
+                            font: Kirigami.Theme.smallFont
+                            opacity: 0.6
+                        }
+                    }
+                }
 
+                // Background: three sources (claude/wallpaper-switcher-handover.md) – the theme's
+                // wallpapers with ◀ ▶, Bing's picture of the day, an own folder (KDE's slideshow)
+                Sub { text: "Background" }
                 Seg {
                     Layout.fillWidth: true
                     options: [["theme", "Theme"], ["bing", "Bing of the day"], ["own", "Own folder"]]
@@ -545,14 +505,14 @@ Item {
                 }
                 Field { label: "Every"
                     visible: panel.wallpaper === "own" && !!panel.wp.slideshow
-                    PlasmaComponents.Slider {
+                    Sleek {
                         id: intervalSlider
                         Layout.fillWidth: true
-                        from: 1; to: 120; stepSize: 1
+                        from: 1; to: 120; step: 1
                         value: panel.wp.interval || 30
-                        onPressedChanged: if (!pressed) panel.act("avola-wallpaper slideshow on " + Math.round(value))
+                        onPressedChanged: if (!pressed) panel.act("avola-wallpaper slideshow on " + v)
                     }
-                    PlasmaComponents.Label { text: Math.round(intervalSlider.value) + " min"; font: Kirigami.Theme.smallFont }
+                    PlasmaComponents.Label { text: intervalSlider.v + " min"; font: Kirigami.Theme.smallFont }
                 }
                 PlasmaComponents.Label {
                     text: "Bing and your own folder stay when you change the theme."
@@ -566,6 +526,68 @@ Item {
                     function open() { if (item) item.open(); else source = "WallpaperFolderPicker.qml"; }
                     onLoaded: item.chosen.connect((path) => panel.act("avola-wallpaper own " + panel.app.q(path)))
                     onStatusChanged: if (status === Loader.Ready) item.open()
+                }
+            }
+
+            // ---- Look: every part at once, then one by one -----------------------
+            Box {
+                title: "Theme parts"
+                // Runes only: its parts at three levels (KDE original is all Breeze,
+                // a downloaded theme brings its own parts)
+                visible: themeBox.has("look")
+                icon: "preferences-desktop-theme"
+                Layout.columnSpan: grid.columns
+                Layout.alignment: Qt.AlignTop
+
+                Seg {
+                    Layout.fillWidth: true
+                    options: panel.levelNames
+                    // all parts on the same level → that level is lit
+                    value: {
+                        const v = panel.partNames.map(p => panel.levels[p[0]]);
+                        return v.every(x => x && x === v[0]) ? v[0] : "";
+                    }
+                    onPicked: (v) => panel.act("avola-look look " + v)
+                }
+                Repeater {
+                    model: panel.partNames
+                    RowLayout {
+                        id: partRow
+                        required property var modelData
+                        Layout.fillWidth: true
+                        PlasmaComponents.Label {
+                            text: partRow.modelData[1]
+                            Layout.preferredWidth: Kirigami.Units.gridUnit * 4.2
+                            font: Kirigami.Theme.smallFont
+                            elide: Text.ElideRight
+                            opacity: 0.8
+                        }
+                        Repeater {
+                            model: panel.levelNames
+                            PillButton {
+                                required property var modelData
+                                readonly property string part: partRow.modelData[0]
+                                Layout.fillWidth: true
+                                text: modelData[1]
+                                checked: panel.levels[part] === modelData[0]
+                                enabled: !panel.missing[part + "/" + modelData[0]]
+                                onClicked: panel.act("avola-look part " + part + " " + modelData[0])
+                            }
+                        }
+                    }
+                }
+                PlasmaComponents.Label {
+                    visible: themeBox.has("text")
+                    text: "Text colour"
+                    opacity: 0.8
+                    Layout.topMargin: Kirigami.Units.smallSpacing
+                }
+                Seg {
+                    visible: themeBox.has("text")
+                    Layout.fillWidth: true
+                    options: [["standard", "White / black"], ["theme", "Theme colour"]]
+                    value: panel.textMode
+                    onPicked: (v) => panel.act("avola-look text " + v)
                 }
             }
 
@@ -597,7 +619,7 @@ Item {
                         opacity: 0.7
                         wrapMode: Text.Wrap
                     }
-                    PlasmaComponents.Button {
+                    PillButton {
                         text: "Apply"
                         icon.name: "dialog-password"
                         onClicked: panel.act("pkexec /usr/libexec/avola-system-look set boot-look=" + bootSeg.value

@@ -1,5 +1,5 @@
 // Avola Meters – top bar, right of the Center: a settings button, then
-// CPU · GPU · RAM · CPU ° · GPU ° · DISK · NET. Click opens the panel on the
+// CPU · GPU · RAM · CPU ° · GPU ° · NET. Click opens the panel on the
 // right half: one card per resource with a graph over time (COSMIC style).
 //
 // KDE first (Markus, 2026-12-13): every value comes from KDE's own sensor
@@ -35,15 +35,12 @@ PlasmoidItem {
     Sensors.Sensor { id: memPct;    sensorId: "memory/physical/usedPercent"; updateRateLimit: 1000 }
     Sensors.Sensor { id: memUsed;   sensorId: "memory/physical/used";        updateRateLimit: 2000 }
     Sensors.Sensor { id: memTotal;  sensorId: "memory/physical/total";       updateRateLimit: 10000 }
-    Sensors.Sensor { id: diskRead;  sensorId: "disk/all/read";               updateRateLimit: 1000 }
-    Sensors.Sensor { id: diskWrite; sensorId: "disk/all/write";              updateRateLimit: 1000 }
-    Sensors.Sensor { id: diskPct;   sensorId: "disk/all/usedPercent";        updateRateLimit: 10000 }
     Sensors.Sensor { id: netDown;   sensorId: "network/all/download";        updateRateLimit: 1000 }
     Sensors.Sensor { id: netUp;     sensorId: "network/all/upload";          updateRateLimit: 1000 }
 
     readonly property var sensors: ({
         cpu: cpuUsage, cpuFreq: cpuFreq, gpu: gpuUsage, gpuTemp: gpuTemp, gpuVram: gpuVram, gpuVramT: gpuVramT,
-        mem: memPct, memUsed: memUsed, memTotal: memTotal, diskR: diskRead, diskW: diskWrite, diskPct: diskPct,
+        mem: memPct, memUsed: memUsed, memTotal: memTotal,
         netD: netDown, netU: netUp })
     function sensor(k) { return sensors[k]; }
 
@@ -67,7 +64,7 @@ PlasmoidItem {
 
     // --- History for the graphs: one sample a second, two minutes kept ---------------
     readonly property int historyLength: 120
-    property var hist: ({ cpu: [], gpu: [], mem: [], diskR: [], diskW: [], netD: [], netU: [] })
+    property var hist: ({ cpu: [], gpu: [], mem: [], netD: [], netU: [] })
     function push(a, v) { a.push(isNaN(v) ? 0 : v); if (a.length > historyLength) a.shift(); }
     Timer {
         interval: 1000; running: true; repeat: true
@@ -76,8 +73,6 @@ PlasmoidItem {
             root.push(h.cpu, root.num(cpuUsage));
             root.push(h.gpu, root.num(gpuUsage));
             root.push(h.mem, root.num(memPct));
-            root.push(h.diskR, root.num(diskRead));
-            root.push(h.diskW, root.num(diskWrite));
             root.push(h.netD, root.num(netDown));
             root.push(h.netU, root.num(netUp));
             root.tick++;
@@ -88,14 +83,11 @@ PlasmoidItem {
     // --- Device names, read once (shown on the cards) --------------------------------
     property string cpuName: ""
     property string gpuName: ""
-    property string diskName: ""
     property string netName: ""
     Component.onCompleted: {
         exec.run("sed -n 's/^model name[[:space:]]*:[[:space:]]*//p' /proc/cpuinfo | head -n1", (c, o) => root.cpuName = o.trim());
         exec.run("lspci 2>/dev/null | sed -n 's/.*\\(VGA compatible controller\\|3D controller\\|Display controller\\): //p' | head -n1",
                  (c, o) => root.gpuName = o.trim().replace(/ \(rev [0-9a-f]+\)$/, ""));
-        exec.run("lsblk -dno MODEL,SIZE $(findmnt -no SOURCE /sysroot 2>/dev/null | sed 's/\\[.*//' | xargs -r lsblk -no PKNAME 2>/dev/null | head -n1 | sed 's|^|/dev/|') 2>/dev/null | head -n1",
-                 (c, o) => root.diskName = o.trim().replace(/\s+/g, " "));
         exec.run("ip route show default 2>/dev/null | awk '{print $5; exit}'", (c, o) => root.netName = o.trim());
     }
 

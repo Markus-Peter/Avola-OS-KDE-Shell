@@ -8,7 +8,33 @@ Built 2026-12-15 (build 2). Spec: `docs/desktop-layout.md`, section 1, and the d
 palettes of the active theme (`avola-theme list`), applied 0.7 s after the last click
 (`avola-theme set <palette> <mode>`). "Settings" opens the panel (click, no hover).
 
-## The panel (contents/ui/Panel.qml)
+## The panel since 2026-12-19 (Markus chose "version 1")
+Two parts side by side (one column when narrow), Runes' parts and boot/login looks below:
+
+- **Look** – `ThemeGallery.qml`: theme cards you scroll sideways (◀ ▶ at the edges). **Avola**
+  (id `kde`, KDE's own Breeze) is the first card: built in, no download, no delete. Then every
+  theme of the signed list (`avola-themes list`) and every theme only on this computer. A card
+  shows In use ✓ · Use (`avola-colours use`) · Download / Update (`avola-themes install`) ·
+  delete (Remove / Also my presets). Below the cards: Test themes (+ Install a theme file…),
+  the themes folder and "check again". Then the theme colour (preset swatches, Dark / Light),
+  the active theme's own controls (`ThemeBox.qml`: glow, see-through, unlock / lock, login
+  screen), Button strength (theme control), **Windows in theme colour** (Off / Title bar /
+  Whole window + strength – KDE's own colour-scheme keys `accentActiveTitlebar` and
+  `TintFactor`, written into a copy of the scheme by `avola-look windows`; still in use),
+  System sounds, Folder icons.
+- **Desktop**: layout, top bar, bar height, button size, **Roundness** (one value for every pill
+  and button of our widgets and of this menu – `avola-dock buttons radius`; KDE's own task bar,
+  dock and tray keep the Plasma style's corners until Markus OKs own code for that), dock /
+  bottom panel, its size, window buttons; **In the bar** (Weather, Terminals, Meters –
+  `avola-applets <name> on|off`: takes KDE's widget out of the panel or puts it back at its place,
+  the weather keeps its place and units); **Background** (Theme / Bing / Own folder, ◀ ▶,
+  slideshow).
+- Every slider is `Sleek.qml` (Plasma's slider without a step size, so no tick marks – Markus:
+  "keep that in mind for all future builds in the menu"); every button is `PillButton.qml`
+  (follows Roundness); small headings are `Sub.qml`.
+
+## The panel before 2026-12-19 (contents/ui/Panel.qml)
+
 Compact blocks in two columns (one when narrow), scrolls when higher than ~44 grid units.
 
 | Block | Controls | Command (only switches KDE settings) |

@@ -2,6 +2,7 @@
 // padding, the text may wrap onto a second line instead of making the button wide.
 //   Seg { options: [["std1", "Breeze"], ["std2", "Smooth"]]; value: "std1"; onPicked: (v) => … }
 // The lit button follows `value`; a click only emits picked() – the owner sets value.
+// The buttons follow the desktop's Roundness (PillButton).
 import QtQuick
 import QtQuick.Layouts
 import org.kde.plasma.components as PlasmaComponents
@@ -14,10 +15,10 @@ RowLayout {
     property bool enabledAll: true
     signal picked(string value)
 
-    spacing: 2
+    spacing: 3
     Repeater {
         model: seg.options
-        PlasmaComponents.Button {
+        PillButton {
             id: b
             required property var modelData
             Layout.fillWidth: true

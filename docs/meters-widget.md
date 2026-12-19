@@ -3,9 +3,11 @@
 Built 2026-12-15 (build 3). Spec: `docs/desktop-layout.md`, section 3; design canvas board "Meters".
 
 - **Bar** (top bar, right of the Center): a settings button (opens KDE System Settings), then
-  CPU · GPU · RAM · CPU ° · GPU ° · DISK · NET – a small label over each value, in one pill.
+  CPU · GPU · RAM · CPU ° · GPU ° · NET – a small label over each value, in one pill (Disk
+  dropped, Markus 2026-12-19; the whole widget can be switched off: Avola settings → Desktop →
+  In the bar, `avola-applets meters off`).
   GPU values only show when KDE's sensor service has a GPU (not in a VM). Click opens the panel.
-- **Panel:** one card per resource (CPU, GPU, Memory, Disk, Network): a graph of the last two
+- **Panel:** one card per resource (CPU, GPU, Memory, Network): a graph of the last two
   minutes (one sample a second) on a faint grid, the device name, value pills, "Details ›"
   (opens KDE's System Monitor). Disk and network draw two lines: read/download in the theme
   colour, write/upload in the text colour.

@@ -1,0 +1,203 @@
+#!/usr/bin/python3
+"""avola-applets – which of the bar's extra widgets are in the bar (Avola settings → Desktop →
+"In the bar", Markus 2026-12-19).
+
+  avola-applets status                    prints: weather on|off, terminals on|off, meters on|off
+  avola-applets <weather|terminals|meters> on|off
+  avola-applets js                        JS lines for the layout scripts (avola-layout)
+
+KDE first: a switch only takes KDE's own widget out of the panel or puts it back at its place
+(Plasma's desktop scripting: addWidget, index, remove) – nothing is drawn by us. KDE's weather
+keeps its settings (place, units): they are saved when it is switched off and written back when
+it comes back. State: ~/.local/state/avola/applets.json.
+"""
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+STATE = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "avola"
+FILE = STATE / "applets.json"
+NAMES = ("weather", "terminals", "meters")
+TYPES = {
+    "weather": ["org.kde.plasma.weather"],
+    "terminals": ["org.avola.terminaltable"],
+    "meters": ["org.avola.meters"],
+}
+
+
+def die(msg):
+    print(f"avola-applets: {msg}", file=sys.stderr)
+    sys.exit(1)
+
+
+def load():
+    try:
+        st = json.loads(FILE.read_text())
+    except Exception:
+        st = {}
+    for n in NAMES:
+        st.setdefault(n, True)
+    st.setdefault("weatherConfig", {})
+    return st
+
+
+def save(st):
+    STATE.mkdir(parents=True, exist_ok=True)
+    tmp = FILE.with_suffix(".tmp")
+    tmp.write_text(json.dumps(st, indent=1) + "\n")
+    tmp.replace(FILE)
+
+
+def layout():
+    try:
+        return (STATE / "layout").read_text().strip() or "top"
+    except Exception:
+        return "top"
+
+
+def evaluate(js):
+    """Runs a Plasma desktop script; only a script that printed avola-ok counts (busctl
+    returns 0 even when the script threw)."""
+    try:
+        r = subprocess.run(["busctl", "--user", "call", "org.kde.plasmashell", "/PlasmaShell",
+                            "org.kde.PlasmaShell", "evaluateScript", "s", js + '\nprint("avola-ok");'],
+                           capture_output=True, text=True, timeout=30)
+    except Exception as e:
+        die(f"Plasma is not reachable: {e}")
+    out = r.stdout + r.stderr
+    if r.returncode != 0 or "avola-ok" not in out:
+        die("Plasma could not change the panel: " + out.strip()[:300])
+    # busctl prints: s "line\nline\n" – undo its escaping
+    s = r.stdout.strip()
+    if s.startswith("s "):
+        try:
+            s = json.loads(s[2:])
+        except Exception:
+            s = s[2:]
+    return s
+
+
+# Shared JS: the bar's order per layout, so a widget comes back to its place
+JS_HELPERS = r"""
+function norm(t) {
+    if (t === "org.avola.center" || t === "org.kde.plasma.digitalclock") return "CENTER";
+    if (t === "org.avola.terminaltable" || t === "org.kde.plasma.quicklaunch" || t === "org.kde.plasma.icon") return "TERM";
+    return t;
+}
+var ORDER = {
+    top: { top: ["org.kde.plasma.kickoff", "org.kde.plasma.pager", "org.avola.settings", "org.kde.plasma.panelspacer",
+                 "CENTER", "org.kde.plasma.panelspacer", "org.avola.meters", "org.kde.plasma.weather", "TERM",
+                 "org.kde.plasma.systemtray"] },
+    bottom: { bottom: ["org.kde.plasma.kickoff", "org.kde.plasma.pager", "org.avola.settings", "org.kde.plasma.icontasks",
+                       "org.kde.plasma.marginsseparator", "org.avola.meters", "org.kde.plasma.systemtray",
+                       "org.kde.plasma.showdesktop"],
+              top: ["org.kde.plasma.panelspacer", "CENTER", "org.kde.plasma.panelspacer", "org.kde.plasma.weather",
+                    "TERM", "org.kde.plasma.panelspacer"] }
+};
+function dump(w, path) {
+    w.currentConfigGroup = path;
+    var o = { keys: {}, groups: {} };
+    w.configKeys.forEach(function (k) { o.keys[k] = w.readConfig(k); });
+    var groups = w.configGroups.slice();
+    groups.forEach(function (g) { o.groups[g] = dump(w, path.concat([g])); });
+    return o;
+}
+function restore(w, o, path) {
+    if (!o || !o.keys) return;
+    w.currentConfigGroup = path;
+    for (var k in o.keys) w.writeConfig(k, o.keys[k]);
+    for (var g in o.groups) restore(w, o.groups[g], path.concat([g]));
+}
+// Add a widget to the panel at its place in the layout's order
+function place(p, order, type) {
+    var ws = p.widgets().slice().sort(function (a, b) { return a.index - b.index; });
+    var rx = order.indexOf(norm(type)), ptr = 0, before = 0;
+    ws.forEach(function (w) {
+        var t = norm(w.type);
+        for (var i = ptr; i < order.length; i++) {
+            if (order[i] === t) { if (i < rx) before++; ptr = i + 1; return; }
+        }
+    });
+    var nw = p.addWidget(type);
+    try { nw.index = before; } catch (e) { print("order not set: " + e); }
+    return nw;
+}
+"""
+
+
+def cmd_set(name, on):
+    st = load()
+    types = TYPES[name]
+    lay = layout()
+    if on:
+        # which panel: the top bar, except the meters in the bottom layout (bottom panel)
+        loc = "bottom" if (lay == "bottom" and name == "meters") else "top"
+        js = JS_HELPERS + f"""
+var lay = {json.dumps(lay)}, loc = {json.dumps(loc)}, types = {json.dumps(types)};
+var cfg = {json.dumps(st.get("weatherConfig") or {})};
+var known = typeof knownWidgetTypes !== "undefined" ? knownWidgetTypes : [];
+var present = false, target = null;
+panels().forEach(function (p) {{
+    p.widgets().forEach(function (w) {{ if (types.indexOf(w.type) >= 0) present = true; }});
+    if (p.location === loc && !target) target = p;
+}});
+if (!present && target && known.indexOf(types[0]) >= 0) {{
+    var order = (ORDER[lay] || ORDER.top)[loc] || ORDER.top.top;
+    var w = place(target, order, types[0]);
+    if (types[0] === "org.kde.plasma.weather" && cfg.keys) {{ restore(w, cfg, []); w.reloadConfig(); }}
+}}
+"""
+        evaluate(js)
+        # new Avola widgets get the saved button size, strength and roundness
+        subprocess.run(["avola-dock", "buttons", "apply"], capture_output=True)
+    else:
+        js = JS_HELPERS + f"""
+var types = {json.dumps(types)}, saved = null;
+panels().forEach(function (p) {{
+    p.widgets().forEach(function (w) {{
+        if (types.indexOf(w.type) < 0) return;
+        if (w.type === "org.kde.plasma.weather" && !saved) saved = dump(w, []);
+        w.remove();
+    }});
+}});
+print("CONFIG " + JSON.stringify(saved));
+"""
+        out = evaluate(js)
+        for line in str(out).splitlines():
+            if line.startswith("CONFIG ") and name == "weather":
+                try:
+                    c = json.loads(line[7:])
+                    if c:
+                        st["weatherConfig"] = c
+                except Exception:
+                    pass
+    st[name] = on
+    save(st)
+    print(f"{name}: {'on' if on else 'off'}")
+
+
+def main(a):
+    if not a or a[0] in ("-h", "--help"):
+        print(__doc__.split("\n\n")[0])
+        return
+    if a[0] == "status":
+        st = load()
+        for n in NAMES:
+            print(f"{n} {'on' if st[n] else 'off'}")
+        return
+    if a[0] == "js":
+        # read by avola-layout: which widgets the layout script adds, and the weather's settings
+        st = load()
+        print("var APPLETS = " + json.dumps({n: bool(st[n]) for n in NAMES}) + ";")
+        print("var WEATHER_CONFIG = " + json.dumps(st.get("weatherConfig") or {}) + ";")
+        return
+    if a[0] in NAMES and len(a) == 2 and a[1] in ("on", "off"):
+        cmd_set(a[0], a[1] == "on")
+        return
+    die("usage: avola-applets status | <weather|terminals|meters> on|off")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

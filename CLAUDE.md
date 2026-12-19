@@ -54,7 +54,10 @@ specified in `docs/desktop-layout.md` – read it before building any of it.
   the workspaces, both layouts, no off switch – Markus 2026-12-19): image switcher | log out,
   restart, shut down (click twice) | Avola settings | do not disturb, caffeine, tiling. Read
   `docs/avola-menu.md` first. The bars are one full-width floating panel each, tray inside (islands tried and dropped, 2026-12-19).
-- **Avola settings** (the panel of `org.avola.settings`): theme colour, Look +
+- **Avola settings** (the panel of `org.avola.settings`, since 2026-12-19 two parts: **Look** with
+  the theme gallery – Avola = KDE's Breeze built in, downloads in the same cards – and **Desktop**
+  with Roundness, "In the bar" switches (`avola-applets`) and the background; sliders are
+  `Sleek.qml` without tick marks, buttons `PillButton.qml`): theme colour, Look +
   per-part levels, text colour, windows in theme colour, layout, bar/dock visibility
   (`avola-dock bar|behaviour`), window buttons, background (`avola-wallpaper
   theme|bing|own`), and boot/login looks through `pkexec

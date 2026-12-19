@@ -91,6 +91,10 @@ run_script() { # <file> <layout>
              -e "s|@BAR_HIDING@|$(dock_js barhiding "$2")|" \
              -e "s|@BAR_HEIGHT@|$(dock_js barheight "$2")|" \
              -e "s|@LAUNCHER_ICON@|$(launcher_icon)|" "$1")
+    # Which of weather / terminals / meters are switched on, and the weather's saved settings
+    # (avola-applets, Avola settings → Desktop → In the bar)
+    if command -v avola-applets >/dev/null; then js="$(avola-applets js 2>/dev/null || true)
+${js}"; fi
     busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s "${js}" >/dev/null
     # The new widgets get the saved bar-button size and opacity (avola-dock buttons)
     if command -v avola-dock >/dev/null; then avola-dock buttons apply >/dev/null 2>&1 || true; fi

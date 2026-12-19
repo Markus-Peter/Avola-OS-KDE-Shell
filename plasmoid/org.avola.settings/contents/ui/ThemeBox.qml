@@ -1,5 +1,7 @@
-// Theme: KDE original or a downloaded theme with colour presets (Supernova …), its two
-// sliders (glow/shadow, transparency) and Unlock / Lock for an own colour mix.
+// The active theme's own controls, inside the Look part (Markus 2026-12-19: the theme is
+// chosen in the gallery, ThemeGallery.qml): a downloaded theme's two sliders (glow/shadow,
+// transparency), Unlock / Lock for an own colour mix and its login screen. "Avola" (id kde) =
+// KDE's own Breeze.
 // Everything runs `avola-colours …` (see bin/avola-colours); the ◀ ▶ arrows and
 // the swatches in "Theme colour" step through the active theme's presets.
 import QtQuick
@@ -8,11 +10,11 @@ import QtQuick.Dialogs
 import org.kde.plasma.components as PlasmaComponents
 import org.kde.kirigami as Kirigami
 
-Box {
+ColumnLayout {
     id: tb
     property var panel
-    title: "Theme"
-    icon: "preferences-desktop-theme-global"
+    Layout.fillWidth: true
+    spacing: Math.round(Kirigami.Units.smallSpacing * 0.75)
 
     property var st: ({ theme: "kde", themes: ["kde"], controls: ["mode", "windows"], presets: [],
                         colours: {}, unlocked: false, glow: 50, transparency: 20, groups: {} })
@@ -38,25 +40,9 @@ Box {
         });
     }
     function run(cmd) { panel.act(cmd); }
-    function label(t) { return t === "kde" ? "KDE original" : t.charAt(0).toUpperCase() + t.slice(1); }
+    function label(t) { return t === "kde" ? "Avola" : t.charAt(0).toUpperCase() + t.slice(1); }
     readonly property bool presetTheme: container && st.theme !== "runes"
 
-    // --- which theme ----------------------------------------------------------------------
-    Seg {
-        Layout.fillWidth: true
-        options: (tb.st.themes || ["kde"]).map(t => [t, tb.label(t)])
-        value: tb.st.theme
-        enabledAll: !tb.st.unlocked
-        onPicked: (v) => tb.run("avola-colours use " + v)
-    }
-    PlasmaComponents.Label {
-        visible: (tb.st.themes || []).length < 2
-        Layout.fillWidth: true
-        wrapMode: Text.Wrap
-        opacity: 0.7
-        font: Kirigami.Theme.smallFont
-        text: "Downloaded themes show up here. KDE original = KDE's own Breeze."
-    }
     PlasmaComponents.Label {
         visible: tb.presetTheme && !tb.st.maker
         Layout.fillWidth: true
@@ -80,11 +66,11 @@ Box {
             visible: tb.has("glow")
             Layout.fillWidth: true
             spacing: 0
-            PlasmaComponents.Slider {
+            Sleek {
                 id: glowSlider
                 Layout.fillWidth: true
-                from: -100; to: 100; stepSize: 5
-                onPressedChanged: if (!pressed) tb.run("avola-colours glow " + Math.round(value))
+                from: -100; to: 100; step: 5
+                onPressedChanged: if (!pressed) tb.run("avola-colours glow " + v)
             }
             RowLayout {
                 Layout.fillWidth: true
@@ -100,13 +86,13 @@ Box {
         RowLayout {
             visible: tb.has("transparency")
             Layout.fillWidth: true
-            PlasmaComponents.Slider {
+            Sleek {
                 id: seeSlider
                 Layout.fillWidth: true
-                from: 0; to: 100; stepSize: 5
-                onPressedChanged: if (!pressed) tb.run("avola-colours transparency " + Math.round(value))
+                from: 0; to: 100; step: 5
+                onPressedChanged: if (!pressed) tb.run("avola-colours transparency " + v)
             }
-            PlasmaComponents.Label { text: Math.round(seeSlider.value) + " %"; font: Kirigami.Theme.smallFont; Layout.minimumWidth: Kirigami.Units.gridUnit * 1.8 }
+            PlasmaComponents.Label { text: seeSlider.v + " %"; font: Kirigami.Theme.smallFont; Layout.minimumWidth: Kirigami.Units.gridUnit * 1.8 }
         }
     }
 
@@ -114,7 +100,7 @@ Box {
     RowLayout {
         visible: tb.has("unlock") && !tb.st.unlocked
         Layout.fillWidth: true
-        PlasmaComponents.Button {
+        PillButton {
             icon.name: "object-unlocked"
             text: "Unlock colours"
             font: Kirigami.Theme.smallFont
@@ -123,7 +109,7 @@ Box {
             PlasmaComponents.ToolTip.visible: hovered
         }
         Item { Layout.fillWidth: true }
-        PlasmaComponents.Button {
+        PillButton {
             visible: !!tb.current && tb.current.own
             icon.name: "edit-delete"
             text: "Delete preset"
@@ -142,7 +128,7 @@ Box {
             Layout.fillWidth: true
             PlasmaComponents.Label { text: "Login screen"; font: Kirigami.Theme.smallFont; opacity: 0.75 }
             Item { Layout.fillWidth: true }
-            PlasmaComponents.Button {
+            PillButton {
                 enabled: !!tb.st.bootLogin && tb.st.bootLogin.possible
                 icon.name: "system-lock-screen"
                 text: "Use " + ((tb.st.bootLogin && tb.st.bootLogin.presetName) || "this preset")
@@ -151,7 +137,7 @@ Box {
                 PlasmaComponents.ToolTip.text: "The login screen in this preset's colours – for every user. Asks for the admin password. (The boot menu is always Avola OS's.)"
                 PlasmaComponents.ToolTip.visible: hovered
             }
-            PlasmaComponents.Button {
+            PillButton {
                 text: "Image's own"
                 font: Kirigami.Theme.smallFont
                 onClicked: tb.run("avola-colours boot-login reset")
@@ -237,7 +223,7 @@ Box {
             visible: tb.lockStep === ""
             Layout.fillWidth: true
             Item { Layout.fillWidth: true }
-            PlasmaComponents.Button {
+            PillButton {
                 icon.name: "object-locked"
                 text: "Lock"
             font: Kirigami.Theme.smallFont
@@ -249,9 +235,9 @@ Box {
             Layout.fillWidth: true
             PlasmaComponents.Label { text: "Save as a new preset?"; font.weight: Font.DemiBold }
             RowLayout {
-                PlasmaComponents.Button { text: "Yes"; icon.name: "document-save"; onClicked: { tb.lockStep = "name"; nameField.text = ""; nameField.forceActiveFocus(); } }
-                PlasmaComponents.Button { text: "No"; icon.name: "edit-undo"; onClicked: tb.run("avola-colours lock discard") }
-                PlasmaComponents.Button { text: "Keep editing"; flat: true; onClicked: tb.lockStep = "" }
+                PillButton { text: "Yes"; icon.name: "document-save"; onClicked: { tb.lockStep = "name"; nameField.text = ""; nameField.forceActiveFocus(); } }
+                PillButton { text: "No"; icon.name: "edit-undo"; onClicked: tb.run("avola-colours lock discard") }
+                PillButton { text: "Keep editing"; onClicked: tb.lockStep = "" }
             }
         }
         RowLayout {
@@ -264,14 +250,14 @@ Box {
                 maximumLength: 40
                 onAccepted: saveBtn.clicked()
             }
-            PlasmaComponents.Button {
+            PillButton {
                 id: saveBtn
                 text: "Save"
                 icon.name: "document-save"
                 enabled: nameField.text.trim().length > 0
                 onClicked: tb.run("avola-colours lock save " + panel.app.q(nameField.text.trim()))
             }
-            PlasmaComponents.Button { text: "Back"; flat: true; onClicked: tb.lockStep = "ask" }
+            PillButton { text: "Back"; onClicked: tb.lockStep = "ask" }
         }
     }
 }
