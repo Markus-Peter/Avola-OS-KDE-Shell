@@ -1,6 +1,6 @@
-// Avola layout "bottom": classic KDE as islands – bottom left [launcher, workspaces, Avola
-// menu, task bar], bottom right [meters, tray, show desktop], and a slim island at the top
-// (hides) with the Avola Center clock, the weather and the terminal table. Run by avola-layout;
+// Avola layout "bottom": classic KDE – one panel at the bottom with launcher, workspaces, the
+// Avola menu, task bar, system meters, tray and show desktop, plus a slim top bar (hides) with
+// the Avola Center clock, the weather and the terminal table. Run by avola-layout;
 // @LAUNCHERS@ is replaced with the task bar's pinned apps, @DOCK_HEIGHT@ and
 // @DOCK_HIDING@ with the saved panel settings (avola-dock).
 var launchers = @LAUNCHERS@;
@@ -11,21 +11,13 @@ var clock = typeof knownWidgetTypes !== "undefined" && knownWidgetTypes.indexOf(
 
 panels().forEach(function (p) { p.remove(); });
 
-// Islands (Markus 2026-12-19): floating "fit content" panels, each drawn as a pill by KDE, so
-// nothing needs a guessed length. Each hides on its own (KDE has no linked hiding).
-function island(location, alignment, height, hiding) {
-    var p = new Panel;
-    p.location = location;
-    p.height = height;
-    p.floating = true;
-    p.lengthMode = "fit";
-    p.alignment = alignment;
-    p.hiding = hiding;
-    return p;
-}
-
-// Bottom left: launcher, workspaces, the Avola menu (always there, no off switch) and the task bar
-var panel = island("bottom", "left", @DOCK_HEIGHT@, "@DOCK_HIDING@");   // avola-dock size / behaviour
+// One panel across the full bottom (Markus 2026-12-19: the islands tried in 45.20261219.2/.3
+// are gone again; the tray sits inside the panel, so there is no gap before it).
+var panel = new Panel;
+panel.location = "bottom";
+panel.height = @DOCK_HEIGHT@;           // avola-dock size
+panel.hiding = "@DOCK_HIDING@";         // avola-dock behaviour
+panel.floating = true;
 var launcher = panel.addWidget("org.kde.plasma.kickoff");
 // The app launcher shows the Avola OS logo (hicolor icon "avola-os", from the image) – KDE's own
 // Kickoff icon setting; avola-layout fills it in only if the icon is installed
@@ -37,26 +29,33 @@ if (launcherIcon) {
 var pager = panel.addWidget("org.kde.plasma.pager");
 pager.currentConfigGroup = ["General"];
 pager.writeConfig("displayedText", "Number");
+// The Avola menu right after the workspaces – always there, no off switch
 if (hasWidget("org.avola.settings")) panel.addWidget("org.avola.settings");
 var tasks = panel.addWidget("org.kde.plasma.icontasks");
 tasks.currentConfigGroup = ["General"];
 tasks.writeConfig("launchers", launchers);
-
-// Bottom right: system meters, the tray (icons scaled to the panel height), show desktop
-var corner = island("bottom", "right", @DOCK_HEIGHT@, "@DOCK_HIDING@");
-if (hasWidget("org.avola.meters")) corner.addWidget("org.avola.meters");
-addTray(corner);
-corner.addWidget("org.kde.plasma.showdesktop");
+panel.addWidget("org.kde.plasma.marginsseparator");
+// System meters before the tray, then show desktop
+if (hasWidget("org.avola.meters")) panel.addWidget("org.avola.meters");
+addTray(panel);
+panel.addWidget("org.kde.plasma.showdesktop");
 
 // Slim top bar with the Avola Center, exactly in the middle; it hides like
 // a dock and slides in at the top edge (Markus 2026-12-14): the Center, the weather and the
 // terminal table (Yakuake drops down from the top). Avola settings is in the Avola menu below.
-// one island in the middle: the clock, KDE's weather and the terminal table
-var top = island("top", "center", @BAR_HEIGHT@, "@BAR_HIDING@");   // avola-dock barsize / bar
+var top = new Panel;
+top.location = "top";
+top.height = @BAR_HEIGHT@;              // avola-dock barsize (default 1.8 grid units)
+top.floating = true;
+top.hiding = "@BAR_HIDING@";            // avola-dock bar (default: hidden until the top edge is touched)
+top.addWidget("org.kde.plasma.panelspacer");
 top.addWidget(clock);
-// KDE's own Weather widget (kdeplasma-addons) – the place is set in its own settings
+top.addWidget("org.kde.plasma.panelspacer");
+// KDE's own Weather widget (kdeplasma-addons) – the place is set in its own settings.
+// Not right next to the clock, so the clock stays exactly in the middle.
 if (hasWidget("org.kde.plasma.weather")) top.addWidget("org.kde.plasma.weather");
 addTerminalTable(top);      // Yakuake drops down right under it
+top.addWidget("org.kde.plasma.panelspacer");
 
 // KDE's system tray, with its icons scaled to the panel height (KDE's own "Panel icon size:
 // scale with panel height", scaleIconsToFit, in the tray's inner containment)

@@ -53,7 +53,7 @@ specified in `docs/desktop-layout.md` – read it before building any of it.
 - **The Avola menu** (`plasmoid/org.avola.settings`, "Avola Menu"; always on the panel next to
   the workspaces, both layouts, no off switch – Markus 2026-12-19): image switcher | log out,
   restart, shut down (click twice) | Avola settings | do not disturb, caffeine, tiling. Read
-  `docs/avola-menu.md` first. The bars are **islands** (floating fit-content panels, each a pill).
+  `docs/avola-menu.md` first. The bars are one full-width floating panel each, tray inside (islands tried and dropped, 2026-12-19).
 - **Avola settings** (the panel of `org.avola.settings`): theme colour, Look +
   per-part levels, text colour, windows in theme colour, layout, bar/dock visibility
   (`avola-dock bar|behaviour`), window buttons, background (`avola-wallpaper

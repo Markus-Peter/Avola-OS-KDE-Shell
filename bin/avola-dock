@@ -123,8 +123,7 @@ apply() {
         height=${size}
     fi
     bar=$(get bar "$(bar_default)")
-    # Every top panel (the islands) gets the bar's height and hiding, every bottom panel the
-    # dock's (the dock, or the bottom layout's islands)
+    # Every top panel gets the bar's height and hiding, every bottom panel the dock's
     js="var height = ${height}, barHeight = $(bar_height "$(layout)"), hiding = \"$(hiding "${behaviour}")\", barHiding = \"$(hiding "${bar}")\";
 panels().forEach(function (p) {
     if (p.location == \"top\") { p.height = barHeight; p.hiding = barHiding; return; }
