@@ -1,0 +1,71 @@
+#!/usr/bin/bash
+# avola-system-look – the machine-wide looks (settings spec A4): boot menu,
+# login screen and their background. Run through pkexec by Avola Settings,
+# so KDE's password dialog asks for the admin password every time.
+#
+#   pkexec /usr/libexec/avola-system-look set boot-look=<std1|std2|runes> \
+#          login-look=<std1|std2|runes> boot-background=<granite|stones>
+#   /usr/libexec/avola-system-look status       (no password needed)
+#
+# Writes /etc/avola/system-look.conf, points SDDM at the chosen Runes login
+# theme and renders the boot menu at once (avola-grub-sync). Only these
+# three keys and values are accepted – nothing else is passed on.
+# Avola rename (2026-12-19): the image switches the system folders to /etc/avola by creating
+# /var/lib/avola; until then /etc/gladsheim and gladsheim-grub-sync are used.
+set -euo pipefail
+
+if [[ -d /var/lib/avola ]]; then ETC=/etc/avola; else ETC=/etc/gladsheim; fi
+CONF=${ETC}/system-look.conf
+SDDM_CONF=/etc/sddm.conf.d/30-avola-look.conf
+SDDM_CONF_OLD=/etc/sddm.conf.d/30-gladsheim-look.conf   # name before the rename
+GRUB_SYNC=
+for g in /usr/libexec/avola-grub-sync /usr/libexec/gladsheim-grub-sync; do
+    [[ -x ${g} ]] && { GRUB_SYNC=${g}; break; }
+done
+
+die() { echo "avola-system-look: $*" >&2; exit 1; }
+
+get() { { sed -n "s/^$1=//p" "${CONF}" 2>/dev/null || true; } | tail -n1; }
+
+case ${1:-} in
+    status)
+        echo "boot-look=$(get boot-look || true)"
+        echo "login-look=$(get login-look || true)"
+        echo "boot-background=$(get boot-background || true)"
+        ;;
+    set)
+        shift
+        (( EUID == 0 )) || die "needs the admin password – run through pkexec"
+        boot=$(get boot-look); login=$(get login-look); bg=$(get boot-background)
+        boot=${boot:-std1}; login=${login:-std1}; bg=${bg:-granite}
+        for arg in "$@"; do
+            case ${arg} in
+                boot-look=std1|boot-look=std2|boot-look=runes) boot=${arg#*=} ;;
+                login-look=std1|login-look=std2|login-look=runes) login=${arg#*=} ;;
+                boot-background=granite|boot-background=stones) bg=${arg#*=} ;;
+                *) die "not allowed: ${arg}" ;;
+            esac
+        done
+        install -d -m755 "${ETC}"
+        tmp=$(mktemp "${ETC}/.system-look.XXXXXX")
+        printf '# Avola system looks – written by Avola Settings (avola-system-look)\nboot-look=%s\nlogin-look=%s\nboot-background=%s\n' \
+            "${boot}" "${login}" "${bg}" > "${tmp}"
+        chmod 644 "${tmp}"
+        mv -f "${tmp}" "${CONF}"
+        # Login screen: the Runes theme of that level (if installed), at the next login
+        if [[ -f /usr/share/sddm/themes/runes-login-${login}/Main.qml ]]; then
+            install -d -m755 /etc/sddm.conf.d
+            printf '# Avola Settings: login look %s\n[Theme]\nCurrent=runes-login-%s\n' "${login}" "${login}" > "${SDDM_CONF}"
+            chmod 644 "${SDDM_CONF}"
+            rm -f "${SDDM_CONF_OLD}"
+        fi
+        # Boot menu: render it into /boot now instead of at the next start
+        if [[ -n ${GRUB_SYNC} ]]; then
+            "${GRUB_SYNC}" || echo "note: the boot menu is updated at the next start"
+        fi
+        echo "Boot menu ${boot}, login ${login}, background ${bg}"
+        ;;
+    *)
+        sed -n '2,15p' "$0"; exit 1
+        ;;
+esac

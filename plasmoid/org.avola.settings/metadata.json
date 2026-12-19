@@ -1,0 +1,18 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Avola OS"
+            }
+        ],
+        "Category": "System Information",
+        "Description": "The Avola menu, next to the workspaces: system images, log out / restart / shut down (click twice), Avola settings (look, colours, layout, background, panels), Do not disturb, caffeine and tiling.",
+        "Icon": "preferences-desktop-theme-global",
+        "Id": "org.avola.settings",
+        "Name": "Avola Menu",
+        "Version": "0.1",
+        "Website": "https://github.com/Markus-Peter/Avola-OS-KDE-Shell"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

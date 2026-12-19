@@ -1,20 +1,20 @@
-# Gladsheim Terminal Table
+# Avola Terminal Table
 
-`plasmoid/org.gladsheim.terminaltable` + `bin/gladsheim-terminal`. In the top bar right of the
+`plasmoid/org.avola.terminaltable` + `bin/avola-terminal`. In the top bar right of the
 centre in both layouts (swapped with the system meters, Markus 2026-12-15), so Yakuake drops down
 right under the button. Without the
 widget installed the layouts fall back to plain launchers (Konsole, Claude CLI tab).
 
 **KDE first:** the terminal is **Yakuake** (KDE's drop-down terminal, an rpm in the image).
 Width, place, height, hiding on focus loss, tabs, the "+" button, F12, the pin button in its
-title bar ("keep open") are all Yakuake's own settings (Yakuake → Configure). `gladsheim-terminal
+title bar ("keep open") are all Yakuake's own settings (Yakuake → Configure). `avola-terminal
 defaults` writes starting values **once** (Width 50 %, Position 100 = right, Height 50 %,
 KeepOpen off, no tray icon, no first-run dialog) – later changes in Yakuake stay.
 
 | Button | Shown when | Does |
 |---|---|---|
 | Terminal | always | Yakuake shown ↔ hidden (`toggleWindowState`) |
-| Claude | always (the tab explains if Claude Code isn't installed yet) | new tab running `/usr/libexec/gladsheim-claude-tab` (always a NEW Claude session; earlier chats: `claude --continue` / `--resume`) |
+| Claude | always (the tab explains if Claude Code isn't installed yet) | new tab running `/usr/libexec/avola-claude-tab` (always a NEW Claude session; earlier chats: `claude --continue` / `--resume`) |
 | Claude (local) | LM Studio's `lms` found | new tab, Claude Code against LM Studio's server (`ANTHROPIC_BASE_URL=http://localhost:1234`, LM Studio ≥ 0.4.1) |
 | Local AI chat | `lms` found | new tab running `lms chat` |
 

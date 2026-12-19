@@ -1,0 +1,10 @@
+[Unit]
+Description=Avola: copied links go to JDownloader (KWin hides the clipboard from X11 apps in the background)
+PartOf=graphical-session.target
+After=plasma-workspace.target
+
+[Service]
+ExecStart=/usr/libexec/avola-clip-to-jdownloader
+Restart=always
+RestartSec=10
+Nice=10

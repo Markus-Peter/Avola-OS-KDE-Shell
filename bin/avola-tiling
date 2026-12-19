@@ -1,0 +1,71 @@
+#!/usr/bin/bash
+# avola-tiling – automatic tiling on or off (Kröhnkite, a KWin script).
+#
+#   avola-tiling on       new and existing windows are arranged side by side
+#   avola-tiling off      windows float again (they keep their current size)
+#   avola-tiling toggle
+#   avola-tiling status   prints on or off (or "missing" if Kröhnkite isn't installed)
+#
+# The switch is for all workspaces at once. Same setting as System Settings →
+# Window Management → KWin Scripts → Kröhnkite. Used by the Avola Center
+# widget's tiling toggle.
+set -euo pipefail
+
+SCRIPT=krohnkite
+DATA=${XDG_DATA_HOME:-$HOME/.local/share}
+
+die() { echo "avola-tiling: $*" >&2; exit 1; }
+
+installed() {
+    [[ -f /usr/share/kwin/scripts/${SCRIPT}/metadata.json \
+    || -f ${DATA}/kwin/scripts/${SCRIPT}/metadata.json ]]
+}
+
+scripting() { # <method> [signature args…] – KWin's script loader over D-Bus
+    busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting "$@"
+}
+
+# What KDE's own "KWin Scripts" settings page does after a change: KWin rereads kwinrc and
+# loads / unloads scripts by their [Plugins] switch (VM 2026-12-17: after "off" the windows
+# still could not be moved – unloadScript alone did not stop Kröhnkite).
+reconfigure() {
+    busctl --user call org.kde.KWin /KWin org.kde.KWin reconfigure >/dev/null 2>&1 || true
+}
+
+is_on() {
+    # Loaded right now? Fall back to the saved setting if KWin can't be asked.
+    local r
+    if r=$(scripting isScriptLoaded s "${SCRIPT}" 2>/dev/null); then
+        [[ ${r} == "b true" ]]
+    else
+        [[ $(kreadconfig6 --file kwinrc --group Plugins --key "${SCRIPT}Enabled" --default false) == true ]]
+    fi
+}
+
+case ${1:-} in
+    on)
+        installed || die "Kröhnkite is not installed"
+        kwriteconfig6 --file kwinrc --group Plugins --key "${SCRIPT}Enabled" true
+        reconfigure
+        scripting start >/dev/null 2>&1 || true     # loads newly enabled scripts
+        echo on
+        ;;
+    off)
+        kwriteconfig6 --file kwinrc --group Plugins --key "${SCRIPT}Enabled" false
+        scripting unloadScript s "${SCRIPT}" >/dev/null 2>&1 || true
+        reconfigure
+        echo off
+        ;;
+    toggle)
+        if is_on; then "$0" off; else "$0" on; fi
+        ;;
+    status)
+        if ! installed; then echo missing
+        elif is_on; then echo on
+        else echo off
+        fi
+        ;;
+    *)
+        sed -n '2,11p' "$0"; exit 1
+        ;;
+esac

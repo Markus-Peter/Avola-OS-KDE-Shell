@@ -1,0 +1,73 @@
+#!/usr/bin/python3
+"""avola-clip-to-jdownloader – copied links go to JDownloader, as on GNOME.
+
+JDownloader runs under XWayland, and KWin only shows the clipboard to an X11
+app while it has focus (on purpose, for security) – so JDownloader's own
+clipboard monitoring misses links copied elsewhere. KDE's own clipboard
+(Klipper, in plasmashell) sees every copy: this user service listens to it over
+D-Bus and hands every copied http(s) link to JDownloader's local Click'n'Load
+port (127.0.0.1:9666, only on this machine). If JDownloader isn't running,
+nothing happens. Started with Plasma (avola-clip-to-jdownloader.service).
+"""
+import json
+import re
+import subprocess
+import sys
+import time
+import urllib.parse
+import urllib.request
+
+URL_RE = re.compile(r"https?://[^\s<>\"'`]+")
+CNL = "http://127.0.0.1:9666/flash/add"
+MAX_TEXT = 20000          # ignore huge clipboard contents (documents, logs)
+
+
+def log(*a):
+    print(*a, file=sys.stderr, flush=True)
+
+
+def clipboard():
+    r = subprocess.run(
+        ["busctl", "--user", "--json=short", "call", "org.kde.klipper", "/klipper",
+         "org.kde.klipper.klipper", "getClipboardContents"],
+        capture_output=True, text=True, timeout=5)
+    if r.returncode != 0:
+        return None
+    try:
+        return json.loads(r.stdout)["data"][0]
+    except (ValueError, KeyError, IndexError):
+        return None
+
+
+def send(urls):
+    data = urllib.parse.urlencode({"urls": "\r\n".join(urls),
+                                   "source": "Avola OS clipboard"}).encode()
+    try:
+        urllib.request.urlopen(urllib.request.Request(CNL, data=data), timeout=3).read()
+        log("sent to JDownloader:", " ".join(urls))
+    except OSError:
+        pass                      # JDownloader not running (or Click'n'Load off)
+
+
+def main():
+    last = None
+    # gdbus follows Klipper even if plasmashell restarts (layout switch)
+    mon = subprocess.Popen(
+        ["gdbus", "monitor", "--session", "--dest", "org.kde.klipper", "--object-path", "/klipper"],
+        stdout=subprocess.PIPE, text=True, bufsize=1)
+    for line in mon.stdout:
+        if "clipboardHistoryUpdated" not in line:
+            continue
+        time.sleep(0.15)          # let Klipper settle
+        text = clipboard()
+        if not text or len(text) > MAX_TEXT or text == last:
+            continue
+        last = text
+        urls = list(dict.fromkeys(u.rstrip(".,;:)]}>") for u in URL_RE.findall(text)))
+        if urls:
+            send(urls)
+    return mon.wait()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

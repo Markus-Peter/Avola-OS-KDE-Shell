@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Gladsheim first look
-Comment=Applies the Gladsheim theme and layout once per user
-Exec=/usr/libexec/gladsheim-first-look
-OnlyShowIn=KDE;
-NoDisplay=true
-X-KDE-autostart-phase=2

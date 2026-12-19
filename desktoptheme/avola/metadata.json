@@ -1,0 +1,12 @@
+{
+  "KPlugin": {
+    "Id": "avola",
+    "Name": "Avola",
+    "Description": "KDE's Breeze with one change: the halo around the app icons in the dock and task bar (theme colour, from the colour scheme). Everything else falls back to Breeze.",
+    "Authors": [ { "Name": "Markus" } ],
+    "Version": "0.1.0",
+    "License": "LicenseRef-TBD",
+    "Website": "https://github.com/Markus-Peter/Avola-OS-KDE-Shell"
+  },
+  "X-Plasma-API-Minimum-Version": "6.0"
+}

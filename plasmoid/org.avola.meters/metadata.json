@@ -1,0 +1,14 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [ { "Name": "Avola OS" } ],
+        "Category": "System Information",
+        "Description": "Avola system meters for the top bar: CPU, GPU, RAM, temperatures, disk and network at a glance; click for graphs over time. Values from KDE's own sensor service.",
+        "Icon": "utilities-system-monitor",
+        "Id": "org.avola.meters",
+        "Name": "Avola Meters",
+        "Version": "0.1",
+        "Website": "https://github.com/Markus-Peter/Avola-OS-KDE-Shell"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

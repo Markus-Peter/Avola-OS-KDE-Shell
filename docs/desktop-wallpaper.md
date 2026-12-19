@@ -1,10 +1,10 @@
-# Gladsheim Desktop – the wallpaper plugin
+# Avola Desktop – the wallpaper plugin
 
-`wallpaper/org.gladsheim.desktop` – a Plasma 6 wallpaper package (`KPackageStructure: Plasma/Wallpaper`),
-shown as "Gladsheim Desktop" in Plasma's wallpaper list. It is the **engine** that plays **scenes**;
+`wallpaper/org.avola.desktop` – a Plasma 6 wallpaper package (`KPackageStructure: Plasma/Wallpaper`),
+shown as "Avola Desktop" in Plasma's wallpaper list. It is the **engine** that plays **scenes**;
 the pictures of a scene are theme content and live in `Markus-Peter/Avola-OS-Themes` →
 `packs/<theme>/scenes/<scene>/` (Runes first). Architecture and names: Claude project
-"Linux immutable", `claude/gladsheim-kde-architecture.md`. **Never set it as the default
+"Linux immutable", `claude/avola-kde-architecture.md`. **Never set it as the default
 wallpaper without Markus's OK.**
 
 ## Status: v0.1 (2026-12-13)
@@ -17,7 +17,7 @@ wallpaper without Markus's OK.**
   page, dynamic mode and colour patterns.
 - **No pictures are bundled any more.** They are theme content, and the Yggdrasil logo is under
   review (see "Open points"). The plugin reads them from a scene folder (below); without one it
-  shows a plain Gladsheim background colour.
+  shows a plain Avola background colour.
 
 ## What it does
 
@@ -27,7 +27,7 @@ Plays the **Carved Yggdrasil** scene:
 |---|---|---|
 | Light or dark picture | `scheme` (follow the Plasma colour scheme), `light`, `dark`, `dynamic` (dark between sunset and sunrise) | `scheme` |
 | Latitude / longitude | degrees, for `dynamic` and the night window | 48.21 / 16.37 (Vienna) – to be replaced by the system location, see below |
-| Glow colour | empty = the Gladsheim theme that is applied; or one palette | empty |
+| Glow colour | empty = the Avola theme that is applied; or one palette | empty |
 | Live colours | the carving glows in changing colours | off |
 | Colour pattern | `accent` (fixed), `cycle` (all palettes), `subset` (a chosen set), `breathing` (one colour, pulses), `random` | `cycle` |
 | Colours in the cycle | checkboxes, for `subset` | all |
@@ -49,21 +49,21 @@ Plays the **Carved Yggdrasil** scene:
 
 - **Scene files** (`base-dark.jpg`, `base-light.jpg`, `glow-<palette>.png`): themes repo,
   `packs/runes/scenes/yggdrasil/`. The plugin looks in
-  `~/.local/share/gladsheim/scenes/yggdrasil` first (dev copies), then
-  `/usr/share/gladsheim/scenes/yggdrasil` (the image). **The image build does not copy them
+  `~/.local/share/avola/scenes/yggdrasil` first (dev copies), then
+  `/usr/share/avola/scenes/yggdrasil` (the image). **The image build does not copy them
   there yet**; later the theme manager installs scene packs.
-- **Active theme:** `~/.local/state/gladsheim/theme` (`<slug> <mode>`, written by
-  `gladsheim-theme set`), read every 30 s through Plasma's `executable` engine.
+- **Active theme:** `~/.local/state/avola/theme` (`<slug> <mode>`, written by
+  `avola-theme set`), read every 30 s through Plasma's `executable` engine.
 - **Dark or light colour scheme:** luminance of Kirigami's background colour.
 - **Palettes:** `contents/code/palettes.js`, generated from the themes repo's `dist/env`:
-  `node tools/make-desktop-palettes.js <themes>/dist/env wallpaper/org.gladsheim.desktop/contents/code/palettes.js`.
+  `node tools/make-desktop-palettes.js <themes>/dist/env wallpaper/org.avola.desktop/contents/code/palettes.js`.
 - **Sun times:** `contents/code/solar.js` (NOAA calculation, about a minute of accuracy).
 
 ## Files
 
 | File | What |
 |---|---|
-| `metadata.json` | wallpaper package, id `org.gladsheim.desktop` |
+| `metadata.json` | wallpaper package, id `org.avola.desktop` |
 | `contents/config/main.xml` | the settings (kcfg) |
 | `contents/ui/main.qml` | the wallpaper |
 | `contents/ui/CrossfadeImage.qml` | two stacked pictures that fade into each other |
@@ -77,20 +77,20 @@ Plays the **Carved Yggdrasil** scene:
 
 ```bash
 ./dev-install.sh                       # also copies the plugin to ~/.local/share/plasma/wallpapers
-mkdir -p ~/.local/share/gladsheim/scenes/yggdrasil
+mkdir -p ~/.local/share/avola/scenes/yggdrasil
 # copy base-dark.jpg, base-light.jpg and glow-*.png from the themes repo,
 # branch runes: packs/runes/scenes/yggdrasil/
-# then: right-click the desktop → Desktop and Wallpaper → Wallpaper type: Gladsheim Desktop
+# then: right-click the desktop → Desktop and Wallpaper → Wallpaper type: Avola Desktop
 # or by script (live colours, 20 s per colour):
 busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s \
-  'desktops().forEach(d => { d.wallpaperPlugin = "org.gladsheim.desktop"; d.currentConfigGroup = ["Wallpaper","org.gladsheim.desktop","General"]; d.writeConfig("LiveColours", true); d.writeConfig("SecondsPerColour", 20); })'
+  'desktops().forEach(d => { d.wallpaperPlugin = "org.avola.desktop"; d.currentConfigGroup = ["Wallpaper","org.avola.desktop","General"]; d.writeConfig("LiveColours", true); d.writeConfig("SecondsPerColour", 20); })'
 ./dev-install.sh --remove              # back to the image's versions
 ```
 
 If it doesn't show up: `kbuildsycoca6 --noincremental` and restart plasmashell (untested).
-Errors: `journalctl --user -b | grep -iE 'gladsheim|qml'`.
+Errors: `journalctl --user -b | grep -iE 'avola|qml'`.
 
-Test list: light/dark by scheme; `dynamic` switches at sunrise/sunset; `gladsheim-theme set
+Test list: light/dark by scheme; `dynamic` switches at sunrise/sunset; `avola-theme set
 ember dark` changes the glow within 30 s; `cycle` with 20 s blends smoothly and two screens
 match; `breathing` pulses; `random` never repeats a colour; `night` window; glow-strength slider.
 
@@ -107,5 +107,5 @@ match; `breathing` pulses; `random` never repeats a colour; `night` window; glow
 - **Plasma API, not run yet:** `WallpaperItem.configuration`, `Kirigami.Theme` in a wallpaper,
   the `executable` engine, `cfg_` properties in `config.qml`. Layout follows Plasma's own
   `wallpapers/color` and `wallpapers/image` plugins.
-- **Not in v0.1:** standing-stones scene (Live / Pictures / Still, seasons, sets), Gladsheim
+- **Not in v0.1:** standing-stones scene (Live / Pictures / Still, seasons, sets), Avola
   Settings, theme manager, Bing picture of the day.

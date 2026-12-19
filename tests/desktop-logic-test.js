@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Tests for the logic of Gladsheim Desktop that does not need Plasma:
+// Tests for the logic of Avola Desktop that does not need Plasma:
 // the sun times (contents/code/solar.js) and the palette table
 // (contents/code/palettes.js). Run from the repo root:
 //
@@ -12,7 +12,7 @@ const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 
-const CODE = path.join(__dirname, "..", "wallpaper", "org.gladsheim.desktop", "contents", "code");
+const CODE = path.join(__dirname, "..", "wallpaper", "org.avola.desktop", "contents", "code");
 
 // The .pragma line is QML-only; drop it and evaluate the file in its own context.
 function load(name) {
@@ -82,7 +82,7 @@ test("sunrise is before sunset on every day of the year (Vienna)", () => {
 
 test("palettes: seven slugs in the cycle order, each with a valid accent per mode", () => {
     assert.deepStrictEqual(Array.from(palettes.SLUGS),
-        ["gladsheim", "ember", "moss", "glacier", "bloodmoon", "copper", "aurora"]);
+        ["avola", "ember", "moss", "glacier", "bloodmoon", "copper", "aurora"]);
     assert.strictEqual(palettes.PALETTES.length, 7);
     for (const p of palettes.PALETTES) {
         assert.ok(palettes.SLUGS.includes(p.slug), p.slug);
@@ -94,7 +94,7 @@ test("palettes: seven slugs in the cycle order, each with a valid accent per mod
 test("palettes: find() returns the entry, null for an unknown slug", () => {
     assert.strictEqual(palettes.find("ember").accentDark, "#F97316");
     assert.strictEqual(palettes.find("nope"), null);
-    assert.strictEqual(palettes.DEFAULT_SLUG, "gladsheim");
+    assert.strictEqual(palettes.DEFAULT_SLUG, "avola");
 });
 
 let failed = 0;

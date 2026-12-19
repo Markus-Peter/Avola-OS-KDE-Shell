@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0 http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+  <kcfgfile name=""/>
+  <group name="General">
+    <!-- Bar buttons (avola-dock buttons, Settings → Bar): icon size in % of the bar height
+         and the strength of the pill behind them, in % -->
+    <entry name="buttonSize" type="Int">
+      <default>70</default>
+    </entry>
+    <entry name="buttonOpacity" type="Int">
+      <default>12</default>
+    </entry>
+    <!-- Pill roundness in % of a full round end (0 = square, 100 = round) – Settings → Panels -->
+    <entry name="buttonRadius" type="Int">
+      <default>100</default>
+    </entry>
+  </group>
+</kcfg>

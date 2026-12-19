@@ -1,0 +1,85 @@
+#!/usr/bin/bash
+# avola-remind – a small reminder: a notification after some minutes.
+#
+#   avola-remind <time> [text]   time: 25 (minutes), 25m, 1h, 90s
+#   avola-remind list            pending: id <TAB> due (HH:MM) <TAB> minutes left <TAB> text
+#   avola-remind cancel <id|all>
+#
+# Each reminder is a user timer (avola-remind-<id>.timer), so it still
+# fires when the panel restarts. It does NOT survive a reboot or logout.
+# Used by the Avola Center widget.
+set -euo pipefail
+
+STATE=${XDG_STATE_HOME:-$HOME/.local/state}/avola/reminders
+SELF=$(readlink -f "$0")
+
+die() { echo "avola-remind: $*" >&2; exit 1; }
+
+seconds() { # <time> → seconds
+    local t=$1
+    [[ ${t} =~ ^[0-9]{1,5}[smh]?$ ]] || die "time must look like 25, 25m, 1h or 90s"
+    case ${t} in
+        *h) echo $(( 10#${t%h} * 3600 )) ;;
+        *m) echo $(( 10#${t%m} * 60 )) ;;
+        *s) echo $(( 10#${t%s} )) ;;
+        *)  echo $(( 10#${t} * 60 )) ;;
+    esac
+}
+
+notify() { # <text>
+    # Critical urgency: stays on screen until clicked away
+    busctl --user call org.freedesktop.Notifications /org/freedesktop/Notifications \
+        org.freedesktop.Notifications Notify 'susssasa{sv}i' \
+        "Avola OS" 0 appointment-soon "Reminder" "$1" 0 1 urgency y 2 0 >/dev/null
+}
+
+case ${1:-} in
+    list)
+        mkdir -p "${STATE}"
+        now=$(date +%s)
+        for f in "${STATE}"/*; do
+            [[ -f ${f} ]] || continue
+            id=${f##*/}
+            if ! systemctl --user is-active --quiet "avola-remind-${id}.timer"; then
+                rm -f "${f}"; continue   # fired, cancelled, or from before a reboot
+            fi
+            IFS=$'\t' read -r due text < "${f}"
+            printf '%s\t%s\t%s\t%s\n' "${id}" "$(date -d "@${due}" +%H:%M)" \
+                "$(( (due - now + 59) / 60 ))" "${text}"
+        done | sort -t $'\t' -k2
+        ;;
+    cancel)
+        target=${2:?usage: avola-remind cancel <id|all>}
+        mkdir -p "${STATE}"
+        for f in "${STATE}"/*; do
+            [[ -f ${f} ]] || continue
+            id=${f##*/}
+            [[ ${target} == all || ${target} == "${id}" ]] || continue
+            systemctl --user stop "avola-remind-${id}.timer" 2>/dev/null || true
+            rm -f "${f}"
+            echo "cancelled ${id}"
+        done
+        ;;
+    fire) # internal: called by the timer
+        id=${2:?}; shift 2
+        notify "${*:-Time is up}"
+        rm -f "${STATE}/${id}"
+        ;;
+    ''|-h|--help)
+        sed -n '2,11p' "$0"; exit 1
+        ;;
+    *)
+        secs=$(seconds "$1"); shift
+        (( secs > 0 )) || die "time must be more than 0"
+        text=${*:-Time is up}
+        text=${text//$'\t'/ }; text=${text//$'\n'/ }
+        id=$(date +%s%N | cut -c1-13)
+        mkdir -p "${STATE}"
+        printf '%s\t%s\n' "$(( $(date +%s) + secs ))" "${text}" > "${STATE}/${id}"
+        systemd-run --user --quiet --unit="avola-remind-${id}" \
+            --on-active="${secs}s" --timer-property=AccuracySec=1s \
+            --description="Avola reminder: ${text}" \
+            "${SELF}" fire "${id}" "${text}"
+        echo "Reminder at $(date -d "@$(( $(date +%s) + secs ))" +%H:%M): ${text}"
+        ;;
+esac

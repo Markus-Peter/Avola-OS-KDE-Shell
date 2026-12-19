@@ -1,30 +1,30 @@
-# Gladsheim Settings – the widget (org.gladsheim.settings)
+# Avola Settings – the widget (org.avola.settings)
 
 Built 2026-12-15 (build 2). Spec: `docs/desktop-layout.md`, section 1, and the design canvas
-"Gladsheim KDE desktop – first throw" (boards Settings / SettingsFull).
+"Avola KDE desktop – first throw" (boards Settings / SettingsFull).
 
 ## In the bar
-◀ **Settings** ▶ in one pill, left of the Gladsheim Center. The arrows step through the
-palettes of the active theme (`gladsheim-theme list`), applied 0.7 s after the last click
-(`gladsheim-theme set <palette> <mode>`). "Settings" opens the panel (click, no hover).
+◀ **Settings** ▶ in one pill, left of the Avola Center. The arrows step through the
+palettes of the active theme (`avola-theme list`), applied 0.7 s after the last click
+(`avola-theme set <palette> <mode>`). "Settings" opens the panel (click, no hover).
 
 ## The panel (contents/ui/Panel.qml)
 Compact blocks in two columns (one when narrow), scrolls when higher than ~44 grid units.
 
 | Block | Controls | Command (only switches KDE settings) |
 |---|---|---|
-| Theme colour | palette swatches, Dark/Light | `gladsheim-theme set` |
-| Look | all parts at once; one row per part (Panels, Icons, Window borders, App controls, Pointer, Sounds, Splash) × Breeze/Smooth/Runes; text colour; windows in theme colour + strength | `gladsheim-look look|part|text|windows` |
-| Desktop layout | Top bar + dock / Bottom panel; top bar and dock visibility (always / hide when covered / hidden); window buttons | `gladsheim-layout` (via `systemd-run --user`, it restarts Plasma), `gladsheim-dock bar|behaviour`, `gladsheim-buttons` |
-| Background | Theme / Bing of the day / Own picture (KDE's file picker) | `gladsheim-wallpaper theme|bing|own` |
-| Boot and login | boot menu, login screen (std1/std2/runes), background (granite/stones), Apply | `pkexec /usr/libexec/gladsheim-system-look set …` – KDE's password dialog every time |
+| Theme colour | palette swatches, Dark/Light | `avola-theme set` |
+| Look | all parts at once; one row per part (Panels, Icons, Window borders, App controls, Pointer, Sounds, Splash) × Breeze/Smooth/Runes; text colour; windows in theme colour + strength | `avola-look look|part|text|windows` |
+| Desktop layout | Top bar + dock / Bottom panel; top bar and dock visibility (always / hide when covered / hidden); window buttons | `avola-layout` (via `systemd-run --user`, it restarts Plasma), `avola-dock bar|behaviour`, `avola-buttons` |
+| Background | Theme / Bing of the day / Own picture (KDE's file picker) | `avola-wallpaper theme|bing|own` |
+| Boot and login | boot menu, login screen (std1/std2/runes), background (granite/stones), Apply | `pkexec /usr/libexec/avola-system-look set …` – KDE's password dialog every time |
 
-Levels that aren't installed are greyed out (`gladsheim-look parts` says "(missing)").
+Levels that aren't installed are greyed out (`avola-look parts` says "(missing)").
 
 ## Not yet in it
 "Shown on the desktop" toggles (the meters and boot table don't exist yet), panel look
 sliders (radius/halo/shadow need our generated Plasma styles), focus blur and glow colours
-(Gladsheim Desktop isn't the wallpaper yet), sounds extras (Lyre), theme downloads, BOOST.
+(Avola Desktop isn't the wallpaper yet), sounds extras (Lyre), theme downloads, BOOST.
 
 ## Testing without Plasma
 `pyside6-qmllint` for syntax; for a run with stubbed Plasma/Kirigami modules see the build-2
@@ -55,18 +55,18 @@ Panel 36 grid units wide (was 48), small type on buttons and labels, labels besi
 ## Bar height, button size, button strength (Markus 2026-12-17)
 Two sliders under "Top bar", one in the theme colour box (moved there the same night – it
 belongs to the theme; contract `claude/bar-look-handover.md`):
-- **Bar height** (24–64 px, ↺ = default 1.8 grid units) – `gladsheim-dock barsize`. It is KDE's own
-  panel height (Edit mode → height), only switched here; `gladsheim-layout` builds the bar with it.
+- **Bar height** (24–64 px, ↺ = default 1.8 grid units) – `avola-dock barsize`. It is KDE's own
+  panel height (Edit mode → height), only switched here; `avola-layout` builds the bar with it.
 - **Button size** (50–100 %, default 70) – icon size of the bar buttons (caffeine, tiling, ◀ ⚙ ▶,
   the meters' gear, the terminal table) as a share of the bar height.
 - **Button strength** (0–100 %, default 12) – the pill behind the bar buttons; hover adds about a
   quarter. Low looks right on the grey presets, higher makes the buttons pop in colour. In the
   theme colour box, only for downloaded themes (control `buttons`); kept per theme. **KDE original
   has no such slider and always the default 12** (Markus 2026-12-17); switching themes
-  (`gladsheim-colours use`) re-applies the theme's value.
-Size and strength are our widgets' own look: `gladsheim-dock buttons size|opacity` writes them into
-every Gladsheim widget's settings (`[General] buttonSize`, `buttonOpacity`) with Plasma's scripting
-and `reloadConfig()`, so they change at once; `gladsheim-layout` applies them to new panels.
+  (`avola-colours use`) re-applies the theme's value.
+Size and strength are our widgets' own look: `avola-dock buttons size|opacity` writes them into
+every Avola widget's settings (`[General] buttonSize`, `buttonOpacity`) with Plasma's scripting
+and `reloadConfig()`, so they change at once; `avola-layout` applies them to new panels.
 Coming from the themes (`claude/bar-look-handover.md`): **Bar & dock see-through** 0–100 % (100 =
 invisible panel background) as theme control `panels`, and per-preset defaults for the button
 strength (control `buttons`). KDE has only Adaptive / Opaque / Translucent for a panel, no slider –
@@ -75,20 +75,20 @@ untouched – no panel see-through there (Markus 2026-12-17).
 
 ## Background: theme ◀ ▶, Bing, own folder (2026-12-19, claude/wallpaper-switcher-handover.md)
 - **Theme** (default): ◀ ▶ under the buttons step through the active theme's wallpapers
-  (`gladsheim-wallpaper theme next|prev`), shown as "2/4 · Gold thread". The choice is kept per
-  theme (`~/.local/state/gladsheim/wallpaper-index`). List: what the colour-maker gives
-  (`wallpapers`, written by `gladsheim-colours` to `theme-wallpapers`); KDE original and themes
-  without a list use the image's wallpapers (`/usr/share/gladsheim/image-wallpapers`, one package
+  (`avola-wallpaper theme next|prev`), shown as "2/4 · Gold thread". The choice is kept per
+  theme (`~/.local/state/avola/wallpaper-index`). List: what the colour-maker gives
+  (`wallpapers`, written by `avola-colours` to `theme-wallpapers`); KDE original and themes
+  without a list use the image's wallpapers (`/usr/share/avola/image-wallpapers`, one package
   id per line, else `avola-arches avola-thread avola-ripples avola-folded`, else KDE's F45).
 - **Bing of the day**: KDE's Picture of the Day wallpaper, provider Bing.
-- **Own folder**: a folder of pictures (`gladsheim-wallpaper own <folder>`). Slideshow off: KDE's
+- **Own folder**: a folder of pictures (`avola-wallpaper own <folder>`). Slideshow off: KDE's
   Image wallpaper, ◀ ▶ step through the folder by name. Slideshow on: **KDE's own Slideshow
   wallpaper** (`SlidePaths`, `SlideInterval`, `SlideshowMode` 0 random / 1 sorted) – ▶ triggers
   KDE's "Next Wallpaper Image" (kglobalaccel, component plasmashell, which also restarts its
   timer); ◀ in sorted order writes the previous picture to the slideshow's `Image` key and reloads
   its folder list (KDE starts a sorted slideshow at that picture); in random order KDE has no
   "back", so ◀ is another random picture.
-- `gladsheim-wallpaper info` gives the panel everything as JSON. Theme switches change the
+- `avola-wallpaper info` gives the panel everything as JSON. Theme switches change the
   wallpaper only while the source is "theme".
 - **Launcher button**: both layouts set Kickoff's own icon to `avola-os` when the image has that
-  hicolor icon (claude/avola-startup-and-logo.md §9) – existing panels after `gladsheim-layout`.
+  hicolor icon (claude/avola-startup-and-logo.md §9) – existing panels after `avola-layout`.

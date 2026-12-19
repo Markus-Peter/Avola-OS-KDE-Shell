@@ -1,10 +1,10 @@
-# Gladsheim-KDE desktop layout – the spec (Markus, 2026-12-13)
+# Avola OS KDE desktop layout – the spec (Markus, 2026-12-13)
 
 What the desktop should look like and do, collected in the "KDE shell extension project"
 chat from Markus's DWG sketch (`Desktop_layout_KDE.dwg`, 16:9, 160 × 90 units) and his answers.
 **Nothing here is built yet.** Since 2026-12-14 the themes chat says all theme design decisions are made and
 the engine can be built (it works against the `pack.json` contract and falls back to Breeze until parts exist).
-The authoritative list of switches and sliders is `claude/gladsheim-settings-spec.md`; this spec adds the desktop,
+The authoritative list of switches and sliders is `claude/avola-settings-spec.md`; this spec adds the desktop,
 the extensions and everything decided in the shell chat (sounds row and boot/login background included in the panel).
 
 ## THE RULE: KDE first
@@ -19,8 +19,8 @@ overwrites or replaces it (Markus, until Claude advises otherwise). In practice:
 
 ## The frame – two layouts
 
-Both layouts always exist; `gladsheim-layout top|bottom` switches (the switch moves into
-Gladsheim Settings).
+Both layouts always exist; `avola-layout top|bottom` switches (the switch moves into
+Avola Settings).
 
 | Place | GNOME-style (top bar + dock) | KDE-style (bottom panel) |
 |---|---|---|
@@ -38,45 +38,45 @@ Gladsheim Settings).
   for the bars, the dock and the panels' pop-ups – **Transparency** (smooth level; KDE itself only
   offers Adaptive / Opaque / Translucent, which stays available), **Corner radius** (0 = sharp
   edge, 100 = circle / stadium shape), **Halo** (glow in the theme colour) and **Shadow**. KDE has
-  no setting for radius, halo or shadow – they come from the Plasma style, so Gladsheim writes your
+  no setting for radius, halo or shadow – they come from the Plasma style, so Avola writes your
   values into its own panel styles (Breeze-coloured, Carved, Runes) and applies the result with
   KDE's `plasma-apply-desktoptheme`. With a foreign theme only KDE's opacity steps remain.
   **Per level (Markus 2026-12-14, option b):** the sliders work on std1 (Breeze-coloured) and std2
   (Runes Smooth); on the **runes granite** level radius, halo and shadow are greyed out – the carved
   stone keeps its designed shape. Transparency works on every level.
 - **Other global themes** (e.g. "Lucid", 2026-12-14): the panel reads KDE's real settings, so a
-  foreign theme shows as a 4th choice ("Lucid") per part. **No "Back to Gladsheim" banner** (Markus
-  2026-12-14) – going back = picking Gladsheim in the panel's theme choice.
-  Parts the theme lacks (login, boot, icons …) stay Gladsheim. Our extensions keep working in the
+  foreign theme shows as a 4th choice ("Lucid") per part. **No "Back to Avola" banner** (Markus
+  2026-12-14) – going back = picking Avola in the panel's theme choice.
+  Parts the theme lacks (login, boot, icons …) stay Avola. Our extensions keep working in the
   theme's colours. Danger: KDE's "use desktop layout from theme" replaces our panels → a start-menu
-  entry **Restore Gladsheim layout** (`gladsheim-layout top`). Idea on the canvas: a **Themes** step
+  entry **Restore Avola layout** (`avola-layout top`). Idea on the canvas: a **Themes** step
   with library, mixer (each part from any installed theme) and a safe **import** (KDE Store link or
   file; shows what's inside first; never applies layout scripts; widgets with code not installed).
-- **Bar height:** the DWG is schematic. A height switch in Gladsheim Settings sets KDE's panel
-  height (as `gladsheim-dock` does).
+- **Bar height:** the DWG is schematic. A height switch in Avola Settings sets KDE's panel
+  height (as `avola-dock` does).
 - **Gaps:** even, on every screen format – KDE flexible spacers. The clock stays exactly centred
   (Markus 2026-12-14); the gaps beside it may differ.
-- **Several monitors:** a switch in Gladsheim Settings; default: panels on all monitors.
+- **Several monitors:** a switch in Avola Settings; default: panels on all monitors.
 
 ## Wallpaper glow colour (Markus 2026-12-13)
 
 - **Live colours are on by default** – the carving always glows, even by day, cycling through
   all palettes.
-- The glow-colour picker (Gladsheim Settings → Desktop) shows a **rainbow symbol** first, then the
+- The glow-colour picker (Avola Settings → Desktop) shows a **rainbow symbol** first, then the
   palette colours. Picking a colour stops the cycle and fixes the glow to it; picking the rainbow
   turns the cycle back on.
 - **The ◀ ▶ arrows include the rainbow as a stop** (Markus 2026-12-13, option B): … Gold → Silver →
-  rainbow → Gladsheim → … Landing on a colour sets the theme colour (KDE's colour scheme) and
+  rainbow → Avola → … Landing on a colour sets the theme colour (KDE's colour scheme) and
   fixes the glow to it; landing on the rainbow starts the glow cycle, while the theme colour stays
   at the last real colour (KDE needs one fixed colour scheme).
 - To do in the plugin: `LiveColours` default `true` (v0.1 has `false`); the picker writes
   `LiveColours` + `Palette`.
-- Layout switch, window-button side and dock settings live in **Gladsheim Settings**, not in the
+- Layout switch, window-button side and dock settings live in **Avola Settings**, not in the
   Center card (the themes chat's settings list predates this decision).
 
 ## Icons
 
-- Every icon of our extensions and in the Gladsheim Settings panel is drawn in the **theme
+- Every icon of our extensions and in the Avola Settings panel is drawn in the **theme
   colour** and changes with it (Markus 2026-12-13) – e.g. caffeine, tiling, the theme arrows,
   the panel toggles. App icons stay the apps' own (or Runes icons, per the icon switch).
 
@@ -91,14 +91,14 @@ Gladsheim Settings).
 - Keyboard shortcuts: KDE's own "activate widget" shortcut per extension; Yakuake's own (F12).
 - Placing a pop-up on a screen half may need our own pop-up window – check KDE's first.
 
-## 1. Gladsheim Settings (top bar, left of centre)
+## 1. Avola Settings (top bar, left of centre)
 
 - **Collapsed:** ◀ previous palette · **Settings** (opens the panel) · ▶ next palette.
-  The arrows change **only the theme colour** (9 palettes: gladsheim, ember, moss, glacier,
+  The arrows change **only the theme colour** (9 palettes: avola, ember, moss, glacier,
   bloodmoon, copper, aurora, gold, silver) via KDE's colour scheme – dark/light stays.
 - **Panel contents:** everything to set up the desktop and the themes –
   - **Shown on the desktop** (Markus 2026-12-13): one toggle button per extension – Center,
-    System meters, Boot table, Terminal table – each with a fitting icon. Gladsheim Settings
+    System meters, Boot table, Terminal table – each with a fitting icon. Avola Settings
     itself has no toggle: it is always shown. KDE first: showing/hiding adds or removes the
     widget from KDE's panel (panel script), nothing of our own;
   - **Background blur** slider (0–100 %, no previews) over the desktop picture – our wallpaper
@@ -120,7 +120,7 @@ Gladsheim Settings).
   - **Text stays standard** white/black (per dark/light) by default; the text-colour switch keeps its
     theme-colour option, but it does not reach app controls (Kvantum) – fine for now (Markus 2026-12-15).
   - scenes, wallpaper sets (set-selection table), downloads, own pictures, Bing via KDE's
-    Picture of the Day, day cycle (see `claude/runes-icon-theme.md`, "Planned: Gladsheim Settings");
+    Picture of the Day, day cycle (see `claude/runes-icon-theme.md`, "Planned: Avola Settings");
   - **layout switch** (top / bottom), **window-button side** (KDE's own setting),
     **dock settings** (KDE panel height + visibility), **bar height**, **monitors** switch.
 - Where a setting belongs to KDE, the control changes KDE's setting (or opens its System
@@ -139,7 +139,7 @@ DND, calendar, world clock, media, reminder, power; weather = KDE's Weather widg
 - **Collapsed:** ☕ caffeine · clock and date · tiling on/off. (Weather may add a fourth item.)
 - **Card:** do-not-disturb (top; KDE's own DND) · calendar (KDE's) · world clock, 3–4 cities
   (KDE Digital Clock's time-zone list) · weather, home + another place (KDE's weather service) ·
-  reminder (bottom; our `gladsheim-remind`, check for a light KDE alternative – Akonadi is too heavy).
+  reminder (bottom; our `avola-remind`, check for a light KDE alternative – Akonadi is too heavy).
 - **Approach:** try A (KDE's own clock pop-up, weather as its own KDE widget) first; because DND
   and the reminder must be in the card, B (our card showing KDE's calendar, time zones and
   weather) is likely. All settings stay in KDE either way. Sketch both.
@@ -173,7 +173,7 @@ DND, calendar, world clock, media, reminder, power; weather = KDE's Weather widg
 
 ## 4. Boot table (bottom-left corner) – opens the Bootc Image Switcher (Markus 2026-12-14)
 
-**Built 2026-12-15** (`plasmoid/org.gladsheim.boottable`, `docs/boot-table.md`; the app in
+**Built 2026-12-15** (`plasmoid/org.avola.boottable`, `docs/boot-table.md`; the app in
 Linux-Apps) – VM test next.
 
 - **Collapsed:** one button (no status buttons) in its own small bar in the bottom-left corner
@@ -183,7 +183,7 @@ Linux-Apps) – VM test next.
   window rule; clicking again or elsewhere closes it.
 - **The app is its own project** (Markus 2026-12-14: "hosted separately … I could use this app as
   well in another build"): repo `Markus-Peter/Linux-Apps`, folder `bootc-image-switcher/` – its
-  README there is the app's spec. The boot table only starts it. "System images" in Gladsheim Settings
+  README there is the app's spec. The boot table only starts it. "System images" in Avola Settings
   starts it too; it is also in the start menu.
 - **Every change asks for the password** in the desktop's own password dialog (on KDE: KDE's polkit
   agent; `auth_admin` every time, nothing remembered); the dialog shows the exact command.
@@ -192,7 +192,7 @@ Linux-Apps) – VM test next.
 
 ## 5. Terminal table (bottom-right corner)
 
-**Built 2026-12-15** with Yakuake (`plasmoid/org.gladsheim.terminaltable`, `docs/terminal-table.md`) –
+**Built 2026-12-15** with Yakuake (`plasmoid/org.avola.terminaltable`, `docs/terminal-table.md`) –
 it slides from the top over the right half (Yakuake can't open from the bottom); VM test next.
 
 - **Collapsed:** one button per terminal type (Terminal, Claude CLI, later more), in its own small bar
@@ -216,19 +216,19 @@ it slides from the top over the right half (Yakuake can't open from the bottom);
 
 ## Daily Bing picture as background (Markus 2026-12-15)
 
-- A background option **"Bing picture of the day"** in Gladsheim Settings → Desktop. KDE first: KDE's
+- A background option **"Bing picture of the day"** in Avola Settings → Desktop. KDE first: KDE's
   own **Picture of the Day** wallpaper (from `kdeplasma-addons`, provider Bing) – it downloads the
   picture daily by itself; we only switch the desktop to it. Check that the image has it.
 - **It overrides the themes:** once switched on it stays, also when the theme, palette or Look level
   changes, until the user switches back to "Theme background". The engine keeps one setting –
-  background source = `theme | bing | own` – and `gladsheim-theme` never touches the wallpaper unless
+  background source = `theme | bing | own` – and `avola-theme` never touches the wallpaper unless
   the source is `theme`.
-- Gladsheim Desktop's own features (live glow colours, focus blur, scenes) don't apply to the Bing
+- Avola Desktop's own features (live glow colours, focus blur, scenes) don't apply to the Bing
   picture; KDE's plugin shows it as is. Optional later: the same picture on the lock screen.
 
 ## Theme downloads – one file per theme (Markus 2026-12-15, plan)
 
-- Future themes live on Markus's GitHub. Gladsheim Settings gets a **theme list** (drop-down /
+- Future themes live on Markus's GitHub. Avola Settings gets a **theme list** (drop-down /
   library) of the themes available there; a theme only appears as a choice in the Look switches
   **after it is downloaded**.
 - **One file = the whole theme.** The KDE-Themery package (`.tar.gz` + `SHA256SUMS`) must carry
@@ -251,33 +251,33 @@ it slides from the top over the right half (Yakuake can't open from the bottom);
 
 ## BOOST – save RAM and graphics (idea from the KDE-Themery chat, Markus OK to hand over 2026-12-15)
 
-- **Why:** switching the theme to Breeze alone saves little RAM. Themes are only files, loaded while active (estimate: a few MB to tens of MB, mostly the granite pictures; not measured). The things that run all the time cost more: the **Gladsheim Desktop** wallpaper (live glow colours, focus blur, dynamic day cycle) and our **extensions** in the bars (Center, system meters, boot and terminal tables). Disk space stays used either way.
+- **Why:** switching the theme to Breeze alone saves little RAM. Themes are only files, loaded while active (estimate: a few MB to tens of MB, mostly the granite pictures; not measured). The things that run all the time cost more: the **Avola Desktop** wallpaper (live glow colours, focus blur, dynamic day cycle) and our **extensions** in the bars (Center, system meters, boot and terminal tables). Disk space stays used either way.
 - **Name: BOOST** (Markus 2026-12-15). Hovering shows what it does, e.g. *"Boost: switches to KDE's plain look, a still wallpaper and only the extensions you chose, to free memory and graphics power. Click again to bring everything back."*
-- **Where to find it while Boost is on** (Markus asked 2026-12-15): Boost changes only the look, the wallpaper and which extensions show. The panels and **Gladsheim Settings stay**, because Gladsheim Settings has no hide toggle. So the BOOST button is always in the same place: on the Gladsheim Settings button in the top bar, drawn in plain Breeze style while Boost is on. Two more ways back, in case the panel is gone (e.g. a foreign theme replaced the layout): a start-menu entry **"BOOST on/off"** and a KDE keyboard shortcut (KDE's own shortcut setting, key to settle). Both run the same command, `gladsheim-boost on|off|toggle`.
+- **Where to find it while Boost is on** (Markus asked 2026-12-15): Boost changes only the look, the wallpaper and which extensions show. The panels and **Avola Settings stay**, because Avola Settings has no hide toggle. So the BOOST button is always in the same place: on the Avola Settings button in the top bar, drawn in plain Breeze style while Boost is on. Two more ways back, in case the panel is gone (e.g. a foreign theme replaced the layout): a start-menu entry **"BOOST on/off"** and a KDE keyboard shortcut (KDE's own shortcut setting, key to settle). Both run the same command, `avola-boost on|off|toggle`.
 - **It never switches itself off** (Markus 2026-12-15): Boost stays on until the user clicks it again, also after a restart or a new login. No timer, no automatic return.
-- **What:** one button in Gladsheim Settings. It switches in one step:
+- **What:** one button in Avola Settings. It switches in one step:
   - Look → std1 (KDE's Breeze), or any KDE global theme the user picks;
   - wallpaper → a still picture through KDE's own Image wallpaper (no live colours, no blur, no day cycle);
   - extensions → only the ones the user ticks (uses the existing "Shown on the desktop" toggles).
 - **Back:** a second click restores the earlier state exactly. The engine saves the previous settings before switching.
 - **KDE first:** every step only changes KDE settings (global theme, wallpaper plugin, panel widgets). No own code that replaces them.
-- **To do in the VM:** measure RAM and GPU use with Gladsheim full vs. Light, so the panel can show the real saving instead of a guess.
+- **To do in the VM:** measure RAM and GPU use with Avola full vs. Light, so the panel can show the real saving instead of a guess.
 - **Background helpers keep running** (Markus 2026-12-15): Boost does not pause the meters' sensor polling, the JDownloader clipboard helper or other helpers.
 
 ## Start-up, login and logo (Markus 2026-12-14)
 
 - **Use the Runes parts** from the themes chat for login (`runes-login-*`, SDDM) and the splash
-  after login (`runes-afterlogin-*`, default std2). Our own `lookandfeel/org.gladsheim.splash`
+  after login (`runes-afterlogin-*`, default std2). Our own `lookandfeel/org.avola.splash`
   is **replaced** (not a 4th choice): remove it and its `/etc/xdg/ksplashrc` default once the
   Runes splash works in the VM; update the image's file check (`40-look.sh`) at the same time.
 - **Logo:** the new Yggdrasil logo used in the Runes parts (tree with branches and roots in a
   ring) is the one – the older logo's resemblance to Algiz is settled by it. The shell's logo file
-  (`/usr/share/gladsheim/branding/gladsheim-logo-yggdrasil.svg`) must be the new one.
+  (`/usr/share/avola/branding/avola-logo-yggdrasil.svg`) must be the new one.
 - **Lock screen (Markus 2026-12-14, option c):** check in the VM whether KDE still accepts a
   lock screen from a Look-and-Feel package. Yes → the Runes lock screens with the level switch.
   No → KDE's own lock screen in our colours, wallpaper and Plasma style (no own code; the password
   check stays KDE's); can be revisited any time.
-- **Gladsheim Desktop wallpaper = default for every new user** once it works in the VM (Markus's
+- **Avola Desktop wallpaper = default for every new user** once it works in the VM (Markus's
   OK, 2026-12-15). KDE's own wallpaper settings stay available.
 - **Runes goes into the image with the first engine build** (Markus 2026-12-15): themes pin → branch
   `runes`; the generators run in a separate build stage (their tools don't end up in the image);
@@ -288,7 +288,7 @@ it slides from the top over the right half (Yakuake can't open from the bottom);
 - **Boot menu background switch – two files** (themes `8dc30f0`, black-box fix in the Runes GRUB
   themes): `gladsheim-grub-sync` copies `background-<bg>.jpg → background.jpg` **and**
   `terminal_box_c-<bg>.jpg → terminal_box_c.jpg`, and writes `background_color` into `custom.cfg`
-  from the theme's `desktop-color` in `theme.txt` (as Gladsheim `542de5e` does today).
+  from the theme's `desktop-color` in `theme.txt` (as Avola `542de5e` does today).
 - **Login stays dark only** (Markus 2026-12-14) – no light variant, no switch.
 - **General wish for start-up parts** (boot menu, boot splash, login, lock screen, splash): a theme
   switch for each where it works safely; where it doesn't, keep one fixed look per image for now –
@@ -302,7 +302,7 @@ it slides from the top over the right half (Yakuake can't open from the bottom);
   its two sides may differ.
 - **The two layouts are the two choices** (Markus 2026-12-14): GNOME-style (top bar + dock + corner
   bars) and KDE-style (bottom panel + slim top bar with Settings, Center, meters). More may come later.
-- **Visibility switch per bar** in Gladsheim Settings – one for the **main panel** (top bar or
+- **Visibility switch per bar** in Avola Settings – one for the **main panel** (top bar or
   bottom panel) and one for the **dock / our extension bars** (incl. the slim top bar and the corner
   bars): **Always shown · Hide when a window covers it · Always hidden** (slides in at the screen
   edge). KDE first: these are KDE's own panel visibility modes (Always visible / Dodge windows /
@@ -312,12 +312,12 @@ it slides from the top over the right half (Yakuake can't open from the bottom);
   brings **all three** up together – no need to find the dock first. KDE first: build the bottom row
   as **one full-width KDE panel** (one auto-hide behaviour, so they can't get out of step) whose
   background is see-through between the three islands; the islands are drawn by our widgets / the
-  Gladsheim Plasma style. Fallback if a full-width see-through panel doesn't work: three panels kept
+  Avola Plasma style. Fallback if a full-width see-through panel doesn't work: three panels kept
   in step by a small script (ask first). Check in the VM.
-- **Shut down / restart:** Gladsheim's power buttons always use the **fast way** (`gladsheim-power`,
+- **Shut down / restart:** Avola's power buttons always use the **fast way** (`avola-power`,
   straight to systemd) – **no switch** in the panel. KDE's own menu entries keep KDE's slow path.
 - **◀ ▶ arrows = only the active theme's own colours.** Every global theme has its colours; the
-  arrows step through the colour schemes that the **active** theme brings (Gladsheim/Runes: the 9
+  arrows step through the colour schemes that the **active** theme brings (Avola/Runes: the 9
   palettes + rainbow stop). Other colours = pick a different theme first (in the panel's theme
   choice). With a foreign theme that has one colour scheme the arrows have nothing to step to.
 - **Bootc Image Switcher list:** only Markus's own images on `ghcr.io/markus-peter` (no Bluefin,
@@ -333,9 +333,9 @@ A **separate app**, kept apart from the shell so other builds can use it too; th
 runs the standard command; the desktop's password dialog asks for the admin password, and the
 output is shown – no hidden logic.
 
-- **Reusable:** nothing Gladsheim-specific is built in – registry and namespace
+- **Reusable:** nothing Avola-specific is built in – registry and namespace
   (`ghcr.io/markus-peter`) and image names come from a small config file each build ships. It lists only images with the **same base** as the running one (label
-  `org.gladsheim.base`, name to settle), so on a Fedora build Arch images never show and the other
+  `org.avola.base`, name to settle), so on a Fedora build Arch images never show and the other
   way round. Runs on any desktop with a polkit agent; colours follow the desktop's (KDE) colour scheme.
 
 | Button | Command |
@@ -349,14 +349,14 @@ output is shown – no hidden logic.
 | Switch image | `bootc switch <ref>`, chosen from dropdowns (System, Channel, Version) – no paste field |
 
 - **Lock ends:** automatically once a newer image than the broken one has started fine – but
-  Gladsheim **asks first**. While locked, a newer image shows as "ready – try it?".
+  Avola **asks first**. While locked, a newer image shows as "ready – try it?".
 - **Switch image = dropdowns, no paste field** (Markus 2026-12-13): System (every image of
   `ghcr.io/markus-peter` that can be switched to), Channel (dev / testing / stable), Version
   (latest + the permanent date tags). Arch-based builds (Starhaven) are never listed – a switch
   from Fedora isn't possible. **No catalogue file** (decided 2026-12-14): image names come from the
   shipped config; versions and channels are read live from the registry when the app opens and once
   a day. Every image also carries a label
-  (e.g. `org.gladsheim.base=fedora`) as a second check. Switching still verifies the cosign
+  (e.g. `org.avola.base=fedora`) as a second check. Switching still verifies the cosign
   signature and needs the admin password.
 - **To check in the image:** that switching verifies the cosign signature (containers policy for
   `ghcr.io/markus-peter`); otherwise the switch would accept unsigned images.
@@ -366,6 +366,6 @@ output is shown – no hidden logic.
   name – is what counts. The real risk is a taken-over GitHub account, because CI signs images
   automatically: protect it with 2FA/passkey and require approval for the signing workflow
   (protected environment). That protects normal updates too.
-- **Design canvas:** "Gladsheim KDE desktop – first throw" (artifact
+- **Design canvas:** "Avola KDE desktop – first throw" (artifact
   `46793bea-3696-40dc-819c-db7c6936aca7`) holds the sketches of all of the above – keep it for
-  building the full Gladsheim Settings panel.
+  building the full Avola Settings panel.

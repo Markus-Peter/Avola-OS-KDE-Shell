@@ -1,0 +1,14 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [ { "Name": "Avola OS" } ],
+        "Category": "System Information",
+        "Description": "Avola boot table: opens the Bootc Image Switcher (system images – keep, lock, update, switch) on the left half of the screen; a dot shows when a newer image is ready.",
+        "Icon": "system-software-update",
+        "Id": "org.avola.boottable",
+        "Name": "Avola Boot Table",
+        "Version": "0.1",
+        "Website": "https://github.com/Markus-Peter/Avola-OS-KDE-Shell"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

@@ -1,4 +1,4 @@
-# Gladsheim Meters – the widget (org.gladsheim.meters)
+# Avola Meters – the widget (org.avola.meters)
 
 Built 2026-12-15 (build 3). Spec: `docs/desktop-layout.md`, section 3; design canvas board "Meters".
 

@@ -1,0 +1,129 @@
+#!/usr/bin/bash
+# avola-layout – switch the Plasma panel layout.
+#
+#   avola-layout top      bar at the top (workspaces, Avola Center clock, tray) + floating dock (default)
+#   avola-layout bottom   classic KDE: one panel at the bottom
+#   avola-layout status   which one is set
+#
+# Replaces the panels with the chosen layout. Your current panels are saved
+# first to ~/.local/state/avola/panels-<date>.appletsrc.
+set -euo pipefail
+
+# Layout files: ~/.local/share/avola/layouts wins if it exists (testing a
+# changed layout with dev-install.sh), else the image's copy.
+if [[ -z ${AVOLA_LAYOUTS:-} && -d ${XDG_DATA_HOME:-$HOME/.local/share}/avola/layouts ]]; then
+    AVOLA_LAYOUTS=${XDG_DATA_HOME:-$HOME/.local/share}/avola/layouts
+fi
+LAYOUTS=${AVOLA_LAYOUTS:-/usr/share/avola/layouts}
+CFG=${XDG_CONFIG_HOME:-$HOME/.config}
+STATE=${XDG_STATE_HOME:-$HOME/.local/state}/avola
+
+die() { echo "avola-layout: $*" >&2; exit 1; }
+
+# Dock / task bar pins: the first entry of each group that is installed
+launchers() {
+    local dirs=("${XDG_DATA_HOME:-$HOME/.local/share}/applications"
+                "${XDG_DATA_HOME:-$HOME/.local/share}/flatpak/exports/share/applications"
+                /var/lib/flatpak/exports/share/applications
+                /usr/local/share/applications /usr/share/applications)
+    # Each group: file names or patterns, first match wins. Claude Desktop is
+    # not in the image (licence): avola-claude-desktop.desktop is the
+    # image's "click to install" entry, and after gladsheim-app installed it,
+    # the user's entry of the same name – so the dock icon works both ways.
+    local groups=(
+        "org.mozilla.firefox.desktop firefox.desktop"
+        "org.gnome.Nautilus.desktop org.kde.dolphin.desktop"
+        "org.kde.konsole.desktop"
+        "avola-claude-desktop.desktop claude-desktop-unofficial.desktop claude-desktop*.desktop *claude*.desktop"
+        "md.obsidian.Obsidian.desktop"
+        "tuxedo-control-center.desktop *tuxedo*control*center*.desktop tuxedocc*.desktop"
+        "systemsettings.desktop org.kde.systemsettings.desktop"
+    )
+    local out=() g pat d hit
+    for g in "${groups[@]}"; do
+        for pat in ${g}; do
+            for d in "${dirs[@]}"; do
+                [[ -d ${d} ]] || continue
+                hit=$(cd "${d}" && compgen -G "${pat}" | sort | head -n1 || true)
+                if [[ -n ${hit} ]]; then out+=("applications:${hit}"); continue 3; fi
+            done
+        done
+    done
+    local json="[" first=1 item
+    for item in "${out[@]}"; do
+        (( first )) || json+=","
+        json+="\"${item}\""; first=0
+    done
+    printf '%s]' "${json}"
+}
+
+# Saved dock size/behaviour for a layout (avola-dock), with defaults if
+# that command is missing
+# The Avola OS logo for the app launcher, if the image has it (hicolor icon "avola-os")
+launcher_icon() {
+    local d
+    for d in "${XDG_DATA_HOME:-${HOME}/.local/share}/icons" /usr/share/icons; do
+        if compgen -G "${d}/hicolor/*/apps/avola-os.*" >/dev/null; then echo avola-os; return; fi
+    done
+    echo ""
+}
+
+dock_js() { # <height|hiding> <layout>
+    local dock
+    dock=$(command -v avola-dock || true)
+    if [[ -n ${dock} ]] && "${dock}" "js-$1" "$2" 2>/dev/null; then return; fi
+    case $1-$2 in
+        height-top) echo "Math.round(gridUnit * 1.8)" ;;
+        height-*)   echo "Math.round(gridUnit * 2.6)" ;;
+        hiding-top) echo dodgewindows ;;
+        hiding-*)   echo none ;;
+        barhiding-top) echo none ;;
+        barhiding-*)   echo autohide ;;
+        barheight-*)   echo "Math.round(gridUnit * 1.8)" ;;
+    esac
+}
+
+run_script() { # <file> <layout>
+    local js
+    js=$(sed -e "s|@LAUNCHERS@|$(launchers)|" \
+             -e "s|@DOCK_HEIGHT@|$(dock_js height "$2")|" \
+             -e "s|@DOCK_HIDING@|$(dock_js hiding "$2")|" \
+             -e "s|@BAR_HIDING@|$(dock_js barhiding "$2")|" \
+             -e "s|@BAR_HEIGHT@|$(dock_js barheight "$2")|" \
+             -e "s|@LAUNCHER_ICON@|$(launcher_icon)|" "$1")
+    busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s "${js}" >/dev/null
+    # The new widgets get the saved bar-button size and opacity (avola-dock buttons)
+    if command -v avola-dock >/dev/null; then avola-dock buttons apply >/dev/null 2>&1 || true; fi
+    # Panels removed and re-created in one go can leave a black area where an
+    # old panel was (seen in the VM, 2026-12-08). A shell restart redraws
+    # everything cleanly; windows and apps stay open.
+    sleep 1
+    if ! systemctl --user restart plasma-plasmashell.service 2>/dev/null; then
+        kquitapp6 plasmashell 2>/dev/null || true
+        (setsid plasmashell >/dev/null 2>&1 &)
+    fi
+}
+
+case ${1:-} in
+    top|bottom)
+        [[ -f ${LAYOUTS}/$1.js ]] || die "layout file ${LAYOUTS}/$1.js missing"
+        busctl --user status org.kde.plasmashell >/dev/null 2>&1 || die "Plasma is not running"
+        mkdir -p "${STATE}"
+        if [[ -f ${CFG}/plasma-org.kde.plasma.desktop-appletsrc ]]; then
+            cp "${CFG}/plasma-org.kde.plasma.desktop-appletsrc" "${STATE}/panels-$(date +%Y%m%d-%H%M%S).appletsrc"
+        fi
+        # Remember the choice BEFORE Plasma restarts: when the Avola Center
+        # widget runs this command, the restart can end it too (VM, 2026-12-08:
+        # the switch back to "top" failed because "bottom" was never saved).
+        echo "$1" > "${STATE}/layout"
+        echo "Layout: $1"
+        run_script "${LAYOUTS}/$1.js" "$1"
+        ;;
+    status)
+        cat "${STATE}/layout" 2>/dev/null || echo "not set by avola-layout yet"
+        ;;
+    *)
+        sed -n '2,10p' "$0"
+        exit 1
+        ;;
+esac

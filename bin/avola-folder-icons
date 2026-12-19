@@ -1,0 +1,7 @@
+#!/usr/bin/bash
+# avola-folder-icons on | off | status | scan – see /usr/libexec/avola-folder-icons
+for h in "$(dirname "$(readlink -f "$0")")/../libexec/avola-folder-icons" \
+         "${HOME}/.local/libexec/avola-folder-icons" /usr/libexec/avola-folder-icons; do
+    [[ -x ${h} ]] && exec "${h}" "$@"
+done
+echo "avola-folder-icons: helper not found" >&2; exit 1

@@ -1,6 +1,0 @@
-[Unit]
-Description=Gladsheim: Firefox and VS Code in the current theme's colours
-
-[Service]
-Type=oneshot
-ExecStart=/usr/bin/gladsheim-theme apps

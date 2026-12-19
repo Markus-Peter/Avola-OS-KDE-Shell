@@ -1,0 +1,268 @@
+#!/usr/bin/python3
+"""avola-theme-apps – colours for apps that ignore the KDE colour scheme.
+Called by avola-theme with the theme's env values in the environment
+(ID, MODE, ACCENT, ACCENT2, ACCENT_FG, BG, CARD, CARD2, DIM, FG, GREEN, HEADER,
+RED, VIEW, YELLOW).
+
+  firefox   writes a marked block into chrome/userChrome.css and userContent.css
+            of every Firefox profile (RPM, XDG and Flatpak locations). Needs the
+            pref toolkit.legacyUserProfileCustomizations.stylesheets, which the
+            image sets in Firefox's policies.json. Only colours (CSS variables).
+  vscode    builds a local "Avola" colour theme extension (.vsix) and
+            installs it with `code --install-extension`, if VS Code is there.
+
+Never touches anything outside the marked blocks; the Firefox logo and the
+apps' own designs stay as they are.
+"""
+import configparser
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+import zipfile
+from pathlib import Path
+
+HOME = Path.home()
+CFG = Path(os.environ.get("XDG_CONFIG_HOME") or HOME / ".config")
+STATE = Path(os.environ.get("XDG_STATE_HOME") or HOME / ".local/state") / "avola"
+BEGIN = "/* >>> Avola theme – managed by avola-theme, do not edit this block */"
+END = "/* <<< Avola theme */"
+# the same block from before the Avola rename (2026-12-19) – removed when the new one is written
+OLD_BEGIN = "/* >>> Gladsheim theme – managed by gladsheim-theme, do not edit this block */"
+OLD_END = "/* <<< Gladsheim theme */"
+
+C = {k: os.environ.get(k, "") for k in
+     "ID MODE ACCENT ACCENT2 ACCENT_FG BG CARD CARD2 DIM FG GREEN HEADER RED VIEW YELLOW".split()}
+DARK = C["MODE"] != "light"
+
+
+def put_block(path: Path, css: str):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    old = path.read_text(encoding="utf-8").splitlines() if path.exists() else []
+    keep, skip = [], False
+    for line in old:
+        if line in (BEGIN, OLD_BEGIN):
+            skip = True
+            continue
+        if line in (END, OLD_END):
+            skip = False
+            continue
+        if not skip:
+            keep.append(line)
+    path.write_text("\n".join(keep + [BEGIN, css.strip(), END]) + "\n", encoding="utf-8")
+
+
+def firefox_profiles():
+    bases = [HOME / ".mozilla/firefox", CFG / "mozilla/firefox",
+             HOME / ".var/app/org.mozilla.firefox/.mozilla/firefox",
+             HOME / ".var/app/org.mozilla.firefox/config/mozilla/firefox"]
+    for base in bases:
+        ini = base / "profiles.ini"
+        if not ini.is_file():
+            continue
+        cp = configparser.ConfigParser(interpolation=None)
+        try:
+            cp.read(ini, encoding="utf-8")
+        except configparser.Error:
+            continue
+        for sec in cp.sections():
+            if not sec.startswith("Profile") or "Path" not in cp[sec]:
+                continue
+            rel = cp[sec].get("IsRelative", "1") == "1"
+            p = base / cp[sec]["Path"] if rel else Path(cp[sec]["Path"])
+            if p.is_dir():
+                yield p
+
+
+def firefox():
+    c = C
+    chrome = f"""
+:root, :root:-moz-lwtheme {{
+  --lwt-accent-color: {c['HEADER']} !important;
+  --lwt-accent-color-inactive: {c['HEADER']} !important;
+  --lwt-text-color: {c['FG']} !important;
+  --toolbox-bgcolor: {c['HEADER']} !important;
+  --toolbox-bgcolor-inactive: {c['HEADER']} !important;
+  --toolbox-textcolor: {c['FG']} !important;
+  --toolbox-textcolor-inactive: {c['FG']} !important;
+  --toolbar-bgcolor: {c['CARD']} !important;
+  --toolbar-color: {c['FG']} !important;
+  --toolbar-field-background-color: {c['VIEW']} !important;
+  --toolbar-field-color: {c['FG']} !important;
+  --toolbar-field-border-color: transparent !important;
+  --toolbar-field-focus-background-color: {c['VIEW']} !important;
+  --toolbar-field-focus-color: {c['FG']} !important;
+  --toolbar-field-focus-border-color: {c['ACCENT']} !important;
+  --tab-selected-bgcolor: {c['CARD']} !important;
+  --tab-selected-textcolor: {c['FG']} !important;
+  --tab-loading-fill: {c['ACCENT']} !important;
+  --focus-outline-color: {c['ACCENT']} !important;
+  --arrowpanel-background: {c['CARD']} !important;
+  --arrowpanel-color: {c['FG']} !important;
+  --arrowpanel-border-color: {c['CARD2']} !important;
+  --sidebar-background-color: {c['BG']} !important;
+  --sidebar-text-color: {c['FG']} !important;
+  --urlbarView-highlight-background: {c['ACCENT']} !important;
+  --urlbarView-highlight-color: {c['ACCENT_FG']} !important;
+  --color-accent-primary: {c['ACCENT']} !important;
+  --color-accent-primary-hover: {c['ACCENT2']} !important;
+  --color-accent-primary-active: {c['ACCENT2']} !important;
+  --button-primary-bgcolor: {c['ACCENT']} !important;
+  --button-primary-hover-bgcolor: {c['ACCENT2']} !important;
+  --button-primary-color: {c['ACCENT_FG']} !important;
+  accent-color: {c['ACCENT']} !important;
+}}
+"""
+    content = f"""
+@-moz-document url("about:home"), url("about:newtab"), url("about:privatebrowsing") {{
+  body, :root {{
+    --newtab-background-color: {c['BG']} !important;
+    --newtab-background-color-secondary: {c['CARD']} !important;
+    --newtab-text-primary-color: {c['FG']} !important;
+    --newtab-primary-action-background: {c['ACCENT']} !important;
+    --in-content-page-background: {c['BG']} !important;
+    background-color: {c['BG']} !important;
+  }}
+}}
+"""
+    n = 0
+    for prof in firefox_profiles():
+        put_block(prof / "chrome/userChrome.css", chrome)
+        put_block(prof / "chrome/userContent.css", content)
+        n += 1
+    print(f"Firefox: {n} profile(s) coloured" if n else "Firefox: no profile yet (gets the colours after its first start)")
+
+
+def vscode_theme():
+    c = C
+    def a(col, alpha):  # #rrggbb + alpha
+        return col + alpha
+    colors = {
+        "foreground": c["FG"], "focusBorder": c["ACCENT"], "descriptionForeground": c["DIM"],
+        "widget.shadow": "#00000040", "selection.background": a(c["ACCENT"], "55"),
+        "editor.background": c["VIEW"], "editor.foreground": c["FG"],
+        "editor.lineHighlightBackground": a(c["CARD"], "80"),
+        "editor.selectionBackground": a(c["ACCENT"], "45"),
+        "editorCursor.foreground": c["ACCENT"],
+        "editorLineNumber.foreground": c["DIM"], "editorLineNumber.activeForeground": c["FG"],
+        "editorWidget.background": c["CARD"], "editorGroupHeader.tabsBackground": c["BG"],
+        "tab.activeBackground": c["VIEW"], "tab.activeForeground": c["FG"],
+        "tab.inactiveBackground": c["BG"], "tab.inactiveForeground": c["DIM"],
+        "tab.activeBorderTop": c["ACCENT"], "tab.border": c["BG"],
+        "sideBar.background": c["BG"], "sideBar.foreground": c["FG"],
+        "sideBarSectionHeader.background": c["CARD"],
+        "activityBar.background": c["HEADER"], "activityBar.foreground": c["FG"],
+        "activityBar.inactiveForeground": c["DIM"],
+        "activityBarBadge.background": c["ACCENT"], "activityBarBadge.foreground": c["ACCENT_FG"],
+        "titleBar.activeBackground": c["HEADER"], "titleBar.activeForeground": c["FG"],
+        "titleBar.inactiveBackground": c["HEADER"], "titleBar.inactiveForeground": c["DIM"],
+        "statusBar.background": c["HEADER"], "statusBar.foreground": c["FG"],
+        "statusBar.debuggingBackground": c["RED"], "statusBarItem.remoteBackground": c["ACCENT"],
+        "statusBarItem.remoteForeground": c["ACCENT_FG"],
+        "panel.background": c["BG"], "panel.border": c["CARD2"],
+        "terminal.background": c["VIEW"], "terminal.foreground": c["FG"],
+        "input.background": c["CARD"], "input.foreground": c["FG"], "input.border": c["CARD2"],
+        "dropdown.background": c["CARD"], "dropdown.foreground": c["FG"],
+        "button.background": c["ACCENT"], "button.foreground": c["ACCENT_FG"],
+        "button.hoverBackground": c["ACCENT2"],
+        "badge.background": c["ACCENT"], "badge.foreground": c["ACCENT_FG"],
+        "list.activeSelectionBackground": a(c["ACCENT"], "40"), "list.activeSelectionForeground": c["FG"],
+        "list.inactiveSelectionBackground": a(c["CARD2"], "90"),
+        "list.hoverBackground": a(c["CARD"], "90"), "list.highlightForeground": c["ACCENT"],
+        "progressBar.background": c["ACCENT"], "textLink.foreground": c["ACCENT"],
+        "menu.background": c["CARD"], "menu.foreground": c["FG"],
+        "menu.selectionBackground": a(c["ACCENT"], "40"),
+        "quickInput.background": c["CARD"], "scrollbarSlider.background": a(c["DIM"], "40"),
+        "errorForeground": c["RED"], "editorError.foreground": c["RED"],
+        "editorWarning.foreground": c["YELLOW"], "gitDecoration.addedResourceForeground": c["GREEN"],
+        "gitDecoration.modifiedResourceForeground": c["YELLOW"],
+        "gitDecoration.deletedResourceForeground": c["RED"],
+    }
+    tokens = [
+        (["comment", "punctuation.definition.comment"], c["DIM"], "italic"),
+        (["string", "string.quoted"], c["GREEN"], ""),
+        (["constant.numeric", "constant.language", "constant.character"], c["YELLOW"], ""),
+        (["keyword", "storage", "storage.type", "keyword.control"], c["ACCENT"], ""),
+        (["entity.name.function", "support.function", "meta.function-call"], c["ACCENT2"] if DARK else c["ACCENT"], ""),
+        (["entity.name.type", "entity.name.class", "support.type", "support.class"], c["YELLOW"], ""),
+        (["variable", "variable.other"], c["FG"], ""),
+        (["variable.parameter"], c["FG"], "italic"),
+        (["entity.name.tag", "markup.heading"], c["ACCENT"], "bold"),
+        (["entity.other.attribute-name"], c["YELLOW"], ""),
+        (["invalid", "markup.deleted"], c["RED"], ""),
+        (["markup.inserted"], c["GREEN"], ""),
+    ]
+    return {
+        "name": "Avola", "type": "dark" if DARK else "light", "semanticHighlighting": True,
+        "colors": colors,
+        "tokenColors": [{"scope": s, "settings": {"foreground": f, **({"fontStyle": st} if st else {})}}
+                        for s, f, st in tokens],
+    }
+
+
+def vscode():
+    code = shutil.which("code") or str(HOME / ".local/bin/code")
+    if not os.access(code, os.X_OK):
+        print("VS Code: not installed")
+        return
+    version = f"1.0.{int(time.time())}"
+    pkg = {
+        "name": "avola-theme", "publisher": "avola", "displayName": "Avola",
+        "description": "Colours of the current Avola theme (generated by avola-theme)",
+        "version": version, "engines": {"vscode": "^1.60.0"}, "categories": ["Themes"],
+        "contributes": {"themes": [{"label": "Avola", "uiTheme": "vs-dark" if DARK else "vs",
+                                    "path": "./themes/avola.json"}]},
+    }
+    manifest = f"""<?xml version="1.0" encoding="utf-8"?>
+<PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011" xmlns:d="http://schemas.microsoft.com/developer/vsx-schema-design/2011">
+  <Metadata>
+    <Identity Language="en-US" Id="avola-theme" Version="{version}" Publisher="avola"/>
+    <DisplayName>Avola</DisplayName>
+    <Description xml:space="preserve">Colours of the current Avola theme</Description>
+    <Categories>Themes</Categories>
+    <Properties><Property Id="Microsoft.VisualStudio.Code.Engine" Value="^1.60.0"/></Properties>
+  </Metadata>
+  <Installation><InstallationTarget Id="Microsoft.VisualStudio.Code"/></Installation>
+  <Dependencies/>
+  <Assets><Asset Type="Microsoft.VisualStudio.Code.Manifest" Path="extension/package.json" Addressable="true"/></Assets>
+</PackageManifest>
+"""
+    types = ('<?xml version="1.0" encoding="utf-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+             '<Default Extension=".json" ContentType="application/json"/>'
+             '<Default Extension=".vsixmanifest" ContentType="text/xml"/></Types>')
+    STATE.mkdir(parents=True, exist_ok=True)
+    vsix = STATE / "avola-theme.vsix"
+    with zipfile.ZipFile(vsix, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("[Content_Types].xml", types)
+        z.writestr("extension.vsixmanifest", manifest)
+        z.writestr("extension/package.json", json.dumps(pkg, indent=2))
+        z.writestr("extension/themes/avola.json", json.dumps(vscode_theme(), indent=2))
+    r = subprocess.run([code, "--install-extension", str(vsix), "--force"],
+                       capture_output=True, text=True, timeout=180)
+    if r.returncode != 0:
+        print("VS Code: theme not installed:", (r.stderr or r.stdout).strip()[-300:])
+        return
+    # Select it once, only if the user has no settings yet
+    settings = CFG / "Code/User/settings.json"
+    if not settings.exists():
+        settings.parent.mkdir(parents=True, exist_ok=True)
+        settings.write_text(json.dumps({"workbench.colorTheme": "Avola"}, indent=2) + "\n")
+    else:
+        # Avola rename (2026-12-19): our old theme was called "Gladsheim" – follow the new name
+        t = settings.read_text(encoding="utf-8")
+        if '"workbench.colorTheme": "Gladsheim"' in t:
+            settings.write_text(t.replace('"workbench.colorTheme": "Gladsheim"',
+                                          '"workbench.colorTheme": "Avola"'), encoding="utf-8")
+    subprocess.run([code, "--uninstall-extension", "gladsheim.gladsheim-theme"],
+                   capture_output=True, text=True, timeout=120)
+    print("VS Code: Avola colour theme updated (Ctrl+K Ctrl+T → \"Avola\"; open windows: reload)")
+
+
+if __name__ == "__main__":
+    if not C["ACCENT"]:
+        sys.exit("avola-theme-apps: run it through avola-theme (theme colours missing)")
+    which = sys.argv[1:] or ["firefox", "vscode"]
+    for w in which:
+        {"firefox": firefox, "vscode": vscode}[w]()

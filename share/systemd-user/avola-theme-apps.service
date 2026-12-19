@@ -1,0 +1,6 @@
+[Unit]
+Description=Avola: Firefox and VS Code in the current theme's colours
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/avola-theme apps

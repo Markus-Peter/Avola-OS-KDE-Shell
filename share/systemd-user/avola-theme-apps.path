@@ -1,0 +1,11 @@
+[Unit]
+Description=Avola: colour Firefox as soon as it has created a profile
+
+[Path]
+PathChanged=%h/.mozilla/firefox/profiles.ini
+PathChanged=%h/.config/mozilla/firefox/profiles.ini
+PathChanged=%h/.var/app/org.mozilla.firefox/.mozilla/firefox/profiles.ini
+Unit=avola-theme-apps.service
+
+[Install]
+WantedBy=default.target

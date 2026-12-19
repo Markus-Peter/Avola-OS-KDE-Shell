@@ -1,12 +1,12 @@
 #!/usr/bin/bash
-# Try this repo on a running Gladsheim system WITHOUT building an image.
+# Try this repo on a running Avola system WITHOUT building an image.
 # Installs into your home folder only (the image's copies under /usr stay
 # untouched) and reloads the top layout:
 #
 #   ./dev-install.sh           widgets → ~/.local/share/plasma/plasmoids
 #                              commands → ~/.local/bin (they win over /usr/bin)
-#                              layouts  → ~/.local/share/gladsheim/layouts
-#                              wallpaper→ ~/.local/share/plasma/wallpapers (Gladsheim Desktop)
+#                              layouts  → ~/.local/share/avola/layouts
+#                              wallpaper→ ~/.local/share/plasma/wallpapers (Avola Desktop)
 #   ./dev-install.sh --remove  takes all of that out again, back to the image's versions
 #
 # Remove it again once the image contains the same version – otherwise the
@@ -16,7 +16,7 @@ set -euo pipefail
 SRC=$(cd "$(dirname "$0")" && pwd)
 DATA=${XDG_DATA_HOME:-$HOME/.local/share}
 BIN=$HOME/.local/bin
-LIST=${XDG_STATE_HOME:-$HOME/.local/state}/gladsheim/dev-install.files
+LIST=${XDG_STATE_HOME:-$HOME/.local/state}/avola/dev-install.files
 
 remove() {
     if [[ -f ${LIST} ]]; then
@@ -31,9 +31,9 @@ remove() {
 reload() {
     if busctl --user status org.kde.plasmashell >/dev/null 2>&1; then
         hash -r
-        gladsheim-layout "$(gladsheim-layout status 2>/dev/null | grep -xE 'top|bottom' || echo top)"
+        avola-layout "$(avola-layout status 2>/dev/null | grep -xE 'top|bottom' || echo top)"
     else
-        echo "Plasma is not running – log in to Plasma and run: gladsheim-layout top"
+        echo "Plasma is not running – log in to Plasma and run: avola-layout top"
     fi
 }
 
@@ -44,7 +44,7 @@ if [[ ${1:-} == --remove ]]; then
 fi
 
 remove >/dev/null
-mkdir -p "$(dirname "${LIST}")" "${BIN}" "${DATA}/plasma/plasmoids" "${DATA}/gladsheim/layouts"
+mkdir -p "$(dirname "${LIST}")" "${BIN}" "${DATA}/plasma/plasmoids" "${DATA}/avola/layouts"
 : > "${LIST}"
 
 for f in "${SRC}"/bin/*; do
@@ -58,7 +58,7 @@ for f in "${SRC}"/libexec/*; do
 done
 # user services: a copy pointing at the dev helpers (wins over /usr/lib/systemd/user)
 mkdir -p "${HOME}/.config/systemd/user"
-for f in "${SRC}"/share/systemd-user/gladsheim-folder-icons.service; do
+for f in "${SRC}"/share/systemd-user/avola-folder-icons.service; do
     sed "s#/usr/libexec/#${HOME}/.local/libexec/#; s#/usr/bin/#${BIN}/#" "${f}" \
         > "${HOME}/.config/systemd/user/$(basename "${f}")"
     echo "${HOME}/.config/systemd/user/$(basename "${f}")" >> "${LIST}"
@@ -80,10 +80,10 @@ for p in "${SRC}"/wallpaper/*/; do
     echo "${DATA}/plasma/wallpapers/${id}" >> "${LIST}"
 done
 for f in "${SRC}"/share/layouts/*.js; do
-    install -m644 "${f}" "${DATA}/gladsheim/layouts/"
-    echo "${DATA}/gladsheim/layouts/$(basename "${f}")" >> "${LIST}"
+    install -m644 "${f}" "${DATA}/avola/layouts/"
+    echo "${DATA}/avola/layouts/$(basename "${f}")" >> "${LIST}"
 done
-echo "${DATA}/gladsheim/layouts" >> "${LIST}"
+echo "${DATA}/avola/layouts" >> "${LIST}"
 
 export PATH="${BIN}:${PATH}"
 echo "Installed from $(git -C "${SRC}" log -1 --format='%h %s' 2>/dev/null || echo "${SRC}")"

@@ -1,0 +1,21 @@
+#!/usr/bin/bash
+# avola-sounds – system (event) sounds on or off.
+#
+#   avola-sounds on | off | status
+#
+# KDE first: switches KDE's own setting – kdeglobals [Sounds] Enable, which KDE's
+# notification library reads and watches (applies at once, no restart). The sound theme
+# (Ocean, or a downloaded theme's) stays as it is. Markus 2026-12-15: "they can be annoying".
+set -euo pipefail
+case ${1:-} in
+    on|off)
+        v=true; [[ $1 == off ]] && v=false
+        kwriteconfig6 --notify --file kdeglobals --group Sounds --key Enable "${v}"
+        echo "system sounds: $1"
+        ;;
+    status)
+        v=$(kreadconfig6 --file kdeglobals --group Sounds --key Enable --default true)
+        [[ ${v} == false ]] && echo off || echo on
+        ;;
+    *) sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+esac

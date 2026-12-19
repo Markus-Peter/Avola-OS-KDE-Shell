@@ -1,16 +1,16 @@
-# Gladsheim Boot Table
+# Avola Boot Table
 
-`plasmoid/org.gladsheim.boottable` – one button. Top layout: its own small panel in the
+`plasmoid/org.avola.boottable` – one button. Top layout: its own small panel in the
 bottom-left corner (mirrors the terminal table, same hiding as the dock). Bottom layout: in
 the panel after the workspaces.
 
-- **Click:** `gladsheim-boottable open X Y W H` – writes a **KWin window rule** (KDE's own
-  setting, "Gladsheim boot table" in System Settings → Window Rules; position and size
+- **Click:** `avola-boottable open X Y W H` – writes a **KWin window rule** (KDE's own
+  setting, "Avola boot table" in System Settings → Window Rules; position and size
   *apply initially*, so the window can still be moved) for the left half of the free screen
   area, then starts the **Bootc Image Switcher** (`Markus-Peter/Linux-Apps`) with `kstart`.
   The app keeps one window; a second click brings it to the front.
 - **Dot** (highlight colour): a newer image is ready on the running channel, or one is already
-  waiting for the next start. `gladsheim-boottable check` → the app's
+  waiting for the next start. `avola-boottable check` → the app's
   `backend check 21600` (registry asked at most every 6 h; checked hourly, and a minute after
   the window was opened).
 - Without the app installed the icon is dimmed and the tooltip says so.
@@ -28,5 +28,5 @@ the panel after the workspaces.
 dot after `rpm-ostree upgrade` has staged something.
 
 ## 2026-12-19: part of the Avola menu
-The button now lives in the Avola menu (`org.gladsheim.settings`, `docs/avola-menu.md`), right
-after the workspaces; the layouts no longer place this widget. `gladsheim-boottable` is unchanged.
+The button now lives in the Avola menu (`org.avola.settings`, `docs/avola-menu.md`), right
+after the workspaces; the layouts no longer place this widget. `avola-boottable` is unchanged.

@@ -1,0 +1,67 @@
+#!/usr/bin/bash
+# avola-rename-migrate – once per user, before Plasma starts: takes a home folder from the
+# Gladsheim names over to the Avola names (Markus 2026-12-19: "change everything to Avola").
+# Run by /etc/xdg/plasma-workspace/env/avola-rename.sh (Plasma sources it before plasmashell
+# starts, so the panel config can be changed safely). Nothing is rebuilt and no setting is lost:
+#   - ~/.local/state, ~/.local/share, ~/.config, ~/.cache: gladsheim/ → avola/
+#     (the old name stays as a link, for anything that still uses it)
+#   - the panels: widgets org.gladsheim.* → org.avola.* (same place, same settings),
+#     the wallpaper plugin org.gladsheim.desktop → org.avola.desktop
+#   - Plasma style gladsheim → avola, Konsole/Yakuake profile Gladsheim → Avola,
+#     the boot table's KWin window rule, enabled user services gladsheim-* → avola-*
+# Logs to the journal (tag avola-rename). Safe to run again: a marker stops it.
+set -u
+
+STATE=${XDG_STATE_HOME:-$HOME/.local/state}
+DATA=${XDG_DATA_HOME:-$HOME/.local/share}
+CFG=${XDG_CONFIG_HOME:-$HOME/.config}
+CACHE=${XDG_CACHE_HOME:-$HOME/.cache}
+DONE=${STATE}/avola/renamed.done
+
+[[ -e ${DONE} && ${1:-} != --force ]] && exit 0
+
+log() { logger -t avola-rename -- "$*" 2>/dev/null || true; echo "$*"; }
+
+# --- folders ---------------------------------------------------------------------------
+for base in "${STATE}" "${DATA}" "${CFG}" "${CACHE}"; do
+    old=${base}/gladsheim new=${base}/avola
+    [[ -d ${old} && ! -L ${old} ]] || continue
+    if [[ ! -e ${new} ]]; then
+        mv "${old}" "${new}" && ln -s avola "${old}" && log "moved ${old} → ${new}"
+    else
+        cp -an "${old}/." "${new}/" 2>/dev/null && log "copied what was missing from ${old} into ${new}"
+    fi
+done
+
+# --- KDE config files ------------------------------------------------------------------
+edit() { # <file> <sed expression> <what>
+    local f=${CFG}/$1
+    [[ -f ${f} ]] && grep -q -- "$4" "${f}" || return 0
+    cp -p "${f}" "${f}.before-avola" 2>/dev/null
+    sed -i -E "$2" "${f}" && log "$3 ($1; copy: $1.before-avola)"
+}
+edit plasma-org.kde.plasma.desktop-appletsrc 's/org\.gladsheim\./org.avola./g' \
+    "panel widgets and wallpaper → org.avola.*" "org.gladsheim."
+edit plasmarc 's/^name=gladsheim$/name=avola/' "Plasma style gladsheim → avola" "name=gladsheim"
+edit konsolerc 's/Gladsheim\.profile/Avola.profile/g' "Konsole profile → Avola" "Gladsheim.profile"
+edit yakuakerc 's/Gladsheim\.profile/Avola.profile/g' "Yakuake profile → Avola" "Gladsheim.profile"
+edit kwinrulesrc 's/gladsheim-boot-table/avola-boot-table/g; s/Gladsheim boot table/Avola boot table/' \
+    "boot table window rule → avola-boot-table" "gladsheim-boot-table"
+p=${DATA}/konsole/Gladsheim.profile
+if [[ -f ${p} && ! -e ${DATA}/konsole/Avola.profile ]]; then
+    sed 's/^Name=Gladsheim$/Name=Avola/' "${p}" > "${DATA}/konsole/Avola.profile" && rm -f "${p}" \
+        && log "Konsole profile file → Avola.profile"
+fi
+
+# --- user services that were switched on (e.g. folder icons) ---------------------------
+for l in "${CFG}"/systemd/user/*.wants/gladsheim-*; do
+    [[ -L ${l} ]] || continue
+    n=$(basename "${l}"); n=avola-${n#gladsheim-}
+    if [[ -f /usr/lib/systemd/user/${n} || -f ${CFG}/systemd/user/${n} ]]; then
+        ln -sf "/usr/lib/systemd/user/${n}" "$(dirname "${l}")/${n}" && rm -f "${l}" \
+            && log "user service $(basename "${l}") → ${n}"
+    fi
+done
+
+mkdir -p "${STATE}/avola" && date -Is > "${DONE}"
+exit 0
