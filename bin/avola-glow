@@ -7,6 +7,7 @@ Desktop → Glow and glass, Markus 2026-12-19).
   avola-glow glow <-100…100>            left = shadow, 0 = flat, right = glow in the accent colour
   avola-glow intensity <0…100>          how far the light (or shadow) reaches: 0 … about 7.5 mm
   avola-glow transparency <0…100>       see-through of the bars and the dock
+  avola-glow reset [--no-apply]         back to Avola's default: glow 35, intensity 35, see-through 20
   avola-glow apply [--corners]          apply the saved values again (after a theme change;
                                         --corners: only Avola's corners, after a size change)
   avola-glow svg <file>                 write the panel background for the saved values (test)
@@ -39,7 +40,9 @@ STATE = Path(os.environ.get("XDG_STATE_HOME") or HOME / ".local/state") / "avola
 DATA = Path(os.environ.get("XDG_DATA_HOME") or HOME / ".local/share")
 FILE = STATE / "glow.json"
 STYLES = DATA / "plasma/desktoptheme"
-DEFAULTS = {"glow": 0, "intensity": 50, "transparency": 15}
+# Avola's default look (Markus 2026-12-19, "Soft glow"): glow 35, intensity 35 (≈ 2.6 mm),
+# see-through 20 – also what "Use" on Avola goes back to (avola-glow reset)
+DEFAULTS = {"glow": 35, "intensity": 35, "transparency": 20}
 PX_PER_MM = 6.0          # 14" full-HD at scale 1 – Plasma scales the SVG with the screen
 MAX_MM = 7.5             # Markus 2026-12-19: "the maximum with 7,5mm"
 DRY = os.environ.get("AVOLA_DRY") == "1"
@@ -55,12 +58,6 @@ def load():
         st = json.loads(FILE.read_text())
     except Exception:
         st = {}
-        # first run: take the values Supernova's sliders had (avola-colours), if any
-        try:
-            c = json.loads((STATE / "colours.json").read_text())
-            st = {"glow": int(c.get("glow", 0)), "transparency": int(c.get("transparency", 15))}
-        except Exception:
-            pass
     for k, v in DEFAULTS.items():
         st.setdefault(k, v)
     return st
@@ -280,7 +277,7 @@ def apply(st, corners_only=False):
     if theme == "runes":
         return
     cur = read("--file", "plasmarc", "--group", "Theme", "--key", "name")
-    plain = st["glow"] == 0 and st["transparency"] == DEFAULTS["transparency"] and radius_px() <= 6
+    plain = st["glow"] == 0 and st["transparency"] == 0 and radius_px() <= 6
     if plain:
         target = "avola" if (Path("/usr/share/plasma/desktoptheme/avola").is_dir() or DRY) else "default"
     else:
@@ -314,6 +311,11 @@ def main(a):
         apply(st)
     elif a[0] == "apply":
         apply(st, corners_only="--corners" in a)
+    elif a[0] == "reset":
+        st = dict(DEFAULTS)
+        save(st)
+        if "--no-apply" not in a:
+            apply(st)
     elif a[0] == "svg" and len(a) == 2:
         Path(a[1]).write_text(panel_svg(st["glow"], st["intensity"], st["transparency"], radius_px()))
     else:

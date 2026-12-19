@@ -26,9 +26,9 @@ import sys
 from pathlib import Path
 
 HOME = Path.home()
-CFG = Path(os.environ.get("XDG_CONFIG_HOME", HOME / ".config"))
-DATA = Path(os.environ.get("XDG_DATA_HOME", HOME / ".local/share"))
-STATE_DIR = Path(os.environ.get("XDG_STATE_HOME", HOME / ".local/state")) / "avola"
+CFG = Path(os.environ.get("XDG_CONFIG_HOME") or HOME / ".config")
+DATA = Path(os.environ.get("XDG_DATA_HOME") or HOME / ".local/share")
+STATE_DIR = Path((os.environ.get("XDG_STATE_HOME") or HOME / ".local/state")) / "avola"
 STATE = STATE_DIR / "look.json"
 THEMES = Path(os.environ.get("AVOLA_THEMES", "/usr/share/avola/themes"))
 PACK = Path(os.environ.get("AVOLA_PACK", "/usr/share/avola/packs/runes/pack.json"))
@@ -178,7 +178,7 @@ def apply_part(parts, part, level, scheme, mode):
         # Avola's own glow / shadow / see-through (avola-glow) is a small style on top of "avola"
         if not tid and shutil.which("avola-glow") and not DRY:
             if subprocess.run(["avola-glow", "apply"], capture_output=True).returncode == 0:
-                return
+                return level
         run("plasma-apply-desktoptheme", tid or breeze)
     elif part == "icons":
         icon = tid or ("breeze-dark" if mode == "dark" else "breeze")

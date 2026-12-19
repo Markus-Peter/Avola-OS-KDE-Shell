@@ -236,11 +236,12 @@ Item {
                     Flow {
                         Layout.fillWidth: true
                         spacing: Kirigami.Units.smallSpacing
-                        Repeater {        // Avola: Royal blue, Emerald, Crimson, Antique gold, Bright silver
+                        Repeater {        // Avola: Avola gold (default), Royal blue, Emerald, Crimson, Bright silver
                             model: panel.isAvola ? (themeBox.st.accents || []) : []
                             Swatch {
                                 required property var modelData
-                                fill: modelData.hex
+                                // Avola gold has its own value in light mode
+                                fill: panel.app.mode === "light" && modelData.light ? modelData.light : modelData.hex
                                 on: themeBox.st.accent === modelData.id
                                 tip: modelData.name
                                 enabled: !panel.busy

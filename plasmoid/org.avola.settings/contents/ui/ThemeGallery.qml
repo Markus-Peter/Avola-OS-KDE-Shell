@@ -188,7 +188,18 @@ ColumnLayout {
                             horizontalAlignment: Text.AlignHCenter
                             font: Kirigami.Theme.smallFont
                             color: Kirigami.Theme.highlightColor
-                            text: card.t.builtin ? "In use · built in" : "In use"
+                            text: "In use"
+                        }
+                        // Avola in use: back to its default look (scheme, Avola gold, soft glow) –
+                        // the same as "Use" (Markus 2026-12-19); the wallpaper stays
+                        PillButton {
+                            visible: !!card.t.builtin && card.isActive
+                            enabled: !g.locked && !panel.busy
+                            text: "Reset"
+                            font: Kirigami.Theme.smallFont
+                            onClicked: panel.act("avola-colours use kde")
+                            PlasmaComponents.ToolTip.text: "Back to Avola's look: its colours, Avola gold, soft glow. The wallpaper stays."
+                            PlasmaComponents.ToolTip.visible: hovered
                         }
                         PillButton {
                             visible: !card.isActive && card.installed

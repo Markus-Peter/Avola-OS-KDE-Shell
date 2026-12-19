@@ -18,7 +18,9 @@ a KDE setting, it only switches them (KDE first).
   avola-colours glow <-100…100>           (old) – the values now live in avola-glow (Avola settings →
   avola-colours transparency <0…100>       Desktop → Glow and glass), for every theme
   avola-colours accent <id>               Avola: one of its five accent colours (KDE's own accent
-                                              colour setting, plasma-apply-colorscheme --accent-color)
+                                              colour setting, plasma-apply-colorscheme --accent-color);
+                                              gold (default) follows dark / light: accent-apply
+  avola-colours use kde                   also resets Avola's look: its scheme, gold, default glow
   avola-colours part <cursors|sounds> theme|kde   a theme's extra part on, or KDE's own instead
   avola-colours unlock                    start editing the current preset's colours
   avola-colours pick <s|t|l|a|w|e> <#rrggbb>   change one colour (applied at once)
@@ -86,15 +88,38 @@ CONTROLS = {
 }
 DEFAULTS = {"theme": "kde", "preset": "", "mode": "dark", "glow": 50, "transparency": 20,
             "draft": None, "accent": "", "kdeParts": []}
-# Avola's accent colours (Markus 2026-12-19: Emerald, Crimson, Royal blue, Antique gold, Bright
-# silver) – set through KDE's own accent colour setting
+# Avola's accent colours, set through KDE's own accent colour setting. Avola gold is the default
+# and the first (Markus 2026-12-19, themes chat claude/avola-default-look-handover.md): #E6C15A on
+# dark, #B08A1E on light – KDE's accent is one value, so it follows dark / light.
 AVOLA_ACCENTS = [
+    {"id": "gold", "name": "Avola gold", "hex": "#E6C15A", "light": "#B08A1E"},
     {"id": "blue", "name": "Royal blue", "hex": "#2556C9"},
     {"id": "green", "name": "Emerald", "hex": "#1F9D6B"},
     {"id": "red", "name": "Crimson", "hex": "#C8323C"},
-    {"id": "gold", "name": "Antique gold", "hex": "#C9A24A"},
     {"id": "silver", "name": "Bright silver", "hex": "#CFD4DA"},
 ]
+DEFAULT_ACCENT = "gold"
+
+
+def avola_mode():
+    try:
+        m = (STATE_DIR / "theme").read_text().split()[1]
+        return m if m in ("dark", "light") else "dark"
+    except (OSError, IndexError):
+        return "dark"
+
+
+def accent_hex(acc, mode):
+    return (acc.get("light") or acc["hex"]) if mode == "light" else acc["hex"]
+
+
+def apply_accent(st):
+    """Avola's chosen accent (default Avola gold) in the current dark / light mode."""
+    acc = next((a for a in AVOLA_ACCENTS if a["id"] == (st.get("accent") or DEFAULT_ACCENT)), AVOLA_ACCENTS[0])
+    run("plasma-apply-colorscheme", "--accent-color", accent_hex(acc, avola_mode()), quiet=True)
+    return acc
+
+
 # A theme's own parts that can be switched back to KDE's (the "From <theme>" box)
 EXTRA_PARTS = {"cursors": ("Mouse pointer", "KDE's Breeze"), "sounds": ("Sounds", "KDE's Ocean")}
 
@@ -687,9 +712,7 @@ def apply_kde(st):
     kwrite("kdeglobals", "Sounds", "Theme", "ocean")
     # KDE's cursor back (a theme may have set its own)
     run("plasma-apply-cursortheme", "breeze_cursors", quiet=True)
-    acc = next((a for a in AVOLA_ACCENTS if a["id"] == st.get("accent")), None)
-    if acc:
-        run("plasma-apply-colorscheme", "--accent-color", acc["hex"], quiet=True)
+    apply_accent(st)
     if shutil.which("avola-glow"):
         subprocess.run(["avola-glow", "apply"], capture_output=True)
     try:
@@ -763,7 +786,9 @@ def status(st):
         "bootLogin": boot_login_info(st),
         # Avola's accent colours (only for Avola), and the theme's own parts (From <theme> box)
         "accents": AVOLA_ACCENTS if st["theme"] == "kde" else [],
-        "accent": (next((a["id"] for a in AVOLA_ACCENTS if a["hex"] == current_accent()), "")
+        "accent": (next((a["id"] for a in AVOLA_ACCENTS
+                         if current_accent() in (a["hex"], a.get("light", a["hex"]))),
+                        st.get("accent") or DEFAULT_ACCENT)
                    if st["theme"] == "kde" else ""),
         "extras": extras(st, cur),
     }))
@@ -796,6 +821,13 @@ def main(argv):
         if a[0] != "kde" and a[0] not in installed_themes():
             die(f"theme '{a[0]}' is not downloaded")
         st.update(theme=a[0], draft=None)
+        if a[0] == "kde":
+            # "Use" on Avola = back to Avola's default look (Markus 2026-12-19): its colour scheme
+            # in the current mode, Avola gold, glow 35 / intensity 35 / see-through 20. The
+            # wallpaper stays as chosen.
+            st["accent"] = DEFAULT_ACCENT
+            if shutil.which("avola-glow"):
+                subprocess.run(["avola-glow", "reset", "--no-apply"], capture_output=True)
         if a[0] not in NATIVE and not find(a[0], st["preset"]):
             st["preset"] = presets(a[0])[0]["id"]
         apply(st)
@@ -839,15 +871,20 @@ def main(argv):
         st[cmd] = max(lo, min(100, v))
         apply(st)
     elif cmd == "accent" and len(a) == 1:
-        acc = next((x for x in AVOLA_ACCENTS if x["id"] == a[0] or x["hex"].lower() == a[0].lower()), None)
+        acc = next((x for x in AVOLA_ACCENTS if x["id"] == a[0] or a[0].lower() in
+                    (x["hex"].lower(), x.get("light", "").lower())), None)
         if not acc:
             die("accent must be one of: " + ", ".join(x["id"] for x in AVOLA_ACCENTS))
         if st["theme"] != "kde":
             die("the accent colours are Avola's – a downloaded theme brings its own")
         st["accent"] = acc["id"]
         save(st)
-        run("plasma-apply-colorscheme", "--accent-color", acc["hex"])
+        apply_accent(st)
         say(f"Accent: {acc['name']}.")
+    elif cmd == "accent-apply":
+        # after a dark / light change of Avola (avola-theme): Avola gold has a value per mode
+        if st["theme"] == "kde":
+            apply_accent(st)
     elif cmd == "part" and len(a) == 2 and a[0] in EXTRA_PARTS and a[1] in ("theme", "kde"):
         parts = [x for x in st.get("kdeParts", []) if x != a[0]] + ([a[0]] if a[1] == "kde" else [])
         st["kdeParts"] = parts

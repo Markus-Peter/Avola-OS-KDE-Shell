@@ -50,11 +50,23 @@ fi
 # No colour themes installed → KDE's own Breeze colours
 BREEZE=0
 [[ -f ${INDEX} ]] || BREEZE=1
-# KDE original: Breeze only – the Runes palettes belong to the Runes theme (Markus 2026-12-15:
-# a theme's controls only while that theme is selected)
-[[ ${ct} == kde ]] && BREEZE=1
+# Avola (the theme id "kde"): its own palette "avola" – AvolaDark / AvolaLight, the wallpapers'
+# colours with Avola gold (Markus 2026-12-19, claude/avola-default-look-handover.md) – when the
+# image has it; else KDE's Breeze. It has one theme colour: no other palette is offered.
+AVOLA_ONLY=0
+if [[ ${ct} == kde ]]; then
+    if (( ! BREEZE )) && grep -q $'^avola\t' "${INDEX}"; then AVOLA_ONLY=1; else BREEZE=1; fi
+fi
 
-default_slug() { if (( BREEZE )); then echo breeze; else sed -n '2p' "${INDEX}" | cut -f1; fi; }
+default_slug() { if (( BREEZE )); then echo breeze; elif (( AVOLA_ONLY )); then echo avola; else sed -n '2p' "${INDEX}" | cut -f1; fi; }
+
+# Avola gold has a value per mode (KDE's accent is one value): re-apply the chosen accent
+avola_accent() {
+    [[ ${ct} == kde ]] || return 0
+    local gc
+    gc=$(command -v avola-colours || echo "$(dirname "$(readlink -f "$0")")/avola-colours")
+    [[ -x ${gc} ]] && "${gc}" accent-apply >/dev/null 2>&1 || true
+}
 
 # Firefox + VS Code colours (libexec helper; ~/.local/libexec for dev installs)
 apps_helper() {
@@ -203,6 +215,7 @@ if (( BREEZE )); then
             mode=${mode:-dark}
             [[ ${mode} == dark || ${mode} == light ]] || die "mode must be dark or light"
             apply_breeze "${mode}"
+            avola_accent
             ;;
         status) cat "${STATE}/theme" 2>/dev/null || echo "breeze dark" ;;
         apps) ;;
@@ -214,14 +227,19 @@ fi
 case ${1:-} in
     list)
         tail -n +2 "${INDEX}" | while IFS=$'\t' read -r slug mode _ name; do
+            (( AVOLA_ONLY )) && [[ ${slug} != avola ]] && continue
             printf '%-10s %-5s  %s\n' "${slug}" "${mode}" "${name}"
         done
         ;;
     set)
         slug=${2:-$(default_slug)}
         mode=${3:-dark}
+        # "set dark|light" = the current (Avola: the only) palette in that mode
+        if [[ ${slug} == dark || ${slug} == light ]]; then mode=${slug}; slug=$(default_slug); fi
+        (( AVOLA_ONLY )) && slug=avola
         [[ ${mode} == dark || ${mode} == light ]] || die "mode must be dark or light"
         apply "${slug}" "${mode}"
+        avola_accent
         ;;
     status)
         cat "${STATE}/theme" 2>/dev/null || echo "none applied yet (default: $(default_slug) dark)"

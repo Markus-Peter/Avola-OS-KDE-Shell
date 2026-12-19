@@ -5,9 +5,13 @@ three sleek sliders). The same values for every theme.
 
 | Slider | Range | Command |
 |---|---|---|
-| Glow / shadow | -100 (shadow) … 0 (flat) … 100 (glow in the accent colour) | `avola-glow glow <n>` |
-| Intensity | 0 … 100 = how far the light or shadow reaches, 0 … about 7.5 mm (6 px per mm at scale 1) | `avola-glow intensity <n>` |
-| See-through | 0 … 100 % of the bars and the dock | `avola-glow transparency <n>` |
+| Glow / shadow | -100 (shadow) … 0 (flat) … 100 (glow in the accent colour); default 35 | `avola-glow glow <n>` |
+| Intensity | 0 … 100 = how far the light or shadow reaches, 0 … about 7.5 mm (6 px per mm at scale 1); default 35 (≈ 2.6 mm) | `avola-glow intensity <n>` |
+| See-through | 0 … 100 % of the bars and the dock; default 20 | `avola-glow transparency <n>` |
+
+Defaults = Avola's default look ("Soft glow", Markus 2026-12-19, project doc
+`claude/avola-default-look-handover.md`); `avola-glow reset` goes back to them, and so does "Use" /
+"Reset" on the Avola card (`avola-colours use kde`).
 
 **The look (Markus):** light bleeding, not a line. Right at the panel's edge it is bright and
 dense in the accent colour; further out it gets thinner and more see-through. Shadow uses the
