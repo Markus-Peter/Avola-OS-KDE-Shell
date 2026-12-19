@@ -209,8 +209,11 @@ def apply_part(parts, part, level, scheme, mode):
     elif part == "sounds":
         kwrite("kdeglobals", "Sounds", "Theme", tid or "ocean")
     elif part == "splash":
+        # Avola's own splash after login (Markus 2026-12-19): avola-afterlogin, if the image has
+        # it (/usr/share/plasma/look-and-feel/), else KDE's
+        own = "avola-afterlogin" if installed("splash", "avola-afterlogin") else "org.kde.breeze.desktop"
         kwrite("ksplashrc", "KSplash", "Engine", "KSplashQML")
-        kwrite("ksplashrc", "KSplash", "Theme", tid or "org.kde.breeze.desktop")
+        kwrite("ksplashrc", "KSplash", "Theme", tid or own)
     return level
 
 

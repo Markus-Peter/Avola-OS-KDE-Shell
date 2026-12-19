@@ -36,6 +36,8 @@ avola-theme set || ok=0
 # sounds, splash) – only if this user has none set yet
 avola-look defaults || ok=0
 avola-layout top || ok=0
+# The lock screen shows the desktop's wallpaper, never KDE's default (Markus 2026-12-19)
+avola-wallpaper lock-sync || true
 
 if (( ok )); then
     date > "${STATE}/first-look.done"

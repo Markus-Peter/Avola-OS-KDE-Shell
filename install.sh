@@ -67,9 +67,8 @@ for dir in bin libexec; do
     done
 done
 
-# Start-up splash after login: KDE's own (the Runes theme is out of the image for
-# now, Markus 2026-12-15); our old splash package is gone
-rm -f "${ROOT}/etc/xdg/ksplashrc"
+# Splash after login: the image owns /etc/xdg/ksplashrc (avola-afterlogin from the themes repo,
+# Markus 2026-12-19) – the shell ships none; our old splash packages are gone
 rm -rf "${ROOT}/usr/share/plasma/look-and-feel/org.gladsheim.splash"
 
 echo "Avola KDE shell installed into ${ROOT}"

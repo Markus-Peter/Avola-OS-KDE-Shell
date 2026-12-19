@@ -20,7 +20,7 @@ avola-theme (older themes: gladsheim-theme), identity themes@avola (older: theme
 Folders: <themes dir>/<id>/versions/<version>/ (the unpacked file; the current one + one older),
 <themes dir>/<id>/current -> versions/<version>, <themes dir>/<id>/presets/ (own presets, never
 touched by updates). Parts go per user: pointers → ~/.local/share/icons, wallpapers →
-~/.local/share/wallpapers, sounds → ~/.local/share/sounds, lock screen / splash → kpackagetool6.
+~/.local/share/wallpapers, sounds → ~/.local/share/sounds, splash after login → kpackagetool6 (a theme's lock screen is ignored).
 Boot menu / login (system parts): only on request – "Use <preset>" in Settings (avola-theme-system).
 Progress lines start with "» ".
 """
@@ -68,7 +68,10 @@ VER_RE = re.compile(r"^\d+(\.\d+){1,3}$")
 # not look in ~/.local/share/icons while XCURSOR_PATH is empty (VM 2026-12-17: all 34 Supernova
 # pointers installed there, plasma-apply-cursortheme listed only Breeze).
 USER_PARTS = {"cursors": HOME / ".icons", "wallpapers": DATA / "wallpapers", "sounds": DATA / "sounds"}
-LNF_PARTS = ("lock", "splash")
+# Only the splash after login: Plasma 6.1+ loads no lock screen from themes (KDE moved it into
+# the shell package), so a theme's parts/lock/ is ignored (Markus 2026-12-19,
+# claude/avola-lock-and-afterlogin-handover.md)
+LNF_PARTS = ("splash",)
 
 
 def die(msg, code=1):

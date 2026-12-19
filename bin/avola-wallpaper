@@ -14,12 +14,17 @@
   avola-wallpaper next|prev           the active source's next / previous picture
   avola-wallpaper status              prints: theme | bing | own <folder>
   avola-wallpaper info                JSON for Avola Settings
+  avola-wallpaper lock-sync           the lock screen shows what the desktop shows (done after
+                                          every change by itself; also at the first login)
 
 Bing and own pictures stay when the theme, colour preset or look changes – only "theme" brings
 the theme's background back (Markus, 2026-12-15). Wallpapers per theme, ◀ ▶ and the own folder
 with slideshow: claude/wallpaper-switcher-handover.md (Markus, 2026-12-19).
 KDE first: this only switches KDE's wallpaper plugins (Image, Slideshow, Picture of the Day)
 and their settings.
+The lock screen follows every change (Markus 2026-12-19: "I don't want to see the KDE
+background"): KDE's own lock screen wallpaper settings in kscreenlockerrc [Greeter], the same
+plugin and values as the desktop (claude/avola-lock-and-afterlogin-handover.md).
 """
 import json
 import os
@@ -99,6 +104,19 @@ def evaluate(js):
     return out
 
 
+# --- the lock screen: KDE's own lock screen wallpaper setting, the same as the desktop -------
+def lock_write(plugin, values):
+    """kscreenlockerrc [Greeter] WallpaperPlugin + [Greeter][Wallpaper][<plugin>][General]."""
+    if not shutil.which("kwriteconfig6"):
+        return
+    subprocess.run(["kwriteconfig6", "--file", "kscreenlockerrc", "--group", "Greeter",
+                    "--key", "WallpaperPlugin", plugin], capture_output=True)
+    for key, val in values.items():
+        subprocess.run(["kwriteconfig6", "--file", "kscreenlockerrc", "--group", "Greeter",
+                        "--group", "Wallpaper", "--group", plugin, "--group", "General",
+                        "--key", key, str(val)], capture_output=True)
+
+
 def image_wallpaper(url):
     evaluate(f"""var url = {json.dumps(url)};
 desktops().forEach(function (d) {{
@@ -106,6 +124,29 @@ desktops().forEach(function (d) {{
     d.currentConfigGroup = ["Wallpaper", "org.kde.image", "General"];
     d.writeConfig("Image", url);
 }});""")
+    # the package folder, so Plasma still picks the dark/light picture on the lock screen too
+    lock_write("org.kde.image", {"Image": url})
+
+
+def lock_sync():
+    """Read what the desktop shows now (first desktop) and give the lock screen the same."""
+    out = evaluate("""var dk = desktops()[0];
+print("PLUGIN=" + dk.wallpaperPlugin);
+dk.currentConfigGroup = ["Wallpaper", dk.wallpaperPlugin, "General"];
+["Image", "Provider", "SlidePaths", "SlideInterval", "SlideshowMode"].forEach(function (k) {
+    var v = dk.readConfig(k); if (v !== undefined && v !== null && String(v) !== "") print(k + "=" + v);
+});""")
+    text = out[2:] if out.startswith("s ") else out
+    try:
+        text = json.loads(text)
+    except ValueError:
+        text = text.replace("\\n", "\n")
+    vals = dict(line.split("=", 1) for line in text.splitlines() if "=" in line)
+    plugin = vals.pop("PLUGIN", "")
+    if plugin not in ("org.kde.image", "org.kde.slideshow", "org.kde.potd"):
+        return plugin
+    lock_write(plugin, vals)
+    return plugin
 
 
 def slideshow_wallpaper(folder, start, minutes, order, restart=False):
@@ -122,6 +163,9 @@ desktops().forEach(function (d) {{
     d.writeConfig("SlideshowMode", {0 if order == "random" else 1});
     d.writeConfig("SlidePaths", paths);
 }});""")
+    lock_write("org.kde.slideshow", {"SlidePaths": paths[0], "SlideInterval": int(minutes) * 60,
+                                     "SlideshowMode": 0 if order == "random" else 1,
+                                     **({"Image": start} if start else {})})
     return paths[0]
 
 
@@ -301,6 +345,9 @@ def main(a):
     if not a:
         sys.exit(__doc__)
     c = a[0]
+    if c == "lock-sync":
+        print(f"Lock screen: as the desktop ({lock_sync()})")
+        return
     if c == "theme":
         step = {"next": 1, "prev": -1}.get(a[1] if len(a) > 1 else "", 0)
         i, lst = apply_theme(step)
@@ -315,6 +362,7 @@ def main(a):
     d.currentConfigGroup = ["Wallpaper", "org.kde.potd", "General"];
     d.writeConfig("Provider", "bing");
 });""")
+        lock_write("org.kde.potd", {"Provider": "bing"})
         save_source("bing")
         print("Background: Bing picture of the day")
     elif c == "own":
