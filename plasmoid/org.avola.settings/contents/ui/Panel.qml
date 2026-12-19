@@ -44,6 +44,12 @@ Item {
     property string bootBg: "granite"
     property bool sounds: true
     property bool folderIcons: false
+    // Glow and glass (avola-glow)
+    property int glowV: 0
+    property int intensityV: 50
+    property int seeV: 15
+    property real glowMaxMm: 7.5
+    readonly property bool isAvola: (themeBox.st.theme || "kde") === "kde"
     // In the bar (avola-applets): weather, terminals, meters – on unless switched off
     property var applets: ({ weather: true, terminals: true, meters: true })
     property bool busy: false
@@ -57,6 +63,14 @@ Item {
     function refresh() {
         themeBox.refresh();
         gallery.refresh(false);
+        app.exec.run("avola-glow json", (c, out) => {
+            try {
+                const g = JSON.parse(out);
+                panel.glowV = g.glow; panel.intensityV = g.intensity; panel.seeV = g.transparency;
+                panel.glowMaxMm = g.maxMm || 7.5;
+                glowSlider.value = g.glow; intensitySlider.value = g.intensity; seeSlider.value = g.transparency;
+            } catch (e) {}
+        });
         app.exec.run("avola-applets status", (c, out) => {
             const a = {};
             out.split("\n").forEach(l => { const p = l.trim().split(/\s+/); if (p.length === 2) a[p[0]] = p[1] !== "off"; });
@@ -175,46 +189,77 @@ Item {
                     tb: themeBox
                 }
 
-                // Theme colour: the theme's presets as swatches, then dark / light
-                Flow {
-                    visible: themeBox.has("presets") || themeBox.has("palettes")
-                    Layout.fillWidth: true
-                    spacing: Kirigami.Units.smallSpacing
-                    Repeater {
-                        model: panel.app.slugs
-                        PlasmaComponents.ToolButton {
-                            id: swatch
-                            required property string modelData
-                            implicitWidth: Kirigami.Units.gridUnit * 1.5
-                            implicitHeight: implicitWidth
-                            checked: panel.app.slug === modelData
-                            onClicked: panel.app.choose(modelData, "")
-                            PlasmaComponents.ToolTip.text: panel.app.names[modelData] || modelData
-                            PlasmaComponents.ToolTip.visible: hovered
-                            // Accent swatch: a dot in the accent. Surface swatch (Black, Dark
-                            // grey, Grey): the surface, a thin ring in the line colour so black
-                            // shows on a dark panel, and a small accent heart.
-                            readonly property var surf: panel.app.surfaces[modelData]
-                            contentItem: Rectangle {
-                                radius: width / 2
-                                color: swatch.surf ? swatch.surf.s
-                                     : (panel.app.accents[swatch.modelData] || Kirigami.Theme.highlightColor)
-                                border.width: swatch.checked ? 2 : (swatch.surf ? 1 : 0)
-                                border.color: swatch.checked ? Kirigami.Theme.textColor
-                                            : (swatch.surf ? swatch.surf.l : "transparent")
-                                Rectangle {
-                                    visible: !!swatch.surf
-                                    anchors.centerIn: parent
-                                    width: parent.width * 0.34
-                                    height: width
-                                    radius: width / 2
-                                    color: swatch.surf ? swatch.surf.a : "transparent"
-                                }
+                // Theme colour and accent colour – two selectors (Markus 2026-12-19). Avola has one
+                // theme colour (KDE's Breeze, greyed) and five accents (KDE's own accent colour
+                // setting); a downloaded theme shows its own ranges: its surface presets (Black,
+                // Dark grey …) and its accent presets.
+                Field { label: "Theme colour"
+                    visible: panel.isAvola || themeBox.has("presets") || themeBox.has("palettes")
+                    Flow {
+                        Layout.fillWidth: true
+                        spacing: Kirigami.Units.smallSpacing
+                        Swatch {
+                            visible: panel.isAvola
+                            enabled: false
+                            opacity: 0.45
+                            on: true
+                            surface: true
+                            fill: Kirigami.Theme.backgroundColor
+                            ring: Kirigami.Theme.textColor
+                            heart: Kirigami.Theme.highlightColor
+                            tip: "Avola has one theme colour – KDE's Breeze"
+                        }
+                        Repeater {
+                            model: panel.isAvola ? [] : panel.app.slugs.filter(s => !!panel.app.surfaces[s])
+                            Swatch {
+                                required property string modelData
+                                readonly property var surf: panel.app.surfaces[modelData]
+                                surface: true
+                                fill: surf ? surf.s : Kirigami.Theme.backgroundColor
+                                ring: surf ? surf.l : "transparent"
+                                heart: surf ? surf.a : "transparent"
+                                on: panel.app.slug === modelData
+                                tip: panel.app.names[modelData] || modelData
+                                onClicked: panel.app.choose(modelData, "")
+                            }
+                        }
+                    }
+                    PlasmaComponents.Label {
+                        visible: panel.isAvola
+                        text: "Avola has one"
+                        font: Kirigami.Theme.smallFont
+                        opacity: 0.6
+                    }
+                }
+                Field { label: "Accent colour"
+                    visible: panel.isAvola || themeBox.has("presets") || themeBox.has("palettes")
+                    Flow {
+                        Layout.fillWidth: true
+                        spacing: Kirigami.Units.smallSpacing
+                        Repeater {        // Avola: Royal blue, Emerald, Crimson, Antique gold, Bright silver
+                            model: panel.isAvola ? (themeBox.st.accents || []) : []
+                            Swatch {
+                                required property var modelData
+                                fill: modelData.hex
+                                on: themeBox.st.accent === modelData.id
+                                tip: modelData.name
+                                enabled: !panel.busy
+                                onClicked: panel.act("avola-colours accent " + modelData.id)
+                            }
+                        }
+                        Repeater {        // a downloaded theme: its accent presets
+                            model: panel.isAvola ? [] : panel.app.slugs.filter(s => !panel.app.surfaces[s])
+                            Swatch {
+                                required property string modelData
+                                fill: panel.app.accents[modelData] || Kirigami.Theme.highlightColor
+                                on: panel.app.slug === modelData
+                                tip: panel.app.names[modelData] || modelData
+                                onClicked: panel.app.choose(modelData, "")
                             }
                         }
                     }
                 }
-                Field { label: "Theme colour"
+                Field { label: "Mode"
                     visible: themeBox.has("mode")
                     Seg {
                         Layout.fillWidth: true
@@ -289,6 +334,26 @@ Item {
                     onToggled: panel.act("avola-folder-icons " + (checked ? "on" : "off"))
                     PlasmaComponents.ToolTip.text: "Pictures, videos, music, documents – folders in your home folder only"
                     PlasmaComponents.ToolTip.visible: hovered
+                }
+
+                // What the active theme brings beyond Avola shows up by itself (Markus 2026-12-19):
+                // e.g. Supernova's mouse pointer and sounds – the theme's, or KDE's own instead
+                Sub {
+                    visible: (themeBox.st.extras || []).length > 0
+                    text: "From " + gallery.nice(themeBox.st.theme || "")
+                }
+                Repeater {
+                    model: themeBox.st.extras || []
+                    Field {
+                        required property var modelData
+                        label: modelData.name
+                        Seg {
+                            Layout.fillWidth: true
+                            options: [["theme", modelData.theme], ["kde", modelData.kde]]
+                            value: modelData.use
+                            onPicked: (v) => panel.act("avola-colours part " + modelData.part + " " + v)
+                        }
+                    }
                 }
             }
 
@@ -403,6 +468,73 @@ Item {
                     value: panel.buttons
                     onPicked: (v) => panel.act("avola-buttons " + v)
                 }
+                }
+
+                // Glow and glass (Markus 2026-12-19, version 2): for every theme – Avola draws it in
+                // its own small Plasma style (avola-glow), a downloaded theme through its
+                // colour-maker. Light bleeding: dense at the edge, fading out up to ≈ 7.5 mm.
+                Sub { text: "Glow and glass" }
+                GlowStrip {
+                    Layout.fillWidth: true
+                    glow: glowSlider.v
+                    intensity: intensitySlider.v
+                    see: seeSlider.v
+                    round: roundSlider.v / 100
+                }
+                Field { label: "Glow / shadow"
+                    Sleek {
+                        id: glowSlider
+                        Layout.fillWidth: true
+                        from: -100; to: 100; step: 5
+                        value: panel.glowV
+                        onPressedChanged: if (!pressed) panel.act("avola-glow glow " + v)
+                    }
+                    PlasmaComponents.Label {
+                        text: glowSlider.v === 0 ? "Flat" : (glowSlider.v > 0 ? "+" : "") + glowSlider.v
+                        font: Kirigami.Theme.smallFont
+                        Layout.minimumWidth: Kirigami.Units.gridUnit * 1.8
+                    }
+                }
+                RowLayout {          // Shadow · Flat · Glow under the slider
+                    Layout.fillWidth: true
+                    Layout.leftMargin: Kirigami.Units.gridUnit * 4.2 + Kirigami.Units.smallSpacing
+                    Layout.rightMargin: Kirigami.Units.gridUnit * 1.8 + Kirigami.Units.smallSpacing
+                    Layout.topMargin: -Kirigami.Units.smallSpacing
+                    opacity: 0.6
+                    PlasmaComponents.Label { text: "Shadow"; font: Kirigami.Theme.smallFont }
+                    Item { Layout.fillWidth: true }
+                    PlasmaComponents.Label { text: "Flat"; font: Kirigami.Theme.smallFont }
+                    Item { Layout.fillWidth: true }
+                    PlasmaComponents.Label { text: "Glow"; font: Kirigami.Theme.smallFont }
+                }
+                Field { label: "Intensity"
+                    Sleek {
+                        id: intensitySlider
+                        Layout.fillWidth: true
+                        from: 0; to: 100; step: 5
+                        value: panel.intensityV
+                        enabled: glowSlider.v !== 0
+                        onPressedChanged: if (!pressed) panel.act("avola-glow intensity " + v)
+                    }
+                    PlasmaComponents.Label {
+                        text: (intensitySlider.v / 100 * panel.glowMaxMm).toFixed(1) + " mm"
+                        font: Kirigami.Theme.smallFont
+                        Layout.minimumWidth: Kirigami.Units.gridUnit * 1.8
+                    }
+                }
+                Field { label: "See-through"
+                    Sleek {
+                        id: seeSlider
+                        Layout.fillWidth: true
+                        from: 0; to: 100; step: 5
+                        value: panel.seeV
+                        onPressedChanged: if (!pressed) panel.act("avola-glow transparency " + v)
+                    }
+                    PlasmaComponents.Label {
+                        text: seeSlider.v + " %"
+                        font: Kirigami.Theme.smallFont
+                        Layout.minimumWidth: Kirigami.Units.gridUnit * 1.8
+                    }
                 }
 
                 // In the bar (Markus 2026-12-19): KDE's weather, the terminal buttons, the meters –

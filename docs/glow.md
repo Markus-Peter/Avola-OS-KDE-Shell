@@ -1,0 +1,54 @@
+# Glow and glass – `bin/avola-glow` (Markus 2026-12-19)
+
+Avola settings → Desktop → **Glow and glass** (version 2 of the previews: a live strip, then
+three sleek sliders). The same values for every theme.
+
+| Slider | Range | Command |
+|---|---|---|
+| Glow / shadow | -100 (shadow) … 0 (flat) … 100 (glow in the accent colour) | `avola-glow glow <n>` |
+| Intensity | 0 … 100 = how far the light or shadow reaches, 0 … about 7.5 mm (6 px per mm at scale 1) | `avola-glow intensity <n>` |
+| See-through | 0 … 100 % of the bars and the dock | `avola-glow transparency <n>` |
+
+**The look (Markus):** light bleeding, not a line. Right at the panel's edge it is bright and
+dense in the accent colour; further out it gets thinner and more see-through. Shadow uses the
+same falloff in black. The falloff is `FALLOFF` in `bin/avola-glow`; `GlowStrip.qml` uses the
+same numbers.
+
+**How, and why it is our own code:** KDE has no setting for a coloured glow or a see-through
+percentage. Plasma draws a panel's background and its shadow from the Plasma style's
+`widgets/panel-background.svg`: the 9 frame pieces, plus the `shadow-*` pieces that KWin puts
+around the panel, with `shadow-hint-*-margin` saying how far they reach outside.
+
+- For **Avola**, `avola-glow` writes that file into a small Plasma style in the home folder:
+  `~/.local/share/plasma/desktoptheme/avola-glow-a` (or `-b`).
+  - Its `plasmarc` sets `FallbackTheme=avola`, so the dock halo and everything else still
+    come from the image's "avola" style and Breeze.
+  - It switches to that style with KDE's own `plasma-apply-desktoptheme`. It uses two names in
+    turn, because Plasma keeps a style's SVGs cached under its name.
+  - The glow pieces use `class="ColorScheme-Highlight"`, so KDE's accent colour drives them and
+    an accent change needs nothing from us.
+  - `translucent/` (blur on) and `widgets/` take the see-through value.
+  - `opaque/` and `solid/` stay solid, so KDE's own panel opacity "Opaque" still wins.
+  - The corners follow **Roundness**: a share of half the lower of bar height and dock size.
+    `avola-dock` calls `avola-glow apply --corners` after a size or roundness change.
+  - Flat, default see-through and corners ≤ 6 px → the plain image style "avola".
+- For a **downloaded theme** (Supernova …), the values go to its colour-maker through
+  `avola-colours` (job fields `glow`, `intensity`, `transparency`), and the maker draws its own
+  panels. Intensity and the light-bleeding look in the maker are the themes chat's part (project
+  doc `claude/avola-glow-accents-themes-handover.md`).
+- `avola-look`'s Plasma style part calls `avola-glow apply` for Avola instead of switching
+  straight to "avola".
+
+**Checked offline:** the generated SVG is drawn with QtSvg, the same engine KDE uses, the way
+FrameSvg and KWin assemble it (`/tmp/compose.py` in the session): glow 60/100 at 30/100 %
+intensity, shadow, see-through, pill corners. The real Plasma/KWin test is still to do in the VM.
+
+**To check in the VM:**
+- The glow around the bar and the dock.
+- That the accent change follows (it should, without a new apply).
+- Shadow mode.
+- See-through with the blur on and off.
+- KDE's panel "Opaque" setting.
+- Corners at Roundness 0 % and 100 %.
+- Floating panels.
+- After a log-out, the style is kept (`plasmarc [Theme] name=avola-glow-a|b`).

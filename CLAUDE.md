@@ -57,7 +57,9 @@ specified in `docs/desktop-layout.md` – read it before building any of it.
 - **Avola settings** (the panel of `org.avola.settings`, since 2026-12-19 two parts: **Look** with
   the theme gallery – Avola = KDE's Breeze built in, downloads in the same cards – and **Desktop**
   with Roundness, "In the bar" switches (`avola-applets`) and the background; sliders are
-  `Sleek.qml` without tick marks, buttons `PillButton.qml`): theme colour, Look +
+  `Sleek.qml` without tick marks, buttons `PillButton.qml`; Avola's five accent colours, theme
+  colour + accent selectors, "From <theme>" parts; **Glow and glass** = `bin/avola-glow`, read
+  `docs/glow.md` – our own small Plasma style for Avola's panel glow/see-through): theme colour, Look +
   per-part levels, text colour, windows in theme colour, layout, bar/dock visibility
   (`avola-dock bar|behaviour`), window buttons, background (`avola-wallpaper
   theme|bing|own`), and boot/login looks through `pkexec

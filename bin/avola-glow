@@ -1,0 +1,324 @@
+#!/usr/bin/python3 -I
+"""avola-glow – the light around the bars and the dock, for every theme (Avola settings →
+Desktop → Glow and glass, Markus 2026-12-19).
+
+  avola-glow status                     prints: glow <-100…100> intensity <0…100> transparency <0…100>
+  avola-glow json                       the same as JSON (for the Settings panel)
+  avola-glow glow <-100…100>            left = shadow, 0 = flat, right = glow in the accent colour
+  avola-glow intensity <0…100>          how far the light (or shadow) reaches: 0 … about 7.5 mm
+  avola-glow transparency <0…100>       see-through of the bars and the dock
+  avola-glow apply [--corners]          apply the saved values again (after a theme change;
+                                        --corners: only Avola's corners, after a size change)
+  avola-glow svg <file>                 write the panel background for the saved values (test)
+
+The look Markus asked for: light bleeding – bright and dense right at the edge, thinner and more
+see-through further out (not a line). Shadow: the same falloff in black.
+
+KDE first, and why there is own code here: KDE has no setting for a coloured glow or a
+see-through percentage. Plasma draws the bars' background and their shadow from the Plasma style
+(widgets/panel-background.svg: the frame, and the "shadow-*" pieces KWin puts around the panel).
+For Avola (KDE's Breeze) this command writes such a file into a small Plasma style of our own in
+the home folder (~/.local/share/plasma/desktoptheme/avola-glow-a|b, falling back to "avola" and
+Breeze for everything else) and switches to it with KDE's own plasma-apply-desktoptheme – the
+setting stays KDE's. The glow takes KDE's accent colour (ColorScheme-Highlight), so changing the
+accent needs nothing from us. KDE's own panel opacity "Opaque" still wins (opaque/ and solid/
+stay solid). The corners follow Roundness (avola-dock buttons radius).
+A downloaded theme with a colour-maker (Supernova …) gets the same values through avola-colours;
+its maker draws its own panels.
+"""
+import json
+import math
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+HOME = Path.home()
+STATE = Path(os.environ.get("XDG_STATE_HOME") or HOME / ".local/state") / "avola"
+DATA = Path(os.environ.get("XDG_DATA_HOME") or HOME / ".local/share")
+FILE = STATE / "glow.json"
+STYLES = DATA / "plasma/desktoptheme"
+DEFAULTS = {"glow": 0, "intensity": 50, "transparency": 15}
+PX_PER_MM = 6.0          # 14" full-HD at scale 1 – Plasma scales the SVG with the screen
+MAX_MM = 7.5             # Markus 2026-12-19: "the maximum with 7,5mm"
+DRY = os.environ.get("AVOLA_DRY") == "1"
+
+
+def die(msg):
+    print(f"avola-glow: {msg}", file=sys.stderr)
+    sys.exit(1)
+
+
+def load():
+    try:
+        st = json.loads(FILE.read_text())
+    except Exception:
+        st = {}
+        # first run: take the values Supernova's sliders had (avola-colours), if any
+        try:
+            c = json.loads((STATE / "colours.json").read_text())
+            st = {"glow": int(c.get("glow", 0)), "transparency": int(c.get("transparency", 15))}
+        except Exception:
+            pass
+    for k, v in DEFAULTS.items():
+        st.setdefault(k, v)
+    return st
+
+
+def save(st):
+    STATE.mkdir(parents=True, exist_ok=True)
+    tmp = FILE.with_suffix(".tmp")
+    tmp.write_text(json.dumps({k: int(st[k]) for k in DEFAULTS}) + "\n")
+    tmp.replace(FILE)
+
+
+def run(*cmd):
+    if DRY:
+        print("RUN " + " ".join(cmd))
+        return True
+    if not shutil.which(cmd[0]):
+        return False
+    return subprocess.run(cmd, capture_output=True, text=True).returncode == 0
+
+
+def read(*args, default=""):
+    if not shutil.which("kreadconfig6"):
+        return default
+    r = subprocess.run(["kreadconfig6", *args], capture_output=True, text=True)
+    return r.stdout.strip() or default
+
+
+def active_theme():
+    try:
+        return json.loads((STATE / "colours.json").read_text()).get("theme", "kde")
+    except Exception:
+        return "kde"
+
+
+def dock_state(key, layout, default):
+    try:
+        for line in (STATE / f"dock-{layout}").read_text().splitlines():
+            if line.startswith(key + "="):
+                return line.split("=", 1)[1].strip()
+    except Exception:
+        pass
+    return default
+
+
+def radius_px():
+    """Corner radius from Roundness: a share of half the lower of bar height and dock size."""
+    try:
+        r = 100
+        for line in (STATE / "bar-buttons").read_text().splitlines():
+            if line.startswith("radius="):
+                r = int(line.split("=", 1)[1])
+    except Exception:
+        r = 100
+    layout = (STATE / "layout").read_text().strip() if (STATE / "layout").exists() else "top"
+    gu = 18
+    bar = dock_state("barsize", layout, "")
+    dock = dock_state("size", layout, "")
+    bar = int(bar) if bar.isdigit() else round(gu * 1.8)
+    dock = int(dock) if dock.isdigit() else round(gu * (1.8 if layout == "top" else 2.6))
+    half = min(bar, dock) / 2
+    return max(3, round(half * max(0, min(100, r)) / 100))
+
+
+# --- the panel background ----------------------------------------------------------------------
+# Light bleeding: alpha along the way out (0 = at the panel's edge, 1 = the end of the glow)
+FALLOFF = [(0.0, 1.0), (0.06, 0.78), (0.16, 0.52), (0.3, 0.30), (0.5, 0.14), (0.72, 0.05), (1.0, 0.0)]
+
+
+def stops(peak, colour_class, inner=0.0):
+    """Gradient stops; inner = the share of the radius that is under the panel (transparent)."""
+    out = []
+    if inner > 0:
+        out.append(f'<stop offset="0" stop-opacity="0" {colour_class}/>')
+        out.append(f'<stop offset="{inner - 0.0001:.4f}" stop-opacity="0" {colour_class}/>')
+    for t, a in FALLOFF:
+        off = inner + (1 - inner) * t
+        out.append(f'<stop offset="{off:.4f}" stop-opacity="{peak * a:.3f}" {colour_class}/>')
+    return "".join(out)
+
+
+def panel_svg(glow, intensity, transparency, radius, opaque=False):
+    R = radius
+    S = max(2, round(MAX_MM * PX_PER_MM * max(0, min(100, intensity)) / 100))
+    T = S + R                       # a shadow piece: S outside + R under the panel's corner
+    C = 32                          # the stretched middle pieces
+    fill = 1.0 if opaque else max(0.12, 1 - 0.88 * max(0, min(100, transparency)) / 100)
+    mode = "glow" if glow > 0 else ("shadow" if glow < 0 else "flat")
+    strength = abs(glow) / 100
+    # glow: KDE's accent colour, dense at the edge; shadow: black, a bit softer
+    peak = (0.35 + 0.65 * strength) if mode == "glow" else (0.15 + 0.55 * strength)
+    cls = 'class="ColorScheme-Highlight" style="stop-color:currentColor"' if mode == "glow" else 'stop-color="#000000"'
+    # Plasma's stylesheet gives the classes their colours (also stop-color)
+    W = 2 * T + C + 8
+    H = 2 * T + C + 8
+    parts = []
+    defs = []
+    bg = f'class="ColorScheme-Background" style="fill:currentColor;fill-opacity:{fill:.3f}"'
+    # frame: 9 pieces, corners are quarter circles of radius R
+    frame = {
+        "topleft": f'<path {bg} d="M 0,{R} A {R},{R} 0 0 1 {R},0 L {R},{R} Z"/>',
+        "top": f'<rect {bg} x="0" y="0" width="{C}" height="{R}"/>',
+        "topright": f'<path {bg} d="M 0,0 A {R},{R} 0 0 1 {R},{R} L 0,{R} Z"/>',
+        "left": f'<rect {bg} x="0" y="0" width="{R}" height="{C}"/>',
+        "center": f'<rect {bg} x="0" y="0" width="{C}" height="{C}"/>',
+        "right": f'<rect {bg} x="0" y="0" width="{R}" height="{C}"/>',
+        "bottomleft": f'<path {bg} d="M 0,0 L {R},0 L {R},{R} A {R},{R} 0 0 1 0,0 Z"/>',
+        "bottom": f'<rect {bg} x="0" y="0" width="{C}" height="{R}"/>',
+        "bottomright": f'<path {bg} d="M 0,0 L {R},0 A {R},{R} 0 0 1 0,{R} Z"/>',
+    }
+    # each piece sits in its own spot of a grid, so the SVG has no overlaps
+    grid = {"topleft": (0, 0), "top": (R, 0), "topright": (R + C, 0), "left": (0, R), "center": (R, R),
+            "right": (R + C, R), "bottomleft": (0, R + C), "bottom": (R, R + C), "bottomright": (R + C, R + C)}
+    for name, body in frame.items():
+        x, y = grid[name]
+        parts.append(f'<g id="{name}" transform="translate({x},{y})">{body}</g>')
+        # the same shape as a mask (the blur behind the panel follows it)
+        parts.append(f'<g id="mask-{name}" transform="translate({x + 2 * R + C + 4},{y})">'
+                     + body.replace(bg, 'style="fill:#000000"') + '</g>')
+    # content margins: a little more at the ends of a round panel
+    side = max(4, round(R * 0.45))
+    base_y = 2 * R + C + 4
+    for name, w, h in (("hint-top-margin", 4, 4), ("hint-bottom-margin", 4, 4),
+                       ("hint-left-margin", side, 4), ("hint-right-margin", side, 4)):
+        parts.append(f'<rect id="{name}" x="{len(parts) % 7 * 10}" y="{base_y}" width="{w}" height="{h}" style="fill:#ff00ff"/>')
+    parts.append(f'<rect id="thick-center" x="80" y="{base_y}" width="{C}" height="{C}" {bg}/>')
+
+    if mode != "flat":
+        sy = base_y + C + 8
+        inner = R / T
+        # sides: a linear falloff from the panel's edge outwards; the part under the panel stays clear
+        for name, (x1, y1, x2, y2), (w, h) in (
+                ("shadow-top", (0, S, 0, 0), (C, T)), ("shadow-bottom", (0, R, 0, T), (C, T)),
+                ("shadow-left", (S, 0, 0, 0), (T, C)), ("shadow-right", (R, 0, T, 0), (T, C))):
+            gid = f"g-{name}"
+            defs.append(f'<linearGradient id="{gid}" gradientUnits="userSpaceOnUse" x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}">'
+                        + stops(peak, cls) + '</linearGradient>')
+            # under the panel (R px) nothing is drawn
+            if name == "shadow-top":
+                rect = f'<rect x="0" y="0" width="{w}" height="{S}" style="fill:url(#{gid})"/>'
+            elif name == "shadow-bottom":
+                rect = f'<rect x="0" y="{R}" width="{w}" height="{S}" style="fill:url(#{gid})"/>'
+            elif name == "shadow-left":
+                rect = f'<rect x="0" y="0" width="{S}" height="{h}" style="fill:url(#{gid})"/>'
+            else:
+                rect = f'<rect x="{R}" y="0" width="{S}" height="{h}" style="fill:url(#{gid})"/>'
+            clear = f'<rect x="0" y="0" width="{w}" height="{h}" style="fill:#000000;fill-opacity:0.004"/>'
+            parts.append(f'<g id="{name}" transform="translate({len(defs) * (T + 6)},{sy})">{clear}{rect}</g>')
+        # corners: a radial falloff around the corner's arc (radius R … R+S)
+        for name, (cx, cy) in (("shadow-topleft", (T, T)), ("shadow-topright", (0, T)),
+                               ("shadow-bottomleft", (T, 0)), ("shadow-bottomright", (0, 0))):
+            gid = f"g-{name}"
+            # the arc's centre (window corner + R inwards): T,T for top-left … 0,0 for bottom-right
+            ccx, ccy = cx, cy
+            defs.append(f'<radialGradient id="{gid}" gradientUnits="userSpaceOnUse" cx="{ccx}" cy="{ccy}" r="{T}">'
+                        + stops(peak, cls, inner) + '</radialGradient>')
+            clear = f'<rect x="0" y="0" width="{T}" height="{T}" style="fill:#000000;fill-opacity:0.004"/>'
+            parts.append(f'<g id="{name}" transform="translate({len(defs) * (T + 6)},{sy + T + 6})">{clear}'
+                         f'<rect x="0" y="0" width="{T}" height="{T}" style="fill:url(#{gid})"/></g>')
+        # how far the shadow reaches outside the panel (KWin's padding) – the rest is under it
+        hy = sy + 2 * T + 14
+        for i, (name, w, h) in enumerate((("shadow-hint-top-margin", 2, S), ("shadow-hint-bottom-margin", 2, S),
+                                          ("shadow-hint-left-margin", S, 2), ("shadow-hint-right-margin", S, 2))):
+            parts.append(f'<rect id="{name}" x="{i * (S + 4)}" y="{hy}" width="{w}" height="{h}" style="fill:#ff00ff"/>')
+        H = hy + S + 4
+        W = max(W, 10 * (T + 6))
+    style = ('<style type="text/css" id="current-color-scheme">'
+             '.ColorScheme-Background { color:#232629; stop-color:#232629; }'
+             '.ColorScheme-Highlight { color:#3daee9; stop-color:#3daee9; }'
+             '.ColorScheme-Text { color:#fcfcfc; stop-color:#fcfcfc; }</style>')
+    return (f'<?xml version="1.0" encoding="UTF-8"?>\n'
+            f'<!-- Avola: panel background written by avola-glow (glow {glow}, intensity {intensity}, '
+            f'see-through {transparency}, corner {R} px). Do not edit – it is rewritten. -->\n'
+            f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">'
+            f'<defs>{style}{"".join(defs)}</defs>{"".join(parts)}</svg>\n')
+
+
+def write_style(name, st):
+    """A small Plasma style in the home folder: metadata, the panel background in the three
+    places Plasma looks (translucent when the blur is on; opaque/solid stay solid)."""
+    d = STYLES / name
+    if d.exists():
+        shutil.rmtree(d)
+    (d / "widgets").mkdir(parents=True)
+    R = radius_px()
+    (d / "metadata.json").write_text(json.dumps({
+        "KPlugin": {"Id": name, "Name": "Avola (glow)", "Description":
+                    "Written by avola-glow: Avola's panels with glow, shadow and see-through. "
+                    "Everything else comes from the Avola style and Breeze.",
+                    "Authors": [{"Name": "Avola OS"}], "Version": "1", "License": "LicenseRef-TBD"},
+        "X-Plasma-API-Minimum-Version": "6.0"}, indent=1) + "\n")
+    (d / "plasmarc").write_text("[Settings]\nFallbackTheme=avola\n\n[AdaptiveTransparency]\nenabled=true\n")
+    see = panel_svg(st["glow"], st["intensity"], st["transparency"], R)
+    solid = panel_svg(st["glow"], st["intensity"], st["transparency"], R, opaque=True)
+    (d / "widgets/panel-background.svg").write_text(see)
+    for sub in ("translucent",):
+        (d / sub / "widgets").mkdir(parents=True)
+        (d / sub / "widgets/panel-background.svg").write_text(see)
+    for sub in ("opaque", "solid"):
+        (d / sub / "widgets").mkdir(parents=True)
+        (d / sub / "widgets/panel-background.svg").write_text(solid)
+    # the dock icons' halo comes from the image's Avola style (fallback), nothing to copy
+    return d
+
+
+def apply(st, corners_only=False):
+    theme = active_theme()
+    if theme not in ("kde", "runes") and corners_only:
+        return        # a downloaded theme draws its own panels; sizes don't change its glow
+    if theme not in ("kde", "runes"):
+        # a downloaded theme draws its own panels: hand the values to it
+        cmd = shutil.which("avola-colours")
+        if cmd:
+            subprocess.run([cmd, "apply"], capture_output=True, text=True)
+        print(f"{theme}: glow {st['glow']}, intensity {st['intensity']} %, see-through {st['transparency']} %")
+        return
+    if theme == "runes":
+        return
+    cur = read("--file", "plasmarc", "--group", "Theme", "--key", "name")
+    plain = st["glow"] == 0 and st["transparency"] == DEFAULTS["transparency"] and radius_px() <= 6
+    if plain:
+        target = "avola" if (Path("/usr/share/plasma/desktoptheme/avola").is_dir() or DRY) else "default"
+    else:
+        # two names in turn: KDE keeps a style's SVGs cached under its name
+        target = "avola-glow-b" if cur == "avola-glow-a" else "avola-glow-a"
+        write_style(target, st)
+    run("plasma-apply-desktoptheme", target)
+    for old in ("avola-glow-a", "avola-glow-b"):
+        if old != target and (STYLES / old).is_dir() and not DRY:
+            shutil.rmtree(STYLES / old, ignore_errors=True)
+    print(f"Avola: glow {st['glow']}, intensity {st['intensity']} %, see-through {st['transparency']} %")
+
+
+def main(a):
+    if not a or a[0] in ("-h", "--help"):
+        print(__doc__.split("\n\n")[0] + "\n\n" + __doc__.split("\n\n")[1])
+        return
+    st = load()
+    if a[0] == "status":
+        print(f"glow {st['glow']} intensity {st['intensity']} transparency {st['transparency']}")
+    elif a[0] == "json":
+        print(json.dumps({k: int(st[k]) for k in DEFAULTS} | {"maxMm": MAX_MM, "radius": radius_px()}))
+    elif a[0] in ("glow", "intensity", "transparency") and len(a) == 2:
+        try:
+            v = int(a[1])
+        except ValueError:
+            die(f"{a[0]} needs a number")
+        lo = -100 if a[0] == "glow" else 0
+        st[a[0]] = max(lo, min(100, v))
+        save(st)
+        apply(st)
+    elif a[0] == "apply":
+        apply(st, corners_only="--corners" in a)
+    elif a[0] == "svg" and len(a) == 2:
+        Path(a[1]).write_text(panel_svg(st["glow"], st["intensity"], st["transparency"], radius_px()))
+    else:
+        die("usage: avola-glow status | glow <-100…100> | intensity <0…100> | transparency <0…100> | apply")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

@@ -17,7 +17,7 @@
 #   avola-dock buttons opacity <0-100> strength of the pill behind the bar buttons
 #                                          (default 12; hover adds about a quarter) – kept per
 #                                          downloaded theme; KDE original always has the default
-#   avola-dock buttons radius <0-100>  pill roundness of every bar pill and button (clock,
+#   avola-dock buttons radius <0-100>  roundness of every bar pill and button and of the panels' corners (clock,
 #                                          meters, Avola menu, terminal buttons): 0 = square,
 #                                          100 = round ends (default)
 #   avola-dock buttons status          prints: <size> <opacity> <radius>
@@ -134,6 +134,9 @@ panels().forEach(function (p) {
     evaluate "${js}"
 }
 
+# The panels' corners follow Roundness and the sizes (avola-glow draws Avola's panel background)
+reglow() { command -v avola-glow >/dev/null && avola-glow apply --corners >/dev/null 2>&1 || true; }
+
 case ${1:-} in
     size)
         v=${2:?usage: avola-dock size <pixels|default>}
@@ -142,6 +145,7 @@ case ${1:-} in
         fi
         put size "${v}"
         apply
+        reglow
         echo "$(layout): size ${v}"
         ;;
     behaviour|behavior)
@@ -165,6 +169,7 @@ case ${1:-} in
         fi
         put barsize "${v}"
         apply
+        reglow
         echo "$(layout): bar size ${v}"
         ;;
     buttons)
@@ -182,7 +187,7 @@ case ${1:-} in
             radius)
                 v=${3:?usage: avola-dock buttons radius <0-100>}
                 [[ ${v} =~ ^[0-9]+$ ]] && (( v <= 100 )) || die "pill roundness must be 0–100 (%)"
-                bput radius "${v}"; apply_buttons; echo "buttons: roundness ${v} %" ;;
+                bput radius "${v}"; apply_buttons; reglow; echo "buttons: roundness ${v} %" ;;
             apply)  apply_buttons ;;   # for avola-layout, after new panels
             status) echo "$(bget size 70) $(opacity_now) $(bget radius 100)" ;;
             *) die "usage: avola-dock buttons size <50-100>|opacity <0-100>|radius <0-100>|status" ;;

@@ -15,8 +15,11 @@ a KDE setting, it only switches them (KDE first).
   avola-colours accents                   "<id> #accent" per preset (for the swatches)
   avola-colours set <preset> [dark|light] apply a preset (ours or own)
   avola-colours mode dark|light
-  avola-colours glow <-100…100>           left = soft shadow, 0 = flat, right = accent glow
-  avola-colours transparency <0…100>      see-through of bars, dock and pop-ups
+  avola-colours glow <-100…100>           (old) – the values now live in avola-glow (Avola settings →
+  avola-colours transparency <0…100>       Desktop → Glow and glass), for every theme
+  avola-colours accent <id>               Avola: one of its five accent colours (KDE's own accent
+                                              colour setting, plasma-apply-colorscheme --accent-color)
+  avola-colours part <cursors|sounds> theme|kde   a theme's extra part on, or KDE's own instead
   avola-colours unlock                    start editing the current preset's colours
   avola-colours pick <s|t|l|a|w|e> <#rrggbb>   change one colour (applied at once)
   avola-colours lock save <name>          save the mix as an own preset (joins ◀ ▶)
@@ -82,7 +85,38 @@ CONTROLS = {
     "_presets": ["presets", "mode", "glow", "transparency", "unlock", "buttons"],
 }
 DEFAULTS = {"theme": "kde", "preset": "", "mode": "dark", "glow": 50, "transparency": 20,
-            "draft": None}
+            "draft": None, "accent": "", "kdeParts": []}
+# Avola's accent colours (Markus 2026-12-19: Emerald, Crimson, Royal blue, Antique gold, Bright
+# silver) – set through KDE's own accent colour setting
+AVOLA_ACCENTS = [
+    {"id": "blue", "name": "Royal blue", "hex": "#2556C9"},
+    {"id": "green", "name": "Emerald", "hex": "#1F9D6B"},
+    {"id": "red", "name": "Crimson", "hex": "#C8323C"},
+    {"id": "gold", "name": "Antique gold", "hex": "#C9A24A"},
+    {"id": "silver", "name": "Bright silver", "hex": "#CFD4DA"},
+]
+# A theme's own parts that can be switched back to KDE's (the "From <theme>" box)
+EXTRA_PARTS = {"cursors": ("Mouse pointer", "KDE's Breeze"), "sounds": ("Sounds", "KDE's Ocean")}
+
+
+def shell_glow(st):
+    """Glow, intensity and see-through are the shell's since 2026-12-19 (avola-glow) – the same
+    values for every theme; older saves fall back to this theme's own."""
+    try:
+        g = json.loads((STATE_DIR / "glow.json").read_text())
+        return int(g.get("glow", st["glow"])), int(g.get("intensity", 50)), int(g.get("transparency", st["transparency"]))
+    except (OSError, ValueError, TypeError):
+        return int(st["glow"]), 50, int(st["transparency"])
+
+
+def current_accent():
+    """KDE's accent colour as #RRGGBB, or "" when it follows the colour scheme."""
+    v = kread("kdeglobals", "General", "AccentColor")
+    try:
+        r, g, b = (int(x) for x in v.split(",")[:3])
+        return f"#{r:02X}{g:02X}{b:02X}"
+    except ValueError:
+        return v.upper() if HEX.match(v or "") else ""
 
 
 def die(msg, code=1):
@@ -331,7 +365,7 @@ def make(st, p):
         "preset": p["id"], "name": p["name"], "own": own,
         "slug": SLUG.sub("-", slug.lower()).strip("-"),
         "from": p["from"] or p["id"], "mode": mode, "colours": colours,
-        "glow": int(st["glow"]), "transparency": int(st["transparency"]),
+        "glow": shell_glow(st)[0], "intensity": shell_glow(st)[1], "transparency": shell_glow(st)[2],
         "ids": {   # the names the parts get (contract: claude/kde-shell-handover-supernova.md)
             "colorscheme": (f"{camel(st['theme'])}Own{camel(slug)}{camel(mode)}" if own
                             else f"{camel(st['theme'])}{camel(p['id'])}{camel(mode)}"),
@@ -514,7 +548,9 @@ def apply_parts(st, p, job, res):
             say("note: Kvantum is not installed – app controls stay Breeze")
     # pre-made per preset: pointer (own presets use their start preset's)
     cur = f"{st['theme']}-cursor-{frm}-{mode}"
-    if have("cursors", cur):
+    if "cursors" in st.get("kdeParts", []):
+        run("plasma-apply-cursortheme", "breeze_cursors")
+    elif have("cursors", cur):
         cursor_visible(cur)
         run("plasma-apply-cursortheme", cur)
     # live parts: folder icons, sounds, splash after login
@@ -527,7 +563,9 @@ def apply_parts(st, p, job, res):
             run("/usr/libexec/plasma-changeicons", icons, quiet=True)
         gtk_icons(icons)
     snd = f"{st['theme']}-pulse"
-    if have("sounds", snd):
+    if "sounds" in st.get("kdeParts", []):
+        kwrite("kdeglobals", "Sounds", "Theme", "ocean")
+    elif have("sounds", snd):
         kwrite("kdeglobals", "Sounds", "Theme", snd)
     splash = f"{st['theme']}-afterlogin"
     if have("lookandfeel", splash):
@@ -647,6 +685,13 @@ def apply_kde(st):
         subprocess.run([look, "look", "std1"])                      # every part on KDE's own
     subprocess.run([shutil.which("avola-theme") or "avola-theme", "set", st["mode"]])   # Breeze
     kwrite("kdeglobals", "Sounds", "Theme", "ocean")
+    # KDE's cursor back (a theme may have set its own)
+    run("plasma-apply-cursortheme", "breeze_cursors", quiet=True)
+    acc = next((a for a in AVOLA_ACCENTS if a["id"] == st.get("accent")), None)
+    if acc:
+        run("plasma-apply-colorscheme", "--accent-color", acc["hex"], quiet=True)
+    if shutil.which("avola-glow"):
+        subprocess.run(["avola-glow", "apply"], capture_output=True)
     try:
         src = (STATE_DIR / "wallpaper").read_text().split()[0]
     except (OSError, IndexError):
@@ -716,7 +761,25 @@ def status(st):
                     for p in ps],
         "groups": GROUPS, "maker": bool(maker()), "kvantum": bool(shutil.which("kvantummanager")),
         "bootLogin": boot_login_info(st),
+        # Avola's accent colours (only for Avola), and the theme's own parts (From <theme> box)
+        "accents": AVOLA_ACCENTS if st["theme"] == "kde" else [],
+        "accent": (next((a["id"] for a in AVOLA_ACCENTS if a["hex"] == current_accent()), "")
+                   if st["theme"] == "kde" else ""),
+        "extras": extras(st, cur),
     }))
+
+
+def extras(st, p):
+    """The parts the active theme brings that Avola doesn't have – shown by themselves."""
+    if st["theme"] in NATIVE or not p:
+        return []
+    frm = p.get("from") or p["id"]
+    found = {"cursors": have("cursors", f"{st['theme']}-cursor-{frm}-{st['mode']}"),
+             "sounds": have("sounds", f"{st['theme']}-pulse")}
+    name = st["theme"].capitalize()
+    return [{"part": k, "name": EXTRA_PARTS[k][0], "theme": f"{name}'s – follows the colour" if k == "cursors" else f"{name}'s",
+             "kde": EXTRA_PARTS[k][1], "use": "kde" if k in st.get("kdeParts", []) else "theme"}
+            for k, ok in found.items() if ok]
 
 
 def main(argv):
@@ -774,6 +837,20 @@ def main(argv):
         v = int(a[0])
         lo = -100 if cmd == "glow" else 0
         st[cmd] = max(lo, min(100, v))
+        apply(st)
+    elif cmd == "accent" and len(a) == 1:
+        acc = next((x for x in AVOLA_ACCENTS if x["id"] == a[0] or x["hex"].lower() == a[0].lower()), None)
+        if not acc:
+            die("accent must be one of: " + ", ".join(x["id"] for x in AVOLA_ACCENTS))
+        if st["theme"] != "kde":
+            die("the accent colours are Avola's – a downloaded theme brings its own")
+        st["accent"] = acc["id"]
+        save(st)
+        run("plasma-apply-colorscheme", "--accent-color", acc["hex"])
+        say(f"Accent: {acc['name']}.")
+    elif cmd == "part" and len(a) == 2 and a[0] in EXTRA_PARTS and a[1] in ("theme", "kde"):
+        parts = [x for x in st.get("kdeParts", []) if x != a[0]] + ([a[0]] if a[1] == "kde" else [])
+        st["kdeParts"] = parts
         apply(st)
     elif cmd == "unlock":
         if st["theme"] in NATIVE:

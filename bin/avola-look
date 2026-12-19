@@ -175,6 +175,10 @@ def apply_part(parts, part, level, scheme, mode):
     if part == "plasma-style":
         # KDE's Breeze – or "avola" (Breeze + the halo around the dock icons) if installed
         breeze = "avola" if installed("plasma-style", "avola") else "default"
+        # Avola's own glow / shadow / see-through (avola-glow) is a small style on top of "avola"
+        if not tid and shutil.which("avola-glow") and not DRY:
+            if subprocess.run(["avola-glow", "apply"], capture_output=True).returncode == 0:
+                return
         run("plasma-apply-desktoptheme", tid or breeze)
     elif part == "icons":
         icon = tid or ("breeze-dark" if mode == "dark" else "breeze")

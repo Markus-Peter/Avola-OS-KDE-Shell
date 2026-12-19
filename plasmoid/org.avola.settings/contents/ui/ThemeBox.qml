@@ -30,8 +30,6 @@ ColumnLayout {
     function refresh() {
         panel.app.exec.run("avola-colours status", (code, out) => {
             try { tb.st = JSON.parse(out); } catch (e) { return; }
-            glowSlider.value = tb.st.glow;
-            seeSlider.value = tb.st.transparency;
             if (!tb.st.unlocked) tb.lockStep = "";
             if (tb.st.unlocked)
                 panel.app.exec.run("avola-colours palette", (c2, o2) => {
@@ -52,49 +50,8 @@ ColumnLayout {
         text: "The colour-maker is missing – colours can't be applied."
     }
 
-    // --- sliders ---------------------------------------------------------------------------
-    GridLayout {
-        visible: tb.has("glow") || tb.has("transparency")
-        Layout.fillWidth: true
-        columns: 2
-        columnSpacing: Kirigami.Units.smallSpacing
-        rowSpacing: 4
-        Layout.topMargin: Kirigami.Units.smallSpacing * 2
-
-        PlasmaComponents.Label { text: "Glow"; opacity: 0.75; font: Kirigami.Theme.smallFont; visible: tb.has("glow") }
-        ColumnLayout {
-            visible: tb.has("glow")
-            Layout.fillWidth: true
-            spacing: 0
-            Sleek {
-                id: glowSlider
-                Layout.fillWidth: true
-                from: -100; to: 100; step: 5
-                onPressedChanged: if (!pressed) tb.run("avola-colours glow " + v)
-            }
-            RowLayout {
-                Layout.fillWidth: true
-                opacity: 0.6
-                PlasmaComponents.Label { text: "Shadow"; font: Kirigami.Theme.smallFont }
-                Item { Layout.fillWidth: true }
-                PlasmaComponents.Label { text: "Flat"; font: Kirigami.Theme.smallFont }
-                Item { Layout.fillWidth: true }
-                PlasmaComponents.Label { text: "Glow"; font: Kirigami.Theme.smallFont }
-            }
-        }
-        PlasmaComponents.Label { text: "See-through"; opacity: 0.75; font: Kirigami.Theme.smallFont; visible: tb.has("transparency") }
-        RowLayout {
-            visible: tb.has("transparency")
-            Layout.fillWidth: true
-            Sleek {
-                id: seeSlider
-                Layout.fillWidth: true
-                from: 0; to: 100; step: 5
-                onPressedChanged: if (!pressed) tb.run("avola-colours transparency " + v)
-            }
-            PlasmaComponents.Label { text: seeSlider.v + " %"; font: Kirigami.Theme.smallFont; Layout.minimumWidth: Kirigami.Units.gridUnit * 1.8 }
-        }
-    }
+    // (Glow / shadow and see-through moved to Desktop → Glow and glass, avola-glow – the same
+    // values for every theme, Markus 2026-12-19.)
 
     // --- Unlock / Lock ------------------------------------------------------------------------
     RowLayout {

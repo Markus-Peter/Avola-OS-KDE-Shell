@@ -33,6 +33,24 @@ Two parts side by side (one column when narrow), Runes' parts and boot/login loo
   "keep that in mind for all future builds in the menu"); every button is `PillButton.qml`
   (follows Roundness); small headings are `Sub.qml`.
 
+## Additions, 2026-12-19 evening (Markus: version 2)
+- **Look:**
+  - Two colour selectors.
+    - **Theme colour:** Avola has one (KDE's Breeze), so the swatch is greyed out. A downloaded
+      theme shows its surface presets.
+    - **Accent colour:** Avola has five, set with KDE's own accent colour setting
+      (`avola-colours accent blue|green|red|gold|silver` → `plasma-apply-colorscheme
+      --accent-color`): Royal blue `#2556C9`, Emerald `#1F9D6B`, Crimson `#C8323C`, Antique gold
+      `#C9A24A`, Bright silver `#CFD4DA`. A downloaded theme shows its accent presets.
+  - Then **Mode** (Dark / Light).
+  - **From <theme>** (`Sub` + one `Seg` per part): what the active theme brings beyond Avola
+    shows up by itself – today the mouse pointer and the sounds (the theme's, or KDE's Breeze /
+    Ocean: `avola-colours part cursors|sounds theme|kde`). The theme's backgrounds are in Background.
+- **Desktop → Glow and glass:** `GlowStrip.qml` (live strip) and the sliders Glow / shadow,
+  Intensity (shown in mm) and See-through → `avola-glow` (see `docs/glow.md`). The theme's own
+  glow and see-through sliders are gone from `ThemeBox.qml`.
+- `Swatch.qml`: the round swatch, chosen = a ring (no button background).
+
 ## The panel before 2026-12-19 (contents/ui/Panel.qml)
 
 Compact blocks in two columns (one when narrow), scrolls when higher than ~44 grid units.
