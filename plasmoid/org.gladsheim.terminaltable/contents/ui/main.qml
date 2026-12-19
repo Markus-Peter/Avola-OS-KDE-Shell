@@ -15,6 +15,8 @@ PlasmoidItem {
     // through gladsheim-dock buttons, which writes this widget's config and reloads it
     readonly property real iconScale: Math.max(0.5, Math.min(1, (Plasmoid.configuration.buttonSize || 70) / 100))
     readonly property real pillOpacity: Math.max(0, Math.min(1, (Plasmoid.configuration.buttonOpacity ?? 12) / 100))
+    // Pill roundness (Settings → Panels): share of a full round end, 0 = square, 1 = round
+    readonly property real pillRound: Math.max(0, Math.min(1, (Plasmoid.configuration.buttonRadius ?? 100) / 100))
 
     Exec { id: exec }
 
@@ -61,7 +63,7 @@ PlasmoidItem {
             anchors.fill: parent
             anchors.topMargin: Math.round(parent.height * 0.12)
             anchors.bottomMargin: anchors.topMargin
-            radius: height / 2
+            radius: height / 2 * root.pillRound
             color: Kirigami.Theme.highlightColor
             opacity: pillHover.hovered ? Math.min(1, root.pillOpacity + 0.23) : root.pillOpacity
             Behavior on opacity { NumberAnimation { duration: Kirigami.Units.shortDuration } }

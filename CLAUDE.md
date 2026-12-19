@@ -44,8 +44,11 @@ specified in `docs/desktop-layout.md` – read it before building any of it.
   `widgets/tasks.svg`), default via `/etc/xdg/plasmarc`. Splash after login: KDE's.
   No function of the applets is removed. 3D animated backgrounds (sun, day/night)
   come later, tested on the real system, not the VM.
-- **Gladsheim Settings** (`plasmoid/org.gladsheim.settings`, top bar left of the
-  Center): ◀ ▶ step the palettes, "Settings" opens the panel – theme colour, Look +
+- **The Avola menu** (`plasmoid/org.gladsheim.settings`, "Avola Menu"; always on the panel next to
+  the workspaces, both layouts, no off switch – Markus 2026-12-19): image switcher | log out,
+  restart, shut down (click twice) | Avola settings | do not disturb, caffeine, tiling. Read
+  `docs/avola-menu.md` first. The system tray is its own pill panel at the right end.
+- **Avola settings** (the panel of `org.gladsheim.settings`): theme colour, Look +
   per-part levels, text colour, windows in theme colour, layout, bar/dock visibility
   (`gladsheim-dock bar|behaviour`), window buttons, background (`gladsheim-wallpaper
   theme|bing|own`), and boot/login looks through `pkexec
@@ -55,10 +58,10 @@ specified in `docs/desktop-layout.md` – read it before building any of it.
   swapped with the terminal table 2026-12-15):
   values and two-minute graphs from KDE's sensor service (`org.kde.ksysguard.sensors`),
   "Details" opens KDE's System Monitor. Read `docs/meters-widget.md` first.
-- **Gladsheim Boot Table** (`plasmoid/org.gladsheim.boottable`, bottom-left / after the
-  workspaces): opens the Bootc Image Switcher (`Markus-Peter/Linux-Apps`) on the left half via a
-  KWin window rule (`bin/gladsheim-boottable`); a dot when a newer image is ready. Read
-  `docs/boot-table.md` first.
+- **Image switcher**: since 2026-12-19 a button of the Avola menu (the Gladsheim Boot Table
+  widget `plasmoid/org.gladsheim.boottable` is no longer placed by the layouts); opens the Bootc
+  Image Switcher (`Markus-Peter/Linux-Apps`) on the left half via a KWin window rule
+  (`bin/gladsheim-boottable`); a dot when a newer image is ready. See `docs/boot-table.md`.
 - **Gladsheim Terminal Table** (`plasmoid/org.gladsheim.terminaltable`, top bar right of the
   Center): KDE's **Yakuake** on the right half, driven over its D-Bus API
   (`bin/gladsheim-terminal`); a type button (Claude, local AI) always opens a new tab. Read

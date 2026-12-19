@@ -1,6 +1,9 @@
-// Gladsheim Settings – in the top bar: ◀ Settings ▶. The arrows step through the
-// theme colours (palettes) of the active theme; "Settings" opens the panel on
-// the left half of the screen with everything for the desktop and the themes.
+// The Avola menu (Markus 2026-12-19) – always on the panel, next to the workspaces, in both
+// layouts, no off switch: image switcher | log out, restart, shut down | Avola settings |
+// do not disturb, caffeine, tiling. "Avola settings" opens the panel with everything for the
+// desktop and the themes (the colours are switched in there – no ◀ ▶ in the bar any more).
+// The image switcher (was the Gladsheim Boot Table widget), the power buttons and the three
+// toggles (were in Gladsheim Center) moved here.
 //
 // KDE first (Markus, 2026-12-13): every control only runs a Gladsheim command
 // (gladsheim-theme, gladsheim-look, gladsheim-layout, gladsheim-dock,
@@ -8,6 +11,7 @@
 // only switch KDE's own settings – so everything also works from a terminal.
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Window
 import org.kde.plasma.plasmoid
 import org.kde.kirigami as Kirigami
 
@@ -17,6 +21,8 @@ PlasmoidItem {
     // through gladsheim-dock buttons, which writes this widget's config and reloads it
     readonly property real iconScale: Math.max(0.5, Math.min(1, (Plasmoid.configuration.buttonSize || 70) / 100))
     readonly property real pillOpacity: Math.max(0, Math.min(1, (Plasmoid.configuration.buttonOpacity ?? 12) / 100))
+    // Pill roundness (Settings → Panels): share of a full round end, 0 = square, 1 = round
+    readonly property real pillRound: Math.max(0, Math.min(1, (Plasmoid.configuration.buttonRadius ?? 100) / 100))
 
     Exec { id: execSource }
     readonly property var exec: execSource
@@ -118,6 +124,78 @@ PlasmoidItem {
     // No palettes installed (clean Breeze image): say why ◀ ▶ do nothing
     readonly property string tipText: slug ? ((names[slug] || slug) + " · " + mode)
         : "Breeze · " + mode + " – no theme colours to step through"
+
+    // --- Image switcher (Bootc Image Switcher, repo Markus-Peter/Linux-Apps) -------------------
+    property bool imagesInstalled: true
+    property bool imageReady: false        // newer image in the registry
+    property bool imageWaiting: false      // an image is staged for the next start
+    property string imageError: ""
+    function checkImages() {
+        exec.run("gladsheim-boottable check", (code, out) => {
+            let r = {};
+            try { r = JSON.parse(out); } catch (e) { return; }
+            root.imagesInstalled = !r.missing;
+            root.imageReady = !!r.ready;
+            root.imageWaiting = !!r.staged;
+            root.imageError = r.error ? String(r.error) : "";
+        });
+    }
+    Timer { interval: 3600 * 1000; running: true; repeat: true; triggeredOnStart: true; onTriggered: root.checkImages() }
+    Timer { id: recheckImages; interval: 60 * 1000; onTriggered: root.checkImages() }
+    // the left half of the free screen area (between the bars), with a small gap
+    function openImages() {
+        const c = Plasmoid.containment;
+        const sg = c && c.screenGeometry && c.screenGeometry.width > 0 ? c.screenGeometry
+                 : Qt.rect(Screen.virtualX, Screen.virtualY, Screen.width, Screen.height);
+        const rr = c ? (c.availableRelativeScreenRect || c.availableScreenRect) : null;
+        const ar = rr && rr.width > 0 ? rr : Qt.rect(0, 0, sg.width, sg.height);
+        const gap = Kirigami.Units.largeSpacing;
+        const x = Math.round(sg.x + ar.x + gap), y = Math.round(sg.y + ar.y + gap);
+        const w = Math.round(ar.width / 2 - 1.5 * gap), h = Math.round(ar.height - 2 * gap);
+        exec.run(["gladsheim-boottable open", x, y, w, h].join(" "), () => {});
+        recheckImages.restart();
+    }
+
+    // --- Log out, restart, shut down: one click arms, a second within 4 s does it -------------
+    property string armed: ""              // logout | reboot | off
+    property string powerError: ""
+    readonly property var powerNames: ({ "logout": "Log out", "reboot": "Restart", "off": "Shut down" })
+    Timer { id: disarm; interval: 4000; onTriggered: root.armed = "" }
+    function press(action) {
+        powerError = "";
+        if (armed !== action) {
+            armed = action;
+            disarm.restart();
+            return;
+        }
+        disarm.stop();
+        armed = "";
+        exec.run("gladsheim-power " + action, (code, out, err) => {
+            if (code !== 0) root.powerError = (err || out).trim().split("\n").pop();
+        });
+    }
+
+    // --- Caffeine and tiling (Do not disturb is KDE's own switch, in DndButton.qml) ------------
+    property bool caffeine: false
+    property string tiling: "off"          // on | off | missing
+    function refreshToggles() {
+        exec.run("gladsheim-caffeine status", (code, out) => root.caffeine = out.trim() === "on");
+        exec.run("gladsheim-tiling status", (code, out) => {
+            const v = out.trim();
+            root.tiling = (v === "on" || v === "off") ? v : "missing";
+        });
+    }
+    function toggleCaffeine() {
+        caffeine = !caffeine;
+        exec.run("gladsheim-caffeine " + (caffeine ? "on" : "off"), () => refreshToggles());
+    }
+    function toggleTiling() {
+        if (tiling === "missing") return;
+        tiling = tiling === "on" ? "off" : "on";
+        exec.run("gladsheim-tiling " + tiling, () => refreshToggles());
+    }
+    // caffeine can also end elsewhere (gladsheim-caffeine off in a terminal)
+    Timer { interval: 30 * 1000; running: true; repeat: true; triggeredOnStart: true; onTriggered: root.refreshToggles() }
 
     preferredRepresentation: compactRepresentation
     compactRepresentation: Bar { app: root }

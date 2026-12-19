@@ -1,10 +1,10 @@
-// Do not disturb – the same switch as in Plasma's notification tray, through
-// Plasma's notification settings (on "for a year", like the tray's own
-// button, until switched off).
+// Do not disturb – the same switch as in Plasma's notification tray, through Plasma's own
+// notification settings (on "for a year", like the tray's button, until switched off).
+// Moved from Gladsheim Center into the Avola menu (Markus 2026-12-19).
 import QtQuick
 import org.kde.notificationmanager as NotificationManager
 
-RoundToggle {
+MenuButton {
     id: dnd
 
     NotificationManager.Settings {
@@ -21,9 +21,8 @@ RoundToggle {
     }
 
     glyph: inhibited ? "bell-off" : "bell"
-    label: "Do not disturb"
-    status: inhibited ? "on – notifications hidden" : "off"
-    checked: inhibited
+    on: inhibited
+    tip: inhibited ? "Do not disturb is on – notifications are hidden" : "Do not disturb"
 
     onClicked: {
         if (inhibited) {

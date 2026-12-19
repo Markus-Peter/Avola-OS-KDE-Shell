@@ -20,6 +20,8 @@ PlasmoidItem {
     // through gladsheim-dock buttons, which writes this widget's config and reloads it
     readonly property real iconScale: Math.max(0.5, Math.min(1, (Plasmoid.configuration.buttonSize || 70) / 100))
     readonly property real pillOpacity: Math.max(0, Math.min(1, (Plasmoid.configuration.buttonOpacity ?? 12) / 100))
+    // Pill roundness (Settings → Panels): share of a full round end, 0 = square, 1 = round
+    readonly property real pillRound: Math.max(0, Math.min(1, (Plasmoid.configuration.buttonRadius ?? 100) / 100))
 
     // --- Time, shared by bar and card --------------------------------------
     property date now: new Date()
@@ -38,28 +40,8 @@ PlasmoidItem {
     Exec { id: execSource }
     readonly property var exec: execSource
 
-    // --- Caffeine and tiling: shown in the bar, next to the clock ----------------
-    property bool caffeine: false
-    property string tiling: "off"            // on | off | missing
-    function refreshToggles() {
-        exec.run("gladsheim-caffeine status", (code, out) => root.caffeine = out.trim() === "on");
-        exec.run("gladsheim-tiling status", (code, out) => {
-            const s = out.trim();
-            root.tiling = (s === "on" || s === "off") ? s : "missing";
-        });
-    }
-    function toggleCaffeine() {
-        caffeine = !caffeine;                // show it at once
-        exec.run("gladsheim-caffeine " + (caffeine ? "on" : "off"), () => refreshToggles());
-    }
-    function toggleTiling() {
-        if (tiling === "missing") return;
-        tiling = tiling === "on" ? "off" : "on";
-        exec.run("gladsheim-tiling " + tiling, () => refreshToggles());
-    }
-    Component.onCompleted: refreshToggles()
-    // caffeine can also end elsewhere (gladsheim-caffeine off in a terminal)
-    Timer { interval: 30000; running: true; repeat: true; onTriggered: root.refreshToggles() }
+    // Caffeine, tiling, Do not disturb and the power buttons moved to the Avola menu
+    // (Gladsheim Settings) on 2026-12-19.
 
     // Shell-quote one argument
     function q(s) { return "'" + String(s).replace(/'/g, "'\\''") + "'"; }

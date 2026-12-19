@@ -63,8 +63,7 @@ Item {
                         elide: Text.ElideRight
                     }
                 }
-                // Log out / restart / shut down at once (gladsheim-power)
-                PowerBlock { app: card.app; card: card; Layout.alignment: Qt.AlignTop }
+                // (log out / restart / shut down moved to the Avola menu, 2026-12-19)
             }
             Tile {
                 Layout.fillWidth: true
@@ -73,19 +72,12 @@ Item {
             }
         }
 
-        // --- Middle: do not disturb, world clock ----------------------------------
+        // --- Middle: world clock (Do not disturb moved to the Avola menu, 2026-12-19) ---
         ColumnLayout {
             Layout.preferredWidth: card.gu * 18
             Layout.fillHeight: true
             spacing: card.gap
 
-            Tile {
-                Layout.fillWidth: true
-                Block {
-                    app: card.app; card: card; file: "DndBlock.qml"; what: "Do not disturb"
-                    Layout.fillHeight: false
-                }
-            }
             Tile {
                 title: "World clock"
                 Layout.fillWidth: true

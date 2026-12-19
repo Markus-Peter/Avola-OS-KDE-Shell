@@ -49,13 +49,14 @@ after Markus's OK** (his rule for every repo), and never while an image build ru
 ### Top layout ("GNOME style", default)
 ```
 TOP BAR (full width, floating):
-[Kickoff] [Pager 1 2 3 4]   ……   [◀ Settings ▶]   [☕ 23:34 · Tue 15 Dec ▦]   [System meters] [Weather] [Terminal table]   ……   [Tray]
+[Kickoff] [Pager 1 2 3 4] [Avola menu]   ……   [23:34 · Tue 15 Dec]   [System meters] [Weather] [Terminal table]  ‖  (Tray pill panel)
+Avola menu = [images] | [log out][restart][shut down] | [Avola settings] | [do not disturb][caffeine][tiling]  (2026-12-19)
                                    Gladsheim Settings   Gladsheim Center (exactly centred)   KDE weather + ours
 
 BOTTOM (three separate small floating panels, same hiding as the dock):
-[Boot table]                         [ Dock: pinned + running apps (icon task manager) ]
-bottom-left corner                    centre, grows outward, halo on running apps
-(the meters moved from the bottom-right corner into the top bar – Markus 2026-12-17)
+                                     [ Dock: pinned + running apps (icon task manager) ]
+                                      centre, grows outward, halo on running apps
+(the meters moved into the top bar 2026-12-17; the image switcher into the Avola menu 2026-12-19)
 ```
 ### Bottom layout ("KDE style")
 ```

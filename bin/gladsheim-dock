@@ -17,7 +17,10 @@
 #   gladsheim-dock buttons opacity <0-100> strength of the pill behind the bar buttons
 #                                          (default 12; hover adds about a quarter) – kept per
 #                                          downloaded theme; KDE original always has the default
-#   gladsheim-dock buttons status          prints: <size> <opacity>
+#   gladsheim-dock buttons radius <0-100>  pill roundness of every bar pill and button (clock,
+#                                          meters, Avola menu, terminal buttons): 0 = square,
+#                                          100 = round ends (default)
+#   gladsheim-dock buttons status          prints: <size> <opacity> <radius>
 #   gladsheim-dock status                  prints: <layout> <size> <behaviour> <bar behaviour> <bar size>
 #
 # Bar and dock heights are KDE's own panel setting (Edit mode → height). The button values
@@ -58,13 +61,14 @@ bput() {
 # Writes the button values into every Gladsheim widget's settings ([General] buttonSize,
 # buttonOpacity) and lets it reload them
 apply_buttons() {
-    evaluate "var size = $(bget size 70), opacity = $(opacity_now);
+    evaluate "var size = $(bget size 70), opacity = $(opacity_now), radius = $(bget radius 100);
 panels().forEach(function (p) {
     p.widgets().forEach(function (w) {
         if (w.type.indexOf(\"org.gladsheim.\") !== 0) return;
         w.currentConfigGroup = [\"General\"];
         w.writeConfig(\"buttonSize\", size);
         w.writeConfig(\"buttonOpacity\", opacity);
+        w.writeConfig(\"buttonRadius\", radius);
         w.reloadConfig();
     });
 });"
@@ -121,11 +125,20 @@ apply() {
     bar=$(get bar "$(bar_default)")
     # Every bottom panel: the dock and the corner bars (terminal table) move together
     js="var height = ${height}, barHeight = $(bar_height "$(layout)"), hiding = \"$(hiding "${behaviour}")\", barHiding = \"$(hiding "${bar}")\";
+// a panel with a custom length ends before the tray's own pill panel (layouts, 2026-12-19):
+// keep that room in step with the new height
+function fitBeforeTray(p) {
+    if (p.lengthMode != \"custom\") return;
+    var l = screenGeometry(p.screen).width - Math.round(p.height * 9);
+    p.maximumLength = l;
+    p.minimumLength = l;
+}
 panels().forEach(function (p) {
-    if (p.location == \"top\") { p.height = barHeight; p.hiding = barHiding; return; }
+    if (p.location == \"top\") { p.height = barHeight; p.hiding = barHiding; fitBeforeTray(p); return; }
     if (p.location != \"bottom\") return;
     p.height = height;
     p.hiding = hiding;
+    fitBeforeTray(p);
 });"
     evaluate "${js}"
 }
@@ -175,9 +188,13 @@ case ${1:-} in
                 t=$(theme)
                 [[ ${t} != kde ]] || die "KDE original keeps KDE's look – button strength is a theme setting"
                 bput "opacity.${t}" "${v}"; apply_buttons; echo "buttons: opacity ${v} % (${t})" ;;
+            radius)
+                v=${3:?usage: gladsheim-dock buttons radius <0-100>}
+                [[ ${v} =~ ^[0-9]+$ ]] && (( v <= 100 )) || die "pill roundness must be 0–100 (%)"
+                bput radius "${v}"; apply_buttons; echo "buttons: roundness ${v} %" ;;
             apply)  apply_buttons ;;   # for gladsheim-layout, after new panels
-            status) echo "$(bget size 70) $(opacity_now)" ;;
-            *) die "usage: gladsheim-dock buttons size <50-100>|opacity <0-100>|status" ;;
+            status) echo "$(bget size 70) $(opacity_now) $(bget radius 100)" ;;
+            *) die "usage: gladsheim-dock buttons size <50-100>|opacity <0-100>|radius <0-100>|status" ;;
         esac
         ;;
     status)

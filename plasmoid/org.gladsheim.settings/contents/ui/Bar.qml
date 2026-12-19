@@ -1,87 +1,137 @@
-// In the bar: ◀ [Settings] ▶ in one pill. The arrows change only the theme
-// colour (KDE's colour scheme via gladsheim-theme); dark/light stays.
-// Tooltips: Plasma's own (ToolTipArea) – shown below the bar, one short line, never over the
-// button and never in the way of a click (Markus 2026-12-17: Qt's ToolTip covered the arrow
-// and the big widget tooltip hid the bar).
+// The Avola menu in the bar (Markus 2026-12-19):
+//   [images] | [log out] [restart] [shut down] | [Avola / settings] | [do not disturb] [caffeine] [tiling]
+// One thin divider between the four groups; every pill has the same roundness (Settings →
+// Panels → Pill roundness), strength (Button strength) and icon size (Button size).
+// The colours are switched inside the panel – no ◀ ▶ here, and no widget tooltip.
 import QtQuick
 import QtQuick.Layouts
 import org.kde.plasma.components as PlasmaComponents
-import org.kde.plasma.core as PlasmaCore
 import org.kde.kirigami as Kirigami
 
 Item {
     id: bar
     property var app
 
-    Layout.minimumWidth: row.implicitWidth + Kirigami.Units.smallSpacing * 2
+    Layout.minimumWidth: row.implicitWidth + Kirigami.Units.smallSpacing
     Layout.preferredWidth: Layout.minimumWidth
     Layout.fillHeight: true
 
-    Rectangle {
-        anchors.fill: parent
-        anchors.topMargin: Math.round(parent.height * 0.12)
-        anchors.bottomMargin: anchors.topMargin
-        radius: height / 2
-        color: Kirigami.Theme.highlightColor
-        opacity: !bar.app ? 0.12 : ((hover.hovered || bar.app.expanded)
-                 ? Math.min(1, bar.app.pillOpacity + 0.23) : bar.app.pillOpacity)
-        Behavior on opacity { NumberAnimation { duration: Kirigami.Units.shortDuration } }
+    component Divider: Rectangle {
+        Layout.alignment: Qt.AlignVCenter
+        Layout.leftMargin: Kirigami.Units.smallSpacing
+        Layout.rightMargin: Kirigami.Units.smallSpacing
+        implicitWidth: 1
+        implicitHeight: Math.round(bar.height * 0.5)
+        color: Kirigami.Theme.textColor
+        opacity: 0.25
     }
-    HoverHandler { id: hover }
 
     RowLayout {
         id: row
-        anchors.centerIn: parent
+        anchors.fill: parent
         spacing: 0
 
-        PlasmaCore.ToolTipArea {
-            implicitWidth: b1.implicitWidth
-            implicitHeight: b1.implicitHeight
-            mainText: "Previous colour"
-            PlasmaComponents.ToolButton {
-                id: b1
-                anchors.fill: parent
-                icon.name: "go-previous"
-                icon.width: bar.app ? Math.round(bar.height * bar.app.iconScale) : Kirigami.Units.iconSizes.small
-                icon.height: icon.width
-                icon.color: Kirigami.Theme.highlightColor
-                display: PlasmaComponents.AbstractButton.IconOnly
-                text: "Previous theme colour"
-                onClicked: bar.app.step(-1)
+        // 1 · System images (Bootc Image Switcher); a dot when a newer image is ready
+        MenuButton {
+            app: bar.app
+            glyph: "images"
+            available: !bar.app || bar.app.imagesInstalled
+            dot: !!bar.app && bar.app.imagesInstalled && (bar.app.imageReady || bar.app.imageWaiting)
+            tip: "System images"
+            sub: !bar.app ? "" : !bar.app.imagesInstalled ? "The Bootc Image Switcher is not installed."
+                : bar.app.imageError ? "Could not check for updates: " + bar.app.imageError + "."
+                : bar.app.imageWaiting ? "A newer image starts with the next boot."
+                : bar.app.imageReady ? "A newer image is ready."
+                : "Keep, lock, update or switch the system image."
+            onClicked: bar.app.openImages()
+        }
+        Divider {}
+
+        // 2 · Log out, restart, shut down – one click arms, a second click within 4 s does it
+        Repeater {
+            model: ["logout", "reboot", "off"]
+            MenuButton {
+                required property string modelData
+                app: bar.app
+                glyph: modelData === "off" ? "power" : (modelData === "reboot" ? "restart" : "logout")
+                armed: !!bar.app && bar.app.armed === modelData
+                tip: !bar.app ? "" : bar.app.armed === modelData
+                     ? "Click again to " + bar.app.powerNames[modelData].toLowerCase()
+                     : bar.app.powerNames[modelData]
+                sub: bar.app && bar.app.powerError ? bar.app.powerError : ""
+                onClicked: bar.app.press(modelData)
             }
         }
-        PlasmaCore.ToolTipArea {
-            implicitWidth: b2.implicitWidth
-            implicitHeight: b2.implicitHeight
-            mainText: "Settings"
-            subText: bar.app ? bar.app.tipText : ""
-            PlasmaComponents.ToolButton {
-                id: b2
+        Divider {}
+
+        // 3 · Avola settings – two lines keep the button slim
+        Item {
+            id: settingsButton
+            readonly property bool lit: mouse.containsMouse || (bar.app && bar.app.expanded)
+            Layout.fillHeight: true
+            Layout.preferredWidth: content.implicitWidth + Kirigami.Units.largeSpacing * 2
+            Rectangle {
                 anchors.fill: parent
-                icon.name: "configure"
-                icon.width: bar.app ? Math.round(bar.height * bar.app.iconScale) : Kirigami.Units.iconSizes.small
-                icon.height: icon.width
-                icon.color: Kirigami.Theme.highlightColor
-                text: "Settings"
-                checked: bar.app && bar.app.expanded
+                anchors.topMargin: Math.round(parent.height * 0.07)
+                anchors.bottomMargin: anchors.topMargin
+                radius: height / 2 * (bar.app ? bar.app.pillRound : 1)
+                color: Kirigami.Theme.highlightColor
+                opacity: !bar.app ? 0.12 : (settingsButton.lit ? Math.min(1, bar.app.pillOpacity + 0.23)
+                                                                : bar.app.pillOpacity)
+                Behavior on opacity { NumberAnimation { duration: Kirigami.Units.shortDuration } }
+            }
+            RowLayout {
+                id: content
+                anchors.centerIn: parent
+                spacing: Kirigami.Units.smallSpacing
+                Glyph {
+                    Layout.preferredWidth: Math.max(bar.height * (bar.app ? bar.app.iconScale : 0.7) * 0.85, Kirigami.Units.iconSizes.small)
+                    Layout.preferredHeight: Layout.preferredWidth
+                    name: "sliders"
+                    color: Kirigami.Theme.textColor
+                }
+                ColumnLayout {
+                    spacing: 0
+                    PlasmaComponents.Label {
+                        text: "Avola"
+                        font.pixelSize: Math.max(9, Math.round(bar.height * 0.30))
+                        font.weight: Font.DemiBold
+                        color: Kirigami.Theme.highlightColor
+                        lineHeight: 0.9
+                    }
+                    PlasmaComponents.Label {
+                        text: "settings"
+                        font.pixelSize: Math.max(9, Math.round(bar.height * 0.30))
+                        lineHeight: 0.9
+                    }
+                }
+            }
+            MouseArea {
+                id: mouse
+                anchors.fill: parent
+                hoverEnabled: true
                 onClicked: bar.app.expanded = !bar.app.expanded
             }
         }
-        PlasmaCore.ToolTipArea {
-            implicitWidth: b3.implicitWidth
-            implicitHeight: b3.implicitHeight
-            mainText: "Next colour"
-            PlasmaComponents.ToolButton {
-                id: b3
-                anchors.fill: parent
-                icon.name: "go-next"
-                icon.width: bar.app ? Math.round(bar.height * bar.app.iconScale) : Kirigami.Units.iconSizes.small
-                icon.height: icon.width
-                icon.color: Kirigami.Theme.highlightColor
-                display: PlasmaComponents.AbstractButton.IconOnly
-                text: "Next theme colour"
-                onClicked: bar.app.step(1)
-            }
+        Divider {}
+
+        // 4 · Do not disturb (KDE's own), caffeine, tiling
+        DndButton { app: bar.app }
+        MenuButton {
+            app: bar.app
+            glyph: bar.app && bar.app.caffeine ? "cup-full" : "cup-empty"
+            on: !!bar.app && bar.app.caffeine
+            tip: bar.app && bar.app.caffeine ? "Caffeine on – the screen stays on" : "Caffeine – keep the screen on"
+            onClicked: bar.app.toggleCaffeine()
+        }
+        MenuButton {
+            app: bar.app
+            glyph: bar.app && bar.app.tiling === "on" ? "tile" : "float"
+            on: !!bar.app && bar.app.tiling === "on"
+            available: !bar.app || bar.app.tiling !== "missing"
+            tip: !bar.app ? "" : bar.app.tiling === "missing" ? "Tiling is not installed"
+                 : bar.app.tiling === "on" ? "Tiling on – windows are arranged side by side" : "Tiling off – windows float freely"
+            onClicked: bar.app.toggleTiling()
         }
     }
 }

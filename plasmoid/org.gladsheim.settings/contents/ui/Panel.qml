@@ -101,6 +101,7 @@ Item {
         app.exec.run("gladsheim-dock buttons status", (c, out) => {
             const f = out.trim().split(/\s+/);
             if (f.length >= 2) { btnSizeSlider.value = parseInt(f[0]); btnStrengthSlider.value = parseInt(f[1]); }
+            if (f.length >= 3) roundSlider.value = parseInt(f[2]);
         });
         app.exec.run("gladsheim-buttons status", (c, out) => {
             panel.buttons = out.trim() === "left" ? "left" : "right";
@@ -413,6 +414,18 @@ Item {
                         onPressedChanged: if (!pressed) panel.act("gladsheim-dock buttons size " + Math.round(value))
                     }
                     PlasmaComponents.Label { text: Math.round(btnSizeSlider.value) + " %"; font: Kirigami.Theme.smallFont }
+                }
+                // One roundness for every pill: clock, meters, Avola menu, terminal buttons
+                // (Markus 2026-12-19: "make it more consistent") – 0 square … 100 round ends
+                Field { label: "Pill roundness"
+                    PlasmaComponents.Slider {
+                        id: roundSlider
+                        Layout.fillWidth: true
+                        from: 0; to: 100; stepSize: 5
+                        value: 100
+                        onPressedChanged: if (!pressed) panel.act("gladsheim-dock buttons radius " + Math.round(value))
+                    }
+                    PlasmaComponents.Label { text: Math.round(roundSlider.value) + " %"; font: Kirigami.Theme.smallFont }
                 }
                 Field { label: panel.layoutName === "top" ? "Dock + corners" : "Bottom panel"
                 Seg {

@@ -33,7 +33,7 @@ Item {
         "layout-bottom": { stroke: frame, fill: "M3 16h18v3.5H3Z" },
         "buttons-right": { stroke: frame + " M3 9h18",
                            fill: "M13.3 6h1.6v1.6h-1.6Z M15.9 6h1.6v1.6h-1.6Z M18.5 6h1.6v1.6h-1.6Z" },
-        // power buttons (PowerBlock): shut down, restart, log out
+        // power buttons (Avola menu): shut down, restart, log out
         "power":         { stroke: "M12 3.5v8 M7.2 6.6a7.5 7.5 0 1 0 9.6 0", fill: "" },
         "restart":       { stroke: "M19.5 12a7.5 7.5 0 1 1-2.2-5.3 M19.5 3.8v4.6h-4.6", fill: "" },
         "logout":        { stroke: "M10.5 4.5H5v15h5.5 M14.5 8l4 4-4 4 M18.5 12H9", fill: "" },

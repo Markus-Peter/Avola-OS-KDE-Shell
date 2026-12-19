@@ -16,5 +16,9 @@
     <entry name="buttonOpacity" type="Int">
       <default>12</default>
     </entry>
+    <!-- Pill roundness in % of a full round end (0 = square, 100 = round) – Settings → Panels -->
+    <entry name="buttonRadius" type="Int">
+      <default>100</default>
+    </entry>
   </group>
 </kcfg>

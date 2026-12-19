@@ -17,7 +17,7 @@ Item {
         anchors.fill: parent
         anchors.topMargin: Math.round(parent.height * 0.12)
         anchors.bottomMargin: anchors.topMargin
-        radius: height / 2
+        radius: height / 2 * (bar.app ? bar.app.pillRound : 1)
         color: Kirigami.Theme.highlightColor
         opacity: !bar.app ? 0.12 : ((hover.hovered || bar.app.expanded)
                  ? Math.min(1, bar.app.pillOpacity + 0.23) : bar.app.pillOpacity)

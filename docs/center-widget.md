@@ -135,3 +135,7 @@ once the image contains the same version. Then pin the commit in
 Google Calendar (see Status); reminders with date/time kept over reboots; holidays in the calendar
 (EventPluginsManager plugin); weather; network/battery meters; a colour swatch
 next to the theme name; config dialog (24 h clock, week numbers).
+
+## 2026-12-19: caffeine, tiling, Do not disturb and the power buttons moved to the Avola menu
+The bar shows only the clock pill (roundness = Settings → Pill roundness); the card keeps the
+calendar, world clock, media and reminder. See `docs/avola-menu.md`.

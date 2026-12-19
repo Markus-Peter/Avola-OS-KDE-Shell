@@ -26,3 +26,7 @@ the panel after the workspaces.
 **To check in the VM:** the window really lands on the left half (Plasma 6 property
 `availableRelativeScreenRect` of the panel's containment; falls back to the whole screen), the
 dot after `rpm-ostree upgrade` has staged something.
+
+## 2026-12-19: part of the Avola menu
+The button now lives in the Avola menu (`org.gladsheim.settings`, `docs/avola-menu.md`), right
+after the workspaces; the layouts no longer place this widget. `gladsheim-boottable` is unchanged.

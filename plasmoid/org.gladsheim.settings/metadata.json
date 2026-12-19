@@ -1,12 +1,16 @@
 {
     "KPackageStructure": "Plasma/Applet",
     "KPlugin": {
-        "Authors": [ { "Name": "Avola OS" } ],
+        "Authors": [
+            {
+                "Name": "Avola OS"
+            }
+        ],
         "Category": "System Information",
-        "Description": "Gladsheim Settings for the top bar: ◀ ▶ step through the theme colours, Settings opens the panel with the look, layout, background and system looks.",
+        "Description": "The Avola menu, next to the workspaces: system images, log out / restart / shut down (click twice), Avola settings (look, colours, layout, background, panels), Do not disturb, caffeine and tiling.",
         "Icon": "preferences-desktop-theme-global",
         "Id": "org.gladsheim.settings",
-        "Name": "Gladsheim Settings",
+        "Name": "Avola Menu",
         "Version": "0.1",
         "Website": "https://github.com/Markus-Peter/Avola-OS-KDE-Shell"
     },
