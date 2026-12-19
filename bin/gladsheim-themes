@@ -54,6 +54,8 @@ CONF = CFG / "themes.conf"
 CACHE = Path(os.environ.get("XDG_CACHE_HOME") or HOME / ".cache") / "gladsheim" / "themes"
 DATA = Path(os.environ.get("XDG_DATA_HOME") or HOME / ".local/share")
 STATE = Path(os.environ.get("XDG_STATE_HOME") or HOME / ".local/state") / "gladsheim"
+# Themes that come with the image (see gladsheim-colours): installed, not removable
+SYSTEM_KITS = Path(os.environ.get("GLADSHEIM_SYSTEM_THEMES") or "/usr/share/gladsheim/kits")
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,40}$")
 VER_RE = re.compile(r"^\d+(\.\d+){1,3}$")
 # Pointers go to ~/.icons – where KDE's own "Get New Cursors" puts them. KDE's pointer list does
@@ -340,6 +342,19 @@ def tdir(tid):
 def installed():
     d = themes_dir()
     out = {}
+    try:                                         # the image's themes first – a download replaces them
+        for t in sorted(SYSTEM_KITS.iterdir()):
+            if t.name == "default" or t.is_symlink() or not ID_RE.match(t.name):
+                continue
+            try:
+                info = json.loads((t / "theme-package.json").read_text())
+            except (OSError, ValueError):
+                continue
+            out[t.name] = {"version": info.get("version"), "name": info.get("name", t.name),
+                           "description": info.get("description", ""), "unsigned": False,
+                           "card": str(t / "preview/card.webp"), "system": True, "download": False}
+    except OSError:
+        pass
     if not d or not d.is_dir():
         return out
     for t in sorted(d.iterdir()):
@@ -350,7 +365,8 @@ def installed():
             continue
         out[t.name] = {"version": info.get("version"), "name": info.get("name", t.name),
                        "description": info.get("description", ""),
-                       "unsigned": (t / "UNSIGNED").exists(), "card": str(cur / "preview/card.webp")}
+                       "unsigned": (t / "UNSIGNED").exists(), "card": str(cur / "preview/card.webp"),
+                       "system": t.name in out, "download": True}
     return out
 
 
@@ -437,6 +453,7 @@ def cmd_list(refresh):
                     "description": t.get("description", ""), "bytes": t.get("bytes", 0),
                     "bytesUnpacked": t.get("bytes_unpacked", 0), "state": state, "why": why,
                     "installedVersion": i["version"] if i else "", "unsigned": bool(i and i["unsigned"]),
+                    "system": bool(i and i["system"]), "removable": bool(i and i["download"]),
                     "card": str(card) if card.exists() else ""})
     known = {t["id"] for t in themes}
     for tid, i in inst.items():                  # installed but not (or no longer) in the list
@@ -444,6 +461,7 @@ def cmd_list(refresh):
             out.append({"id": tid, "name": i["name"], "version": i["version"], "description": i["description"],
                         "bytes": 0, "bytesUnpacked": 0, "state": "installed", "why": "",
                         "installedVersion": i["version"], "unsigned": i["unsigned"],
+                        "system": i["system"], "removable": i["download"],
                         "card": i["card"] if Path(i["card"]).exists() else ""})
     print(json.dumps({"themes": out, "error": err, "folder": str(themes_dir() or ""),
                       "test": test_mode(), "signing": SIGNERS.is_file()}))
@@ -498,14 +516,19 @@ def cmd_install_file(f):
 
 
 def cmd_remove(tid, drop_presets):
+    system = (SYSTEM_KITS / tid / "presets.json").is_file()
+    if system and not themes_dir():
+        die(f"'{tid}' comes with the system and can't be removed")
     base = tdir(tid)
     if not (base / "current").exists() and not (base / "versions").exists() and not drop_presets:
-        die(f"'{tid}' is not installed")
+        die(f"'{tid}' comes with the system and can't be removed" if system else f"'{tid}' is not installed")
+    if system:
+        say("the system's own version stays and takes over again")
     try:
         st = json.loads((STATE / "colours.json").read_text())
     except (OSError, ValueError):
         st = {}
-    if st.get("theme") == tid:
+    if st.get("theme") == tid and not system:
         say("switching to KDE original first")
         subprocess.run([shutil.which("gladsheim-colours") or "gladsheim-colours", "use", "kde"])
     try:
@@ -530,6 +553,8 @@ def cmd_remove(tid, drop_presets):
     if not any(base.iterdir()):
         base.rmdir()
     say(f"{tid} removed" + ("" if drop_presets else " (your own presets are kept)"))
+    if system and st.get("theme") == tid:          # the image's copy takes over: draw it again
+        subprocess.run([shutil.which("gladsheim-colours") or "gladsheim-colours", "apply"])
 
 
 def main(argv):

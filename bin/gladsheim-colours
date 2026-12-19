@@ -52,6 +52,11 @@ STATE_DIR = Path(os.environ.get("XDG_STATE_HOME") or HOME / ".local/state") / "g
 DATA = Path(os.environ.get("XDG_DATA_HOME") or HOME / ".local/share")
 STATE = STATE_DIR / "colours.json"
 CONF = CFG / "themes.conf"
+# Themes that come with the image (Avola, contract claude/avola-startup-and-logo.md §10): unpacked
+# like a download (theme-package.json, presets.json, theme.json, parts/), read-only. They count as
+# installed; a downloaded newer version in the user's themes folder wins. "default" (a link to one
+# of them) is the theme for new users.
+SYSTEM_KITS = Path(os.environ.get("GLADSHEIM_SYSTEM_THEMES") or "/usr/share/gladsheim/kits")
 MAKERS = [os.environ.get("GLADSHEIM_COLOUR_MAKER", ""),
           "/usr/share/gladsheim/colour-maker/colour_maker.py"]
 
@@ -157,6 +162,7 @@ def load():
         st = json.loads(STATE.read_text())
     except (OSError, ValueError):
         st = {}
+    st.setdefault("theme", default_theme())      # new users: the image's default theme
     for k, v in DEFAULTS.items():
         st.setdefault(k, v)
     return st
@@ -169,19 +175,47 @@ def save(st):
     tmp.replace(STATE)
 
 
+def system_kit(theme):
+    """The image's copy of a theme, or None."""
+    if not theme or theme in NATIVE or not re.match(r"^[a-z0-9][a-z0-9-]{0,40}$", theme):
+        return None
+    p = SYSTEM_KITS / theme
+    return p if (p / "presets.json").is_file() else None
+
+
+def system_kits():
+    try:
+        return sorted(p.name for p in SYSTEM_KITS.iterdir()
+                      if p.name != "default" and not p.is_symlink() and system_kit(p.name))
+    except OSError:
+        return []
+
+
+def default_theme():
+    """New users: the image's default theme (SYSTEM_KITS/default → <id>), else KDE original."""
+    try:
+        tid = (SYSTEM_KITS / "default").resolve().name
+    except OSError:
+        return "kde"
+    return tid if system_kit(tid) else "kde"
+
+
 def theme_path(theme):
-    """The theme's own folder: own presets, own palette colours, versions/."""
-    d = themes_dir()
-    return d / theme if d else None
+    """The theme's own folder: own presets, own palette colours, versions/. Without a chosen
+    themes folder (only image themes so far) it lives in ~/.local/share/gladsheim/themes."""
+    d = themes_dir() or DATA / "gladsheim" / "themes"
+    return d / theme
 
 
 def theme_data(theme):
-    """The installed theme files: <dir>/<id>/current (downloads, format 2), else the folder itself
-    (an unpacked theme put there by hand)."""
+    """The installed theme files: <dir>/<id>/current (downloads, format 2), the folder itself
+    (an unpacked theme put there by hand), else the image's copy."""
     base = theme_path(theme)
-    if base and (base / "current" / "presets.json").is_file():
+    if (base / "current" / "presets.json").is_file():
         return base / "current"
-    return base
+    if (base / "presets.json").is_file():
+        return base
+    return system_kit(theme) or base
 
 
 def runes_installed():
@@ -197,7 +231,7 @@ def installed_themes():
         out += sorted(p.name for p in d.iterdir()
                       if p.name not in NATIVE and ((p / "current" / "presets.json").is_file()
                                                    or (p / "presets.json").is_file()))
-    return out
+    return out + [t for t in system_kits() if t not in out]
 
 
 def controls(theme):

@@ -97,13 +97,14 @@ Box {
             }
             PlasmaComponents.Label {
                 visible: row.t.state === "installed" && db.confirm !== row.t.id
-                text: "Installed"
+                // a theme that comes with the image: always there, can't be removed
+                text: row.t.system && !row.t.removable ? "Comes with Avola OS" : "Installed"
                 font: Kirigami.Theme.smallFont
                 opacity: 0.7
             }
             PlasmaComponents.ToolButton {
                 visible: (row.t.state === "installed" || row.t.state === "update" || !!row.t.installedVersion)
-                         && db.confirm !== row.t.id
+                         && db.confirm !== row.t.id && row.t.removable !== false
                 icon.name: "edit-delete"
                 display: PlasmaComponents.AbstractButton.IconOnly
                 text: "Remove " + row.t.name
