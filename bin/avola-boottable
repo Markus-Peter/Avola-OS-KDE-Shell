@@ -49,7 +49,7 @@ open)
     ;;
 check)
     if [[ -x ${BACKEND} ]]; then
-        "${BACKEND}" check 21600 || true
+        "${BACKEND}" check 3600 || true   # at most an hour old (Markus 2026-12-19: a finished build showed late)
     else
         echo '{"missing":true}'
     fi
