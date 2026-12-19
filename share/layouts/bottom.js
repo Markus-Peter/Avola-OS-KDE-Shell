@@ -16,7 +16,14 @@ panel.location = "bottom";
 panel.height = @DOCK_HEIGHT@;           // gladsheim-dock size (default: 2.6 grid units)
 panel.hiding = "@DOCK_HIDING@";         // gladsheim-dock behaviour (default: always shown)
 panel.floating = true;
-panel.addWidget("org.kde.plasma.kickoff");
+var launcher = panel.addWidget("org.kde.plasma.kickoff");
+// The app launcher shows the Avola OS logo (hicolor icon "avola-os", from the image) – KDE's own
+// Kickoff icon setting; gladsheim-layout fills it in only if the icon is installed
+var launcherIcon = "@LAUNCHER_ICON@";
+if (launcherIcon) {
+    launcher.currentConfigGroup = ["General"];
+    launcher.writeConfig("icon", launcherIcon);
+}
 var pager = panel.addWidget("org.kde.plasma.pager");
 pager.currentConfigGroup = ["General"];
 pager.writeConfig("displayedText", "Number");

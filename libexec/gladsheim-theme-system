@@ -1,5 +1,9 @@
 #!/usr/bin/python3 -I
-"""gladsheim-theme-system – a downloaded theme's boot menu and login screen, for every user.
+"""gladsheim-theme-system – a downloaded theme's login screen, for every user.
+
+Since 2026-12-19 the boot menu and boot splash belong to the image (Avola look, project doc
+claude/avola-startup-and-logo.md §1–2): a theme may only replace the LOGIN. A theme's grub/ part is
+ignored, and a boot menu set by an older version of this helper is taken back.
 
 Runs as root through pkexec (admin password every time, nothing remembered). Settings calls it
 only when the user presses "Use for boot and login" (Markus 2026-12-16: separate from the
@@ -12,10 +16,8 @@ colour switch – changing presets never asks for a password).
 Nothing is taken from the unpacked folder in the home folder. The helper copies the theme FILE
 (and its .sig) away from the user, checks the signature with the image's key
 (/usr/share/gladsheim/keys/allowed_signers – unsigned test themes are refused), then extracts
-only <id>/parts/grub/<id>-grub-<preset>/ and <id>/parts/sddm/<id>-login-<preset>/ – regular files
-only, safe names, each checked against FILES.sha256 – into /var/lib/gladsheim/themes/.
-Boot menu: gladsheim-grub-sync renders it into /boot now (boot-theme= in
-/etc/gladsheim/system-look.conf). Login: SDDM's ThemeDir/Current in
+only <id>/parts/sddm/<id>-login-<preset>/ – regular files only, safe names, each checked against
+FILES.sha256 – into /var/lib/gladsheim/sddm-themes/. Login: SDDM's ThemeDir/Current in
 /etc/sddm.conf.d/90-gladsheim-theme-login.conf (a Current= line in /etc/sddm.conf, which would
 win, is put aside and restored on reset). Contract: project doc claude/theme-downloads-handover.md.
 """
@@ -59,6 +61,13 @@ def read_conf():
     except OSError:
         pass
     return out
+
+
+def read_value(key):
+    for l in read_conf():
+        if l.startswith(key + "="):
+            return l.split("=", 1)[1].strip()
+    return ""
 
 
 def write_conf(lines):
@@ -145,13 +154,13 @@ def apply(pkg, preset):
                 if "  " in line:
                     h, name = line.split("  ", 1)
                     sums[name] = h
-            want = {"grub": f"{tid}-grub-{preset}", "sddm": f"{tid}-login-{preset}"}
+            want = {"sddm": f"{tid}-login-{preset}"}      # the login only – grub/ is ignored
             staged = {}
             for part, pid in want.items():
                 prefix = f"{tid}/parts/{part}/{pid}/"
                 files = [m for n, m in members.items() if n.startswith(prefix)]
                 if not any(m.isfile() for m in files):
-                    die(f"the theme has no {part} part for preset '{preset}'")
+                    die(f"the theme has no login screen for preset '{preset}'")
                 dst = tmp / part / pid
                 for m in files:
                     rel = m.name[len(prefix):]
@@ -167,12 +176,10 @@ def apply(pkg, preset):
                     out.write_bytes(data)
                     os.chmod(out, 0o644)
                 staged[part] = (pid, dst)
-        if not (staged["grub"][1] / "theme.txt").is_file():
-            die("the boot menu has no theme.txt")
         if not (staged["sddm"][1] / "Main.qml").is_file():
             die("the login screen has no Main.qml")
-        # into place: /var/lib/gladsheim/themes/<id>/grub/<pid>, /var/lib/gladsheim/sddm-themes/<pid>
-        targets = {"grub": BASE / tid / "grub" / staged["grub"][0], "sddm": SDDM_DIR / staged["sddm"][0]}
+        # into place: /var/lib/gladsheim/sddm-themes/<pid>
+        targets = {"sddm": SDDM_DIR / staged["sddm"][0]}
         for part, t in targets.items():
             t.parent.mkdir(parents=True, exist_ok=True)
             for d in (t.parent, BASE, SDDM_DIR):
@@ -186,26 +193,30 @@ def apply(pkg, preset):
     for d in (BASE, SDDM_DIR):
         if shutil.which("restorecon") and d.exists():
             subprocess.run(["restorecon", "-R", str(d)], capture_output=True)
-    # boot menu
-    set_keys(boot_theme=str(targets["grub"]), login_theme=staged["sddm"][0])
-    grub_sync()
+    # the boot menu stays the image's: clear a theme boot menu an older version may have set
+    had_boot = bool(read_value("boot-theme"))
+    set_keys(boot_theme="", login_theme=staged["sddm"][0])
+    if had_boot:
+        grub_sync()
     # login screen (next login)
     SDDM_CONF.parent.mkdir(parents=True, exist_ok=True)
     SDDM_CONF.write_text(f"# Gladsheim: login screen from the theme {tid} (gladsheim-theme-system)\n"
                          f"[Theme]\nThemeDir={SDDM_DIR}\nCurrent={staged['sddm'][0]}\n")
     os.chmod(SDDM_CONF, 0o644)
     sddm_main_aside(restore=False)
-    print(f"Boot menu and login: {info.get('name', tid)} – {preset} (boot menu at the next start, login at the next login)")
+    print(f"Login: {info.get('name', tid)} – {preset} (at the next login)")
 
 
 def reset():
     if os.geteuid() != 0:
         die("needs the admin password – run through pkexec")
+    had_boot = bool(read_value("boot-theme"))
     set_keys(boot_theme="", login_theme="")
     SDDM_CONF.unlink(missing_ok=True)
     sddm_main_aside(restore=True)
-    grub_sync()
-    print("Boot menu and login: the image's own again")
+    if had_boot:
+        grub_sync()
+    print("Login: the image's own again")
 
 
 def status():

@@ -72,3 +72,23 @@ invisible panel background) as theme control `panels`, and per-preset defaults f
 strength (control `buttons`). KDE has only Adaptive / Opaque / Translucent for a panel, no slider –
 the strength lives in the Plasma style, so the themes' colour-maker writes it. KDE original stays
 untouched – no panel see-through there (Markus 2026-12-17).
+
+## Background: theme ◀ ▶, Bing, own folder (2026-12-19, claude/wallpaper-switcher-handover.md)
+- **Theme** (default): ◀ ▶ under the buttons step through the active theme's wallpapers
+  (`gladsheim-wallpaper theme next|prev`), shown as "2/4 · Gold thread". The choice is kept per
+  theme (`~/.local/state/gladsheim/wallpaper-index`). List: what the colour-maker gives
+  (`wallpapers`, written by `gladsheim-colours` to `theme-wallpapers`); KDE original and themes
+  without a list use the image's wallpapers (`/usr/share/gladsheim/image-wallpapers`, one package
+  id per line, else `avola-arches avola-thread avola-ripples avola-folded`, else KDE's F45).
+- **Bing of the day**: KDE's Picture of the Day wallpaper, provider Bing.
+- **Own folder**: a folder of pictures (`gladsheim-wallpaper own <folder>`). Slideshow off: KDE's
+  Image wallpaper, ◀ ▶ step through the folder by name. Slideshow on: **KDE's own Slideshow
+  wallpaper** (`SlidePaths`, `SlideInterval`, `SlideshowMode` 0 random / 1 sorted) – ▶ triggers
+  KDE's "Next Wallpaper Image" (kglobalaccel, component plasmashell, which also restarts its
+  timer); ◀ in sorted order writes the previous picture to the slideshow's `Image` key and reloads
+  its folder list (KDE starts a sorted slideshow at that picture); in random order KDE has no
+  "back", so ◀ is another random picture.
+- `gladsheim-wallpaper info` gives the panel everything as JSON. Theme switches change the
+  wallpaper only while the source is "theme".
+- **Launcher button**: both layouts set Kickoff's own icon to `avola-os` when the image has that
+  hicolor icon (claude/avola-startup-and-logo.md §9) – existing panels after `gladsheim-layout`.

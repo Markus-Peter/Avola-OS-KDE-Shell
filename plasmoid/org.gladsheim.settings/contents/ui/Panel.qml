@@ -36,6 +36,8 @@ Item {
     readonly property int barDefault: Math.round(Kirigami.Units.gridUnit * 1.8)
     property string buttons: "right"
     property string wallpaper: "theme"
+    // gladsheim-wallpaper info: theme wallpapers (index/count/name), own folder, slideshow
+    property var wp: ({})
     property string bootLook: "std1"
     property string loginLook: "std1"
     property string bootBg: "granite"
@@ -103,8 +105,13 @@ Item {
         app.exec.run("gladsheim-buttons status", (c, out) => {
             panel.buttons = out.trim() === "left" ? "left" : "right";
         });
-        app.exec.run("gladsheim-wallpaper status", (c, out) => {
-            panel.wallpaper = out.trim().split(/\s+/)[0] || "theme";
+        app.exec.run("gladsheim-wallpaper info", (c, out) => {
+            try {
+                panel.wp = JSON.parse(out);
+                panel.wallpaper = panel.wp.source || "theme";
+            } catch (e) {
+                panel.wallpaper = "theme";
+            }
         });
         app.exec.run("/usr/libexec/gladsheim-system-look status", (c, out) => {
             out.split("\n").forEach(l => {
@@ -449,6 +456,8 @@ Item {
             }
 
             // ---- Background ----------------------------------------------------------
+            // Three sources (claude/wallpaper-switcher-handover.md): the theme's wallpapers with
+            // ◀ ▶, Bing's picture of the day, an own folder (KDE's slideshow on/off, ◀ ▶ too).
             Box {
                 title: "Background"
                 icon: "preferences-desktop-wallpaper"
@@ -456,23 +465,92 @@ Item {
 
                 Seg {
                     Layout.fillWidth: true
-                    options: [["theme", "Theme"], ["bing", "Bing of the day"], ["own", "Own picture"]]
+                    options: [["theme", "Theme"], ["bing", "Bing of the day"], ["own", "Own folder"]]
                     value: panel.wallpaper
                     onPicked: (v) => {
-                        if (v === "own") picker.open();
+                        if (v === "own" && !panel.wp.folder) folderPicker.open();
                         else panel.act("gladsheim-wallpaper " + v);
                     }
                 }
+                // ◀ ▶ right under the source: the theme's wallpapers, or the folder's pictures
+                RowLayout {
+                    visible: panel.wallpaper === "theme" || panel.wallpaper === "own"
+                    Layout.fillWidth: true
+                    PlasmaComponents.ToolButton {
+                        icon.name: "go-previous"
+                        enabled: !panel.busy
+                        onClicked: panel.act("gladsheim-wallpaper prev")
+                        PlasmaComponents.ToolTip { text: "Previous wallpaper" }
+                    }
+                    PlasmaComponents.Label {
+                        Layout.fillWidth: true
+                        horizontalAlignment: Text.AlignHCenter
+                        elide: Text.ElideMiddle
+                        font: Kirigami.Theme.smallFont
+                        text: panel.wallpaper === "theme"
+                              ? ((panel.wp.themeIndex ?? 0) + 1) + "/" + (panel.wp.themeCount || 1)
+                                + (panel.wp.themeName ? " · " + panel.wp.themeName : "")
+                              : (panel.wp.slideshow ? "Slideshow"
+                                 : (panel.wp.pictureIndex >= 0 ? (panel.wp.pictureIndex + 1) + "/" + panel.wp.pictureCount + " · " : "")
+                                   + (panel.wp.pictureName || ""))
+                    }
+                    PlasmaComponents.ToolButton {
+                        icon.name: "go-next"
+                        enabled: !panel.busy
+                        onClicked: panel.act("gladsheim-wallpaper next")
+                        PlasmaComponents.ToolTip { text: "Next wallpaper" }
+                    }
+                }
+                // Own folder: KDE's slideshow (folder, interval, order) – switched, not replaced
+                Field { label: "Folder"
+                    visible: panel.wallpaper === "own"
+                    PlasmaComponents.Label {
+                        Layout.fillWidth: true
+                        text: (panel.wp.folder || "").replace(/^\/(var\/)?home\/[^/]+/, "~")
+                        elide: Text.ElideMiddle
+                        font: Kirigami.Theme.smallFont
+                    }
+                    PlasmaComponents.ToolButton {
+                        icon.name: "document-open-folder"
+                        onClicked: folderPicker.open()
+                        PlasmaComponents.ToolTip { text: "Choose a folder" }
+                    }
+                }
+                Field { label: "Slideshow"
+                    visible: panel.wallpaper === "own"
+                    PlasmaComponents.Switch {
+                        checked: !!panel.wp.slideshow
+                        onToggled: panel.act("gladsheim-wallpaper slideshow " + (checked ? "on" : "off"))
+                    }
+                    Seg {
+                        visible: !!panel.wp.slideshow
+                        Layout.fillWidth: true
+                        options: [["sorted", "Sorted"], ["random", "Random"]]
+                        value: panel.wp.order || "sorted"
+                        onPicked: (v) => panel.act("gladsheim-wallpaper order " + v)
+                    }
+                }
+                Field { label: "Every"
+                    visible: panel.wallpaper === "own" && !!panel.wp.slideshow
+                    PlasmaComponents.Slider {
+                        id: intervalSlider
+                        Layout.fillWidth: true
+                        from: 1; to: 120; stepSize: 1
+                        value: panel.wp.interval || 30
+                        onPressedChanged: if (!pressed) panel.act("gladsheim-wallpaper slideshow on " + Math.round(value))
+                    }
+                    PlasmaComponents.Label { text: Math.round(intervalSlider.value) + " min"; font: Kirigami.Theme.smallFont }
+                }
                 PlasmaComponents.Label {
-                    text: "Bing and own pictures stay when you change the theme."
+                    text: "Bing and your own folder stay when you change the theme."
                     font: Kirigami.Theme.smallFont
                     opacity: 0.7
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }
                 Loader {
-                    id: picker
-                    function open() { source = "Picker.qml"; if (item) item.open(); }
+                    id: folderPicker
+                    function open() { if (item) item.open(); else source = "WallpaperFolderPicker.qml"; }
                     onLoaded: item.chosen.connect((path) => panel.act("gladsheim-wallpaper own " + panel.app.q(path)))
                     onStatusChanged: if (status === Loader.Ready) item.open()
                 }

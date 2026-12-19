@@ -130,3 +130,15 @@ sizes, 16:10, 21:9, 32:9, portrait). `gladsheim-colours` sets the **package fold
 (the colour-maker's `wallpaper_package`, or worked out from `wallpaper` with older colour-makers),
 so Plasma picks the closest picture per screen and `images_dark/` for a dark scheme – the way
 KDE's own default wallpaper is set. Before, one picture chosen by name could be the 32:9 one.
+
+## Themes that come with the image (2026-12-19, claude/avola-startup-and-logo.md §10)
+- The image puts a theme unpacked like a download into **`/usr/share/gladsheim/kits/<id>/`**
+  (`theme-package.json`, `presets.json`, `theme.json`, `parts/`…) and its parts (pointers,
+  wallpapers, sounds) into `/usr/share/icons|wallpapers|sounds`. A link **`kits/default` → `<id>`**
+  makes it the theme of new users (no `colours.json` yet); without it KDE original.
+- It counts as installed: in the theme list, its `controls` sliders show, presets and Unlock/Lock
+  work; own presets go to `~/.local/share/gladsheim/themes/<id>/presets/` when no themes folder was
+  chosen. "Get themes" shows it as "Comes with Avola OS", without a remove button. A downloaded
+  newer version in the themes folder wins; removing that brings the image's copy back.
+- **Login only** (§1–2): "Use <preset>" installs only the theme's login (`parts/sddm/`); the boot
+  menu and splash are always the image's Avola ones. Feature `login` (or the old `boot-login`).

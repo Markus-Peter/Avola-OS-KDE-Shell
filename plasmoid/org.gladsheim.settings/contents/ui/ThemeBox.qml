@@ -132,7 +132,7 @@ Box {
         }
     }
 
-    // Boot menu and login – separate from the colours (Markus 2026-12-16): changing presets
+    // Login screen – separate from the colours (Markus 2026-12-16): changing presets
     // never asks for a password; this button does, once, and takes the current preset.
     ColumnLayout {
         visible: !!tb.st.bootLogin && !!tb.st.bootLogin.feature && !tb.st.unlocked
@@ -140,7 +140,7 @@ Box {
         spacing: 2
         RowLayout {
             Layout.fillWidth: true
-            PlasmaComponents.Label { text: "Boot and login"; font: Kirigami.Theme.smallFont; opacity: 0.75 }
+            PlasmaComponents.Label { text: "Login screen"; font: Kirigami.Theme.smallFont; opacity: 0.75 }
             Item { Layout.fillWidth: true }
             PlasmaComponents.Button {
                 enabled: !!tb.st.bootLogin && tb.st.bootLogin.possible
@@ -148,14 +148,14 @@ Box {
                 text: "Use " + ((tb.st.bootLogin && tb.st.bootLogin.presetName) || "this preset")
                 font: Kirigami.Theme.smallFont
                 onClicked: tb.run("gladsheim-colours boot-login")
-                PlasmaComponents.ToolTip.text: "The boot menu and login screen in this preset's colours – for every user. Asks for the admin password."
+                PlasmaComponents.ToolTip.text: "The login screen in this preset's colours – for every user. Asks for the admin password. (The boot menu is always Avola OS's.)"
                 PlasmaComponents.ToolTip.visible: hovered
             }
             PlasmaComponents.Button {
                 text: "Image's own"
                 font: Kirigami.Theme.smallFont
                 onClicked: tb.run("gladsheim-colours boot-login reset")
-                PlasmaComponents.ToolTip.text: "Back to the image's boot menu and login (asks for the admin password)"
+                PlasmaComponents.ToolTip.text: "Back to Avola OS's own login screen (asks for the admin password)"
                 PlasmaComponents.ToolTip.visible: hovered
             }
         }
@@ -165,7 +165,7 @@ Box {
             font: Kirigami.Theme.smallFont
             opacity: 0.65
             text: tb.st.bootLogin && tb.st.bootLogin.why ? tb.st.bootLogin.why
-                  : "Boot menu at the next start, login at the next login. Changing presets doesn't change them."
+                  : "At the next login. Changing presets doesn't change it."
         }
     }
 

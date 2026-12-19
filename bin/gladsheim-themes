@@ -40,7 +40,7 @@ from pathlib import Path
 ENGINE = 1
 FORMAT = 2
 KINDS = {"style-kit"}
-FEATURES = {"presets", "own-presets", "colour-maker", "glow", "transparency", "boot-login",
+FEATURES = {"presets", "own-presets", "colour-maker", "glow", "transparency", "boot-login", "login",
             "wallpaper-per-preset"}
 INDEX_URL = os.environ.get("GLADSHEIM_THEME_INDEX",
                            "https://github.com/Markus-Peter/Avola-OS-Themes/releases/download/theme-index/index.json")

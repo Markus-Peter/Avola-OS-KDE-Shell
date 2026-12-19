@@ -59,6 +59,15 @@ launchers() {
 
 # Saved dock size/behaviour for a layout (gladsheim-dock), with defaults if
 # that command is missing
+# The Avola OS logo for the app launcher, if the image has it (hicolor icon "avola-os")
+launcher_icon() {
+    local d
+    for d in "${XDG_DATA_HOME:-${HOME}/.local/share}/icons" /usr/share/icons; do
+        if compgen -G "${d}/hicolor/*/apps/avola-os.*" >/dev/null; then echo avola-os; return; fi
+    done
+    echo ""
+}
+
 dock_js() { # <height|hiding> <layout>
     local dock
     dock=$(command -v gladsheim-dock || true)
@@ -80,7 +89,8 @@ run_script() { # <file> <layout>
              -e "s|@DOCK_HEIGHT@|$(dock_js height "$2")|" \
              -e "s|@DOCK_HIDING@|$(dock_js hiding "$2")|" \
              -e "s|@BAR_HIDING@|$(dock_js barhiding "$2")|" \
-             -e "s|@BAR_HEIGHT@|$(dock_js barheight "$2")|" "$1")
+             -e "s|@BAR_HEIGHT@|$(dock_js barheight "$2")|" \
+             -e "s|@LAUNCHER_ICON@|$(launcher_icon)|" "$1")
     busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s "${js}" >/dev/null
     # The new widgets get the saved bar-button size and opacity (gladsheim-dock buttons)
     if command -v gladsheim-dock >/dev/null; then gladsheim-dock buttons apply >/dev/null 2>&1 || true; fi

@@ -21,7 +21,8 @@ a KDE setting, it only switches them (KDE first).
   gladsheim-colours pick <s|t|l|a|w|e> <#rrggbb>   change one colour (applied at once)
   gladsheim-colours lock save <name>          save the mix as an own preset (joins ◀ ▶)
   gladsheim-colours lock discard              drop the changes, back to the preset
-  gladsheim-colours boot-login [reset]        the theme's boot menu + login for the current preset
+  gladsheim-colours boot-login [reset]        the theme's login screen for the current preset
+                                              (the boot menu is the image's)
                                               (own presets: their start preset's) – asks for the
                                               admin password (pkexec gladsheim-theme-system)
   gladsheim-colours delete <own-preset-id>    delete an own preset (e.g. own-my-neon)
@@ -537,9 +538,13 @@ def apply_parts(st, p, job, res):
     # and images_dark/ for a dark scheme (themes handover 2026-12-16, Supernova 2026.12.2).
     # Colour-makers before themes 7305e7d return only one picture – sometimes the 32:9 one –
     # so the package folder is worked out from that path: <pkg>/contents/images[_dark]/<pic>.
+    # All the theme's wallpapers in order (colour-maker "wallpapers", claude/wallpaper-switcher-
+    # handover.md); gladsheim-wallpaper shows the one chosen with ◀ ▶ for this theme.
     wp = res.get("wallpaper_package") or package_of(res.get("wallpaper"))
-    if wp:
-        (STATE_DIR / "theme-wallpaper").write_text(str(wp) + "\n")
+    wps = [str(w) for w in (res.get("wallpapers") or []) if w] or ([str(wp)] if wp else [])
+    if wps:
+        (STATE_DIR / "theme-wallpapers").write_text("".join(w + "\n" for w in wps))
+        (STATE_DIR / "theme-wallpaper").write_text(wps[0] + "\n")
         try:
             src = (STATE_DIR / "wallpaper").read_text().split()[0]
         except (OSError, IndexError):
@@ -616,6 +621,7 @@ def apply_runes(st):
     st["draft"] = None
     save(st)
     (STATE_DIR / "theme-wallpaper").unlink(missing_ok=True)
+    (STATE_DIR / "theme-wallpapers").unlink(missing_ok=True)
     gt = shutil.which("gladsheim-theme") or "gladsheim-theme"
     first = subprocess.run([gt, "list"], capture_output=True, text=True).stdout.split()
     slug = st["preset"] if st["preset"] in first else (first[0] if first else "")
@@ -634,6 +640,7 @@ def apply_kde(st):
     st["draft"] = None
     save(st)
     (STATE_DIR / "theme-wallpaper").unlink(missing_ok=True)
+    (STATE_DIR / "theme-wallpapers").unlink(missing_ok=True)
     look = shutil.which("gladsheim-look")
     if look:
         subprocess.run([look, "look", "std1"])                      # every part on KDE's own
@@ -670,7 +677,8 @@ def palette(st):
 
 
 def boot_login_info(st):
-    """Can the active theme set the boot menu and login? (feature boot-login, a signed file)"""
+    """Can the active theme set the login? (feature "login" – "boot-login" before 2026-12-19 –
+    and a signed file). The boot menu is the image's since 2026-12-19."""
     if st["theme"] in NATIVE:
         return {"possible": False, "why": ""}
     data = theme_data(st["theme"])
@@ -678,12 +686,12 @@ def boot_login_info(st):
         info = json.loads((data / "theme-package.json").read_text())
     except (OSError, ValueError, TypeError):
         return {"possible": False, "why": ""}
-    if "boot-login" not in info.get("features", []):
+    if not {"login", "boot-login"} & set(info.get("features", [])):
         return {"possible": False, "why": ""}
     base = theme_path(st["theme"])
     pkg = base / "versions" / f"{info.get('version')}.gtheme.tar.gz"
     if (base / "UNSIGNED").exists() or not pkg.is_file() or not Path(str(pkg) + ".sig").is_file():
-        return {"possible": False, "why": "test themes can't change boot and login", "feature": True}
+        return {"possible": False, "why": "test themes can't change the login", "feature": True}
     p = find(st["theme"], st["preset"])
     preset = (p["from"] if p and p["own"] else (p["id"] if p else "")) or ""
     return {"possible": bool(preset), "why": "", "feature": True, "package": str(pkg), "preset": preset,
