@@ -4,7 +4,7 @@
 #   avola-boottable open X Y W H   open the Bootc Image Switcher in that screen area
 #                                      (the left half, above the boot table)
 #   avola-boottable check          is a newer image ready? (JSON from the switcher's
-#                                      backend, cached 6 h; {"missing":true} if not installed)
+#                                      backend, cached up to 1 h; {"missing":true} if not installed)
 #
 # KDE first: the window is placed by a KWin window rule (KDE's own setting, visible and
 # editable in System Settings → Window Rules), applied initially only – the window can be

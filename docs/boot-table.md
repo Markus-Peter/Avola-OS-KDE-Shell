@@ -11,7 +11,7 @@ the panel after the workspaces.
   The app keeps one window; a second click brings it to the front.
 - **Dot** (highlight colour): a newer image is ready on the running channel, or one is already
   waiting for the next start. `avola-boottable check` → the app's
-  `backend check 21600` (registry asked at most every 6 h; checked hourly, and a minute after
+  `backend check 3600` (registry asked at most every hour – was 6 h until 2026-12-19; checked hourly, and a minute after
   the window was opened).
 - Without the app installed the icon is dimmed and the tooltip says so.
 - The button is the widget's `fullRepresentation` (`preferredRepresentation: fullRepresentation`):
