@@ -134,6 +134,16 @@ def shell_glow(st):
         return int(st["glow"]), 50, int(st["transparency"])
 
 
+def shell_radius():
+    """The panels' corner radius in px from Roundness (avola-glow's radius_px) – colour-maker 3
+    draws a kit theme's panel corners and glow with it (job key "radius")."""
+    try:
+        r = subprocess.run(["avola-glow", "json"], capture_output=True, text=True, timeout=10)
+        return int(json.loads(r.stdout).get("radius"))
+    except Exception:
+        return None
+
+
 def current_accent():
     """KDE's accent colour as #RRGGBB, or "" when it follows the colour scheme."""
     v = kread("kdeglobals", "General", "AccentColor")
@@ -391,6 +401,8 @@ def make(st, p):
         "slug": SLUG.sub("-", slug.lower()).strip("-"),
         "from": p["from"] or p["id"], "mode": mode, "colours": colours,
         "glow": shell_glow(st)[0], "intensity": shell_glow(st)[1], "transparency": shell_glow(st)[2],
+        # colour-maker 3 (themes 2d0f547): corners follow Roundness; left out = the theme's own
+        **({"radius": shell_radius()} if shell_radius() is not None else {}),
         "ids": {   # the names the parts get (contract: claude/kde-shell-handover-supernova.md)
             "colorscheme": (f"{camel(st['theme'])}Own{camel(slug)}{camel(mode)}" if own
                             else f"{camel(st['theme'])}{camel(p['id'])}{camel(mode)}"),
@@ -572,7 +584,9 @@ def apply_parts(st, p, job, res):
         else:
             say("note: Kvantum is not installed – app controls stay Breeze")
     # pre-made per preset: pointer (own presets use their start preset's)
-    cur = f"{st['theme']}-cursor-{frm}-{mode}"
+    cur = f"{st['theme']}-cursor-{mode}"                  # B1 themes: one set per mode
+    if not have("cursors", cur):
+        cur = f"{st['theme']}-cursor-{frm}-{mode}"          # older releases: one per preset
     if "cursors" in st.get("kdeParts", []):
         run("plasma-apply-cursortheme", "breeze_cursors")
     elif have("cursors", cur):
@@ -799,7 +813,8 @@ def extras(st, p):
     if st["theme"] in NATIVE or not p:
         return []
     frm = p.get("from") or p["id"]
-    found = {"cursors": have("cursors", f"{st['theme']}-cursor-{frm}-{st['mode']}"),
+    found = {"cursors": have("cursors", f"{st['theme']}-cursor-{st['mode']}")
+                        or have("cursors", f"{st['theme']}-cursor-{frm}-{st['mode']}"),
              "sounds": have("sounds", f"{st['theme']}-pulse")}
     name = st["theme"].capitalize()
     return [{"part": k, "name": EXTRA_PARTS[k][0], "theme": f"{name}'s – follows the colour" if k == "cursors" else f"{name}'s",

@@ -37,8 +37,9 @@ around the panel, with `shadow-hint-*-margin` saying how far they reach outside.
     `avola-dock` calls `avola-glow apply --corners` after a size or roundness change.
   - Flat, default see-through and corners ≤ 6 px → the plain image style "avola".
 - For a **downloaded theme** (Supernova …), the values go to its colour-maker through
-  `avola-colours` (job fields `glow`, `intensity`, `transparency`), and the maker draws its own
-  panels. Intensity and the light-bleeding look in the maker are the themes chat's part (project
+  `avola-colours` (job fields `glow`, `intensity`, `transparency`, and `radius` = the same corner
+  radius as Avola's), and the maker draws its own panels. Colour-maker 3 (themes `2d0f547`) uses
+  the same light-bleeding falloff. A Roundness or size change re-applies the theme. Intensity and the light-bleeding look in the maker are the themes chat's part (project
   doc `claude/avola-glow-accents-themes-handover.md`).
 - `avola-look`'s Plasma style part calls `avola-glow apply` for Avola instead of switching
   straight to "avola".

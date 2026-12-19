@@ -24,8 +24,9 @@ Breeze for everything else) and switches to it with KDE's own plasma-apply-deskt
 setting stays KDE's. The glow takes KDE's accent colour (ColorScheme-Highlight), so changing the
 accent needs nothing from us. KDE's own panel opacity "Opaque" still wins (opaque/ and solid/
 stay solid). The corners follow Roundness (avola-dock buttons radius).
-A downloaded theme with a colour-maker (Supernova …) gets the same values through avola-colours;
-its maker draws its own panels.
+A downloaded theme with a colour-maker (Supernova …) gets the same values through avola-colours
+(job keys glow, intensity, transparency, radius); its maker draws its own panels – colour-maker 3
+(themes 2d0f547) with the same light-bleeding falloff.
 """
 import json
 import math
@@ -265,8 +266,8 @@ def write_style(name, st):
 
 def apply(st, corners_only=False):
     theme = active_theme()
-    if theme not in ("kde", "runes") and corners_only:
-        return        # a downloaded theme draws its own panels; sizes don't change its glow
+    # a downloaded theme draws its own panels through its colour-maker; since colour-maker 3 its
+    # corners follow Roundness too (job "radius"), so a size or roundness change re-applies it
     if theme not in ("kde", "runes"):
         # a downloaded theme draws its own panels: hand the values to it
         cmd = shutil.which("avola-colours")
