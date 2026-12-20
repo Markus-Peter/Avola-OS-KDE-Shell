@@ -63,6 +63,7 @@ Item {
     function refresh() {
         themeBox.refresh();
         watchBox.refresh();
+        focusBlur.refresh();
         gallery.refresh(false);
         app.exec.run("avola-glow json", (c, out) => {
             try {
@@ -705,6 +706,11 @@ Item {
                         onPressedChanged: if (!pressed) panel.act("avola-wallpaper slideshow on " + v)
                     }
                     PlasmaComponents.Label { text: intervalSlider.v + " min"; font: Kirigami.Theme.smallFont }
+                }
+                // Focus blur – radial or linear, on every background (FocusBlurBox.qml, Markus 2026-12-20)
+                FocusBlurBox {
+                    id: focusBlur
+                    panel: panel
                 }
                 PlasmaComponents.Label {
                     text: "Bing and your own folder stay when you change the theme."

@@ -87,6 +87,10 @@ specified in `docs/desktop-layout.md` – read it before building any of it.
   watch drawn live by Avola Desktop (`AccentScene.qml`, `WatchFace.qml`, shader in `shaders/`;
   the settings widget keeps copies – `sh tests/watch-copies-test.sh`), splash after login the
   theme's or `avola-afterlogin`, never KDE's Breeze. Read the 2026.12.4 section of `docs/supernova.md`.
+- **Focus blur** (Markus 2026-12-20, Lightroom-like, every background, every theme): Avola settings →
+  Desktop → Background → Off | Radial | Linear, "Place on desktop…", Lock screen sharp/blurred.
+  `avola-wallpaper blur …`; while on, Avola Desktop shows the picture / slideshow / Bing itself (KDE's
+  plugins have no filter). Read `docs/desktop-wallpaper.md` → "Focus blur" first.
 - **Theme downloads** (`bin/avola-themes`, Settings → "Get themes"): signed list + theme files
   (format 2), checks, install/update/remove, test switch for unsigned files. Read
   `docs/theme-downloads.md`; the contract is the project doc `claude/theme-downloads-handover.md`.

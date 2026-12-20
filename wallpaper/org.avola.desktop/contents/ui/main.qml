@@ -15,6 +15,7 @@
 // (WatchFace.qml). avola-wallpaper sets Package and the watch settings, for the desktop and the
 // lock screen. Without Package: the Yggdrasil scene as before.
 import QtQuick
+import QtQuick.Effects
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasmoid
 import org.kde.plasma.plasma5support as P5Support
@@ -161,81 +162,156 @@ WallpaperItem {
         }
     }
 
-    // --- an accent wallpaper (Package set) --------------------------------------
+    // --- what is shown: the Yggdrasil scene, an accent wallpaper, or (Focus blur on) a picture,
+    // a folder slideshow, the picture of the day -----------------------------------------
+    // Source: "" (scene) | accent | picture | slideshow | potd – written by avola-wallpaper
     readonly property string accentPackage: root.configuration.Package || ""
-    Rectangle {
-        anchors.fill: parent
-        visible: root.accentPackage !== ""
-        color: root.dark ? "#101114" : "#F4F4F6"   // until the pictures load
-    }
-    AccentScene {
-        anchors.fill: parent
-        visible: root.accentPackage !== ""
-        pkg: root.accentPackage
-        dark: root.dark
-        watch: root.configuration.Watch
-        watchStyle: root.configuration.WatchStyle
-        watchStars: root.configuration.WatchStars
-        watchSeconds: root.configuration.WatchSeconds
-    }
-
-    // --- the picture ----------------------------------------------------------
-    Rectangle {
-        anchors.fill: parent
-        visible: root.accentPackage === ""
-        color: root.dark ? "#161B29" : "#EEF0FF"   // Avola backgrounds, until a picture loads
-    }
-
-    // The base pictures are 2560x1440. The glow layers are 852x852 squares that
-    // sit at (854, 294) in that frame (sizes checked in the themes repo, runes
-    // branch). The frame is scaled like a crop-to-fill of the base, so the glow
-    // lines up with the carving on any screen.
-    readonly property real frameScale: Math.max(root.width / 2560, root.height / 1440)
+    readonly property string mode: root.configuration.Source || (root.accentPackage !== "" ? "accent" : "")
 
     Item {
-        id: frame
-        visible: root.accentPackage === ""
-        width: 2560 * root.frameScale
-        height: 1440 * root.frameScale
-        anchors.centerIn: parent
-
-        CrossfadeImage {
+        id: scene
+        anchors.fill: parent
+        // --- an accent wallpaper (Package set) --------------------------------------
+        Rectangle {
             anchors.fill: parent
-            source: root.sceneUrl !== "" && root.accentPackage === "" ? root.sceneUrl + (root.dark ? "/base-dark.jpg" : "/base-light.jpg") : ""
+            visible: root.mode !== ""
+            color: root.dark ? "#101114" : "#F4F4F6"   // until the pictures load (every source but the scene)
         }
+        AccentScene {
+            anchors.fill: parent
+            visible: root.mode === "accent"
+            pkg: root.accentPackage
+            dark: root.dark
+            watch: root.configuration.Watch
+            watchStyle: root.configuration.WatchStyle
+            watchStars: root.configuration.WatchStars
+            watchSeconds: root.configuration.WatchSeconds
+        }
+
+        // --- Focus blur sources (KDE's own plugins can't take a filter, so while it is on these
+        // show what KDE's picture / slideshow / Picture of the Day would show) ------------
+        PictureView {
+            anchors.fill: parent
+            visible: root.mode === "picture"
+            path: root.mode === "picture" ? (root.configuration.Picture || "").replace(/^file:\/\//, "") : ""
+            dark: root.dark
+        }
+        SlideView {
+            anchors.fill: parent
+            visible: root.mode === "slideshow"
+            folder: root.mode === "slideshow" ? (root.configuration.SlidePaths || "").replace(/^file:\/\//, "").replace(/\/$/, "") : ""
+            interval: root.configuration.SlideInterval || 1800
+            random: root.configuration.SlideshowMode === 0
+            start: (root.configuration.SlideStart || "").replace(/^file:\/\//, "")
+            tick: root.configuration.SlideTick || 0
+        }
+        Loader {
+            anchors.fill: parent
+            active: root.mode === "potd"
+            source: "BingView.qml"
+            onLoaded: item.provider = Qt.binding(() => root.configuration.Provider || "bing")
+        }
+
+        // --- the picture ----------------------------------------------------------
+        Rectangle {
+            anchors.fill: parent
+            visible: root.mode === ""
+            color: root.dark ? "#161B29" : "#EEF0FF"   // Avola backgrounds, until a picture loads
+        }
+
+        // The base pictures are 2560x1440. The glow layers are 852x852 squares that
+        // sit at (854, 294) in that frame (sizes checked in the themes repo, runes
+        // branch). The frame is scaled like a crop-to-fill of the base, so the glow
+        // lines up with the carving on any screen.
+        readonly property real frameScale: Math.max(root.width / 2560, root.height / 1440)
 
         Item {
-            x: 854 * root.frameScale
-            y: 294 * root.frameScale
-            width: 852 * root.frameScale
-            height: 852 * root.frameScale
-            opacity: root.breathing ? root.breathLevel : 1
+            id: frame
+            visible: root.mode === ""
+            width: 2560 * root.frameScale
+            height: 1440 * root.frameScale
+            anchors.centerIn: parent
 
-            // one colour: fixed accent, breathing, random (cross-faded on change)
             CrossfadeImage {
                 anchors.fill: parent
-                visible: !root.blending
-                strength: root.glowStrength
-                source: root.sceneUrl !== "" && !root.blending ? root.sceneUrl + "/glow-" + root.glowSlug + ".png" : ""
+                source: root.sceneUrl !== "" && root.mode === "" ? root.sceneUrl + (root.dark ? "/base-dark.jpg" : "/base-light.jpg") : ""
             }
 
-            // cycle / subset: the current colour, with the next one blending in over it
-            Image {
-                anchors.fill: parent
-                visible: root.blending
-                source: root.sceneUrl !== "" && root.blending ? root.sceneUrl + "/glow-" + root.blendFrom + ".png" : ""
-                opacity: root.glowStrength
-                asynchronous: true
-                smooth: true
-            }
-            Image {
-                anchors.fill: parent
-                visible: root.blending && opacity > 0.001
-                source: root.sceneUrl !== "" && root.blending ? root.sceneUrl + "/glow-" + root.blendTo + ".png" : ""
-                opacity: root.glowStrength * root.blendAmount
-                asynchronous: true
-                smooth: true
+            Item {
+                x: 854 * root.frameScale
+                y: 294 * root.frameScale
+                width: 852 * root.frameScale
+                height: 852 * root.frameScale
+                opacity: root.breathing ? root.breathLevel : 1
+
+                // one colour: fixed accent, breathing, random (cross-faded on change)
+                CrossfadeImage {
+                    anchors.fill: parent
+                    visible: !root.blending
+                    strength: root.glowStrength
+                    source: root.sceneUrl !== "" && !root.blending ? root.sceneUrl + "/glow-" + root.glowSlug + ".png" : ""
+                }
+
+                // cycle / subset: the current colour, with the next one blending in over it
+                Image {
+                    anchors.fill: parent
+                    visible: root.blending
+                    source: root.sceneUrl !== "" && root.blending ? root.sceneUrl + "/glow-" + root.blendFrom + ".png" : ""
+                    opacity: root.glowStrength
+                    asynchronous: true
+                    smooth: true
+                }
+                Image {
+                    anchors.fill: parent
+                    visible: root.blending && opacity > 0.001
+                    source: root.sceneUrl !== "" && root.blending ? root.sceneUrl + "/glow-" + root.blendTo + ".png" : ""
+                    opacity: root.glowStrength * root.blendAmount
+                    asynchronous: true
+                    smooth: true
+                }
             }
         }
+    }
+
+    // --- Focus blur (Markus 2026-12-20), radial or linear (Lightroom-like) ------------------------
+    // Radial: sharp in a circle, blurred outside. Linear: a horizontal line, one side blurred.
+    // Centre, sharp radius and soft edge are shares (0…1; radius and edge of the screen's short side),
+    // so they stay in place at any resolution. Strength 0…100 → up to 64 px of blur.
+    readonly property bool blurOn: !!root.configuration.Blur
+    ShaderEffectSource {
+        id: sceneTex
+        sourceItem: scene
+        hideSource: root.blurOn
+        live: true
+        visible: false
+    }
+    MultiEffect {
+        id: blurred
+        source: sceneTex
+        width: root.width
+        height: root.height
+        visible: false
+        layer.enabled: root.blurOn
+        blurEnabled: root.blurOn
+        blur: 1.0
+        blurMax: Math.max(1, Math.round(64 * Math.max(0, Math.min(100, root.configuration.BlurStrength)) / 100))
+        blurMultiplier: 0.5
+        autoPaddingEnabled: false
+    }
+    ShaderEffect {
+        anchors.fill: parent
+        visible: root.blurOn
+        readonly property real shortSide: Math.min(width, height)
+        property variant sharpTex: sceneTex
+        property variant blurTex: blurred
+        property point centre: Qt.point(root.configuration.BlurX * width, root.configuration.BlurY * height)
+        property size area: Qt.size(width, height)
+        property real radius: root.configuration.BlurRadius * shortSide
+        property real feather: root.configuration.BlurEdge * shortSide
+        // linear: a horizontal line at BlurLine (share of the height); BlurSide "top" = blur above it
+        property real kind: root.configuration.BlurKind === "linear" ? 1 : 0
+        property real line: root.configuration.BlurLine * height
+        property real side: root.configuration.BlurSide === "bottom" ? 1 : -1
+        fragmentShader: Qt.resolvedUrl("../shaders/focus.frag.qsb")
     }
 }

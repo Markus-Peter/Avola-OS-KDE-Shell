@@ -75,6 +75,31 @@
       <label>Seconds</label>
       <default>false</default>
     </entry>
+    <!-- What is shown: "" = the Yggdrasil scene (or an accent Package), accent, picture, slideshow,
+         potd. Picture / slideshow / potd are used while Focus blur is on (KDE's own plugins have no
+         filter); written by avola-wallpaper. -->
+    <entry name="Source" type="String"><default></default></entry>
+    <entry name="Picture" type="String"><label>Picture file or wallpaper package</label><default></default></entry>
+    <entry name="SlidePaths" type="String"><label>Slideshow folder</label><default></default></entry>
+    <entry name="SlideInterval" type="Int"><label>Seconds per picture</label><default>1800</default></entry>
+    <!-- 0 random, 1 sorted (as KDE's slideshow) -->
+    <entry name="SlideshowMode" type="Int"><default>1</default></entry>
+    <entry name="SlideStart" type="String"><default></default></entry>
+    <entry name="SlideTick" type="Int"><default>0</default></entry>
+    <entry name="Provider" type="String"><label>Picture of the day provider</label><default>bing</default></entry>
+    <!-- Focus blur (Markus 2026-12-20): sharp circle at (BlurX, BlurY) – shares of width / height;
+         BlurRadius and BlurEdge – shares of the screen's short side; BlurStrength 0…100 -->
+    <entry name="Blur" type="Bool"><label>Focus blur</label><default>false</default></entry>
+    <!-- radial | linear (a horizontal line at BlurLine – share of the height; BlurSide top|bottom = the
+         blurred side; BlurEdge stays a share of the short side) -->
+    <entry name="BlurKind" type="String"><default>radial</default></entry>
+    <entry name="BlurLine" type="Double"><default>0.45</default></entry>
+    <entry name="BlurSide" type="String"><default>top</default></entry>
+    <entry name="BlurX" type="Double"><default>0.5</default></entry>
+    <entry name="BlurY" type="Double"><default>0.5</default></entry>
+    <entry name="BlurRadius" type="Double"><default>0.24</default></entry>
+    <entry name="BlurEdge" type="Double"><default>0.16</default></entry>
+    <entry name="BlurStrength" type="Int"><default>50</default></entry>
   </group>
 
 </kcfg>

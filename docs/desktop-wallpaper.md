@@ -7,6 +7,32 @@ the pictures of a scene are theme content and live in `Markus-Peter/Avola-OS-The
 "Linux immutable", `claude/avola-kde-architecture.md`. **Never set it as the default
 wallpaper without Markus's OK.**
 
+## Focus blur – radial and linear (v0.3, 2026-12-20)
+
+Markus: a Lightroom-like filter for every background, independent of the theme. Avola settings →
+Desktop → Background → **Focus blur: Off | Radial | Linear** (`FocusBlurBox.qml`; Off = the rows
+collapse; rows of the other filter are greyed out), **Place on desktop…** (`FocusPlacer.qml`: a
+see-through full-screen layer, KDE's own "show desktop" on while it is open; drag the middle / rings /
+line; scroll = strength; Esc / Enter), sliders, **Lock screen: Sharp (default) | Blurred too**.
+
+- **Why our own code (KDE first):** KDE's picture, slideshow and picture-of-the-day wallpapers have no
+  such filter (KDE's picture wallpaper blurs only the empty bars around a picture that doesn't fill).
+  So while Focus blur is on, Avola Desktop shows the background itself: `Source` = picture
+  (`PictureView.qml`: a file or a wallpaper package, size by screen shape, dark variant),
+  slideshow (`SlideView.qml`: folder, interval, sorted/random, ◀ ▶ via `SlideStart` + `SlideTick`),
+  potd (`BingView.qml`: **KDE's own** Picture of the Day backend, `org.kde.plasma.wallpapers.potd`,
+  in a Loader), or accent (Supernova). Off = KDE's own plugins exactly as before.
+- **Drawing:** the whole scene → `ShaderEffectSource` → `MultiEffect` blur (up to 64 px) →
+  `shaders/focus.frag` mixes sharp and blurred: radial `smoothstep(r, r + edge, distance)`, linear
+  `smoothstep(0, edge, (y − line) × side)`. Centre and line are shares of the screen, radius and edge
+  shares of its short side – the same at any resolution.
+- **State:** `~/.local/state/avola/focus-blur.json`; `avola-wallpaper blur status|off|radial|linear|
+  set x= y= r= edge= line= side=top|bottom strength=|lock sharp|blur`; every change shows the active
+  background again (`show()`/`plan()` in avola-wallpaper write the desktop and, sharp unless asked, the
+  lock screen).
+- **To check in the VM:** the blur on llvmpipe; Bing through KDE's backend inside our plugin; the
+  slideshow's timing; the placer over all windows (KWin's show desktop) and on a second screen.
+
 ## Accent wallpapers + the watch (v0.2, 2026-12-20)
 
 Contract: project doc `claude/supernova-accent-wallpapers-watch-handover.md`.
