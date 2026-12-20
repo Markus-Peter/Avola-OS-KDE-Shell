@@ -401,7 +401,7 @@ Item {
                 // e.g. Supernova's mouse pointer and sounds – the theme's, or KDE's own instead
                 Sub {
                     visible: (themeBox.st.extras || []).length > 0 || watchBox.ready
-                    text: "From " + gallery.nice(themeBox.st.theme || "")
+                    text: "From " + (themeBox.st.theme === "kde" ? "Avola" : gallery.nice(themeBox.st.theme || ""))
                 }
                 Repeater {
                     model: themeBox.st.extras || []
