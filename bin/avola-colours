@@ -121,6 +121,7 @@ def apply_accent(st):
     """Avola's chosen accent (default Avola gold) in the current dark / light mode."""
     acc = next((a for a in AVOLA_ACCENTS if a["id"] == (st.get("accent") or DEFAULT_ACCENT)), AVOLA_ACCENTS[0])
     run("plasma-apply-colorscheme", "--accent-color", accent_hex(acc, avola_mode()), quiet=True)
+    run("avola-effects", "sync", quiet=True)          # window effects in the accent colour
     return acc
 
 
@@ -786,6 +787,7 @@ def apply_parts(st, p, job, res):
                    FG=roles.get("text", ""), GREEN=roles.get("accent", ""), HEADER=roles.get("bar", ""),
                    RED=roles.get("error", ""), VIEW=roles.get("field", ""), YELLOW=roles.get("warning", ""))
         subprocess.run([helper, "firefox"], env=env, capture_output=True)
+    run("avola-effects", "sync", quiet=True)          # window effects in the theme's accent
 
 
 def apply(st):

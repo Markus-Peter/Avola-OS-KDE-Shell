@@ -156,3 +156,25 @@ Avola's – layout and logo – and can take the current wallpaper and colours.
   picture-of-the-day cache (`~/.cache/plasma_engine_potd/bing*`).
 - Splash after login per theme (`<theme>-afterlogin`, e.g. Midgard's "Dawn") is `set_splash` in
   avola-colours – nothing extra for Midgard.
+
+## Effects (2026-12-20)
+
+Markus chose option B: KDE's own window effects plus the Burn My Windows KWin effects (GPL-3, built into
+the image by the build chat, pinned and checked every build), all switched from Desktop → Effects
+(`EffectsBox.qml`, preview "Effects preview" in the chat).
+
+- **Window effects: Off | On.** Off = KDE's defaults (Scale for open/close, Squash for minimize, no wobble)
+  and the group collapses. Wobbliness shows only with Wobbly, the opening choices only with "Its own".
+- `bin/avola-effects status|on|off|set move= wobble= minimize= close= open= tint= speed=|sync` – only
+  KDE's own settings: `kwinrc [Plugins] <id>Enabled`, `[Effect-wobblywindows] WobblynessLevel` (0–4,
+  KDE's presets), Burn My Windows' own `[Effect-kwin6_effect_<nick>] ApplyEffectsOn` (0 open, 1 close,
+  2 both) and colour keys, `kdeglobals [KDE] AnimationDurationFactor` (speed, `--notify`); then
+  KWin's `org.kde.kwin.Effects` load / unload / reconfigure.
+- **Its own opening effect** only when closing is a Burn My Windows effect or Fall Apart: KDE's other
+  open/close effects (Fade, Scale, Glide) always do both, two at once would run on top of each other.
+- **Effect colour = accent:** the Burn My Windows colour keys get KDE's accent; `avola-colours` calls
+  `avola-effects sync` after every theme / accent change.
+- State: `~/.local/state/avola/effects.json`. Burn My Windows effects not in the image are simply not
+  offered.
+- **To check on real hardware** (the VM has no 3D acceleration): every effect, open/close split, the
+  accent tint, speed; after each Plasma update the build's check that the effects still load.

@@ -65,6 +65,7 @@ Item {
         themeBox.refresh();
         watchBox.refresh();
         focusBlur.refresh();
+        effectsBox.refresh();
         gallery.refresh(false);
         app.exec.run("avola-glow json", (c, out) => {
             try {
@@ -743,6 +744,12 @@ Item {
                     opacity: 0.7
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
+                }
+                // Window effects – KDE's own + Burn My Windows (EffectsBox.qml, Markus 2026-12-20)
+                Sub { text: "Effects" }
+                EffectsBox {
+                    id: effectsBox
+                    panel: panel
                 }
                 Loader {
                     id: folderPicker

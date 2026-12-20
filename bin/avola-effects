@@ -1,0 +1,247 @@
+#!/usr/bin/python3 -I
+"""avola-effects – window effects (Avola settings → Desktop → Effects; Markus 2026-12-20, option B).
+
+KDE first: everything here only switches KDE's own window-manager effects (kwinrc [Plugins],
+their own [Effect-…] settings) and KDE's animation speed (kdeglobals AnimationDurationFactor).
+The image adds the Burn My Windows effects (KWin scripted effects, GPL-3, pinned and checked by
+every build); they are switched the same way. Everything also shows in KDE's System Settings.
+
+  avola-effects status                 JSON for Avola settings
+  avola-effects off                    Off: KDE's defaults (Scale for open/close, Squash for
+                                           minimize, no wobble) – the group in the menu collapses
+  avola-effects on                     On again, with the last choices
+  avola-effects set <key>=<value> …    move=still|wobbly  wobble=0–4  minimize=plain|lamp|squash
+                                       close=<effect>  open=same|plain|<effect>
+                                       tint=accent|own  speed=0–5 (very slow … instant)
+  avola-effects sync                   the accent colour into the effects (after a colour change)
+
+Effects for closing: fade scale glide fallapart (KDE) and the Burn My Windows ones that are
+installed (tv tv-glitch glitch fire pixelate hexagon portal doom energize-a energize-b incinerate
+pixel-wheel pixel-wipe rgbwarp team-rocket wisps aura-glow focus). "Its own" opening effect works
+when closing is a Burn My Windows effect or Fall Apart (KDE's other open/close effects always do
+both, two of them at once would run on top of each other).
+"""
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+HOME = Path.home()
+STATE = Path(os.environ.get("XDG_STATE_HOME") or HOME / ".local/state") / "avola" / "effects.json"
+DATA = Path(os.environ.get("XDG_DATA_HOME") or HOME / ".local/share")
+EFFECT_DIRS = [DATA / "kwin/effects", Path("/usr/share/kwin/effects")]
+
+# KDE's own (ids from KWin's metadata)
+KDE_OPEN_CLOSE = {"fade": "fade", "scale": "scale", "glide": "glide", "fallapart": "fallapart"}
+KDE_NAMES = {"fade": "Fade", "scale": "Scale", "glide": "Glide", "fallapart": "Fall Apart"}
+# Burn My Windows (ids kwin6_effect_<nick with _>), in the menu's order
+BMW = ["tv", "tv-glitch", "glitch", "fire", "pixelate", "hexagon", "portal", "doom", "energize-a",
+       "energize-b", "incinerate", "pixel-wheel", "pixel-wipe", "rgbwarp", "team-rocket", "wisps",
+       "aura-glow", "focus"]
+BMW_NAMES = {"tv": "TV", "tv-glitch": "TV Glitch", "rgbwarp": "RGB Warp", "energize-a": "Energize A",
+             "energize-b": "Energize B", "pixel-wheel": "Pixel Wheel", "pixel-wipe": "Pixel Wipe",
+             "team-rocket": "Team Rocket", "aura-glow": "Aura Glow"}
+# their colour settings (main.xml, type Color)
+BMW_COLOURS = {"energize-a": ["Color"], "energize-b": ["Color"], "glitch": ["Color"],
+               "hexagon": ["LineColor", "GlowColor"], "incinerate": ["Color"], "portal": ["Color"],
+               "tv-glitch": ["Color"], "tv": ["Color"]}
+MINIMIZE = {"lamp": "magiclamp", "squash": "squash"}
+SPEED = [4.0, 2.0, 1.0, 0.5, 0.25, 0.0]          # KDE's AnimationDurationFactor: very slow … instant
+SPEED_NAMES = ["Very slow", "Slow", "Normal", "Fast", "Very fast", "Instant"]
+DEFAULTS = {"on": False, "move": "wobbly", "wobble": 2, "minimize": "lamp", "close": "tv",
+            "open": "same", "tint": "accent"}
+
+
+def die(msg):
+    print(f"avola-effects: {msg}", file=sys.stderr)
+    sys.exit(1)
+
+
+def bmw_id(nick):
+    return "kwin6_effect_" + nick.replace("-", "_")
+
+
+def installed(eid):
+    return any((d / eid / "metadata.json").is_file() for d in EFFECT_DIRS)
+
+
+def bmw_available():
+    return [n for n in BMW if installed(bmw_id(n))]
+
+
+def kread(file, group, key):
+    if not shutil.which("kreadconfig6"):
+        return ""
+    return subprocess.run(["kreadconfig6", "--file", file, "--group", group, "--key", key],
+                          capture_output=True, text=True).stdout.strip()
+
+
+def kwrite(file, group, key, value, notify=False):
+    if shutil.which("kwriteconfig6"):
+        subprocess.run(["kwriteconfig6", *(["--notify"] if notify else []), "--file", file,
+                        "--group", group, "--key", key, str(value)], capture_output=True)
+
+
+def kwin(method, *args):
+    """KWin's own effect calls (org.kde.kwin.Effects)."""
+    sig = "s" if args else ""
+    subprocess.run(["busctl", "--user", "call", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects",
+                    method, *([sig] if sig else []), *args], capture_output=True)
+
+
+def load():
+    st = dict(DEFAULTS)
+    try:
+        saved = json.loads(STATE.read_text())
+        if isinstance(saved, dict):
+            st.update({k: v for k, v in saved.items() if k in DEFAULTS})
+    except (OSError, ValueError):
+        pass
+    return st
+
+
+def save(st):
+    STATE.parent.mkdir(parents=True, exist_ok=True)
+    tmp = STATE.with_suffix(".tmp")
+    tmp.write_text(json.dumps(st, indent=2) + "\n")
+    tmp.replace(STATE)
+
+
+def accent():
+    """KDE's accent colour (the Selection background of the colour scheme), as #RRGGBB."""
+    v = kread("kdeglobals", "Colors:Selection", "BackgroundNormal")
+    try:
+        r, g, b = (int(x) for x in v.split(",")[:3])
+        return "#%02X%02X%02X" % (r, g, b)
+    except ValueError:
+        return ""
+
+
+def speed_index():
+    v = kread("kdeglobals", "KDE", "AnimationDurationFactor")
+    try:
+        f = float(v)
+    except ValueError:
+        return 2
+    return min(range(len(SPEED)), key=lambda i: abs(SPEED[i] - f))
+
+
+def own_open_ok(close):
+    return close in BMW or close == "fallapart"
+
+
+def plan(st):
+    """{effect id: enabled} for everything we manage, and the BMW per-effect settings."""
+    avail = bmw_available()
+    want, conf = {}, {}
+    on = st["on"]
+    want["wobblywindows"] = on and st["move"] == "wobbly"
+    for k, eid in MINIMIZE.items():
+        want[eid] = (st["minimize"] == k) if on else (k == "squash")      # KDE's default: Squash
+    close = st["close"] if on else "scale"
+    opening = st["open"] if on and own_open_ok(close) else "same"
+    for k, eid in KDE_OPEN_CLOSE.items():
+        want[eid] = (close == k)
+    for n in BMW:
+        eid = bmw_id(n)
+        if n not in avail:
+            continue
+        use_close, use_open = close == n, (opening == n) or (opening == "same" and close == n)
+        want[eid] = use_close or use_open
+        if want[eid]:
+            # ApplyEffectsOn: 0 open only, 1 close only, 2 both (Burn My Windows' own setting)
+            conf[eid] = {"ApplyEffectsOn": 2 if (use_close and use_open) else (1 if use_close else 0)}
+    return want, conf
+
+
+def apply(st):
+    want, conf = plan(st)
+    for eid, en in want.items():
+        kwrite("kwinrc", "Plugins", f"{eid}Enabled", "true" if en else "false")
+    for eid, kv in conf.items():
+        for k, v in kv.items():
+            kwrite("kwinrc", f"Effect-{eid}", k, v)
+    kwrite("kwinrc", "Effect-wobblywindows", "WobblynessLevel", int(st["wobble"]))
+    kwrite("kwinrc", "Effect-wobblywindows", "AdvancedMode", "false")
+    tint(st)
+    for eid, en in want.items():
+        kwin("loadEffect" if en else "unloadEffect", eid)
+        if en:
+            kwin("reconfigureEffect", eid)
+
+
+def tint(st):
+    """Burn My Windows' colours: KDE's accent ("accent") or the effect's own (setting removed)."""
+    acc = accent() if st["tint"] == "accent" else ""
+    if st["tint"] == "accent" and not acc:
+        return                                   # no colour scheme to read: leave them as they are
+    for n, keys in BMW_COLOURS.items():
+        eid = bmw_id(n)
+        if not installed(eid):
+            continue
+        for k in keys:
+            if acc:
+                kwrite("kwinrc", f"Effect-{eid}", k, acc)
+            elif shutil.which("kwriteconfig6"):
+                subprocess.run(["kwriteconfig6", "--file", "kwinrc", "--group", f"Effect-{eid}",
+                                "--key", k, "--delete"], capture_output=True)
+
+
+def status(st):
+    avail = bmw_available()
+    names = lambda n: BMW_NAMES.get(n, n.replace("-", " ").title())
+    print(json.dumps({
+        **st, "speed": speed_index(), "speedNames": SPEED_NAMES,
+        "kde": [[k, KDE_NAMES[k]] for k in KDE_OPEN_CLOSE],
+        "bmw": [[n, names(n)] for n in avail],
+        "ownOpen": own_open_ok(st["close"]),
+    }))
+
+
+def main(a):
+    st = load()
+    if not a or a[0] == "status":
+        status(st)
+        return
+    c = a[0]
+    if c in ("on", "off") and len(a) == 1:
+        st["on"] = c == "on"
+    elif c == "sync" and len(a) == 1:
+        if st["on"]:
+            tint(st)
+            for n in BMW_COLOURS:
+                if installed(bmw_id(n)):
+                    kwin("reconfigureEffect", bmw_id(n))
+        return
+    elif c == "set" and len(a) > 1:
+        avail = bmw_available()
+        for kv in a[1:]:
+            k, _, v = kv.partition("=")
+            if k == "move" and v in ("still", "wobbly"):
+                st[k] = v
+            elif k == "wobble" and v.isdigit() and 0 <= int(v) <= 4:
+                st[k] = int(v)
+            elif k == "minimize" and v in ("plain", "lamp", "squash"):
+                st[k] = v
+            elif k == "close" and (v in KDE_OPEN_CLOSE or v in avail):
+                st[k] = v
+            elif k == "open" and (v in ("same", "plain") or v in avail):
+                st[k] = v
+            elif k == "tint" and v in ("accent", "own"):
+                st[k] = v
+            elif k == "speed" and v.isdigit() and 0 <= int(v) < len(SPEED):
+                kwrite("kdeglobals", "KDE", "AnimationDurationFactor", SPEED[int(v)], notify=True)
+            else:
+                die(f"not a setting: {kv}")
+        st["on"] = True
+    else:
+        sys.exit(__doc__)
+    save(st)
+    apply(st)
+    print("Effects: " + ("on" if st["on"] else "off (KDE's defaults)"))
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
