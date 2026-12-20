@@ -123,6 +123,7 @@ def apply_accent(st):
     run("plasma-apply-colorscheme", "--accent-color", accent_hex(acc, avola_mode()), quiet=True)
     run("avola-effects", "sync", quiet=True)          # window effects in the accent colour
     run("avola-partner", "refresh", quiet=True)       # bar icons + dock halo partner colours
+    retint_icons()
     return acc
 
 
@@ -178,6 +179,14 @@ def run(*cmd, quiet=False):
     if r.returncode != 0 and not quiet:
         say(f"note: {' '.join(cmd)} failed: {(r.stderr or r.stdout).strip()[:200]}")
     return r.returncode
+
+
+def retint_icons():
+    """App icons in the theme's colours (PTLA-portal → App icons, if the user turned it on): redraw
+    them in the new colours, in the background – `ptla --retint` does nothing when they're Original."""
+    if shutil.which("ptla"):
+        subprocess.Popen(["ptla", "--retint"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                         start_new_session=True)
 
 
 def kread(file, group, key):
@@ -796,6 +805,7 @@ def apply_parts(st, p, job, res):
     except OSError:
         pass
     run("avola-partner", "refresh", "--style", quiet=True)
+    retint_icons()
 
 
 def apply(st):

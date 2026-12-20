@@ -188,3 +188,9 @@ Partner row gets its own ◀ ● ▶ stepper (`BarColoursBox.qml`, `avola-partne
 The Watch row is always there now. Without watch wallpapers (Supernova 2026.12.4+) it is greyed with
 "Comes with the accent wallpapers of Supernova 2026.12.4 and later themes", under its own "Watch" heading;
 with them it sits under "From <theme>" as before.
+
+## App icons in the theme's colours (2026-12-20)
+PTLA-portal → App icons (Linux-Apps `ptla/`) tints the user's own copies of the app icons and switches
+KDE's icon setting to its small theme (`Avola-Tinted-A|B`, Inherits= the user's theme). After every
+theme / accent change `avola-colours` starts `ptla --retint` in the background, which redraws them in
+the new colours (does nothing while the icons are "Original").
