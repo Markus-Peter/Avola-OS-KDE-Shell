@@ -7,8 +7,22 @@
 set -uo pipefail
 
 STATE=${XDG_STATE_HOME:-$HOME/.local/state}/avola
-[[ -f ${STATE}/first-look.done ]] && exit 0
 mkdir -p "${STATE}"
+
+# One-time fix for users whose first login was before the image had Avola's splash
+# (Markus 2026-12-20: KDE's logo still after login). avola-look wrote KDE's Breeze splash into
+# ~/.config/ksplashrc back then, and a user's own setting beats the image's /etc/xdg/ksplashrc.
+# Only that exact value is changed (our own earlier write); any other splash the user picked stays.
+if [[ ! -f ${STATE}/splash-fix.done && -d /usr/share/plasma/look-and-feel/avola-afterlogin ]]; then
+    cur=$(kreadconfig6 --file ksplashrc --group KSplash --key Theme 2>/dev/null)
+    if [[ ${cur} == org.kde.breeze.desktop ]]; then
+        kwriteconfig6 --file ksplashrc --group KSplash --key Theme avola-afterlogin
+        echo "$(date) splash after login: org.kde.breeze.desktop -> avola-afterlogin" >> "${STATE}/first-look.log"
+    fi
+    date > "${STATE}/splash-fix.done"
+fi
+
+[[ -f ${STATE}/first-look.done ]] && exit 0
 exec >> "${STATE}/first-look.log" 2>&1
 echo "== $(date)"
 
