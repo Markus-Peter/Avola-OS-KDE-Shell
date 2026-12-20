@@ -22,10 +22,28 @@ line; scroll = strength; Esc / Enter), sliders, **Lock screen: Sharp (default) |
   slideshow (`SlideView.qml`: folder, interval, sorted/random, ◀ ▶ via `SlideStart` + `SlideTick`),
   potd (`BingView.qml`: **KDE's own** Picture of the Day backend, `org.kde.plasma.wallpapers.potd`,
   in a Loader), or accent (Supernova). Off = KDE's own plugins exactly as before.
-- **Drawing:** the whole scene → `ShaderEffectSource` → `MultiEffect` blur (up to 64 px) →
-  `shaders/focus.frag` mixes sharp and blurred: radial `smoothstep(r, r + edge, distance)`, linear
-  `smoothstep(0, edge, (y − line) × side)`. Centre and line are shares of the screen, radius and edge
+- **Drawing (v0.4, VM 2026-12-20 – v0.3 turned the desktop black):** no own shader any more. The sharp
+  scene stays as it is; Qt's `MultiEffect` draws a live blurred copy of it (`ShaderEffectSource` →
+  blur up to 64 px) over it, cut by MultiEffect's own mask: an invisible layer item, white = blurred,
+  clear = sharp – radial: a `Shape` with a `RadialGradient` (clear up to r, white from r + edge on),
+  linear: a `Rectangle` gradient (white on the blurred side, the soft edge running from the line into
+  it). `maskThresholdMin 0.5` + `maskSpreadAtMin 1.0` = the mask's alpha 0…1 maps linearly to
+  sharp…blurred (else the edge is a hard cut). Centre and line are shares of the screen, radius and edge
   shares of its short side – the same at any resolution.
+  - Why v0.3 was black: (1) the invisible `MultiEffect` used as a shader texture gave none
+    ("No QSGTexture provided from updateSampledImage()"); (2) `PictureView` listed the package with the
+    executable engine, which could be killed before it answered – the folder itself then went into
+    `Image.source` ("Cannot open"). Pictures and slideshows are now listed with `Qt.labs.folderlistmodel`,
+    and a folder never goes into `Image.source`.
+  - Don't name a property `top` (or another anchor line) in an Item – it is FINAL in Qt 6 and the whole
+    wallpaper fails to load.
+  - **The watch stays sharp:** with the blur on, the accent scene underneath draws no watch, and a
+    second `AccentScene` (`pictureOn: false`) draws only the watch above the blur.
+  - **Midgard's moving ("living") scenes**, when they come: they go into `scene` like the others and are
+    blurred live, frame by frame – nothing extra to do. On a real GPU that's cheap; in the VM (llvmpipe)
+    a moving scene plus the blur costs CPU.
+  - Checked outside Plasma (PySide6 + Xvfb, Mesa llvmpipe, GL): radial, linear top/bottom, a wallpaper
+    package (dark variant picked) and a folder slideshow render; not yet in a Plasma session.
 - **State:** `~/.local/state/avola/focus-blur.json`; `avola-wallpaper blur status|off|radial|linear|
   set x= y= r= edge= line= side=top|bottom strength=|lock sharp|blur`; every change shows the active
   background again (`show()`/`plan()` in avola-wallpaper write the desktop and, sharp unless asked, the

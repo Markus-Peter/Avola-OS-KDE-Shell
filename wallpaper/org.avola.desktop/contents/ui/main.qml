@@ -16,6 +16,7 @@
 // lock screen. Without Package: the Yggdrasil scene as before.
 import QtQuick
 import QtQuick.Effects
+import QtQuick.Shapes
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasmoid
 import org.kde.plasma.plasma5support as P5Support
@@ -189,6 +190,7 @@ WallpaperItem {
             watchStyle: root.configuration.WatchStyle
             watchStars: root.configuration.WatchStars
             watchSeconds: root.configuration.WatchSeconds
+            watchOn: !root.blurOn          // with the focus blur the watch is drawn sharp above it
         }
 
         // --- Focus blur sources (KDE's own plugins can't take a filter, so while it is on these
@@ -298,41 +300,95 @@ WallpaperItem {
     // Radial: sharp in a circle, blurred outside. Linear: a horizontal line, one side blurred.
     // Centre, sharp radius and soft edge are shares (0…1; radius and edge of the screen's short side),
     // so they stay in place at any resolution. Strength 0…100 → up to 64 px of blur.
+    // v0.4 (VM 2026-12-20, the desktop turned black): no own shader any more. The sharp scene stays
+    // as it is; Qt's MultiEffect draws a blurred copy over it, cut by a mask (MultiEffect's own mask:
+    // white = blurred, clear = sharp, soft edge = gradient). Works the same for every source – picture,
+    // slideshow, Picture of the Day, accent wallpapers and, later, Midgard's moving ("living") scenes,
+    // because the copy is live. The watch is drawn after it, so it stays sharp.
     readonly property bool blurOn: !!root.configuration.Blur
+    readonly property bool blurLinear: root.configuration.BlurKind === "linear"
+    readonly property real shortSide: Math.max(1, Math.min(width, height))
+    readonly property real blurR: Math.max(0, root.configuration.BlurRadius) * shortSide
+    readonly property real blurF: Math.max(1, root.configuration.BlurEdge * shortSide)
     ShaderEffectSource {
         id: sceneTex
-        sourceItem: scene
-        hideSource: root.blurOn
+        sourceItem: root.blurOn ? scene : null
         live: true
+        hideSource: false
         visible: false
     }
-    MultiEffect {
-        id: blurred
-        source: sceneTex
-        width: root.width
-        height: root.height
+    Item {
+        id: blurMask
+        anchors.fill: parent
         visible: false
         layer.enabled: root.blurOn
-        blurEnabled: root.blurOn
+        // radial: clear inside blurR, white from blurR + blurF on (the gradient pads outwards)
+        Shape {
+            anchors.fill: parent
+            visible: !root.blurLinear
+            preferredRendererType: Shape.CurveRenderer
+            ShapePath {
+                strokeWidth: -1
+                strokeColor: "transparent"
+                fillGradient: RadialGradient {
+                    centerX: root.configuration.BlurX * root.width
+                    centerY: root.configuration.BlurY * root.height
+                    centerRadius: root.blurR + root.blurF
+                    focalX: centerX
+                    focalY: centerY
+                    focalRadius: 0
+                    GradientStop { position: root.blurR / (root.blurR + root.blurF); color: "transparent" }
+                    GradientStop { position: 1.0; color: "white" }
+                }
+                startX: 0; startY: 0
+                PathLine { x: root.width; y: 0 }
+                PathLine { x: root.width; y: root.height }
+                PathLine { x: 0; y: root.height }
+                PathLine { x: 0; y: 0 }
+            }
+        }
+        // linear: a line at BlurLine; BlurSide top = blurred above it, bottom = below; the soft edge
+        // runs from the line into the blurred side
+        Rectangle {
+            id: lineMask
+            anchors.fill: parent
+            visible: root.blurLinear
+            readonly property real l: Math.max(0, Math.min(1, root.configuration.BlurLine))
+            readonly property real e: root.blurF / Math.max(1, root.height)
+            readonly property bool upper: root.configuration.BlurSide !== "bottom"
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: lineMask.upper ? "white" : "transparent" }
+                GradientStop { position: lineMask.upper ? Math.max(0, lineMask.l - lineMask.e) : lineMask.l; color: lineMask.upper ? "white" : "transparent" }
+                GradientStop { position: lineMask.upper ? lineMask.l : Math.min(1, lineMask.l + lineMask.e); color: lineMask.upper ? "transparent" : "white" }
+                GradientStop { position: 1.0; color: lineMask.upper ? "transparent" : "white" }
+            }
+        }
+    }
+    MultiEffect {
+        anchors.fill: parent
+        visible: root.blurOn
+        source: sceneTex
+        autoPaddingEnabled: false
+        blurEnabled: true
         blur: 1.0
         blurMax: Math.max(1, Math.round(64 * Math.max(0, Math.min(100, root.configuration.BlurStrength)) / 100))
         blurMultiplier: 0.5
-        autoPaddingEnabled: false
+        maskEnabled: true
+        maskSource: blurMask
+        maskThresholdMin: 0.5     // with spread 1: alpha 0 → sharp, 1 → fully blurred, linear between
+        maskSpreadAtMin: 1.0     // the mask's alpha 0…1 = sharp…blurred (soft edge), not a hard cut
     }
-    ShaderEffect {
+    // the watch, sharp above the blur (accent wallpapers only)
+    AccentScene {
         anchors.fill: parent
-        visible: root.blurOn
-        readonly property real shortSide: Math.min(width, height)
-        property variant sharpTex: sceneTex
-        property variant blurTex: blurred
-        property point centre: Qt.point(root.configuration.BlurX * width, root.configuration.BlurY * height)
-        property size area: Qt.size(width, height)
-        property real radius: root.configuration.BlurRadius * shortSide
-        property real feather: root.configuration.BlurEdge * shortSide
-        // linear: a horizontal line at BlurLine (share of the height); BlurSide "top" = blur above it
-        property real kind: root.configuration.BlurKind === "linear" ? 1 : 0
-        property real line: root.configuration.BlurLine * height
-        property real side: root.configuration.BlurSide === "bottom" ? 1 : -1
-        fragmentShader: Qt.resolvedUrl("../shaders/focus.frag.qsb")
+        visible: root.blurOn && root.mode === "accent"
+        pictureOn: false
+        watchOn: true
+        pkg: root.blurOn && root.mode === "accent" ? root.accentPackage : ""
+        dark: root.dark
+        watch: root.configuration.Watch
+        watchStyle: root.configuration.WatchStyle
+        watchStars: root.configuration.WatchStars
+        watchSeconds: root.configuration.WatchSeconds
     }
 }

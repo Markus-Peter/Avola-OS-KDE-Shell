@@ -15,6 +15,8 @@ Item {
     property string watchStyle: "hands"
     property bool watchStars: true
     property bool watchSeconds: false
+    property bool pictureOn: true          // false: only the watch (drawn sharp above the focus blur)
+    property bool watchOn: true            // false: no watch here (the focus blur's copy draws it)
 
     property var info: null                // scene.json
     property var sizes: []                 // ["3840x2160", …] from contents/images
@@ -45,7 +47,8 @@ Item {
 
     // read scene.json and the picture sizes (the folder comes from our own settings)
     function q(s) { return "'" + String(s).replace(/'/g, "'\\''") + "'"; }
-    onPkgChanged: if (pkg) reader.connectSource("cat " + q(pkg + "/contents/scene.json")
+    property int runs: 0
+    onPkgChanged: if (pkg) reader.connectSource(": " + (++runs) + "; cat " + q(pkg + "/contents/scene.json")
         + "; echo; echo SIZES=$(ls " + q(pkg + "/contents/images") + " | sed -n 's/\\.jpg$//p' | tr '\\n' ' ')")
     P5Support.DataSource {
         id: reader
@@ -84,7 +87,7 @@ Item {
         }
         ShaderEffect {
             anchors.fill: parent
-            visible: baseImg.status === Image.Ready && layerImg.status === Image.Ready
+            visible: scene.pictureOn && baseImg.status === Image.Ready && layerImg.status === Image.Ready
             property variant baseImage: baseImg
             property variant accentLayer: layerImg
             property color accent: scene.accent
@@ -96,7 +99,7 @@ Item {
         WatchFace {
             readonly property var at: scene.info && scene.info.watch && scene.info.watch.at
                                       ? scene.info.watch.at[scene.size] : null
-            visible: scene.watch && !!at && baseImg.status === Image.Ready
+            visible: scene.watchOn && scene.watch && !!at && baseImg.status === Image.Ready
             radius: at ? at[2] * scene.fill : 100
             k: Math.min(scene.picW, scene.picH) / 1080 * scene.fill
             x: at ? at[0] * scene.fill - width / 2 : 0

@@ -1,8 +1,9 @@
 // A folder slideshow for the focus blur (KDE's own slideshow can't take a filter): pictures of one
 // folder, sorted or random, every `interval` seconds, cross-faded. avola-wallpaper's ◀ ▶ set `start`
 // and bump `tick` to jump to a picture.
+// VM 2026-12-20: listed with Qt's FolderListModel (the shell reader could be killed before it answered).
 import QtQuick
-import org.kde.plasma.plasma5support as P5Support
+import Qt.labs.folderlistmodel
 
 Item {
     id: sv
@@ -14,30 +15,29 @@ Item {
     property var files: []
     property int index: 0
 
-    function q(s) { return "'" + String(s).replace(/'/g, "'\\''") + "'"; }
-    function load() {
-        if (folder) reader.connectSource("find " + q(folder) + " -maxdepth 1 -type f 2>/dev/null; echo .");
-    }
     function jump() {
         const i = files.indexOf(start);
         index = i >= 0 ? i : 0;
         timer.restart();
     }
-    onFolderChanged: load()
+    function load() {
+        const list = [];
+        for (let i = 0; i < model.count; i++) {
+            const f = String(model.get(i, "filePath"));
+            if (/\.(jpe?g|png|webp|avif|jxl|bmp|heic|heif|gif)$/i.test(f)) list.push(f);
+        }
+        files = list.sort((a, b) => a.toLowerCase() < b.toLowerCase() ? -1 : 1);
+        jump();
+    }
     onTickChanged: jump()
     onStartChanged: jump()
-    P5Support.DataSource {
-        id: reader
-        engine: "executable"
-        connectedSources: []
-        onNewData: (source, data) => {
-            const list = String(data["stdout"] || "").split("\n").map(s => s.trim())
-                .filter(s => /\.(jpe?g|png|webp|avif|jxl|bmp|heic|heif|gif)$/i.test(s))
-                .sort((a, b) => a.toLowerCase() < b.toLowerCase() ? -1 : 1);
-            sv.files = list;
-            sv.jump();
-            reader.disconnectSource(source);
-        }
+    FolderListModel {
+        id: model
+        folder: sv.folder ? "file://" + sv.folder : ""
+        showDirs: false
+        sortField: FolderListModel.Name
+        onStatusChanged: if (status === FolderListModel.Ready) sv.load()
+        onCountChanged: if (status === FolderListModel.Ready) sv.load()
     }
     Timer {
         id: timer

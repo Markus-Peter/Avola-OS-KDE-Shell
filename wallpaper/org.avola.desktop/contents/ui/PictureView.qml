@@ -1,19 +1,24 @@
 // One picture for the focus blur (Avola Desktop shows it while Focus blur is on – KDE's own picture
 // wallpaper has no filter): a file, or a KDE wallpaper package (contents/images[_dark]/<W>x<H>.<ext>,
 // the size with the screen's shape, the dark one when the colour scheme is dark). Crop to fill.
+// VM 2026-12-20: the folders are listed with Qt's FolderListModel – the shell reader (executable
+// engine) could be killed before it answered, and then the folder itself went into Image.source
+// ("Cannot open"). A folder never goes into Image.source now: the picture stays empty until known.
 import QtQuick
-import org.kde.plasma.plasma5support as P5Support
+import Qt.labs.folderlistmodel
 
 Item {
     id: pv
     property string path: ""
     property bool dark: true
+    readonly property bool isFile: /\.(jpe?g|png|webp|avif|jxl|bmp|heic|heif|gif|svg)$/i.test(path)
+    readonly property bool isPackage: path !== "" && !isFile
     property var light: []
     property var darkList: []
-    readonly property bool isPackage: light.length > 0 || darkList.length > 0
     readonly property var pool: dark && darkList.length ? darkList : light
-    readonly property string file: !path ? "" : !isPackage ? path
-        : path + (dark && darkList.length ? "/contents/images_dark/" : "/contents/images/") + pick(pool, width, height)
+    readonly property string file: !path ? "" : isFile ? path
+        : pool.length ? path + (pool === darkList ? "/contents/images_dark/" : "/contents/images/") + pick(pool, width, height)
+        : ""
 
     function pick(list, w, h) {
         if (!list.length) return "";
@@ -27,24 +32,29 @@ Item {
         });
         return best;
     }
-    function q(s) { return "'" + String(s).replace(/'/g, "'\\''") + "'"; }
-    onPathChanged: {
-        light = []; darkList = [];
-        if (path) reader.connectSource("[ -d " + q(path) + " ] && { ls " + q(path + "/contents/images")
-            + " 2>/dev/null; echo ---; ls " + q(path + "/contents/images_dark") + " 2>/dev/null; }; echo .")
-    }
-    P5Support.DataSource {
-        id: reader
-        engine: "executable"
-        connectedSources: []
-        onNewData: (source, data) => {
-            const parts = String(data["stdout"] || "").split("---");
-            const names = t => (t || "").split("\n").map(s => s.trim()).filter(s => /^\d+x\d+\.(jpe?g|png|webp)$/i.test(s));
-            pv.light = parts.length > 1 ? names(parts[0]) : [];
-            pv.darkList = parts.length > 1 ? names(parts[1]) : [];
-            reader.disconnectSource(source);
+    function names(model) {
+        const out = [];
+        for (let i = 0; i < model.count; i++) {
+            const n = String(model.get(i, "fileName"));
+            if (/^\d+x\d+\.(jpe?g|png|webp|avif|jxl)$/i.test(n)) out.push(n);
         }
+        return out;
     }
+    FolderListModel {
+        id: lightModel
+        folder: pv.isPackage ? "file://" + pv.path + "/contents/images" : ""
+        showDirs: false
+        onStatusChanged: if (status === FolderListModel.Ready) pv.light = pv.names(lightModel)
+        onCountChanged: if (status === FolderListModel.Ready) pv.light = pv.names(lightModel)
+    }
+    FolderListModel {
+        id: darkModel
+        folder: pv.isPackage ? "file://" + pv.path + "/contents/images_dark" : ""
+        showDirs: false
+        onStatusChanged: if (status === FolderListModel.Ready) pv.darkList = pv.names(darkModel)
+        onCountChanged: if (status === FolderListModel.Ready) pv.darkList = pv.names(darkModel)
+    }
+    onPathChanged: { light = []; darkList = []; }
     CrossfadeImage {
         anchors.fill: parent
         fadeDuration: 600
