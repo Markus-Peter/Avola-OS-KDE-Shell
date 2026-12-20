@@ -1,0 +1,105 @@
+#!/usr/bin/python3
+"""avola-animations – one switch for every animation (Markus 2026-12-21: "a fast button … in a VM,
+they really bring my CPU to boil"). The Avola menu's calm button.
+
+  avola-animations status    prints "on" (animations run) or "off" (calm)
+  avola-animations off       calm: KDE's animation speed "Instant" + living wallpapers still
+  avola-animations on        back to how it was before
+  avola-animations toggle
+
+KDE first: the animations of Plasma, KWin (window effects too) and KDE apps all follow KDE's own
+setting System Settings → General Behavior → Animation speed (kdeglobals [KDE]
+AnimationDurationFactor, 0 = Instant). This only switches that setting – the value from before is
+kept and put back. Avola's own: the living wallpapers (Avola Desktop) stand still while it's off
+(avola-wallpaper reads the same state file). State: ~/.local/state/avola/animations.json.
+"""
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+STATE = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "avola"
+FILE = STATE / "animations.json"
+
+
+def run(*cmd):
+    if shutil.which(cmd[0]):
+        subprocess.run(cmd, capture_output=True, text=True)
+
+
+def load():
+    try:
+        return json.loads(FILE.read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def save(st):
+    STATE.mkdir(parents=True, exist_ok=True)
+    tmp = FILE.with_suffix(".tmp")
+    tmp.write_text(json.dumps(st) + "\n")
+    tmp.replace(FILE)
+
+
+def factor():
+    if not shutil.which("kreadconfig6"):
+        return ""
+    return subprocess.run(["kreadconfig6", "--file", "kdeglobals", "--group", "KDE", "--key",
+                           "AnimationDurationFactor"], capture_output=True, text=True).stdout.strip()
+
+
+def calm():
+    """Calm = our state says so, or KDE's animation speed is Instant anyway."""
+    if load().get("calm"):
+        return True
+    try:
+        return float(factor() or 1) == 0
+    except ValueError:
+        return False
+
+
+def tell_others():
+    # KWin reads the speed on reconfigure; Plasma and apps watch kdeglobals (--notify)
+    run("busctl", "--user", "call", "org.kde.KWin", "/KWin", "org.kde.KWin", "reconfigure")
+    run("avola-wallpaper", "refresh")
+
+
+def main(a):
+    cmd = a[0] if a else ""
+    if cmd == "status":
+        print("off" if calm() else "on")
+    elif cmd == "off":
+        st = load()
+        if not st.get("calm"):
+            st = {"calm": True, "before": factor()}       # "" = KDE's default (not set)
+            save(st)
+        run("kwriteconfig6", "--notify", "--file", "kdeglobals", "--group", "KDE",
+            "--key", "AnimationDurationFactor", "0")
+        tell_others()
+        print("off")
+    elif cmd == "on":
+        st = load()
+        before = st.get("before", "")
+        try:
+            restore = before and float(before) > 0
+        except ValueError:
+            restore = False
+        if restore:
+            run("kwriteconfig6", "--notify", "--file", "kdeglobals", "--group", "KDE",
+                "--key", "AnimationDurationFactor", before)
+        else:                                            # KDE's default speed
+            run("kwriteconfig6", "--notify", "--file", "kdeglobals", "--group", "KDE",
+                "--key", "AnimationDurationFactor", "--delete")
+        save({"calm": False})
+        tell_others()
+        print("on")
+    elif cmd == "toggle":
+        main(["on" if calm() else "off"])
+    else:
+        sys.exit(__doc__)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

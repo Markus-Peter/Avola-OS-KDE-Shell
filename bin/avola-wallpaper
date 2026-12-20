@@ -23,6 +23,8 @@
   avola-wallpaper watch seconds on|off
   avola-wallpaper watch stars on|off [<wallpaper>]   hour stars, per wallpaper (default: the one shown)
   avola-wallpaper watch motion on|off living wallpapers (motion-1, Midgard): moving or still
+                                    (still while the Avola menu's calm button is on – avola-animations)
+  avola-wallpaper refresh           show the active background again
   avola-wallpaper watch speed|strength <0…100>   how fast / how much they move (default 50)
   avola-wallpaper blur status         JSON: the focus blur (Avola settings → Desktop → Background)
   avola-wallpaper blur off|radial|linear
@@ -270,6 +272,15 @@ def scene_of(pkg):
     return sc if isinstance(sc, dict) and sc.get("format") == ACCENT_FORMAT else None
 
 
+def calm():
+    """Calm mode (the Avola menu's animations button, avola-animations off): living wallpapers
+    stand still, whatever the theme's Moving switch says."""
+    try:
+        return bool(json.loads((STATE / "animations.json").read_text()).get("calm"))
+    except (OSError, ValueError):
+        return False
+
+
 def motion_of(pkg):
     """scene.json → motion of a living wallpaper (format motion-1), else {}."""
     m = ((scene_of(pkg) or {}).get("motion") or {}) if pkg else {}
@@ -301,7 +312,8 @@ def watch_settings(theme, pkg=None):
            "seconds": bool(w.get("seconds", False)),
            # living wallpapers (motion-1, Midgard 2026.12.4): Motion on by default, Speed and
            # Strength 0…1 (the scene's speed_default / strength_default, else 0.5)
-           "motion": w.get("motion", True) is not False,
+           "motion": w.get("motion", True) is not False and not calm(),
+           "calm": calm(),
            "speed": unit(w.get("speed"), motion_of(pkg).get("speed_default", 0.5) if pkg else 0.5),
            "strength": unit(w.get("strength"), motion_of(pkg).get("strength_default", 0.5) if pkg else 0.5)}
     if pkg:
@@ -642,6 +654,9 @@ def main(a):
     if not a:
         sys.exit(__doc__)
     c = a[0]
+    if c == "refresh":                    # show the active background again (avola-animations)
+        reapply()
+        return
     if c == "watch":
         watch_cmd(a[1:])
         return

@@ -1,5 +1,5 @@
 // Copy of Avola Center's Glyph.qml (keep both in step) plus the Avola menu's own:
-// "images" (image switcher) and "sliders" (Avola settings).
+// "images" (image switcher), "sliders" (Avola settings), "motion" / "still" (animations).
 // Avola's own line icons for the quick toggles, drawn on a 24×24 grid in
 // any colour (so they follow the theme and turn white on the accent colour).
 // Add an icon: a "stroke" path for lines and an optional "fill" path, both in
@@ -27,6 +27,9 @@ Item {
                                    + " M8 2.8c-1.2 1.2 1.2 2.4 0 3.8 M10.8 2.8c-1.2 1.2 1.2 2.4 0 3.8 M13.6 2.8c-1.2 1.2 1.2 2.4 0 3.8",
                            fill: cup },
         "bell":          { stroke: bell, fill: "" },
+        // animations (avola-animations): on = a ball with motion lines; off (calm) = the ball, paused
+        "motion":        { stroke: "M15 7.5a4.5 4.5 0 1 1 0 9a4.5 4.5 0 1 1 0-9Z M2.5 9h6 M4 12h4.5 M2.5 15h6", fill: "" },
+        "still":         { stroke: "M12 4a8 8 0 1 1 0 16a8 8 0 1 1 0-16Z M10 9v6 M14 9v6", fill: "" },
         "bell-off":      { stroke: bell + " M3.5 3.5l17 17", fill: "" },
         // tiling off: two floating windows; on: windows side by side
         "float":         { stroke: "M3.5 5.5h11v8h-11Z M9.5 10.5h11v8h-11Z", fill: "" },

@@ -54,18 +54,20 @@ ColumnLayout {
         visible: wb.ready && !!wb.info.living
         PlasmaComponents.Label {
             Layout.fillWidth: true
-            text: "Living wallpapers – mist, water, stars, rain and snow move"
+            text: wb.info.calm ? "Still – animations are off (the calm button in the Avola menu)"
+                               : "Living wallpapers – mist, water, stars, rain and snow move"
             font: Kirigami.Theme.smallFont
             wrapMode: Text.WordWrap
         }
         PlasmaComponents.Switch {
+            enabled: !wb.info.calm
             checked: wb.info.motion !== false
             onToggled: wb.set("motion " + (checked ? "on" : "off"))
         }
     }
     Field { label: "Speed"
         visible: wb.ready && !!wb.info.living
-        enabled: wb.info.motion !== false
+        enabled: wb.info.motion !== false && !wb.info.calm
         opacity: enabled ? 1 : 0.45
         Sleek {
             id: speedSlider
@@ -78,7 +80,7 @@ ColumnLayout {
     }
     Field { label: "Strength"
         visible: wb.ready && !!wb.info.living
-        enabled: wb.info.motion !== false
+        enabled: wb.info.motion !== false && !wb.info.calm
         opacity: enabled ? 1 : 0.45
         Sleek {
             id: strengthSlider

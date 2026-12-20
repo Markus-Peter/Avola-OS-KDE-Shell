@@ -202,8 +202,14 @@ PlasmoidItem {
     // --- Caffeine and tiling (Do not disturb is KDE's own switch, in DndButton.qml) ------------
     property bool caffeine: false
     property string tiling: "off"          // on | off | missing
+    property bool calm: false              // animations off (avola-animations)
+    function toggleCalm() {
+        calm = !calm;
+        exec.run("avola-animations " + (calm ? "off" : "on"), () => refreshToggles());
+    }
     function refreshToggles() {
         exec.run("avola-caffeine status", (code, out) => root.caffeine = out.trim() === "on");
+        exec.run("avola-animations status", (code, out) => root.calm = out.trim() === "off");
         exec.run("avola-tiling status", (code, out) => {
             const v = out.trim();
             root.tiling = (v === "on" || v === "off") ? v : "missing";

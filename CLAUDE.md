@@ -54,7 +54,8 @@ specified in `docs/desktop-layout.md` – read it before building any of it.
   come later, tested on the real system, not the VM.
 - **The Avola menu** (`plasmoid/org.avola.settings`, "Avola Menu"; always on the panel next to
   the workspaces, both layouts, no off switch – Markus 2026-12-19): image switcher | log out,
-  restart, shut down (click twice) | Avola settings | do not disturb, caffeine, tiling. Read
+  restart, shut down (click twice) | Avola settings | do not disturb, caffeine, animations (calm mode,
+  `bin/avola-animations` – KDE's animation speed + still wallpapers), tiling. Read
   `docs/avola-menu.md` first. The bars are one full-width floating panel each, tray inside (islands tried and dropped, 2026-12-19).
 - **Avola settings** (the panel of `org.avola.settings`, since 2026-12-19 two parts: **Look** with
   the theme gallery – Avola = KDE's Breeze built in, downloads in the same cards – and **Desktop**

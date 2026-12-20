@@ -67,3 +67,14 @@ VM checks:
 3. A tiled window is no longer "keep below" after off.
 4. After a log-out with tiling off, windows open floating.
 
+
+## Animations button – calm mode (Markus 2026-12-21: "a fast button … in a VM they bring my CPU to boil")
+Between caffeine and tiling: a ball with motion lines (animations on) / a paused circle (off, filled pill).
+`bin/avola-animations off|on|toggle|status`:
+- **KDE first:** switches KDE's own System Settings → General Behavior → Animation speed to *Instant*
+  (`kdeglobals [KDE] AnimationDurationFactor=0`, written with `kwriteconfig6 --notify`, KWin reconfigured) –
+  Plasma, KWin and its window effects, KDE apps. The value from before is kept in
+  `~/.local/state/avola/animations.json` and put back by `on` (KDE's default when there was none).
+- **Avola's own:** living wallpapers stand still (`avola-wallpaper` reads the same file; the Moving row in
+  Avola settings says so and is greyed); `avola-wallpaper refresh` shows the background again.
+- Speed set to Instant in KDE's own settings counts as off too.
