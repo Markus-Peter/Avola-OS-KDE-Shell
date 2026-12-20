@@ -202,3 +202,8 @@ answers false for Wobbly Windows, Magic Lamp and Burn My Windows, and loading th
 shows "This computer's graphics can't show window effects …" and greys its choices. The settings are
 kept. To try them in a VM anyway (slow): `export KWIN_EFFECTS_FORCE_ANIMATIONS=1` in
 `~/.config/plasma-workspace/env/`, log in again.
+
+## Folding sections (Markus 2026-12-20)
+Every section heading with `fold` (From <theme>, Watch, Glow and glass, In the bar, Colours in the bar,
+Background, Effects) has a small arrow at its right end (▾ open, ◂ folded); a click on the heading folds
+the part below away. Which ones are folded is kept in the widget's config (`foldedSections`).

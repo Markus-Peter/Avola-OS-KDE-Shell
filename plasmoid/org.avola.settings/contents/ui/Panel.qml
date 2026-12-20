@@ -8,9 +8,18 @@ import QtQuick.Layouts
 import QtQuick.Controls as QQC2
 import org.kde.plasma.components as PlasmaComponents
 import org.kde.kirigami as Kirigami
+import org.kde.plasma.plasmoid
 
 Item {
     id: panel
+    // Folded sections of this menu (Sub with `fold`; kept in the widget's config)
+    property var folds: Plasmoid.configuration.foldedSections || []
+    function isFolded(k) { return folds.indexOf(k) >= 0; }
+    function toggleFold(k) {
+        const f = folds.filter(x => x !== k);
+        if (f.length === folds.length) f.push(k);
+        Plasmoid.configuration.foldedSections = f;
+    }
     property var app
 
     readonly property real gu: Kirigami.Units.gridUnit
@@ -400,9 +409,14 @@ Item {
                 // What the active theme brings beyond Avola shows up by itself (Markus 2026-12-19):
                 // e.g. Supernova's mouse pointer and sounds – the theme's, or KDE's own instead
                 Sub {
+                    fold: "from"; panel: panel
                     visible: (themeBox.st.extras || []).length > 0 || watchBox.ready
                     text: "From " + (themeBox.st.theme === "kde" ? "Avola" : gallery.nice(themeBox.st.theme || ""))
                 }
+                ColumnLayout {      // folds with its heading
+                    Layout.fillWidth: true
+                    spacing: Math.round(Kirigami.Units.smallSpacing * 0.75)
+                    visible: !panel.isFolded("from")
                 Repeater {
                     model: themeBox.st.extras || []
                     Field {
@@ -436,12 +450,14 @@ Item {
                         onPicked: (v) => panel.act("avola-colours pointer busy " + v)
                     }
                 }
+                }
                 // The watch in the theme's accent wallpapers (design 3c); its own heading while no
                 // theme brings watch wallpapers (then it sits under "From <theme>")
-                Sub { text: "Watch"; visible: !watchBox.ready }
+                Sub { text: "Watch"; visible: !watchBox.ready; fold: "watch"; panel: panel }
                 WatchBox {
                     id: watchBox
                     panel: panel
+                    visible: !panel.isFolded(ready ? "from" : "watch")
                     // always there; greyed with a note until the theme has watch wallpapers
                     dark: (themeBox.st.mode || "dark") !== "light"
                 }
@@ -563,7 +579,11 @@ Item {
                 // Glow and glass (Markus 2026-12-19, version 2): for every theme – Avola draws it in
                 // its own small Plasma style (avola-glow), a downloaded theme through its
                 // colour-maker. Light bleeding: dense at the edge, fading out up to ≈ 7.5 mm.
-                Sub { text: "Glow and glass" }
+                Sub { text: "Glow and glass"; fold: "glow"; panel: panel }
+                ColumnLayout {      // folds with its heading
+                    Layout.fillWidth: true
+                    spacing: Math.round(Kirigami.Units.smallSpacing * 0.75)
+                    visible: !panel.isFolded("glow")
                 GlowStrip {
                     Layout.fillWidth: true
                     glow: glowSlider.v
@@ -627,9 +647,14 @@ Item {
                     }
                 }
 
+                }
                 // In the bar (Markus 2026-12-19): KDE's weather, the terminal buttons, the meters –
                 // avola-applets takes the widget out of the panel or puts it back at its place
-                Sub { text: "In the bar" }
+                Sub { text: "In the bar"; fold: "bar"; panel: panel }
+                ColumnLayout {      // folds with its heading
+                    Layout.fillWidth: true
+                    spacing: Math.round(Kirigami.Units.smallSpacing * 0.75)
+                    visible: !panel.isFolded("bar")
                 Repeater {
                     model: [["weather", "Weather", "KDE's weather – the place is set in its own settings"],
                             ["terminals", "Terminals", "Claude CLI and terminal (Yakuake)"],
@@ -655,17 +680,23 @@ Item {
                     }
                 }
 
+                }
                 // Colours in the bar (Markus 2026-12-20): bar icons Text colour | Accent | Partner, dock
                 // halo Accent | Partner – each partner with its own ◀ ▶ (avola-partner)
-                Sub { text: "Colours in the bar" }
+                Sub { text: "Colours in the bar"; fold: "colours"; panel: panel }
                 BarColoursBox {
                     id: barColours
                     panel: panel
+                    visible: !panel.isFolded("colours")
                 }
 
                 // Background: three sources (claude/wallpaper-switcher-handover.md) – the theme's
                 // wallpapers with ◀ ▶, Bing's picture of the day, an own folder (KDE's slideshow)
-                Sub { text: "Background" }
+                Sub { text: "Background"; fold: "background"; panel: panel }
+                ColumnLayout {      // folds with its heading
+                    Layout.fillWidth: true
+                    spacing: Math.round(Kirigami.Units.smallSpacing * 0.75)
+                    visible: !panel.isFolded("background")
                 Seg {
                     Layout.fillWidth: true
                     options: [["theme", "Theme"], ["bing", "Bing of the day"], ["own", "Own folder"]]
@@ -756,11 +787,13 @@ Item {
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }
+                }
                 // Window effects – KDE's own + Burn My Windows (EffectsBox.qml, Markus 2026-12-20)
-                Sub { text: "Effects" }
+                Sub { text: "Effects"; fold: "effects"; panel: panel }
                 EffectsBox {
                     id: effectsBox
                     panel: panel
+                    visible: !panel.isFolded("effects")
                 }
                 Loader {
                     id: folderPicker
