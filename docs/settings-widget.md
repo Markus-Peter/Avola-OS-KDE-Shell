@@ -194,3 +194,11 @@ PTLA-portal → App icons (Linux-Apps `ptla/`) tints the user's own copies of th
 KDE's icon setting to its small theme (`Avola-Tinted-A|B`, Inherits= the user's theme). After every
 theme / accent change `avola-colours` starts `ptla --retint` in the background, which redraws them in
 the new colours (does nothing while the icons are "Original").
+
+## Effects without 3D acceleration (VM 2026-12-20)
+KWin turns its animation effects off on software graphics (llvmpipe, e.g. a VM): `isEffectSupported`
+answers false for Wobbly Windows, Magic Lamp and Burn My Windows, and loading them does nothing.
+`avola-effects status` reports `canShow` (asked of KWin for `wobblywindows`); the Effects box then
+shows "This computer's graphics can't show window effects …" and greys its choices. The settings are
+kept. To try them in a VM anyway (slow): `export KWIN_EFFECTS_FORCE_ANIMATIONS=1` in
+`~/.config/plasma-workspace/env/`, log in again.

@@ -189,6 +189,17 @@ def tint(st):
                                 "--key", k, "--delete"], capture_output=True)
 
 
+def can_show():
+    """KWin turns its animation effects off on software graphics (no 3D acceleration, e.g. a VM:
+    llvmpipe) – loading them then does nothing. Asked of KWin itself (isEffectSupported); without
+    an answer (no KWin on the bus) assume yes. VM 2026-12-20: Wobbly, Magic Lamp, TV all false."""
+    if not shutil.which("busctl"):
+        return True
+    r = subprocess.run(["busctl", "--user", "call", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects",
+                        "isEffectSupported", "s", "wobblywindows"], capture_output=True, text=True)
+    return r.returncode != 0 or r.stdout.strip() != "b false"
+
+
 def status(st):
     avail = bmw_available()
     names = lambda n: BMW_NAMES.get(n, n.replace("-", " ").title())
@@ -197,6 +208,7 @@ def status(st):
         "kde": [[k, KDE_NAMES[k]] for k in KDE_OPEN_CLOSE],
         "bmw": [[n, names(n)] for n in avail],
         "ownOpen": own_open_ok(st["close"]),
+        "canShow": can_show(),
     }))
 
 

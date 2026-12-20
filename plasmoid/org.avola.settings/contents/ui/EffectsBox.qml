@@ -13,7 +13,7 @@ ColumnLayout {
     id: ef
     property var panel
     property var s: ({ on: false, move: "wobbly", wobble: 2, minimize: "lamp", close: "tv", open: "same",
-                       tint: "accent", speed: 2, speedNames: [], kde: [], bmw: [], ownOpen: true })
+                       tint: "accent", speed: 2, speedNames: [], kde: [], bmw: [], ownOpen: true, canShow: true })
     property bool more: false              // all Burn My Windows effects, not only the first seven
     readonly property var bmwShown: more ? (s.bmw || []) : (s.bmw || []).slice(0, 7)
     Layout.fillWidth: true
@@ -51,7 +51,19 @@ ColumnLayout {
         Layout.fillWidth: true
     }
 
+    // KWin turns its animation effects off without 3D acceleration (VM 2026-12-20): say so, grey the
+    // choices – they would do nothing (the settings stay, for a computer that can show them)
+    PlasmaComponents.Label {
+        visible: ef.s.canShow === false
+        Layout.fillWidth: true
+        text: "This computer's graphics can't show window effects (no 3D acceleration – e.g. a virtual machine). KDE keeps them switched off."
+        font: Kirigami.Theme.smallFont
+        opacity: 0.75
+        wrapMode: Text.WordWrap
+    }
     Field { label: "Window effects"
+        enabled: ef.s.canShow !== false
+        opacity: enabled ? 1 : 0.5
         Seg {
             Layout.fillWidth: true
             options: [["off", "Off"], ["on", "On"]]
@@ -63,6 +75,8 @@ ColumnLayout {
     // ---- everything else only while effects are on (Markus 2026-12-20: off = collapsed) ----
     ColumnLayout {
         visible: !!ef.s.on
+        enabled: ef.s.canShow !== false
+        opacity: enabled ? 1 : 0.5
         Layout.fillWidth: true
         spacing: Math.round(Kirigami.Units.smallSpacing * 0.75)
 
