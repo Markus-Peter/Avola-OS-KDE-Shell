@@ -29,7 +29,9 @@ specified in `docs/desktop-layout.md` – read it before building any of it.
   `libexec/avola-theme-apps` (called by `avola-theme`): Firefox
   (`userChrome.css`/`userContent.css` marked blocks per profile; the image
   enables the pref via Firefox's policies.json) and VS Code (a generated local
-  "Avola" theme `.vsix`). Colours only – never change app logos.
+  "Avola" theme `.vsix`). Colours only – never change app logos there. Logo rule (Markus 2026-12-20):
+  Avola never ships or shows recoloured logos; users may tint their own icons locally (PTLA
+  "App icons", `Markus-Peter/Linux-Apps` → `ptla/`).
 - `libexec/avola-clip-to-jdownloader` (user service, always on, no toggle –
   Markus 2026-12-11): copied links → JDownloader via Klipper's D-Bus signal and
   Click'n'Load (127.0.0.1:9666), because KWin hides the clipboard from
