@@ -13,7 +13,11 @@ a KDE setting, it only switches them (KDE first).
   (status also lists the active theme's "controls" – the Settings panel shows only those)
   avola-colours list                      presets of the active theme: "<id> <mode> <name>"
   avola-colours accents                   "<id> #accent" per preset (for the swatches)
-  avola-colours set <preset> [dark|light] apply a preset (ours or own)
+  avola-colours set <preset> [dark|light] apply a preset (ours or own); a colour-list theme
+                                              (Supernova 2026.12.4+) takes "<background>+<accent>"
+  avola-colours surface <id>              colour lists: a background – with its own accent
+  avola-colours accent <id>               colour lists: any accent for the background in use
+  avola-colours pointer shape|busy <id>   a theme with a pointer template: Classic/Wing, Pulsar/Shockwave
   avola-colours mode dark|light
   avola-colours glow <-100…100>           (old) – the values now live in avola-glow (Avola settings →
   avola-colours transparency <0…100>       Desktop → Glow and glass), for every theme
@@ -87,7 +91,7 @@ CONTROLS = {
     "_presets": ["presets", "mode", "glow", "transparency", "unlock", "buttons"],
 }
 DEFAULTS = {"theme": "kde", "preset": "", "mode": "dark", "glow": 50, "transparency": 20,
-            "draft": None, "accent": "", "kdeParts": []}
+            "draft": None, "accent": "", "kdeParts": [], "pointer": {}}
 # Avola's accent colours, set through KDE's own accent colour setting. Avola gold is the default
 # and the first (Markus 2026-12-19, themes chat claude/avola-default-look-handover.md): #E6C15A on
 # dark, #B08A1E on light – KDE's accent is one value, so it follows dark / light.
@@ -327,11 +331,21 @@ def presets(theme):
     dark, light."""
     base = theme_path(theme)
     out = []
+    L = lists(theme)
     try:
         data = json.loads((theme_data(theme) / "presets.json").read_text())
     except (OSError, ValueError, TypeError):
-        return out
+        data = []
+        if not L:
+            return out
     items = data.get("presets", data) if isinstance(data, dict) else data
+    if L:
+        # colour lists: one entry per background with its own accent, the default first – for
+        # ◀ ▶, "list" and anything that only knows presets; the panel shows the two lists
+        first = default_pair(L).split("+")[0]
+        out = [p for p in (pair_preset(theme, f"{x['id']}+{own_accent(L, x['id'])}", L)
+                           for x in sorted(L["surfaces"], key=lambda x: x.get("id") != first)) if p]
+        items = []
     for p in items if isinstance(items, list) else []:
         if not isinstance(p, dict) or not p.get("id"):
             continue
@@ -353,7 +367,7 @@ def presets(theme):
             p = json.loads(f.read_text())
         except (OSError, ValueError):
             continue
-        frm = ours.get(str(p.get("from") or ""))
+        frm = ours.get(str(p.get("from") or "")) or pair_preset(theme, str(p.get("from") or ""), L)
         d, l = clean_colours(p.get("dark") or {}), clean_colours(p.get("light") or {})
         if frm:                                  # a mode the user never edited: the start preset's
             d = d if len(d) == 6 else frm["dark"]
@@ -369,11 +383,110 @@ def find(theme, pid):
     for p in presets(theme):
         if p["id"] == pid:
             return p
+    L = lists(theme)
+    if L:
+        return pair_preset(theme, pid, L) or pair_preset(theme, map_old(theme, pid, L) or "", L)
     return None
 
 
 def camel(s):
     return "".join(w[:1].upper() + w[1:] for w in SLUG.split(s.lower()) if w)
+
+
+# --- colour lists (themes chat B1, colour-maker 4; claude/supernova-2026-12-4-shell-handover.md §2) --
+# theme.json "colours" (format colour-lists-1): backgrounds × accents instead of fixed presets. A
+# choice is the pair "<background>+<accent>" (kept in "preset"). Markus's rule: picking a background
+# sets its own accent; any accent can be picked after; another background → its own accent again;
+# "Use" on the theme → the default pair.
+LISTS = "colour-lists-1"
+STATUS_FALLBACK = {"w": "#F6C453", "e": "#E07A5F"}
+
+
+def lists(theme):
+    if not theme or theme in NATIVE:
+        return None
+    try:
+        c = json.loads((theme_data(theme) / "theme.json").read_text()).get("colours")
+    except (OSError, ValueError, TypeError, AttributeError):
+        return None
+    if not (isinstance(c, dict) and c.get("format") == LISTS and c.get("surfaces") and c.get("accents")):
+        return None
+    return c
+
+
+def pair_preset(theme, pid, L=None):
+    """A "<background>+<accent>" choice as a preset (six colours per mode), or None."""
+    L = L or lists(theme)
+    if not L or "+" not in str(pid):
+        return None
+    sid, _, aid = str(pid).partition("+")
+    S = next((x for x in L["surfaces"] if x.get("id") == sid), None)
+    A = next((x for x in L["accents"] if x.get("id") == aid), None)
+    if not S or not A:
+        return None
+    status = L.get("status") or {}
+    out = {"id": pid, "name": f"{S.get('name', sid)} + {A.get('name', aid)}", "group": "lists",
+           "own": False, "from": pid, "swatch": "surface", "surface": sid, "accent": aid}
+    for m in ("dark", "light"):
+        c = clean_colours({**(S.get(m) or {}), "a": A.get(m, ""), **STATUS_FALLBACK, **(status.get(m) or {})})
+        if len(c) != 6:
+            return None
+        out[m] = c
+    return out
+
+
+def own_accent(L, sid):
+    S = next((x for x in L["surfaces"] if x.get("id") == sid), None)
+    return (S or {}).get("accent") or L["default"]["accent"]
+
+
+def default_pair(L):
+    d = L.get("default") or {}
+    sid = d.get("surface") or L["surfaces"][0]["id"]
+    return f"{sid}+{d.get('accent') or own_accent(L, sid)}"
+
+
+def map_old(theme, pid, L=None):
+    """A preset id saved before the lists (neonblue, gladsheim …) → its pair, as the colour-maker
+    maps it (old_presets; a background id → that background with its own accent)."""
+    L = L or lists(theme)
+    if not L or not pid or "+" in pid or pid.startswith("own-"):
+        return None
+    old = (L.get("old_presets") or {}).get(pid)
+    if isinstance(old, list) and len(old) == 2:
+        return f"{old[0]}+{old[1]}"
+    if any(x.get("id") == pid for x in L["surfaces"]):
+        return f"{pid}+{own_accent(L, pid)}"
+    return None
+
+
+def pointer_template(theme):
+    """The theme's pointer template (parts/cursors/<theme>-pointer-template), its spec, or None.
+    It is no cursor theme: the colour-maker paints one from it (claude/supernova-2026-12-4-shell-handover.md §3)."""
+    if not theme or theme in NATIVE:
+        return None
+    d = theme_data(theme) / "parts" / "cursors" / f"{theme}-pointer-template"
+    try:
+        spec = json.loads((d / "pointers.json").read_text())
+    except (OSError, ValueError):
+        return None
+    return spec if isinstance(spec, dict) else None
+
+
+def pointer_choice(st, spec):
+    """{shape, busy} for the active theme: the user's, else the template's defaults."""
+    mine = (st.get("pointer") or {}).get(st["theme"]) or {}
+    dflt = spec.get("default") or {}
+    return {"shape": mine.get("shape") or dflt.get("shape") or "classic",
+            "busy": mine.get("busy") or dflt.get("busy") or "pulsar"}
+
+
+def pointer_options(spec, key):
+    """[[id, label]] from the template (list of ids or {id: name}); labels capitalised."""
+    v = spec.get("shapes" if key == "shape" else "busy") or []
+    if isinstance(v, dict):
+        return [[k, str((n.get("name") if isinstance(n, dict) else n) or k.capitalize())] for k, n in v.items()]
+    return [[k, k.capitalize()] for k in v if isinstance(k, str)]
 
 
 # --- colour-maker + applying ------------------------------------------------------------
@@ -411,6 +524,14 @@ def make(st, p):
             "plasma": st["theme"],
         },
     }
+    # colour-maker 4: a colour-list pair is sent as "surface" + "accent" (not "preset"); own mixes
+    # send their colours as before
+    if p.get("surface") and not own:
+        job.pop("preset")
+        job.update(surface=p["surface"], accent=p["accent"])
+    spec = pointer_template(st["theme"])
+    if spec:                                   # colour-maker 4: pointers painted from the template
+        job["pointer"] = pointer_choice(st, spec)
     # KDE ignores a colour scheme whose name is already active ("already set as the theme for
     # the current Plasma session") – seen in the VM 2026-12-17: every pick after the first one
     # in an unlocked mix, and every glow/see-through move, changed nothing. So when the name is
@@ -462,6 +583,25 @@ def cursor_visible(tid):
             new.symlink_to(old)
         except OSError:
             pass
+
+
+def drop_dead_links(pattern):
+    """The colour-maker removes a theme's older painted pointers; their links in ~/.icons go too."""
+    d = HOME / ".icons"
+    for f in d.glob(pattern) if d.is_dir() else []:
+        if f.is_symlink() and not f.exists():
+            f.unlink(missing_ok=True)
+
+
+def set_splash(theme):
+    """Splash after login (KDE's ksplashrc [KSplash] Theme=): the theme's own <theme>-afterlogin,
+    else Avola's avola-afterlogin – never KDE's Breeze splash (Markus 2026-12-20, option C;
+    claude/themes-pending-handover.md §2). Nothing installed: left as it is."""
+    for name in ([f"{theme}-afterlogin"] if theme and theme not in NATIVE else []) + ["avola-afterlogin"]:
+        if have("lookandfeel", name):
+            kwrite("ksplashrc", "KSplash", "Theme", name)
+            return name
+    return ""
 
 
 # --- GTK colours (Nautilus and other GNOME/libadwaita apps) ---------------------------
@@ -583,10 +723,16 @@ def apply_parts(st, p, job, res):
             kwrite("kdeglobals", "KDE", "widgetStyle", "kvantum")
         else:
             say("note: Kvantum is not installed – app controls stay Breeze")
-    # pre-made per preset: pointer (own presets use their start preset's)
-    cur = f"{st['theme']}-cursor-{mode}"                  # B1 themes: one set per mode
-    if not have("cursors", cur):
-        cur = f"{st['theme']}-cursor-{frm}-{mode}"          # older releases: one per preset
+    # pointer: colour-maker 4 paints it from the theme's template and names it ("cursor" – a new
+    # id for every colour or choice, so KDE really switches); older releases: pre-made per preset
+    cur = res.get("cursor") or ""
+    if not cur:
+        cur = f"{st['theme']}-cursor-{mode}"
+        if not have("cursors", cur):
+            cur = f"{st['theme']}-cursor-{frm}-{mode}"
+    if res.get("cursor"):
+        cursor_visible(cur)
+        drop_dead_links(f"{st['theme']}-cursor-*")
     if "cursors" in st.get("kdeParts", []):
         run("plasma-apply-cursortheme", "breeze_cursors")
     elif have("cursors", cur):
@@ -606,9 +752,7 @@ def apply_parts(st, p, job, res):
         kwrite("kdeglobals", "Sounds", "Theme", "ocean")
     elif have("sounds", snd):
         kwrite("kdeglobals", "Sounds", "Theme", snd)
-    splash = f"{st['theme']}-afterlogin"
-    if have("lookandfeel", splash):
-        kwrite("ksplashrc", "KSplash", "Theme", splash)
+    set_splash(st["theme"])
     # lock screen (supernova-lock): not switched yet – a broken lock screen locks you out;
     # VM check first (docs/supernova.md)
     # wallpaper: only when the background source is "theme"
@@ -628,6 +772,7 @@ def apply_parts(st, p, job, res):
         except (OSError, IndexError):
             src = "theme"
         if src == "theme":
+            save(st)          # avola-wallpaper reads the active theme from the saved state
             run("avola-wallpaper", "theme", quiet=True)
     # Firefox / VS Code don't follow KDE's colours: their colour files from the roles
     roles = res.get("roles") or {}
@@ -649,6 +794,9 @@ def apply(st):
     if st["theme"] == "runes":
         return apply_runes(st)
     p = find(st["theme"], st["preset"])
+    L = lists(st["theme"])
+    if p and L and not p["own"] and p["id"] != st["preset"]:
+        st["preset"] = p["id"]                 # an old preset id, now its pair
     if not p:
         ps = presets(st["theme"])
         if not ps:
@@ -656,6 +804,13 @@ def apply(st):
         p = ps[0]
         st["preset"] = p["id"]
     job, res = make(st, p)
+    # colour-maker 4 answers the pair it used: kept from then on
+    if L and not p["own"] and not st["draft"] and res.get("surface") and res.get("accent"):
+        used = pair_preset(st["theme"], f"{res['surface']}+{res['accent']}", L)
+        if used:
+            p, st["preset"] = used, used["id"]
+    if res.get("pointer") and pointer_template(st["theme"]):
+        st.setdefault("pointer", {})[st["theme"]] = res["pointer"]
     apply_parts(st, p, job, res)
     drop_unused(job.get("unused") or {})
     save(st)
@@ -724,6 +879,7 @@ def apply_kde(st):
         subprocess.run([look, "look", "std1"])                      # every part on KDE's own
     subprocess.run([shutil.which("avola-theme") or "avola-theme", "set", st["mode"]])   # Breeze
     kwrite("kdeglobals", "Sounds", "Theme", "ocean")
+    set_splash("kde")                        # Avola's splash after login, never KDE's Breeze one
     # KDE's cursor back (a theme may have set its own)
     run("plasma-apply-cursortheme", "breeze_cursors", quiet=True)
     apply_accent(st)
@@ -783,7 +939,10 @@ def boot_login_info(st):
 
 def status(st):
     ps = presets(st["theme"]) if st["theme"] not in NATIVE else []
-    cur = next((p for p in ps if p["id"] == st["preset"]), ps[0] if ps else None)
+    cur = next((p for p in ps if p["id"] == st["preset"]), None)
+    if not cur and st["theme"] not in NATIVE:
+        cur = find(st["theme"], st["preset"])      # colour lists: any background + accent pair
+    cur = cur or (ps[0] if ps else None)
     colours = dict(cur[st["mode"]]) if cur else {}
     if st["draft"] and cur and st["draft"].get("preset") == cur["id"]:
         colours.update(clean_colours(st["draft"]["colours"]))
@@ -805,7 +964,34 @@ def status(st):
                         st.get("accent") or DEFAULT_ACCENT)
                    if st["theme"] == "kde" else ""),
         "extras": extras(st, cur),
+        "lists": lists_status(st, cur),
+        "pointer": pointer_status(st),
     }))
+
+
+def lists_status(st, cur):
+    """Colour lists for the panel: backgrounds (with their own accent) and accents, both modes,
+    and the pair in use (an own mix: its start pair). None for themes with presets."""
+    L = lists(st["theme"])
+    if not L:
+        return None
+    pid = (cur or {}).get("from") or (cur or {}).get("id") or ""
+    pair = pair_preset(st["theme"], pid, L) or pair_preset(st["theme"], default_pair(L), L)
+    return {"surfaces": [{"id": x["id"], "name": x.get("name", x["id"]), "accent": own_accent(L, x["id"]),
+                          "dark": x.get("dark", {}), "light": x.get("light", {})} for x in L["surfaces"]],
+            "accents": [{"id": x["id"], "name": x.get("name", x["id"]), "dark": x.get("dark"),
+                         "light": x.get("light")} for x in L["accents"]],
+            "default": default_pair(L), "surface": pair["surface"], "accent": pair["accent"],
+            "own": bool(cur and cur.get("own"))}
+
+
+def pointer_status(st):
+    """The theme's pointer choices (template themes only), for "From <theme>"."""
+    spec = pointer_template(st["theme"])
+    if not spec:
+        return None
+    return {**pointer_choice(st, spec), "shapes": pointer_options(spec, "shape"),
+            "busys": pointer_options(spec, "busy"), "kde": "cursors" in st.get("kdeParts", [])}
 
 
 def extras(st, p):
@@ -813,7 +999,8 @@ def extras(st, p):
     if st["theme"] in NATIVE or not p:
         return []
     frm = p.get("from") or p["id"]
-    found = {"cursors": have("cursors", f"{st['theme']}-cursor-{st['mode']}")
+    found = {"cursors": bool(pointer_template(st["theme"]))
+                        or have("cursors", f"{st['theme']}-cursor-{st['mode']}")
                         or have("cursors", f"{st['theme']}-cursor-{frm}-{st['mode']}"),
              "sounds": have("sounds", f"{st['theme']}-pulse")}
     name = st["theme"].capitalize()
@@ -843,7 +1030,14 @@ def main(argv):
             st["accent"] = DEFAULT_ACCENT
             if shutil.which("avola-glow"):
                 subprocess.run(["avola-glow", "reset", "--no-apply"], capture_output=True)
-        if a[0] not in NATIVE and not find(a[0], st["preset"]):
+        L = lists(a[0])
+        if L:
+            # "Use" on a colour-list theme = its default (Supernova: Black + Red) and the default
+            # glow / see-through, like "Use" on Avola (claude/supernova-2026-12-4-shell-handover.md §2)
+            st["preset"] = default_pair(L)
+            if shutil.which("avola-glow"):
+                subprocess.run(["avola-glow", "reset", "--no-apply"], capture_output=True)
+        elif a[0] not in NATIVE and not find(a[0], st["preset"]):
             st["preset"] = presets(a[0])[0]["id"]
         apply(st)
         # The bar-button pills follow the theme: its own strength, KDE original the default
@@ -888,6 +1082,18 @@ def main(argv):
     elif cmd == "accent" and len(a) == 1:
         acc = next((x for x in AVOLA_ACCENTS if x["id"] == a[0] or a[0].lower() in
                     (x["hex"].lower(), x.get("light", "").lower())), None)
+        L = lists(st["theme"])
+        if L:                                  # colour lists: this accent with the background in use
+            if not any(x.get("id") == a[0] for x in L["accents"]):
+                die("accent must be one of: " + ", ".join(x["id"] for x in L["accents"]))
+            if st["draft"]:
+                die("colours are unlocked – lock them first (save or discard)")
+            cur = find(st["theme"], st["preset"])
+            base = pair_preset(st["theme"], (cur or {}).get("from") or "", L) or \
+                pair_preset(st["theme"], default_pair(L), L)
+            st["preset"] = f"{base['surface']}+{a[0]}"
+            apply(st)
+            return
         if not acc:
             die("accent must be one of: " + ", ".join(x["id"] for x in AVOLA_ACCENTS))
         if st["theme"] != "kde":
@@ -896,6 +1102,25 @@ def main(argv):
         save(st)
         apply_accent(st)
         say(f"Accent: {acc['name']}.")
+    elif cmd == "surface" and len(a) == 1:
+        L = lists(st["theme"])
+        if not L:
+            die("the active theme has no colour lists")
+        if not any(x.get("id") == a[0] for x in L["surfaces"]):
+            die("background must be one of: " + ", ".join(x["id"] for x in L["surfaces"]))
+        if st["draft"]:
+            die("colours are unlocked – lock them first (save or discard)")
+        st["preset"] = f"{a[0]}+{own_accent(L, a[0])}"      # a background brings its own accent
+        apply(st)
+    elif cmd == "pointer" and len(a) == 2 and a[0] in ("shape", "busy"):
+        spec = pointer_template(st["theme"])
+        if not spec:
+            die("the active theme has no pointer template")
+        ok = [k for k, _ in pointer_options(spec, a[0])]
+        if a[1] not in ok:
+            die(f"{a[0]} must be one of: " + ", ".join(ok))
+        st.setdefault("pointer", {})[st["theme"]] = {**pointer_choice(st, spec), a[0]: a[1]}
+        apply(st)
     elif cmd == "accent-apply":
         # after a dark / light change of Avola (avola-theme): Avola gold has a value per mode
         if st["theme"] == "kde":

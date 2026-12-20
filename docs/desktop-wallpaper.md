@@ -7,6 +7,29 @@ the pictures of a scene are theme content and live in `Markus-Peter/Avola-OS-The
 "Linux immutable", `claude/avola-kde-architecture.md`. **Never set it as the default
 wallpaper without Markus's OK.**
 
+## Accent wallpapers + the watch (v0.2, 2026-12-20)
+
+Contract: project doc `claude/supernova-accent-wallpapers-watch-handover.md`.
+
+- With **`Package`** set (an `accent-layer-1` folder, written by `avola-wallpaper theme` for
+  Supernova's Shockwave / Eclipse / Pulsar), `AccentScene.qml` replaces the Yggdrasil scene:
+  - picture = base + KDE accent × grey layer, live (`shaders/accent.frag` →
+    `accent.frag.qsb`, baked with `qsb --qsbversion 65 --glsl "100 es,120,150" --hlsl 50 --msl 12`;
+    Qt 6.5+ reads it). The accent fades in 0.4 s on a change.
+  - the size with the screen's shape, crop to fill; `images_dark/` + `accent/dark/` when the
+    colour scheme is dark.
+  - `scene.json` (read with the executable data engine) → `watch.at[size] = [cx, cy, R]`.
+- **The watch** (`WatchFace.qml`, Canvas): styles hands / comets / orbits / stars, hour stars,
+  seconds spark (else redrawn once a minute); hands without a tail; glow as a soft shadow.
+  Settings `Watch`, `WatchStyle`, `WatchStars`, `WatchSeconds` (main.xml), written by
+  `avola-wallpaper` from `~/.local/state/avola/watch.json` (per theme; hour stars per wallpaper,
+  default `stars_default` – off on Eclipse).
+- The **lock screen** gets the same plugin and keys (`kscreenlockerrc`).
+- The settings widget has a copy of `WatchFace.qml` and the shader for its round preview:
+  `tests/watch-copies-test.sh` checks they are the same.
+- **To check in the VM:** the shader on llvmpipe (no 3D acceleration), the lock screen (does the
+  greeter allow the executable data engine? if not, it shows the base colour only).
+
 ## Status: v0.1 (2026-12-13)
 
 - Written and checked without Plasma: the QML passes `qmllint` (only the missing KDE modules are

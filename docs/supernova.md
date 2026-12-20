@@ -142,3 +142,36 @@ KDE's own default wallpaper is set. Before, one picture chosen by name could be 
   newer version in the themes folder wins; removing that brings the image's copy back.
 - **Login only** (§1–2): "Use <preset>" installs only the theme's login (`parts/sddm/`); the boot
   menu and splash are always the image's Avola ones. Feature `login` (or the old `boot-login`).
+
+## Supernova 2026.12.4 – colour lists, painted pointers, accent wallpapers, splash (2026-12-20)
+
+Themes `1e4d41d`, `b9fcf58`, `2086198`; contract `claude/supernova-2026-12-4-shell-handover.md`,
+`claude/supernova-accent-wallpapers-watch-handover.md`, `claude/themes-pending-handover.md` §2.
+Needs colour-maker 4 in the image (`requires.colour_maker >=4`).
+
+- **Colour lists** (theme.json `"colours"`, format `colour-lists-1`): 10 backgrounds × 16 accents.
+  The choice is kept as the pair `"<background>+<accent>"` in `colours.json` → `preset`.
+  - `avola-colours surface <id>` → that background **with its own accent** (Markus's rule);
+    `avola-colours accent <id>` → any accent for the background in use; another background →
+    its own accent again. **"Use" on Supernova** = the default (Black + Red) + default glow.
+  - The job sends `"surface"` + `"accent"` (no `"preset"`); the answer's pair is stored.
+    Old saved ids (`neonblue`, `gladsheim` …) map through `old_presets`.
+  - Own mixes: unchanged (Unlock starts from the pair; `from` = the pair).
+  - `status` → `"lists"`: surfaces (with their own accent), accents, the pair in use.
+  - Avola settings: Theme colour = the backgrounds (heart = own accent), Accent colour = the 16
+    accents (the background's own one has a small dot).
+- **Pointers from a template** (`parts/cursors/supernova-pointer-template`): never installed as a
+  cursor theme (`avola-themes` skips it). The job sends `"pointer": {shape, busy}` (per theme in
+  `colours.json` → `pointer`); the answer's `"cursor"` (a new id per colour/choice) is linked into
+  `~/.icons` and applied with `plasma-apply-cursortheme`; dead links of older ones are removed.
+  `avola-colours pointer shape classic|wing`, `pointer busy pulsar|shockwave`; Avola settings →
+  From Supernova → Pointer / Busy pointer (hidden while KDE's Breeze pointer is chosen).
+- **Accent wallpapers** (Shockwave, Eclipse, Pulsar; format `accent-layer-1`): shown through the
+  Avola Desktop wallpaper plugin, coloured live – see `docs/desktop-wallpaper.md`. The watch
+  settings: `avola-wallpaper watch …`, Avola settings → From Supernova (design 3c, `WatchBox.qml`).
+- **Splash after login:** the theme's `<theme>-afterlogin`, else `avola-afterlogin` – never KDE's
+  Breeze splash (`set_splash`, also on "Use" on Avola).
+- **No boot/login parts** any more: the "Login screen" button disappears by itself (no `login`
+  feature); Avola's boot menu, boot splash and login stay.
+- Tested 2026-12-20 with a local build of the package (13.5 MB) and colour-maker 4 on a fake KDE:
+  use, surface/accent/pointer, own mix, old ids, splash and lock-screen keys; QML renders under Xvfb.

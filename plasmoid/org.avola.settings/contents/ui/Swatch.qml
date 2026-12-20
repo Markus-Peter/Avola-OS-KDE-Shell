@@ -12,6 +12,7 @@ PlasmaComponents.ToolButton {
     property color heart: "transparent"
     property string tip: ""
     property bool on: false            // the chosen one: a ring in the text colour
+    property bool mark: false          // colour lists: the background's own accent (a small dot)
     background: Item {}
     implicitWidth: Kirigami.Units.gridUnit * 1.5
     implicitHeight: implicitWidth
@@ -30,6 +31,18 @@ PlasmaComponents.ToolButton {
             height: width
             radius: width / 2
             color: sw.heart
+        }
+        Rectangle {
+            visible: sw.mark
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            anchors.margins: -1
+            width: parent.width * 0.32
+            height: width
+            radius: width / 2
+            color: Kirigami.Theme.textColor
+            border.width: 1
+            border.color: Kirigami.Theme.backgroundColor
         }
     }
 }

@@ -52,6 +52,29 @@
       <label>Glow strength (percent)</label>
       <default>100</default>
     </entry>
+    <!-- An accent wallpaper package (format accent-layer-1, e.g. Supernova's Shockwave / Eclipse /
+         Pulsar): its folder. Empty = the Carved Yggdrasil scene. Written by avola-wallpaper. -->
+    <entry name="Package" type="String">
+      <label>Accent wallpaper package</label>
+      <default></default>
+    </entry>
+    <entry name="Watch" type="Bool">
+      <label>A watch in the wallpaper</label>
+      <default>true</default>
+    </entry>
+    <!-- hands | comets | orbits | stars -->
+    <entry name="WatchStyle" type="String">
+      <label>Watch hands</label>
+      <default>hands</default>
+    </entry>
+    <entry name="WatchStars" type="Bool">
+      <label>Hour stars</label>
+      <default>true</default>
+    </entry>
+    <entry name="WatchSeconds" type="Bool">
+      <label>Seconds</label>
+      <default>false</default>
+    </entry>
   </group>
 
 </kcfg>

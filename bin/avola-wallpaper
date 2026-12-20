@@ -16,6 +16,17 @@
   avola-wallpaper info                JSON for Avola Settings
   avola-wallpaper lock-sync           the lock screen shows what the desktop shows (done after
                                           every change by itself; also at the first login)
+  avola-wallpaper watch status        JSON: the watch settings of the active theme and its
+                                          accent wallpapers (for Avola settings → From <theme>)
+  avola-wallpaper watch on|off        the watch in the theme's accent wallpapers
+  avola-wallpaper watch style hands|comets|orbits|stars
+  avola-wallpaper watch seconds on|off
+  avola-wallpaper watch stars on|off [<wallpaper>]   hour stars, per wallpaper (default: the one shown)
+
+Accent wallpapers (format accent-layer-1, Supernova 2026.12.4+): a neutral base picture and a
+grey accent layer, coloured live with KDE's accent colour by the Avola Desktop wallpaper plugin
+(org.avola.desktop), with an optional watch (claude/supernova-accent-wallpapers-watch-handover.md).
+Such a package is shown through that plugin, everything else through KDE's own picture wallpaper.
 
 Bing and own pictures stay when the theme, colour preset or look changes – only "theme" brings
 the theme's background back (Markus, 2026-12-15). Wallpapers per theme, ◀ ▶ and the own folder
@@ -47,6 +58,11 @@ AVOLA = ["avola-arches", "avola-thread", "avola-ripples", "avola-folded"]
 FALLBACK = os.environ.get("AVOLA_THEME_WALLPAPER", "/usr/share/wallpapers/F45")
 PICTURE = re.compile(r"\.(jpe?g|png|webp|avif|jxl|bmp|svgz?|heic|heif|gif)$", re.I)
 NEXT_SHORTCUT = "Slideshow Wallpaper Next Image"      # KDE's own action (plasma-workspace, ImageBackend)
+AVOLA_PLUGIN = "org.avola.desktop"
+ACCENT_FORMAT = "accent-layer-1"
+WATCH_STYLES = ("hands", "comets", "orbits", "stars")
+# Avola Desktop's settings for an accent wallpaper (contents/config/main.xml)
+PLUGIN_KEYS = ("Package", "Watch", "WatchStyle", "WatchStars", "WatchSeconds")
 
 
 def die(msg):
@@ -128,12 +144,75 @@ desktops().forEach(function (d) {{
     lock_write("org.kde.image", {"Image": url})
 
 
+def scene_of(pkg):
+    """contents/scene.json of an accent wallpaper package, or None (a plain picture package)."""
+    try:
+        sc = json.loads((Path(pkg) / "contents" / "scene.json").read_text())
+    except (OSError, ValueError, TypeError):
+        return None
+    return sc if isinstance(sc, dict) and sc.get("format") == ACCENT_FORMAT else None
+
+
+def watch_all():
+    try:
+        w = json.loads((STATE / "watch.json").read_text())
+        return w if isinstance(w, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def watch_settings(theme, pkg=None):
+    """The watch settings kept per theme (Markus 2026-12-20, design 3c): on (default), style
+    hands, seconds off; hour stars per wallpaper – the user's choice, else the wallpaper's own
+    default (scene.json watch.stars_default: off on Eclipse)."""
+    w = watch_all().get(theme) or {}
+    out = {"watch": w.get("watch", True) is not False,
+           "style": w.get("style") if w.get("style") in WATCH_STYLES else "hands",
+           "seconds": bool(w.get("seconds", False))}
+    if pkg:
+        name = Path(pkg).name
+        stars = (w.get("stars") or {}).get(name)
+        if stars is None:
+            stars = ((scene_of(pkg) or {}).get("watch") or {}).get("stars_default", True)
+        out["stars"] = bool(stars)
+    return out
+
+
+def watch_save(theme, **kv):
+    all_ = watch_all()
+    w = all_.setdefault(theme, {})
+    for k, v in kv.items():
+        if k == "stars":
+            w.setdefault("stars", {}).update(v)
+        else:
+            w[k] = v
+    STATE.mkdir(parents=True, exist_ok=True)
+    tmp = STATE / "watch.json.tmp"
+    tmp.write_text(json.dumps(all_, indent=2) + "\n")
+    tmp.replace(STATE / "watch.json")
+
+
+def accent_wallpaper(pkg, theme):
+    """An accent wallpaper: Avola Desktop draws base + KDE accent × layer and the watch."""
+    ws = watch_settings(theme, pkg)
+    vals = {"Package": pkg, "Watch": ws["watch"], "WatchStyle": ws["style"],
+            "WatchStars": ws["stars"], "WatchSeconds": ws["seconds"]}
+    js = "".join(f"    d.writeConfig({json.dumps(k)}, {json.dumps(v)});\n" for k, v in vals.items())
+    evaluate(f"""desktops().forEach(function (d) {{
+    d.wallpaperPlugin = "{AVOLA_PLUGIN}";
+    d.currentConfigGroup = ["Wallpaper", "{AVOLA_PLUGIN}", "General"];
+{js}}});""")
+    # the lock screen takes any wallpaper plugin: the same one and package (the accent, the watch)
+    lock_write(AVOLA_PLUGIN, {k: str(v).lower() if isinstance(v, bool) else v for k, v in vals.items()})
+
+
 def lock_sync():
     """Read what the desktop shows now (first desktop) and give the lock screen the same."""
     out = evaluate("""var dk = desktops()[0];
 print("PLUGIN=" + dk.wallpaperPlugin);
 dk.currentConfigGroup = ["Wallpaper", dk.wallpaperPlugin, "General"];
-["Image", "Provider", "SlidePaths", "SlideInterval", "SlideshowMode"].forEach(function (k) {
+["Image", "Provider", "SlidePaths", "SlideInterval", "SlideshowMode",
+ "Package", "Watch", "WatchStyle", "WatchStars", "WatchSeconds"].forEach(function (k) {
     var v = dk.readConfig(k); if (v !== undefined && v !== null && String(v) !== "") print(k + "=" + v);
 });""")
     text = out[2:] if out.startswith("s ") else out
@@ -143,7 +222,7 @@ dk.currentConfigGroup = ["Wallpaper", dk.wallpaperPlugin, "General"];
         text = text.replace("\\n", "\n")
     vals = dict(line.split("=", 1) for line in text.splitlines() if "=" in line)
     plugin = vals.pop("PLUGIN", "")
-    if plugin not in ("org.kde.image", "org.kde.slideshow", "org.kde.potd"):
+    if plugin not in ("org.kde.image", "org.kde.slideshow", "org.kde.potd", AVOLA_PLUGIN):
         return plugin
     lock_write(plugin, vals)
     return plugin
@@ -256,9 +335,59 @@ def apply_theme(step=0):
     idx = read_kv("wallpaper-index")
     idx[theme] = str(i)
     write_kv("wallpaper-index", idx)
-    image_wallpaper("file://" + lst[i])
+    if scene_of(lst[i]):
+        accent_wallpaper(lst[i], theme)
+    else:
+        image_wallpaper("file://" + lst[i])
     save_source("theme")
     return i, lst
+
+
+def watch_info():
+    """For Avola settings: the active theme's watch settings and its accent wallpapers (name,
+    folder, picture sizes and watch positions for the live preview, hour stars per wallpaper)."""
+    theme = active_theme()
+    lst = theme_wallpapers(theme)
+    cur = lst[theme_index(theme, len(lst))] if lst else ""
+    walls = []
+    for pkg in lst:
+        sc = scene_of(pkg)
+        if not sc or not (sc.get("watch") or {}).get("at"):
+            continue
+        walls.append({"path": pkg, "id": Path(pkg).name, "name": sc.get("name") or label(pkg),
+                      "at": sc["watch"]["at"], "stars": watch_settings(theme, pkg)["stars"],
+                      "current": pkg == cur and source() == "theme"})
+    return {"theme": theme, **watch_settings(theme), "wallpapers": walls,
+            "available": bool(walls)}
+
+
+def watch_cmd(a):
+    theme = active_theme()
+    if not a or a[0] == "status":
+        print(json.dumps(watch_info()))
+        return
+    onoff = {"on": True, "off": False}
+    if a[0] in onoff and len(a) == 1:
+        watch_save(theme, watch=onoff[a[0]])
+    elif a[0] == "style" and len(a) == 2 and a[1] in WATCH_STYLES:
+        watch_save(theme, style=a[1])
+    elif a[0] == "seconds" and len(a) == 2 and a[1] in onoff:
+        watch_save(theme, seconds=onoff[a[1]])
+    elif a[0] == "stars" and len(a) in (2, 3) and a[1] in onoff:
+        lst = theme_wallpapers(theme)
+        pkg = next((p for p in lst if len(a) == 3 and Path(p).name == a[2]), None) if len(a) == 3 \
+            else (lst[theme_index(theme, len(lst))] if lst else None)
+        if not pkg or not scene_of(pkg):
+            die("no such accent wallpaper of this theme")
+        watch_save(theme, stars={Path(pkg).name: onoff[a[1]]})
+    else:
+        die("usage: avola-wallpaper watch status|on|off|style <hands|comets|orbits|stars>|"
+            "seconds on|off|stars on|off [<wallpaper>]")
+    # shown now: the desktop (and lock screen) take it at once
+    lst = theme_wallpapers(theme)
+    if source() == "theme" and lst and scene_of(lst[theme_index(theme, len(lst))]):
+        apply_theme(0)
+    print("Watch: " + json.dumps(watch_settings(theme)))
 
 
 def label(path):
@@ -345,6 +474,9 @@ def main(a):
     if not a:
         sys.exit(__doc__)
     c = a[0]
+    if c == "watch":
+        watch_cmd(a[1:])
+        return
     if c == "lock-sync":
         print(f"Lock screen: as the desktop ({lock_sync()})")
         return

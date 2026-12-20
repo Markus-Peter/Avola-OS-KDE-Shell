@@ -1,13 +1,17 @@
 {
     "KPackageStructure": "Plasma/Wallpaper",
     "KPlugin": {
-        "Authors": [ { "Name": "Avola OS" } ],
+        "Authors": [
+            {
+                "Name": "Avola OS"
+            }
+        ],
         "Category": "",
-        "Description": "Avola's own wallpaper. v0.1: the Carved Yggdrasil scene, light or dark, by day and night (real sunrise and sunset), with optional live colours.",
+        "Description": "Avola's own wallpaper: accent wallpapers coloured live with KDE's accent colour, with a watch (Supernova 2026.12.4+), and the Carved Yggdrasil scene.",
         "Icon": "preferences-desktop-wallpaper",
         "Id": "org.avola.desktop",
         "Name": "Avola Desktop",
-        "Version": "0.1",
+        "Version": "0.2",
         "Website": "https://github.com/Markus-Peter/Avola-OS-KDE-Shell"
     },
     "X-KDE-ParentApp": "org.kde.plasmashell",

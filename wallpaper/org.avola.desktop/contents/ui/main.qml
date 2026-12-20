@@ -9,6 +9,11 @@
 // is used first, so a scene can be tried without an image build.
 //
 // The active theme comes from ~/.local/state/avola/theme (written by avola-theme).
+//
+// Since 2026-12-20 it also shows accent wallpapers (format accent-layer-1, Supernova 2026.12.4+):
+// with "Package" set, AccentScene.qml draws base + KDE's accent × layer live, with the watch
+// (WatchFace.qml). avola-wallpaper sets Package and the watch settings, for the desktop and the
+// lock screen. Without Package: the Yggdrasil scene as before.
 import QtQuick
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasmoid
@@ -156,9 +161,28 @@ WallpaperItem {
         }
     }
 
+    // --- an accent wallpaper (Package set) --------------------------------------
+    readonly property string accentPackage: root.configuration.Package || ""
+    Rectangle {
+        anchors.fill: parent
+        visible: root.accentPackage !== ""
+        color: root.dark ? "#101114" : "#F4F4F6"   // until the pictures load
+    }
+    AccentScene {
+        anchors.fill: parent
+        visible: root.accentPackage !== ""
+        pkg: root.accentPackage
+        dark: root.dark
+        watch: root.configuration.Watch
+        watchStyle: root.configuration.WatchStyle
+        watchStars: root.configuration.WatchStars
+        watchSeconds: root.configuration.WatchSeconds
+    }
+
     // --- the picture ----------------------------------------------------------
     Rectangle {
         anchors.fill: parent
+        visible: root.accentPackage === ""
         color: root.dark ? "#161B29" : "#EEF0FF"   // Avola backgrounds, until a picture loads
     }
 
@@ -170,13 +194,14 @@ WallpaperItem {
 
     Item {
         id: frame
+        visible: root.accentPackage === ""
         width: 2560 * root.frameScale
         height: 1440 * root.frameScale
         anchors.centerIn: parent
 
         CrossfadeImage {
             anchors.fill: parent
-            source: root.sceneUrl !== "" ? root.sceneUrl + (root.dark ? "/base-dark.jpg" : "/base-light.jpg") : ""
+            source: root.sceneUrl !== "" && root.accentPackage === "" ? root.sceneUrl + (root.dark ? "/base-dark.jpg" : "/base-light.jpg") : ""
         }
 
         Item {

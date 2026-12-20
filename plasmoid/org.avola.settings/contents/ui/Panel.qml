@@ -62,6 +62,7 @@ Item {
 
     function refresh() {
         themeBox.refresh();
+        watchBox.refresh();
         gallery.refresh(false);
         app.exec.run("avola-glow json", (c, out) => {
             try {
@@ -194,7 +195,7 @@ Item {
                 // setting); a downloaded theme shows its own ranges: its surface presets (Black,
                 // Dark grey …) and its accent presets.
                 Field { label: "Theme colour"
-                    visible: panel.isAvola || themeBox.has("presets") || themeBox.has("palettes")
+                    visible: panel.isAvola || themeBox.has("presets") || themeBox.has("palettes") || !!themeBox.st.lists
                     Flow {
                         Layout.fillWidth: true
                         spacing: Kirigami.Units.smallSpacing
@@ -209,8 +210,26 @@ Item {
                             heart: Kirigami.Theme.highlightColor
                             tip: "Avola has one theme colour – KDE's Breeze"
                         }
+                        // colour lists (Supernova 2026.12.4+): the backgrounds – each brings its own
+                        // accent (the heart); picking one sets that accent (Markus 2026-12-20)
                         Repeater {
-                            model: panel.isAvola ? [] : panel.app.slugs.filter(s => !!panel.app.surfaces[s])
+                            model: themeBox.st.lists ? themeBox.st.lists.surfaces : []
+                            Swatch {
+                                required property var modelData
+                                readonly property string m: themeBox.st.mode === "light" ? "light" : "dark"
+                                readonly property var own: themeBox.st.lists.accents.find(a => a.id === modelData.accent)
+                                surface: true
+                                fill: (modelData[m] || {}).s || Kirigami.Theme.backgroundColor
+                                ring: (modelData[m] || {}).l || "transparent"
+                                heart: own ? own[m] : "transparent"
+                                on: themeBox.st.lists.surface === modelData.id && !themeBox.st.lists.own
+                                tip: modelData.name + (own ? " – with " + own.name : "")
+                                enabled: !panel.busy && !themeBox.st.unlocked
+                                onClicked: panel.act("avola-colours surface " + modelData.id)
+                            }
+                        }
+                        Repeater {
+                            model: panel.isAvola || themeBox.st.lists ? [] : panel.app.slugs.filter(s => !!panel.app.surfaces[s])
                             Swatch {
                                 required property string modelData
                                 readonly property var surf: panel.app.surfaces[modelData]
@@ -232,7 +251,7 @@ Item {
                     }
                 }
                 Field { label: "Accent colour"
-                    visible: panel.isAvola || themeBox.has("presets") || themeBox.has("palettes")
+                    visible: panel.isAvola || themeBox.has("presets") || themeBox.has("palettes") || !!themeBox.st.lists
                     Flow {
                         Layout.fillWidth: true
                         spacing: Kirigami.Units.smallSpacing
@@ -248,8 +267,21 @@ Item {
                                 onClicked: panel.act("avola-colours accent " + modelData.id)
                             }
                         }
+                        Repeater {        // colour lists: any accent for the background in use
+                            model: themeBox.st.lists ? themeBox.st.lists.accents : []
+                            Swatch {
+                                required property var modelData
+                                fill: (themeBox.st.mode === "light" ? modelData.light : modelData.dark) || Kirigami.Theme.highlightColor
+                                on: themeBox.st.lists.accent === modelData.id && !themeBox.st.lists.own
+                                // the background's own accent is marked
+                                mark: (themeBox.st.lists.surfaces.find(x => x.id === themeBox.st.lists.surface) || {}).accent === modelData.id
+                                tip: modelData.name + (mark ? " – this background's own" : "")
+                                enabled: !panel.busy && !themeBox.st.unlocked
+                                onClicked: panel.act("avola-colours accent " + modelData.id)
+                            }
+                        }
                         Repeater {        // a downloaded theme: its accent presets
-                            model: panel.isAvola ? [] : panel.app.slugs.filter(s => !panel.app.surfaces[s])
+                            model: panel.isAvola || themeBox.st.lists ? [] : panel.app.slugs.filter(s => !panel.app.surfaces[s])
                             Swatch {
                                 required property string modelData
                                 fill: panel.app.accents[modelData] || Kirigami.Theme.highlightColor
@@ -340,7 +372,7 @@ Item {
                 // What the active theme brings beyond Avola shows up by itself (Markus 2026-12-19):
                 // e.g. Supernova's mouse pointer and sounds – the theme's, or KDE's own instead
                 Sub {
-                    visible: (themeBox.st.extras || []).length > 0
+                    visible: (themeBox.st.extras || []).length > 0 || watchBox.visible
                     text: "From " + gallery.nice(themeBox.st.theme || "")
                 }
                 Repeater {
@@ -355,6 +387,33 @@ Item {
                             onPicked: (v) => panel.act("avola-colours part " + modelData.part + " " + v)
                         }
                     }
+                }
+                // Pointers painted from the theme's template (Supernova 2026.12.4+): its shape and
+                // its busy pointer – while the theme's pointer is in use
+                Field { label: "Pointer"
+                    visible: !!themeBox.st.pointer && !themeBox.st.pointer.kde
+                    Seg {
+                        Layout.fillWidth: true
+                        options: themeBox.st.pointer ? themeBox.st.pointer.shapes : []
+                        value: themeBox.st.pointer ? themeBox.st.pointer.shape : ""
+                        onPicked: (v) => panel.act("avola-colours pointer shape " + v)
+                    }
+                }
+                Field { label: "Busy pointer"
+                    visible: !!themeBox.st.pointer && !themeBox.st.pointer.kde
+                    Seg {
+                        Layout.fillWidth: true
+                        options: themeBox.st.pointer ? themeBox.st.pointer.busys : []
+                        value: themeBox.st.pointer ? themeBox.st.pointer.busy : ""
+                        onPicked: (v) => panel.act("avola-colours pointer busy " + v)
+                    }
+                }
+                // The watch in the theme's accent wallpapers (design 3c)
+                WatchBox {
+                    id: watchBox
+                    panel: panel
+                    visible: !panel.isAvola && !!info.available
+                    dark: (themeBox.st.mode || "dark") !== "light"
                 }
             }
 

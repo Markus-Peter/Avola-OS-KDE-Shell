@@ -82,6 +82,11 @@ specified in `docs/desktop-layout.md` – read it before building any of it.
   `avola-theme` hands list/set to it while such a theme is active. Also `avola-sounds`
   (KDE's `[Sounds] Enable`) and the folder content script (`avola-folder-icons`). Read
   `docs/supernova.md` first; the contract is the project doc `claude/kde-shell-handover-supernova.md`.
+  **Since Supernova 2026.12.4 (2026-12-20):** colour lists (background + accent pair, colour-maker 4),
+  pointers painted from a template (never installed as a cursor theme), accent wallpapers with a
+  watch drawn live by Avola Desktop (`AccentScene.qml`, `WatchFace.qml`, shader in `shaders/`;
+  the settings widget keeps copies – `sh tests/watch-copies-test.sh`), splash after login the
+  theme's or `avola-afterlogin`, never KDE's Breeze. Read the 2026.12.4 section of `docs/supernova.md`.
 - **Theme downloads** (`bin/avola-themes`, Settings → "Get themes"): signed list + theme files
   (format 2), checks, install/update/remove, test switch for unsigned files. Read
   `docs/theme-downloads.md`; the contract is the project doc `claude/theme-downloads-handover.md`.

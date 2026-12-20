@@ -42,7 +42,10 @@ ENGINE = 1
 FORMAT = 2
 KINDS = {"style-kit"}
 FEATURES = {"presets", "own-presets", "colour-maker", "glow", "transparency", "boot-login", "login",
-            "wallpaper-per-preset"}
+            "wallpaper-per-preset",
+            # Supernova 2026.12.4 (claude/supernova-2026-12-4-shell-handover.md): backgrounds × accents,
+            # pointers painted from a template, wallpapers coloured live (Avola Desktop plugin)
+            "colour-lists", "pointer-template", "accent-wallpapers"}
 INDEX_URL = os.environ.get("AVOLA_THEME_INDEX",
                            "https://github.com/Markus-Peter/Avola-OS-Themes/releases/download/theme-index/index.json")
 # The key and the signing names moved with the Avola rename (2026-12-19); both are accepted
@@ -303,12 +306,18 @@ def install_parts(root, info):
         for d in sorted(src.iterdir()):
             if not d.is_dir() or not ID_RE.match(d.name):
                 continue
+            # a pointer template is no cursor theme: it stays in the theme folder, the colour-maker
+            # paints the pointers from it (claude/supernova-2026-12-4-shell-handover.md §3)
+            if folder == "cursors" and (d.name.endswith("-pointer-template") or (d / "pointers.json").is_file()):
+                continue
             t = dst / d.name
             if t.exists() or t.is_symlink():
                 shutil.rmtree(t) if t.is_dir() and not t.is_symlink() else t.unlink()
             shutil.copytree(d, t, symlinks=True)
             done["dirs"].append(str(t))
-        say(f"{folder}: {sum(1 for _ in src.iterdir())} installed")
+        n = sum(1 for x in done["dirs"] if Path(x).parent == dst)
+        if n:
+            say(f"{folder}: {n} installed")
     for folder in LNF_PARTS:
         src = parts / folder
         if not src.is_dir():
@@ -552,6 +561,7 @@ def cmd_remove(tid, drop_presets):
     kv = Path(os.environ.get("XDG_CONFIG_HOME") or HOME / ".config") / "Kvantum"
     for d, pat in ((DATA / "icons", f"{tid}-folders"), (DATA / "plasma/desktoptheme", tid),
                    (HOME / ".icons", f"{tid}-cursor-*"),      # pointers, or links to older installs
+                   (DATA / "icons", f"{tid}-cursor-*"),       # pointers painted by colour-maker 4
                    (DATA / "aurorae/themes", f"{tid}-*"), (kv, f"{tid}-*"),
                    (DATA / "color-schemes", f"{camel}*.colors")):
         for f in d.glob(pat) if d.is_dir() else []:
