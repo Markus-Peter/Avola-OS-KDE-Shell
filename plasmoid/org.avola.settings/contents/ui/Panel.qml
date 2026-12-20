@@ -44,6 +44,7 @@ Item {
     property string bootBg: "granite"
     property bool sounds: true
     property bool folderIcons: false
+    property var login: ({ available: false })     // avola-login status
     // Glow and glass (avola-glow)
     property int glowV: 0
     property int intensityV: 50
@@ -81,6 +82,7 @@ Item {
         panel.app.refreshPalettes();
         app.exec.run("avola-sounds status", (c, o) => panel.sounds = o.trim() !== "off");
         app.exec.run("avola-folder-icons status", (c, o) => panel.folderIcons = o.trim() === "on");
+        app.exec.run("avola-login status", (c, o) => { try { panel.login = JSON.parse(o); } catch (e) {} });
         app.exec.run("avola-look status", (c, out) => {
             const lv = {};
             out.split("\n").forEach(l => {
@@ -368,6 +370,29 @@ Item {
                     onToggled: panel.act("avola-folder-icons " + (checked ? "on" : "off"))
                     PlasmaComponents.ToolTip.text: "Pictures, videos, music, documents – folders in your home folder only"
                     PlasmaComponents.ToolTip.visible: hovered
+                }
+
+                // The Avola login with this look (Markus 2026-12-20): the login stays Avola's (layout,
+                // logo) and takes the current wallpaper and colours – only on this button, with the
+                // admin password each time (pkexec); theme changes never touch the login by themselves
+                Field { label: "Login screen"
+                    visible: !!panel.login.available
+                    PillButton {
+                        Layout.fillWidth: true
+                        text: "Use this look"
+                        icon.name: "system-lock-screen"
+                        enabled: !panel.busy
+                        onClicked: panel.act("avola-login apply")
+                        PlasmaComponents.ToolTip.text: "The login shows your current wallpaper and colours – asks for your password"
+                        PlasmaComponents.ToolTip.visible: hovered
+                    }
+                    PillButton {
+                        text: "Avola's own"
+                        enabled: !panel.busy
+                        onClicked: panel.act("avola-login reset")
+                        PlasmaComponents.ToolTip.text: "The plain Avola login again – asks for your password"
+                        PlasmaComponents.ToolTip.visible: hovered
+                    }
                 }
 
                 // What the active theme brings beyond Avola shows up by itself (Markus 2026-12-19):

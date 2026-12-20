@@ -127,7 +127,8 @@ WallpaperItem {
         'SCENE=$(d="${XDG_DATA_HOME:-$HOME/.local/share}/avola/scenes/yggdrasil"; '
         + '[ -f "$d/base-dark.jpg" ] && echo "$d" || echo /usr/share/avola/scenes/yggdrasil); '
         + 'echo "SCENE=$SCENE"; '
-        + 'echo "THEME=$(cat "${XDG_STATE_HOME:-$HOME/.local/state}/avola/theme" 2>/dev/null)"'
+        + 'echo "THEME=$(cat "${XDG_STATE_HOME:-$HOME/.local/state}/avola/theme" 2>/dev/null)"; '
+        + 'd="${XDG_CACHE_HOME:-$HOME/.cache}/avola"; mkdir -p "$d"; echo "STILL=$d/wallpaper-still.jpg"'
 
     P5Support.DataSource {
         id: shell
@@ -144,6 +145,8 @@ WallpaperItem {
         for (let i = 0; i < lines.length; i++) {
             if (lines[i].indexOf("SCENE=") === 0) {
                 root.sceneDir = lines[i].substring(6);
+            } else if (lines[i].indexOf("STILL=") === 0) {
+                root.stillPath = lines[i].substring(6);
             } else if (lines[i].indexOf("THEME=") === 0) {
                 root.themeSlug = root.validSlug(lines[i].substring(6).split(" ")[0]);
             }
@@ -270,6 +273,24 @@ WallpaperItem {
                     smooth: true
                 }
             }
+        }
+    }
+
+    // --- A still of what is shown, for the Avola login (avola-login apply, Markus 2026-12-20) -------
+    // Only while Avola Desktop draws something KDE's own wallpaper can't (accent / living wallpapers,
+    // focus blur): a few seconds after a change, at most 1920 px wide.
+    property string stillPath: ""
+    readonly property string stillKey: root.mode + "|" + root.configuration.Package + "|" + root.configuration.Picture
+        + "|" + Kirigami.Theme.highlightColor + "|" + root.dark + "|" + root.blurOn + "|" + root.configuration.BlurX
+        + "|" + root.configuration.BlurY + "|" + root.configuration.BlurRadius + "|" + root.configuration.BlurLine
+    onStillKeyChanged: stillTimer.restart()
+    Timer {
+        id: stillTimer
+        interval: 4000
+        onTriggered: {
+            if (root.stillPath === "" || root.mode === "" || root.width < 2) return;
+            const k = Math.min(1, 1920 / root.width);
+            root.grabToImage(r => r.saveToFile(root.stillPath), Qt.size(Math.round(root.width * k), Math.round(root.height * k)));
         }
     }
 

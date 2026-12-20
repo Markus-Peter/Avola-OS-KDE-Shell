@@ -1,0 +1,182 @@
+#!/usr/bin/python3 -I
+"""avola-login – the Avola login (SDDM) with the current theme's look (Markus 2026-12-20).
+
+  avola-login status     JSON: can the login take the look (the image's helper installed), what it
+                             would send (colours, picture)
+  avola-login apply      the login shows the current wallpaper and colours – asks for the admin
+                             password (pkexec /usr/libexec/avola-login-sync, auth_admin every time)
+  avola-login reset      the plain Avola login again – asks for the admin password
+
+The login stays Avola's (layout, logo unchanged); it only takes the wallpaper and the colours
+(claude/midgard-dawn-and-login-handover.md §2). Markus chose a button with the password each time
+(2026-12-20), not an update on every theme change without a password – so theme changes never
+touch the login by themselves.
+
+Colours come from KDE's own colour scheme (kdeglobals), whatever theme set it. The picture: a still
+of what Avola Desktop shows (accent and living wallpapers, focus blur – it saves one to
+~/.cache/avola/wallpaper-still.jpg), else the picture KDE's own wallpaper shows (theme package, own
+picture, the slideshow's current one, KDE's picture of the day).
+"""
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+HOME = Path.home()
+STATE = Path(os.environ.get("XDG_STATE_HOME") or HOME / ".local/state") / "avola"
+CACHE = Path(os.environ.get("XDG_CACHE_HOME") or HOME / ".cache")
+STILL = CACHE / "avola" / "wallpaper-still.jpg"
+HELPER = Path(os.environ.get("AVOLA_LOGIN_HELPER", "/usr/libexec/avola-login-sync"))
+PICTURE = re.compile(r"\.(jpe?g|png)$", re.I)
+
+
+def die(msg):
+    print(f"avola-login: {msg}", file=sys.stderr)
+    sys.exit(1)
+
+
+def kread(group, key, file="kdeglobals"):
+    if not shutil.which("kreadconfig6"):
+        return ""
+    return subprocess.run(["kreadconfig6", "--file", file, "--group", group, "--key", key],
+                          capture_output=True, text=True).stdout.strip()
+
+
+def rgb(group, key):
+    v = kread(group, key)
+    try:
+        r, g, b = (int(x) for x in v.split(",")[:3])
+        return (r, g, b)
+    except ValueError:
+        return None
+
+
+def hexc(c):
+    return "#%02X%02X%02X" % c
+
+
+def mix(a, b, t):
+    return tuple(round(a[i] * (1 - t) + b[i] * t) for i in range(3))
+
+
+def colours():
+    """The login's colour keys from KDE's colour scheme (Breeze Dark's values if a key is missing)."""
+    bg = rgb("Colors:Window", "BackgroundNormal") or (32, 35, 38)
+    fg = rgb("Colors:Window", "ForegroundNormal") or (252, 252, 252)
+    out = {
+        "background": bg,
+        "accent": rgb("Colors:Selection", "BackgroundNormal") or (61, 174, 233),
+        "text": fg,
+        "entry": rgb("Colors:View", "ForegroundNormal") or fg,
+        "field": rgb("Colors:View", "BackgroundNormal") or mix(bg, fg, 0.06),
+        "dim": rgb("Colors:Window", "ForegroundInactive") or mix(fg, bg, 0.4),
+        "faint": mix(fg, bg, 0.7),
+        "border": mix(fg, bg, 0.82),
+        "error": rgb("Colors:View", "ForegroundNegative") or (218, 68, 83),
+    }
+    res = {k: hexc(v) for k, v in out.items()}
+    font = kread("General", "font").split(",")[0].strip()
+    if re.fullmatch(r"[A-Za-z0-9 ._-]{1,60}", font or ""):
+        res["font"] = font
+    return res
+
+
+def wallpaper_info():
+    try:
+        r = subprocess.run(["avola-wallpaper", "info"], capture_output=True, text=True, timeout=20)
+        return json.loads(r.stdout)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return {}
+
+
+def blur_on():
+    try:
+        return json.loads((STATE / "focus-blur.json").read_text()).get("kind", "off") != "off"
+    except (OSError, ValueError):
+        return False
+
+
+def dark_mode():
+    bg = rgb("Colors:Window", "BackgroundNormal") or (0, 0, 0)
+    return (0.299 * bg[0] + 0.587 * bg[1] + 0.114 * bg[2]) < 128
+
+
+def from_package(pkg):
+    """The biggest picture of a KDE wallpaper package (the dark one in dark mode)."""
+    p = Path(pkg)
+    if p.is_file():
+        return str(p) if PICTURE.search(p.name) else ""
+    for sub in (["images_dark", "images"] if dark_mode() else ["images", "images_dark"]):
+        files = [f for f in (p / "contents" / sub).glob("*") if PICTURE.search(f.name)] \
+            if (p / "contents" / sub).is_dir() else []
+        if files:
+            def px(f):
+                m = re.match(r"(\d+)x(\d+)", f.name)
+                return int(m.group(1)) * int(m.group(2)) if m else 0
+            return str(max(files, key=px))
+    return ""
+
+
+def picture():
+    """What the desktop shows, as a picture file."""
+    info = wallpaper_info()
+    src = info.get("source", "theme")
+    # Avola Desktop draws it (accent / living wallpapers, focus blur): its own still, if fresh
+    avola_draws = blur_on()
+    if src == "theme" and not avola_draws:
+        try:
+            lst = [l.strip() for l in (STATE / "theme-wallpapers").read_text().splitlines() if l.strip()]
+            cur = lst[int(info.get("themeIndex", 0)) % len(lst)] if lst else ""
+            avola_draws = bool(cur) and (Path(cur) / "contents" / "scene.json").is_file()
+        except (OSError, ValueError, ZeroDivisionError):
+            cur = ""
+    if avola_draws:
+        return str(STILL) if STILL.is_file() and time.time() - STILL.stat().st_mtime < 7 * 86400 else ""
+    if src == "theme":
+        try:
+            lst = [l.strip() for l in (STATE / "theme-wallpapers").read_text().splitlines() if l.strip()]
+            return from_package(lst[int(info.get("themeIndex", 0)) % len(lst)]) if lst else ""
+        except (OSError, ValueError, ZeroDivisionError):
+            return ""
+    if src == "own":
+        pic = info.get("picture") or ""
+        return pic if pic and Path(pic).is_file() and PICTURE.search(pic) else ""
+    if src == "bing":                       # KDE's picture-of-the-day cache: newest bing file
+        d = CACHE / "plasma_engine_potd"
+        files = [f for f in d.glob("bing*") if f.is_file() and not f.name.endswith(".json")] if d.is_dir() else []
+        return str(max(files, key=lambda f: f.stat().st_mtime)) if files else ""
+    return ""
+
+
+def status():
+    pic = picture()
+    print(json.dumps({"available": HELPER.is_file(), "picture": pic, "colours": colours()}))
+
+
+def main(a):
+    if not a or a[0] == "status":
+        status()
+        return
+    if a[0] not in ("apply", "reset") or len(a) != 1:
+        sys.exit(__doc__)
+    if not HELPER.is_file():
+        die("this image has no login helper yet (avola-login-sync) – the login stays Avola's")
+    if a[0] == "reset":
+        sys.exit(subprocess.run(["pkexec", str(HELPER), "reset"]).returncode)
+    pic = picture()
+    args = ["pkexec", str(HELPER), "apply"] + (["--picture", pic] if pic else []) \
+        + [f"{k}={v}" for k, v in colours().items()]
+    r = subprocess.run(args)
+    if r.returncode == 0:
+        print("Login: the current wallpaper and colours" + ("" if pic else " (no picture found – colours only)"))
+    elif r.returncode in (126, 127):
+        die("cancelled – no password given")
+    sys.exit(r.returncode)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

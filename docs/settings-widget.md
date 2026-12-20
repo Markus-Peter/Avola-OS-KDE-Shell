@@ -136,3 +136,23 @@ untouched – no panel see-through there (Markus 2026-12-17).
   wallpaper only while the source is "theme".
 - **Launcher button**: both layouts set Kickoff's own icon to `avola-os` when the image has that
   hicolor icon (claude/avola-startup-and-logo.md §9) – existing panels after `avola-layout`.
+
+## Login screen with the theme's look (2026-12-20)
+
+Contract: project doc `claude/midgard-dawn-and-login-handover.md` §2. The Avola login (SDDM) stays
+Avola's – layout and logo – and can take the current wallpaper and colours.
+
+- **Markus's choice (2026-12-20):** a button, **password every time** – Look → "Login screen: Use this
+  look | Avola's own". Theme changes never touch the login by themselves (no "allow without asking"
+  rule, the themes chat's no-password idea was not taken).
+- `bin/avola-login status|apply|reset` → `pkexec /usr/libexec/avola-login-sync apply --picture <file>
+  background=#… accent=#… text=#… entry=#… field=#… dim=#… faint=#… border=#… error=#… [font=<family>]`
+  or `… reset`. The helper (image, build chat) checks everything and writes `/var/lib/avola/login/`.
+  Without the helper the row is hidden.
+- **Colours:** from KDE's own colour scheme (kdeglobals), whatever theme set it.
+- **Picture:** what the desktop shows – Avola Desktop saves a still (`~/.cache/avola/wallpaper-still.jpg`,
+  4 s after a change, ≤ 1920 px) while it draws something KDE can't (accent / living wallpapers, focus
+  blur); else the theme package's biggest picture (dark one in dark mode), the own picture, or KDE's
+  picture-of-the-day cache (`~/.cache/plasma_engine_potd/bing*`).
+- Splash after login per theme (`<theme>-afterlogin`, e.g. Midgard's "Dawn") is `set_splash` in
+  avola-colours – nothing extra for Midgard.

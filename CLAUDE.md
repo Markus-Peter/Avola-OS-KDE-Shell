@@ -91,6 +91,9 @@ specified in `docs/desktop-layout.md` – read it before building any of it.
   Desktop → Background → Off | Radial | Linear, "Place on desktop…", Lock screen sharp/blurred.
   `avola-wallpaper blur …`; while on, Avola Desktop shows the picture / slideshow / Bing itself (KDE's
   plugins have no filter). Read `docs/desktop-wallpaper.md` → "Focus blur" first.
+- **Login with the theme's look** (Markus 2026-12-20): Look → "Login screen: Use this look | Avola's
+  own" → `bin/avola-login` → `pkexec /usr/libexec/avola-login-sync` (image) – **password every time,
+  only on the button**; never from a theme change. Read `docs/settings-widget.md` → "Login screen".
 - **Theme downloads** (`bin/avola-themes`, Settings → "Get themes"): signed list + theme files
   (format 2), checks, install/update/remove, test switch for unsigned files. Read
   `docs/theme-downloads.md`; the contract is the project doc `claude/theme-downloads-handover.md`.
