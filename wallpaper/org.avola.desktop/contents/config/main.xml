@@ -78,6 +78,10 @@
     <!-- What is shown: "" = the Yggdrasil scene (or an accent Package), accent, picture, slideshow,
          potd. Picture / slideshow / potd are used while Focus blur is on (KDE's own plugins have no
          filter); written by avola-wallpaper. -->
+    <!-- living wallpapers (motion-1, Midgard 2026.12.4): written by avola-wallpaper -->
+    <entry name="Motion" type="Bool"><label>Living wallpaper moves</label><default>true</default></entry>
+    <entry name="MotionSpeed" type="Double"><default>0.5</default></entry>
+    <entry name="MotionStrength" type="Double"><default>0.5</default></entry>
     <entry name="Source" type="String"><default></default></entry>
     <entry name="Picture" type="String"><label>Picture file or wallpaper package</label><default></default></entry>
     <entry name="SlidePaths" type="String"><label>Slideshow folder</label><default></default></entry>

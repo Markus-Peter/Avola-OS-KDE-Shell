@@ -287,9 +287,12 @@ Item {
                                 required property var modelData
                                 fill: (themeBox.st.mode === "light" ? modelData.light : modelData.dark) || Kirigami.Theme.highlightColor
                                 on: themeBox.st.lists.accent === modelData.id && !themeBox.st.lists.own
-                                // the background's own accent is marked
-                                mark: (themeBox.st.lists.surfaces.find(x => x.id === themeBox.st.lists.surface) || {}).accent === modelData.id
-                                tip: modelData.name + (mark ? " – this background's own" : "")
+                                // the background's own accents are marked: its tonal one and (Midgard) its
+                                // contrast one
+                                readonly property var bg: themeBox.st.lists.surfaces.find(x => x.id === themeBox.st.lists.surface) || {}
+                                mark: bg.tonal === modelData.id || bg.accent === modelData.id || bg.contrast === modelData.id
+                                tip: modelData.name + (bg.tonal === modelData.id ? " – this background's own"
+                                                       : bg.contrast === modelData.id ? " – this background's contrast accent" : "")
                                 enabled: !panel.busy && !themeBox.st.unlocked
                                 onClicked: panel.act("avola-colours accent " + modelData.id)
                             }
@@ -303,6 +306,26 @@ Item {
                                 tip: panel.app.names[modelData] || modelData
                                 onClicked: panel.app.choose(modelData, "")
                             }
+                        }
+                    }
+                }
+                // Midgard 2026.12.4: "Contrast accents" – every background brings its contrast accent
+                // instead of its tonal one (shown only when the theme lists the switch)
+                Field { label: "Contrast accents"
+                    visible: !!themeBox.st.lists && (themeBox.st.lists.switches || []).some(x => x.id === "contrast")
+                    RowLayout {
+                        Layout.fillWidth: true
+                        PlasmaComponents.Label {
+                            Layout.fillWidth: true
+                            text: "Each background with its earthy partner colour"
+                            font: Kirigami.Theme.smallFont
+                            opacity: 0.7
+                            elide: Text.ElideRight
+                        }
+                        PlasmaComponents.Switch {
+                            checked: !!themeBox.st.lists && !!themeBox.st.lists.contrastOn
+                            enabled: !panel.busy && !themeBox.st.unlocked
+                            onToggled: panel.act("avola-colours contrast " + (checked ? "on" : "off"))
                         }
                     }
                 }

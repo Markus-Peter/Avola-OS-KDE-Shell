@@ -45,7 +45,10 @@ FEATURES = {"presets", "own-presets", "colour-maker", "glow", "transparency", "b
             "wallpaper-per-preset",
             # Supernova 2026.12.4 (claude/supernova-2026-12-4-shell-handover.md): backgrounds × accents,
             # pointers painted from a template, wallpapers coloured live (Avola Desktop plugin)
-            "colour-lists", "pointer-template", "accent-wallpapers"}
+            "colour-lists", "pointer-template", "accent-wallpapers",
+            # Midgard 2026.12.4 (claude/midgard-2026-12-4-shell-handover.md): the "Contrast accents"
+            # switch, living wallpapers (motion-1, drawn by Avola Desktop)
+            "colour-switches", "living-wallpapers"}
 INDEX_URL = os.environ.get("AVOLA_THEME_INDEX",
                            "https://github.com/Markus-Peter/Avola-OS-Themes/releases/download/theme-index/index.json")
 # The key and the signing names moved with the Avola rename (2026-12-19); both are accepted

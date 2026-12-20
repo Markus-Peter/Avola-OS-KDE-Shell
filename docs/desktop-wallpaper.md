@@ -51,6 +51,30 @@ line; scroll = strength; Esc / Enter), sliders, **Lock screen: Sharp (default) |
 - **To check in the VM:** the blur on llvmpipe; Bing through KDE's backend inside our plugin; the
   slideshow's timing; the placer over all windows (KWin's show desktop) and on a second screen.
 
+## Living wallpapers – motion-1 (v0.5, 2026-12-20, Midgard 2026.12.4)
+Contract: `claude/midgard-2026-12-4-shell-handover.md` §3; reference code `claude/midgard-motion-1-reference-player.md`.
+A living wallpaper is an accent wallpaper (`accent-layer-1`) with `contents/motion/<mode>/<WxH>.png` and
+`scene.json` → `motion` (`format: motion-1`, flow, pulse, particles per mode). `AccentScene.qml`:
+- **Motion layer:** RGBA (R flow amount, G direction, B pulse amount, A pulse phase). Qt premultiplies
+  alpha when it loads a picture, which would wipe R, G, B where A is low – so `avola-motion-split`
+  (bin, plain Python) writes two opaque copies once into `~/.cache/avola/motion/<hash>/<mode>/`
+  (`<WxH>-rgb.png`, `<WxH>-a.png`); the package is never changed.
+- **Flow + pulse:** `shaders/motion.frag` – value noise (32-cell tiled lattice, smoothstep), base and
+  accent layer moved together, then × (1 + B·depth·st·sin(2π(phase + A))). Units: px of a 1920-wide
+  picture × screen width / 1920. `sp = 0.2 + 1.6·speed`, `st = 0.3 + 1.4·strength`.
+- **Time:** a `FrameAnimation` adds up `dt·sp` (so moving the Speed slider never jumps) into
+  `flowCells`, `pulsePhase` (wrapped at 1), `fallT` (wrapped at 600 s) and `swayT` (real time).
+- **Rain / snow:** `shaders/particles.frag`, on the GPU: 6 depth layers of cells that scroll with the
+  drops, one drop per cell, the same count per megapixel (rain density × 810, snow × 500), sizes,
+  speeds, alphas and sway as the reference; the cells repeat after exactly 600 s, so the wrap is seamless.
+- **Shooting stars:** `Meteor.qml`, one at a time, as the reference (2–6 s, `every_s / sp`, alpha 1 − q²).
+- Motion off (`Motion` false) = the still accent picture; no particles.
+- Settings keys (written by `avola-wallpaper`): `Motion`, `MotionSpeed`, `MotionStrength` (0…1). The lock
+  screen gets the same plugin and keys, so it moves too.
+- Shaders: `qsb --qsbversion 65 --glsl "100 es,120,150" --hlsl 50 --msl 12` (as `accent.frag`).
+- In a VM without 3D acceleration it runs on llvmpipe – it works, but costs CPU; Moving off stops it.
+- Open: pause while the desktop is fully covered (battery) – Plasma's own wallpapers don't either.
+
 ## Accent wallpapers + the watch (v0.2, 2026-12-20)
 
 Contract: project doc `claude/supernova-accent-wallpapers-watch-handover.md`.

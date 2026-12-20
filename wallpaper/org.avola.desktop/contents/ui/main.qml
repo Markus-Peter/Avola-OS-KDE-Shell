@@ -191,6 +191,10 @@ WallpaperItem {
             watchStars: root.configuration.WatchStars
             watchSeconds: root.configuration.WatchSeconds
             watchOn: !root.blurOn          // with the focus blur the watch is drawn sharp above it
+            // living wallpapers (motion-1): avola-wallpaper writes these
+            motionOn: root.configuration.Motion !== false
+            speed: root.configuration.MotionSpeed !== undefined ? root.configuration.MotionSpeed : 0.5
+            strength: root.configuration.MotionStrength !== undefined ? root.configuration.MotionStrength : 0.5
         }
 
         // --- Focus blur sources (KDE's own plugins can't take a filter, so while it is on these

@@ -22,6 +22,8 @@
   avola-wallpaper watch style hands|comets|orbits|stars
   avola-wallpaper watch seconds on|off
   avola-wallpaper watch stars on|off [<wallpaper>]   hour stars, per wallpaper (default: the one shown)
+  avola-wallpaper watch motion on|off living wallpapers (motion-1, Midgard): moving or still
+  avola-wallpaper watch speed|strength <0…100>   how fast / how much they move (default 50)
   avola-wallpaper blur status         JSON: the focus blur (Avola settings → Desktop → Background)
   avola-wallpaper blur off|radial|linear
   avola-wallpaper blur set <key>=<value> …   x, y (centre, 0–1), r (sharp radius), edge (soft edge),
@@ -73,7 +75,9 @@ AVOLA_PLUGIN = "org.avola.desktop"
 ACCENT_FORMAT = "accent-layer-1"
 WATCH_STYLES = ("hands", "comets", "orbits", "stars")
 # Avola Desktop's settings for an accent wallpaper (contents/config/main.xml)
-PLUGIN_KEYS = ("Package", "Watch", "WatchStyle", "WatchStars", "WatchSeconds")
+PLUGIN_KEYS = ("Package", "Watch", "WatchStyle", "WatchStars", "WatchSeconds",
+               "Motion", "MotionSpeed", "MotionStrength")
+MOTION_FORMAT = "motion-1"
 
 
 def die(msg):
@@ -218,7 +222,9 @@ def plan(kind, blur, b, a):
         ws = watch_settings(a["theme"], a["pkg"])
         return AVOLA_PLUGIN, {"Source": "accent", "Package": a["pkg"], "Watch": ws["watch"],
                               "WatchStyle": ws["style"], "WatchStars": ws["stars"],
-                              "WatchSeconds": ws["seconds"], **blur_keys(b, blur)}
+                              "WatchSeconds": ws["seconds"], "Motion": ws["motion"],
+                              "MotionSpeed": ws["speed"], "MotionStrength": ws["strength"],
+                              **blur_keys(b, blur)}
     if not blur:                                   # KDE's own plugins, as always
         if kind == "image":
             return "org.kde.image", {"Image": a["url"]}
@@ -264,6 +270,19 @@ def scene_of(pkg):
     return sc if isinstance(sc, dict) and sc.get("format") == ACCENT_FORMAT else None
 
 
+def motion_of(pkg):
+    """scene.json → motion of a living wallpaper (format motion-1), else {}."""
+    m = ((scene_of(pkg) or {}).get("motion") or {}) if pkg else {}
+    return m if isinstance(m, dict) and m.get("format") == MOTION_FORMAT else {}
+
+
+def unit(v, default):
+    try:
+        return round(max(0.0, min(1.0, float(v))), 3)
+    except (TypeError, ValueError):
+        return round(max(0.0, min(1.0, float(default))), 3)
+
+
 def watch_all():
     try:
         w = json.loads((STATE / "watch.json").read_text())
@@ -279,7 +298,12 @@ def watch_settings(theme, pkg=None):
     w = watch_all().get(theme) or {}
     out = {"watch": w.get("watch", True) is not False,
            "style": w.get("style") if w.get("style") in WATCH_STYLES else "hands",
-           "seconds": bool(w.get("seconds", False))}
+           "seconds": bool(w.get("seconds", False)),
+           # living wallpapers (motion-1, Midgard 2026.12.4): Motion on by default, Speed and
+           # Strength 0…1 (the scene's speed_default / strength_default, else 0.5)
+           "motion": w.get("motion", True) is not False,
+           "speed": unit(w.get("speed"), motion_of(pkg).get("speed_default", 0.5) if pkg else 0.5),
+           "strength": unit(w.get("strength"), motion_of(pkg).get("strength_default", 0.5) if pkg else 0.5)}
     if pkg:
         name = Path(pkg).name
         stars = (w.get("stars") or {}).get(name)
@@ -315,7 +339,8 @@ def lock_sync():
 print("PLUGIN=" + dk.wallpaperPlugin);
 dk.currentConfigGroup = ["Wallpaper", dk.wallpaperPlugin, "General"];
 ["Image", "Provider", "SlidePaths", "SlideInterval", "SlideshowMode",
- "Package", "Watch", "WatchStyle", "WatchStars", "WatchSeconds", "Source", "Picture",
+ "Package", "Watch", "WatchStyle", "WatchStars", "WatchSeconds", "Motion", "MotionSpeed",
+ "MotionStrength", "Source", "Picture",
  "SlideStart", "SlideTick", "Blur", "BlurKind", "BlurX", "BlurY", "BlurRadius", "BlurEdge",
  "BlurLine", "BlurSide", "BlurStrength"].forEach(function (k) {
     var v = dk.readConfig(k); if (v !== undefined && v !== null && String(v) !== "") print(k + "=" + v);
@@ -452,9 +477,12 @@ def watch_info():
             continue
         walls.append({"path": pkg, "id": Path(pkg).name, "name": sc.get("name") or label(pkg),
                       "at": sc["watch"]["at"], "stars": watch_settings(theme, pkg)["stars"],
+                      # Midgard: night and day put the watch in different spots (use when there)
+                      "atByMode": sc["watch"].get("at_by_mode") or {},
+                      "living": bool(motion_of(pkg)),
                       "current": pkg == cur and source() == "theme"})
-    return {"theme": theme, **watch_settings(theme), "wallpapers": walls,
-            "available": bool(walls)}
+    return {"theme": theme, **watch_settings(theme, cur if cur and scene_of(cur) else None),
+            "wallpapers": walls, "available": bool(walls), "living": any(w["living"] for w in walls)}
 
 
 def reapply():
@@ -505,6 +533,14 @@ def watch_cmd(a):
         watch_save(theme, style=a[1])
     elif a[0] == "seconds" and len(a) == 2 and a[1] in onoff:
         watch_save(theme, seconds=onoff[a[1]])
+    elif a[0] == "motion" and len(a) == 2 and a[1] in onoff:
+        watch_save(theme, motion=onoff[a[1]])
+    elif a[0] in ("speed", "strength") and len(a) == 2:
+        try:
+            v = float(a[1])
+        except ValueError:
+            die(f"{a[0]} needs a number 0…100")
+        watch_save(theme, **{a[0]: unit(v / 100, 0.5)})
     elif a[0] == "stars" and len(a) in (2, 3) and a[1] in onoff:
         lst = theme_wallpapers(theme)
         pkg = next((p for p in lst if len(a) == 3 and Path(p).name == a[2]), None) if len(a) == 3 \
@@ -514,7 +550,7 @@ def watch_cmd(a):
         watch_save(theme, stars={Path(pkg).name: onoff[a[1]]})
     else:
         die("usage: avola-wallpaper watch status|on|off|style <hands|comets|orbits|stars>|"
-            "seconds on|off|stars on|off [<wallpaper>]")
+            "seconds on|off|stars on|off [<wallpaper>]|motion on|off|speed <0…100>|strength <0…100>")
     # shown now: the desktop (and lock screen) take it at once
     lst = theme_wallpapers(theme)
     if source() == "theme" and lst and scene_of(lst[theme_index(theme, len(lst))]):

@@ -1,0 +1,117 @@
+#!/usr/bin/python3
+"""avola-motion-split – the motion layer of a living wallpaper as two pictures Qt can read.
+
+  avola-motion-split <package folder> <dark|light> <WxH>
+
+A living wallpaper (format motion-1, Midgard 2026.12.4) keeps its motion layer as one RGBA PNG:
+R = flow amount, G = flow direction, B = pulse amount, A = pulse phase. Qt Quick premultiplies
+every picture with alpha before the shader sees it, which would wipe R, G and B wherever the
+phase is low. So Avola Desktop reads two opaque pictures instead, made here once and kept in
+~/.cache/avola/motion/: <WxH>-rgb.png (R, G, B as they are) and <WxH>-a.png (A as grey).
+The package itself is never changed. Prints the folder of the two pictures.
+
+Plain Python (zlib), no extra packages: a quarter-size layer (960×540) takes about a second.
+"""
+import hashlib
+import os
+import struct
+import sys
+import zlib
+from pathlib import Path
+
+CACHE = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "avola" / "motion"
+
+
+def die(msg):
+    print(f"avola-motion-split: {msg}", file=sys.stderr)
+    sys.exit(1)
+
+
+def read_png(path):
+    """→ (width, height, channels, rows as bytearrays). 8-bit RGBA / RGB / grey, not interlaced."""
+    data = Path(path).read_bytes()
+    if data[:8] != b"\x89PNG\r\n\x1a\n":
+        die(f"not a PNG: {path}")
+    pos, idat, hdr = 8, [], None
+    while pos < len(data):
+        n, kind = struct.unpack(">I4s", data[pos:pos + 8])
+        body = data[pos + 8:pos + 8 + n]
+        if kind == b"IHDR":
+            hdr = struct.unpack(">IIBBBBB", body)
+        elif kind == b"IDAT":
+            idat.append(body)
+        elif kind == b"IEND":
+            break
+        pos += 12 + n
+    if not hdr:
+        die(f"no header: {path}")
+    w, h, depth, ctype, _, _, interlace = hdr
+    ch = {6: 4, 2: 3, 0: 1, 4: 2}.get(ctype)
+    if depth != 8 or not ch or interlace:
+        die(f"unsupported PNG (depth {depth}, colour type {ctype}, interlace {interlace}): {path}")
+    raw = zlib.decompress(b"".join(idat))
+    stride = w * ch
+    rows, prev = [], bytearray(stride)
+    for y in range(h):
+        f = raw[y * (stride + 1)]
+        cur = bytearray(raw[y * (stride + 1) + 1:(y + 1) * (stride + 1)])
+        if f == 1:                                   # Sub
+            for i in range(ch, stride):
+                cur[i] = (cur[i] + cur[i - ch]) & 255
+        elif f == 2:                                 # Up
+            cur = bytearray((a + b) & 255 for a, b in zip(cur, prev))
+        elif f == 3:                                 # Average
+            for i in range(stride):
+                left = cur[i - ch] if i >= ch else 0
+                cur[i] = (cur[i] + ((left + prev[i]) >> 1)) & 255
+        elif f == 4:                                 # Paeth
+            for i in range(stride):
+                a = cur[i - ch] if i >= ch else 0
+                b = prev[i]
+                c = prev[i - ch] if i >= ch else 0
+                p = a + b - c
+                pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
+                cur[i] = (cur[i] + (a if pa <= pb and pa <= pc else b if pb <= pc else c)) & 255
+        rows.append(cur)
+        prev = cur
+    return w, h, ch, rows
+
+
+def write_png(path, w, h, ctype, rows):
+    def chunk(kind, body):
+        return struct.pack(">I", len(body)) + kind + body + struct.pack(">I", zlib.crc32(kind + body) & 0xFFFFFFFF)
+    raw = b"".join(b"\x00" + bytes(r) for r in rows)
+    tmp = Path(str(path) + ".tmp")
+    tmp.write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, ctype, 0, 0, 0))
+                    + chunk(b"IDAT", zlib.compress(raw, 6)) + chunk(b"IEND", b""))
+    tmp.replace(path)
+
+
+def main(a):
+    if len(a) != 3 or a[1] not in ("dark", "light") or "x" not in a[2] or "/" in a[2]:
+        sys.exit(__doc__)
+    pkg, mode, size = Path(a[0]).expanduser(), a[1], a[2]
+    src = pkg / "contents" / "motion" / mode / f"{size}.png"
+    if not src.is_file():
+        die(f"no motion layer: {src}")
+    out = CACHE / hashlib.sha1(str(pkg.resolve()).encode()).hexdigest()[:12] / mode
+    rgb, alpha = out / f"{size}-rgb.png", out / f"{size}-a.png"
+    mtime = src.stat().st_mtime
+    if not (rgb.is_file() and alpha.is_file() and rgb.stat().st_mtime >= mtime and alpha.stat().st_mtime >= mtime):
+        w, h, ch, rows = read_png(src)
+        out.mkdir(parents=True, exist_ok=True)
+        if ch == 4:
+            write_png(alpha, w, h, 0, [r[3::4] for r in rows])
+            for r in rows:
+                del r[3::4]
+            write_png(rgb, w, h, 2, rows)
+        elif ch == 3:
+            write_png(rgb, w, h, 2, rows)
+            write_png(alpha, w, h, 0, [bytearray(w) for _ in rows])
+        else:
+            die(f"the motion layer needs R, G, B (and A): {src}")
+    print(out)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

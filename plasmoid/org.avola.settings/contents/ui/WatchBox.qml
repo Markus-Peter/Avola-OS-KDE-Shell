@@ -48,6 +48,47 @@ ColumnLayout {
             onToggled: wb.set(checked ? "on" : "off")
         }
     }
+    // Living wallpapers (motion-1, Midgard 2026.12.4): Moving on/off, Speed and Strength (0…100,
+    // default 50) – `avola-wallpaper watch motion|speed|strength`, kept per theme like the watch
+    Field { label: "Moving"
+        visible: wb.ready && !!wb.info.living
+        PlasmaComponents.Label {
+            Layout.fillWidth: true
+            text: "Living wallpapers – mist, water, stars, rain and snow move"
+            font: Kirigami.Theme.smallFont
+            wrapMode: Text.WordWrap
+        }
+        PlasmaComponents.Switch {
+            checked: wb.info.motion !== false
+            onToggled: wb.set("motion " + (checked ? "on" : "off"))
+        }
+    }
+    Field { label: "Speed"
+        visible: wb.ready && !!wb.info.living
+        enabled: wb.info.motion !== false
+        opacity: enabled ? 1 : 0.45
+        Sleek {
+            id: speedSlider
+            Layout.fillWidth: true
+            from: 0; to: 100; step: 5
+            value: Math.round((wb.info.speed !== undefined ? wb.info.speed : 0.5) * 100)
+            onPressedChanged: if (!pressed) wb.set("speed " + v)
+        }
+        PlasmaComponents.Label { text: speedSlider.v + " %"; font: Kirigami.Theme.smallFont }
+    }
+    Field { label: "Strength"
+        visible: wb.ready && !!wb.info.living
+        enabled: wb.info.motion !== false
+        opacity: enabled ? 1 : 0.45
+        Sleek {
+            id: strengthSlider
+            Layout.fillWidth: true
+            from: 0; to: 100; step: 5
+            value: Math.round((wb.info.strength !== undefined ? wb.info.strength : 0.5) * 100)
+            onPressedChanged: if (!pressed) wb.set("strength " + v)
+        }
+        PlasmaComponents.Label { text: strengthSlider.v + " %"; font: Kirigami.Theme.smallFont }
+    }
     Field { label: "Hands"
         visible: wb.ready
         enabled: !!wb.info.watch
@@ -117,13 +158,15 @@ ColumnLayout {
             Layout.alignment: Qt.AlignTop
 
             // the smallest picture that has a watch place
+            // Midgard: night and day put the watch in different spots (atByMode)
+            readonly property var atMap: wb.shown ? ((wb.shown.atByMode || {})[wb.dark ? "dark" : "light"] || wb.shown.at || {}) : ({})
             readonly property string size: {
                 if (!wb.shown) return "";
-                const keys = Object.keys(wb.shown.at || {});
+                const keys = Object.keys(pv.atMap);
                 keys.sort((a, b) => parseInt(a) - parseInt(b));
                 return keys.length ? keys[0] : "";
             }
-            readonly property var at: wb.shown && pv.size ? wb.shown.at[pv.size] : [0, 0, 1]
+            readonly property var at: wb.shown && pv.size ? pv.atMap[pv.size] : [0, 0, 1]
             // show about 1.25 R around the centre
             readonly property real s: pv.d / (2.5 * pv.at[2])
             readonly property string root: wb.shown ? "file://" + wb.shown.path + "/contents" : ""

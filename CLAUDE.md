@@ -89,6 +89,10 @@ specified in `docs/desktop-layout.md` – read it before building any of it.
   watch drawn live by Avola Desktop (`AccentScene.qml`, `WatchFace.qml`, shader in `shaders/`;
   the settings widget keeps copies – `sh tests/watch-copies-test.sh`), splash after login the
   theme's or `avola-afterlogin`, never KDE's Breeze. Read the 2026.12.4 section of `docs/supernova.md`.
+- **Midgard 2026.12.4** (2026-12-20): Contrast accents switch (`avola-colours contrast`, job key `contrast`,
+  answer `partner`), living wallpapers (motion-1: `shaders/motion.frag` + `particles.frag`, `Meteor.qml`,
+  `bin/avola-motion-split`; Moving / Speed / Strength in the Watch box), sound id from `style.sound.id`.
+  Read `docs/midgard.md` first.
 - **Focus blur** (Markus 2026-12-20, Lightroom-like, every background, every theme): Avola settings →
   Desktop → Background → Off | Radial | Linear, "Place on desktop…", Lock screen sharp/blurred.
   `avola-wallpaper blur …`; while on, Avola Desktop shows the picture / slideshow / Bing itself (KDE's

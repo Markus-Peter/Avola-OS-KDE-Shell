@@ -326,7 +326,13 @@ def main(a):
     elif a[0] == "apply":
         apply(st, corners_only="--corners" in a)
     elif a[0] == "reset":
+        # reset [--no-apply] [glow=N] [transparency=N] [intensity=N]: Avola's defaults, or a
+        # theme's own (Midgard: glow 20, see-through 15 – theme.json style.*_default)
         st = dict(DEFAULTS)
+        for kv in a[1:]:
+            k, _, v = kv.partition("=")
+            if k in DEFAULTS and v.lstrip("-").isdigit():
+                st[k] = max(-100 if k == "glow" else 0, min(100, int(v)))
         save(st)
         if "--no-apply" not in a:
             apply(st)

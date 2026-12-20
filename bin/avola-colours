@@ -17,6 +17,8 @@ a KDE setting, it only switches them (KDE first).
                                               (Supernova 2026.12.4+) takes "<background>+<accent>"
   avola-colours surface <id>              colour lists: a background – with its own accent
   avola-colours accent <id>               colour lists: any accent for the background in use
+  avola-colours contrast on|off           colour lists with "Contrast accents" (Midgard): every
+                                          background brings its contrast accent
   avola-colours pointer shape|busy <id>   a theme with a pointer template: Classic/Wing, Pulsar/Shockwave
   avola-colours mode dark|light
   avola-colours glow <-100…100>           (old) – the values now live in avola-glow (Avola settings →
@@ -91,7 +93,7 @@ CONTROLS = {
     "_presets": ["presets", "mode", "glow", "transparency", "unlock", "buttons"],
 }
 DEFAULTS = {"theme": "kde", "preset": "", "mode": "dark", "glow": 50, "transparency": 20,
-            "draft": None, "accent": "", "kdeParts": [], "pointer": {}}
+            "draft": None, "accent": "", "kdeParts": [], "pointer": {}, "contrast": {}}
 # Avola's accent colours, set through KDE's own accent colour setting. Avola gold is the default
 # and the first (Markus 2026-12-19, themes chat claude/avola-default-look-handover.md): #E6C15A on
 # dark, #B08A1E on light – KDE's accent is one value, so it follows dark / light.
@@ -446,9 +448,39 @@ def pair_preset(theme, pid, L=None):
     return out
 
 
-def own_accent(L, sid):
+def own_accent(L, sid, contrast=False):
+    """A background's own accent: the tonal one (surfaces[].accent, always the default), or with the
+    theme's "Contrast accents" switch on its contrast one (surfaces[].contrast – Midgard 2026.12.4)."""
     S = next((x for x in L["surfaces"] if x.get("id") == sid), None)
+    if contrast and (S or {}).get("contrast"):
+        return S["contrast"]
     return (S or {}).get("accent") or L["default"]["accent"]
+
+
+def switches(L):
+    """The colour switches the theme lists (colours.switches): [{id, name, default}]."""
+    return [x for x in (L.get("switches") or []) if isinstance(x, dict) and x.get("id")]
+
+
+def contrast_on(st, L=None):
+    L = L if L is not None else lists(st["theme"])
+    if not L or not any(x["id"] == "contrast" for x in switches(L)):
+        return False
+    return bool((st.get("contrast") or {}).get(st["theme"], False))
+
+
+def theme_style(theme):
+    """theme.json → style (glow_default, transparency_default, sound …), {} when unknown."""
+    try:
+        return json.loads((theme_data(theme) / "theme.json").read_text()).get("style") or {}
+    except (OSError, ValueError, AttributeError):
+        return {}
+
+
+def theme_sound(theme):
+    """The theme's sound theme id: style.sound.id (Midgard: midgard-struck-stone), else <theme>-pulse."""
+    snd = theme_style(theme).get("sound")
+    return snd.get("id") if isinstance(snd, dict) and snd.get("id") else f"{theme}-pulse"
 
 
 def default_pair(L):
@@ -496,8 +528,13 @@ def pointer_options(spec, key):
     """[[id, label]] from the template (list of ids or {id: name}); labels capitalised."""
     v = spec.get("shapes" if key == "shape" else "busy") or []
     if isinstance(v, dict):
-        return [[k, str((n.get("name") if isinstance(n, dict) else n) or k.capitalize())] for k, n in v.items()]
-    return [[k, k.capitalize()] for k in v if isinstance(k, str)]
+        return [[k, str((n.get("name") if isinstance(n, dict) else n) or POINTER_NAMES.get(k, k.capitalize()))]
+                for k, n in v.items()]
+    return [[k, POINTER_NAMES.get(k, k.capitalize())] for k in v if isinstance(k, str)]
+
+
+# names for template ids that read better than the id (Midgard: "Moon phases")
+POINTER_NAMES = {"moon": "Moon phases"}
 
 
 # --- colour-maker + applying ------------------------------------------------------------
@@ -540,6 +577,8 @@ def make(st, p):
     if p.get("surface") and not own:
         job.pop("preset")
         job.update(surface=p["surface"], accent=p["accent"])
+        if contrast_on(st):                    # colour-maker 4 (themes d398398): the switch
+            job["contrast"] = True
     spec = pointer_template(st["theme"])
     if spec:                                   # colour-maker 4: pointers painted from the template
         job["pointer"] = pointer_choice(st, spec)
@@ -758,7 +797,7 @@ def apply_parts(st, p, job, res):
         if Path("/usr/libexec/plasma-changeicons").exists():
             run("/usr/libexec/plasma-changeicons", icons, quiet=True)
         gtk_icons(icons)
-    snd = f"{st['theme']}-pulse"
+    snd = theme_sound(st["theme"])
     if "sounds" in st.get("kdeParts", []):
         kwrite("kdeglobals", "Sounds", "Theme", "ocean")
     elif have("sounds", snd):
@@ -801,7 +840,9 @@ def apply_parts(st, p, job, res):
     # the theme's own partner colour (role "partner", e.g. Midgard's contrast accent) for the bar
     # icons and the dock halo (avola-partner); --style: the halo comes back on top of the new style
     try:
-        (STATE_DIR / "theme-roles.json").write_text(json.dumps(roles) + "\n")
+        # colour-maker 4 (themes d398398) answers "partner" (the background's contrast accent)
+        (STATE_DIR / "theme-roles.json").write_text(
+            json.dumps({**roles, **({"partner": res["partner"]} if res.get("partner") else {})}) + "\n")
     except OSError:
         pass
     run("avola-partner", "refresh", "--style", quiet=True)
@@ -997,8 +1038,11 @@ def lists_status(st, cur):
         return None
     pid = (cur or {}).get("from") or (cur or {}).get("id") or ""
     pair = pair_preset(st["theme"], pid, L) or pair_preset(st["theme"], default_pair(L), L)
-    return {"surfaces": [{"id": x["id"], "name": x.get("name", x["id"]), "accent": own_accent(L, x["id"]),
+    con = contrast_on(st, L)
+    return {"surfaces": [{"id": x["id"], "name": x.get("name", x["id"]), "accent": own_accent(L, x["id"], con),
+                          "tonal": own_accent(L, x["id"]), "contrast": x.get("contrast", ""),
                           "dark": x.get("dark", {}), "light": x.get("light", {})} for x in L["surfaces"]],
+            "switches": switches(L), "contrastOn": con,
             "accents": [{"id": x["id"], "name": x.get("name", x["id"]), "dark": x.get("dark"),
                          "light": x.get("light")} for x in L["accents"]],
             "default": default_pair(L), "surface": pair["surface"], "accent": pair["accent"],
@@ -1022,7 +1066,7 @@ def extras(st, p):
     found = {"cursors": bool(pointer_template(st["theme"]))
                         or have("cursors", f"{st['theme']}-cursor-{st['mode']}")
                         or have("cursors", f"{st['theme']}-cursor-{frm}-{st['mode']}"),
-             "sounds": have("sounds", f"{st['theme']}-pulse")}
+             "sounds": have("sounds", theme_sound(st["theme"]))}
     name = st["theme"].capitalize()
     return [{"part": k, "name": EXTRA_PARTS[k][0], "theme": f"{name}'s – follows the colour" if k == "cursors" else f"{name}'s",
              "kde": EXTRA_PARTS[k][1], "use": "kde" if k in st.get("kdeParts", []) else "theme"}
@@ -1052,11 +1096,18 @@ def main(argv):
                 subprocess.run(["avola-glow", "reset", "--no-apply"], capture_output=True)
         L = lists(a[0])
         if L:
-            # "Use" on a colour-list theme = its default (Supernova: Black + Red) and the default
-            # glow / see-through, like "Use" on Avola (claude/supernova-2026-12-4-shell-handover.md §2)
+            # "Use" on a colour-list theme = its default (Supernova: Black + Red; Midgard: Moss +
+            # Light moss with "Contrast accents" off) and the theme's default glow / see-through
+            # (style.glow_default / transparency_default – Midgard 20 / 15), like "Use" on Avola
             st["preset"] = default_pair(L)
+            st.setdefault("contrast", {})[a[0]] = False
+            sty = theme_style(a[0])
+            st["glow"] = int(sty.get("glow_default", st.get("glow", 50)))
+            st["transparency"] = int(sty.get("transparency_default", st.get("transparency", 20)))
             if shutil.which("avola-glow"):
-                subprocess.run(["avola-glow", "reset", "--no-apply"], capture_output=True)
+                extra = [f"{k}={int(sty[d])}" for k, d in (("glow", "glow_default"),
+                                                          ("transparency", "transparency_default")) if d in sty]
+                subprocess.run(["avola-glow", "reset", "--no-apply", *extra], capture_output=True)
         elif a[0] not in NATIVE and not find(a[0], st["preset"]):
             st["preset"] = presets(a[0])[0]["id"]
         apply(st)
@@ -1130,7 +1181,21 @@ def main(argv):
             die("background must be one of: " + ", ".join(x["id"] for x in L["surfaces"]))
         if st["draft"]:
             die("colours are unlocked – lock them first (save or discard)")
-        st["preset"] = f"{a[0]}+{own_accent(L, a[0])}"      # a background brings its own accent
+        st["preset"] = f"{a[0]}+{own_accent(L, a[0], contrast_on(st, L))}"   # its own accent
+        apply(st)
+    elif cmd == "contrast" and len(a) == 1 and a[0] in ("on", "off"):
+        # "Contrast accents" (Midgard): every background brings its contrast accent instead of its
+        # tonal one – the current background switches to it at once; picking an accent by hand
+        # still wins
+        L = lists(st["theme"])
+        if not L or not any(x["id"] == "contrast" for x in switches(L)):
+            die("the active theme has no contrast accents")
+        if st["draft"]:
+            die("colours are unlocked – lock them first (save or discard)")
+        st.setdefault("contrast", {})[st["theme"]] = a[0] == "on"
+        cur = pair_preset(st["theme"], st["preset"], L) or pair_preset(st["theme"], default_pair(L), L)
+        if cur:
+            st["preset"] = f"{cur['surface']}+{own_accent(L, cur['surface'], a[0] == 'on')}"
         apply(st)
     elif cmd == "pointer" and len(a) == 2 and a[0] in ("shape", "busy"):
         spec = pointer_template(st["theme"])

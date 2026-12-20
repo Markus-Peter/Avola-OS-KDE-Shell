@@ -207,3 +207,9 @@ kept. To try them in a VM anyway (slow): `export KWIN_EFFECTS_FORCE_ANIMATIONS=1
 Every section heading with `fold` (From <theme>, Watch, Glow and glass, In the bar, Colours in the bar,
 Background, Effects) has a small arrow at its right end (▾ open, ◂ folded); a click on the heading folds
 the part below away. Which ones are folded is kept in the widget's config (`foldedSections`).
+
+## Midgard: Contrast accents, Moving (2026-12-20)
+- Look → under Accent colour: **Contrast accents** (switch, only when the theme lists `colours.switches`
+  with `contrast`) → `avola-colours contrast on|off`. See `docs/midgard.md`.
+- From <theme> → Watch box: **Moving** (switch), **Speed**, **Strength** (0…100 %) – only when the theme's
+  wallpapers are living (`watch status` → `living`) → `avola-wallpaper watch motion|speed|strength`.
