@@ -88,7 +88,7 @@ Item {
                     Layout.preferredWidth: Math.max(bar.height * (bar.app ? bar.app.iconScale : 0.7) * 0.85, Kirigami.Units.iconSizes.small)
                     Layout.preferredHeight: Layout.preferredWidth
                     name: "sliders"
-                    color: Kirigami.Theme.textColor
+                    color: bar.app ? bar.app.buttonColour : Kirigami.Theme.textColor
                 }
                 ColumnLayout {
                     spacing: 0
@@ -101,6 +101,7 @@ Item {
                     }
                     PlasmaComponents.Label {
                         text: "settings"
+                        color: bar.app ? bar.app.buttonColour : Kirigami.Theme.textColor
                         font.pixelSize: Math.max(9, Math.round(bar.height * 0.30))
                         lineHeight: 0.9
                     }

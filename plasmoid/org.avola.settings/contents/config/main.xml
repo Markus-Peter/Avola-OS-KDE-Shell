@@ -16,5 +16,9 @@
     <entry name="buttonRadius" type="Int">
       <default>100</default>
     </entry>
+    <!-- Written by avola-partner after a change of the bar colours: the widget reloads them -->
+    <entry name="colourStamp" type="Int">
+      <default>0</default>
+    </entry>
   </group>
 </kcfg>

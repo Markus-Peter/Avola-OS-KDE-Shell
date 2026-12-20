@@ -35,7 +35,9 @@ around the panel, with `shadow-hint-*-margin` saying how far they reach outside.
   - `opaque/` and `solid/` stay solid, so KDE's own panel opacity "Opaque" still wins.
   - The corners follow **Roundness**: a share of half the lower of bar height and dock size.
     `avola-dock` calls `avola-glow apply --corners` after a size or roundness change.
-  - Flat, default see-through and corners ≤ 6 px → the plain image style "avola".
+  - Flat, default see-through and corners ≤ 6 px → the plain image style "avola" (not while the dock
+    halo has a partner colour – then this style also carries `widgets/tasks.svg`, see
+    `docs/bar-colours.md`).
 - For a **downloaded theme** (Supernova …), the values go to its colour-maker through
   `avola-colours` (job fields `glow`, `intensity`, `transparency`, and `radius` = the same corner
   radius as Avola's), and the maker draws its own panels. Colour-maker 3 (themes `2d0f547`) uses

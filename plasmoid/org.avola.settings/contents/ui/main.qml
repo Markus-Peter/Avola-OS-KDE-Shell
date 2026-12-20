@@ -24,6 +24,30 @@ PlasmoidItem {
     // Pill roundness (Settings → Panels): share of a full round end, 0 = square, 1 = round
     readonly property real pillRound: Math.max(0, Math.min(1, (Plasmoid.configuration.buttonRadius ?? 100) / 100))
 
+    // Colours in the bar (Markus 2026-12-20, avola-partner): the buttons in the text colour, KDE's
+    // accent or a partner colour (◀ ▶ in Avola settings → Desktop → Colours in the bar)
+    property string iconMode: "text"
+    property string iconHex: ""
+    property var partnerInfo: ({})
+    readonly property color buttonColour: iconMode === "accent" ? Kirigami.Theme.highlightColor
+        : (iconMode === "partner" && iconHex) ? iconHex : Kirigami.Theme.textColor
+    function refreshColours() {
+        exec.run("avola-partner json", (code, out) => {
+            let j = null;
+            try { j = JSON.parse(out); } catch (e) { return; }
+            root.partnerInfo = j;
+            root.iconMode = j.icons || "text";
+            root.iconHex = j.iconsColour || "";
+        });
+    }
+    readonly property int colourStamp: Plasmoid.configuration.colourStamp || 0
+    onColourStampChanged: refreshColours()
+    // KDE's accent changed (any way, also in KDE's System Settings): the partner colours follow it,
+    // and a halo in a partner colour is written again
+    readonly property color accentNow: Kirigami.Theme.highlightColor
+    onAccentNowChanged: accentTimer.restart()
+    Timer { id: accentTimer; interval: 1500; onTriggered: root.exec.run("avola-partner refresh", () => root.refreshColours()) }
+
     Exec { id: execSource }
     readonly property var exec: execSource
 
@@ -84,7 +108,7 @@ PlasmoidItem {
             });
         });
     }
-    Component.onCompleted: refreshPalettes()
+    Component.onCompleted: { refreshPalettes(); refreshColours(); }
 
     // ◀ ▶ and the swatches: a short pause after the last click, then apply once
     function step(d) {

@@ -178,3 +178,13 @@ the image by the build chat, pinned and checked every build), all switched from 
   offered.
 - **To check on real hardware** (the VM has no 3D acceleration): every effect, open/close split, the
   accent tint, speed; after each Plasma update the build's check that the effects still load.
+
+## Colours in the bar (Markus 2026-12-20)
+Desktop → after "In the bar": bar icons Text colour | Accent | Partner, dock halo Accent | Partner; each
+Partner row gets its own ◀ ● ▶ stepper (`BarColoursBox.qml`, `avola-partner`). Details:
+`docs/bar-colours.md`.
+
+## Watch (2026-12-20)
+The Watch row is always there now. Without watch wallpapers (Supernova 2026.12.4+) it is greyed with
+"Comes with the accent wallpapers of Supernova 2026.12.4 and later themes", under its own "Watch" heading;
+with them it sits under "From <theme>" as before.

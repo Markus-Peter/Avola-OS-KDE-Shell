@@ -65,6 +65,7 @@ Item {
         themeBox.refresh();
         watchBox.refresh();
         focusBlur.refresh();
+        barColours.refresh();
         effectsBox.refresh();
         gallery.refresh(false);
         app.exec.run("avola-glow json", (c, out) => {
@@ -399,7 +400,7 @@ Item {
                 // What the active theme brings beyond Avola shows up by itself (Markus 2026-12-19):
                 // e.g. Supernova's mouse pointer and sounds – the theme's, or KDE's own instead
                 Sub {
-                    visible: (themeBox.st.extras || []).length > 0 || watchBox.visible
+                    visible: (themeBox.st.extras || []).length > 0 || watchBox.ready
                     text: "From " + gallery.nice(themeBox.st.theme || "")
                 }
                 Repeater {
@@ -435,11 +436,13 @@ Item {
                         onPicked: (v) => panel.act("avola-colours pointer busy " + v)
                     }
                 }
-                // The watch in the theme's accent wallpapers (design 3c)
+                // The watch in the theme's accent wallpapers (design 3c); its own heading while no
+                // theme brings watch wallpapers (then it sits under "From <theme>")
+                Sub { text: "Watch"; visible: !watchBox.ready }
                 WatchBox {
                     id: watchBox
                     panel: panel
-                    visible: !panel.isAvola && !!info.available
+                    // always there; greyed with a note until the theme has watch wallpapers
                     dark: (themeBox.st.mode || "dark") !== "light"
                 }
             }
@@ -650,6 +653,14 @@ Item {
                             opacity: 0.6
                         }
                     }
+                }
+
+                // Colours in the bar (Markus 2026-12-20): bar icons Text colour | Accent | Partner, dock
+                // halo Accent | Partner – each partner with its own ◀ ▶ (avola-partner)
+                Sub { text: "Colours in the bar" }
+                BarColoursBox {
+                    id: barColours
+                    panel: panel
                 }
 
                 // Background: three sources (claude/wallpaper-switcher-handover.md) – the theme's

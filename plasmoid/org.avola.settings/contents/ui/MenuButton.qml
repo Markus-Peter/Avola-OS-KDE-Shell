@@ -1,6 +1,6 @@
 // One button of the Avola menu: a square pill (roundness = Settings → Panels → Pill roundness,
-// strength = Button strength, icon = Button size), Avola's own line glyph in the theme
-// colour, Plasma's own tooltip below the bar. "on" fills the pill (caffeine, tiling, Do not
+// strength = Button strength, icon = Button size), Avola's own line glyph in the colour
+// chosen under Colours in the bar (text, accent or partner), Plasma's own tooltip below the bar. "on" fills the pill (caffeine, tiling, Do not
 // disturb), "armed" turns it to the warning colour (a power button waiting for its 2nd click).
 import QtQuick
 import QtQuick.Layouts
@@ -40,7 +40,8 @@ Item {
         width: Math.max(mb.height * (mb.app ? mb.app.iconScale : 0.7), Kirigami.Units.iconSizes.small)
         height: width
         name: mb.glyph
-        color: Kirigami.Theme.textColor
+        // Colours in the bar: text colour, accent or partner (avola-partner)
+        color: mb.app ? mb.app.buttonColour : Kirigami.Theme.textColor
         opacity: mb.available ? 1 : 0.4
     }
     // the dot (a newer image is ready): the desktop's highlight colour, never hard-coded

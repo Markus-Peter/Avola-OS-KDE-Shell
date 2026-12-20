@@ -147,8 +147,11 @@ def lock_write(plugin, values):
 def desktop_write(plugin, vals):
     """Every desktop: this wallpaper plugin with these settings."""
     js = "".join(f"    d.writeConfig({json.dumps(k)}, {json.dumps(v)});\n" for k, v in vals.items())
+    # The settings first, then the plugin (VM 2026-12-20: switching the focus blur on showed the empty
+    # Yggdrasil scene for a moment – the plugin had started before its settings were written)
     evaluate(f"""desktops().forEach(function (d) {{
-    d.wallpaperPlugin = {json.dumps(plugin)};
+    d.currentConfigGroup = ["Wallpaper", {json.dumps(plugin)}, "General"];
+{js}    d.wallpaperPlugin = {json.dumps(plugin)};
     d.currentConfigGroup = ["Wallpaper", {json.dumps(plugin)}, "General"];
 {js}}});""")
 

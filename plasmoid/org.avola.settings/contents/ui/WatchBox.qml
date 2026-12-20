@@ -19,7 +19,9 @@ ColumnLayout {
     readonly property var walls: info.wallpapers || []
     readonly property var shown: walls.find(w => w.id === previewId)
                                  || walls.find(w => w.current) || (walls.length ? walls[0] : null)
-    visible: !!info.available
+    // Always shown (Markus 2026-12-20: "not even one setting for the watch"): without accent
+    // wallpapers with a watch (Supernova 2026.12.4+) only the Watch row, greyed, with a note
+    readonly property bool ready: !!info.available
     Layout.fillWidth: true
     spacing: Math.round(Kirigami.Units.smallSpacing * 0.75)
 
@@ -34,15 +36,20 @@ ColumnLayout {
     Field { label: "Watch"
         PlasmaComponents.Label {
             Layout.fillWidth: true
-            text: "A watch in the wallpaper"
+            text: wb.ready ? "A watch in the wallpaper"
+                : "Comes with the accent wallpapers of Supernova 2026.12.4 and later themes"
             font: Kirigami.Theme.smallFont
+            opacity: wb.ready ? 1 : 0.6
+            wrapMode: Text.WordWrap
         }
         PlasmaComponents.Switch {
-            checked: !!wb.info.watch
+            enabled: wb.ready
+            checked: wb.ready && !!wb.info.watch
             onToggled: wb.set(checked ? "on" : "off")
         }
     }
     Field { label: "Hands"
+        visible: wb.ready
         enabled: !!wb.info.watch
         opacity: enabled ? 1 : 0.45
         Seg {
@@ -53,6 +60,7 @@ ColumnLayout {
         }
     }
     RowLayout {
+        visible: wb.ready
         Layout.fillWidth: true
         enabled: !!wb.info.watch
         opacity: enabled ? 1 : 0.45

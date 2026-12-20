@@ -1,0 +1,416 @@
+#!/usr/bin/python3 -I
+"""avola-partner – the colours of the bar icons and of the dock halo (Avola settings → Desktop →
+Colours in the bar, Markus 2026-12-20).
+
+  avola-partner json                     everything as JSON (for the Settings panel and the Avola menu)
+  avola-partner icons text|accent|partner   the Avola menu's buttons in the text colour, the accent or
+                                         a partner colour
+  avola-partner halo accent|partner      the halo around running apps in the dock
+  avola-partner step icons|halo next|prev   ◀ ▶: the next / previous partner colour
+  avola-partner pick icons|halo <key>    a partner colour by its key (see json → partners)
+  avola-partner refresh [--style]        after a theme or accent change: the Avola menu reloads, the
+                                         halo follows (called by avola-colours and the Avola menu;
+                                         --style: a theme just switched the Plasma style)
+  avola-partner halo-colour              prints the halo's colour: "accent" or #rrggbb
+  avola-partner halo-svg <file> [#rrggbb]   writes a dock halo (widgets/tasks.svg) – without a
+                                         colour in KDE's accent (ColorScheme-Highlight)
+
+Partner colours go with the accent (worked out from KDE's accent colour, so they follow every theme
+and every accent): the theme's own partner first, if it has one (colour-maker role "partner",
+e.g. Midgard's contrast accent), then the opposite colour, two near opposites, two neighbours and
+a soft one. The choice is saved as a position ("opposite"), not as a colour, so after a theme
+change the matching colour for the new accent is used. Icons and halo each have their own.
+
+KDE first: the bar icons are Avola's own buttons (the Avola menu), so their colour is ours. The halo
+is the Plasma style's widgets/tasks.svg: in KDE's accent it is the image's "avola" style (nothing
+from us); a partner colour needs a tasks.svg with that colour, written into Avola's own small style
+in the home folder (avola-glow for Avola) or into a tiny style that only adds the halo and falls back
+to the downloaded theme's own style (~/.local/share/plasma/desktoptheme/avola-halo-a|b), switched
+with KDE's own plasma-apply-desktoptheme.
+"""
+import colorsys
+import json
+import math
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+HOME = Path.home()
+STATE = Path(os.environ.get("XDG_STATE_HOME") or HOME / ".local/state") / "avola"
+DATA = Path(os.environ.get("XDG_DATA_HOME") or HOME / ".local/share")
+FILE = STATE / "bar-colours.json"
+STYLES = DATA / "plasma/desktoptheme"
+DRY = os.environ.get("AVOLA_DRY") == "1"
+DEFAULTS = {"icons": "text", "iconsPartner": "", "halo": "accent", "haloPartner": "", "haloApplied": "",
+            "haloBase": ""}
+
+
+def die(msg):
+    print(f"avola-partner: {msg}", file=sys.stderr)
+    sys.exit(1)
+
+
+def load():
+    try:
+        st = json.loads(FILE.read_text())
+    except Exception:
+        st = {}
+    for k, v in DEFAULTS.items():
+        st.setdefault(k, v)
+    return st
+
+
+def save(st):
+    STATE.mkdir(parents=True, exist_ok=True)
+    tmp = FILE.with_suffix(".tmp")
+    tmp.write_text(json.dumps({k: st[k] for k in DEFAULTS}) + "\n")
+    tmp.replace(FILE)
+
+
+def run(*cmd):
+    if DRY:
+        print("RUN " + " ".join(cmd))
+        return True
+    if not shutil.which(cmd[0]):
+        return False
+    return subprocess.run(cmd, capture_output=True, text=True).returncode == 0
+
+
+def kread(file, group, key):
+    test = "AVOLA_TEST_" + "".join(c if c.isalnum() else "_" for c in (group + "_" + key).upper())
+    if os.environ.get(test):                    # for tests without KDE
+        return os.environ[test]
+    if not shutil.which("kreadconfig6"):
+        return ""
+    return subprocess.run(["kreadconfig6", "--file", file, "--group", group, "--key", key],
+                          capture_output=True, text=True).stdout.strip()
+
+
+# --- colours -----------------------------------------------------------------------------------
+def to_rgb(s):
+    s = (s or "").strip()
+    if s.startswith("#") and len(s) == 7:
+        return tuple(int(s[i:i + 2], 16) for i in (1, 3, 5))
+    p = [x for x in s.split(",") if x.strip()]
+    if len(p) >= 3:
+        try:
+            return tuple(max(0, min(255, int(x))) for x in p[:3])
+        except ValueError:
+            pass
+    return None
+
+
+def hx(rgb):
+    return "#%02x%02x%02x" % tuple(int(round(c)) for c in rgb)
+
+
+def accent():
+    """KDE's accent colour = the colour scheme's selection colour (what Kirigami calls highlight)."""
+    return to_rgb(kread("kdeglobals", "Colors:Selection", "BackgroundNormal")) or (61, 174, 233)
+
+
+def mode():
+    bg = to_rgb(kread("kdeglobals", "Colors:Window", "BackgroundNormal")) or (32, 35, 38)
+    return "light" if (0.2126 * bg[0] + 0.7152 * bg[1] + 0.0722 * bg[2]) / 255 > 0.5 else "dark"
+
+
+def hsl(h, l, s):
+    r, g, b = colorsys.hls_to_rgb(h % 1.0, max(0, min(1, l)), max(0, min(1, s)))
+    return (r * 255, g * 255, b * 255)
+
+
+def hue_name(rgb):
+    h, l, s = colorsys.rgb_to_hls(*(c / 255 for c in rgb))
+    if s < 0.15:
+        return "grey"
+    d = h * 360
+    for top, name in ((12, "red"), (38, "orange"), (52, "amber"), (66, "yellow"), (90, "lime"),
+                      (150, "green"), (178, "teal"), (198, "cyan"), (245, "blue"), (275, "violet"),
+                      (305, "purple"), (338, "pink"), (361, "red")):
+        if d < top:
+            return name
+    return "red"
+
+
+def theme_name():
+    try:
+        t = json.loads((STATE / "colours.json").read_text()).get("theme", "kde")
+    except Exception:
+        t = "kde"
+    return t
+
+
+def theme_partner():
+    """The theme's own partner colour (colour-maker role "partner", saved by avola-colours)."""
+    if theme_name() in ("kde", "runes"):
+        return None
+    try:
+        return to_rgb(json.loads((STATE / "theme-roles.json").read_text()).get("partner", ""))
+    except Exception:
+        return None
+
+
+def partners(acc=None, md=None):
+    """[(key, name, rgb)] – the colours that go with the accent, in ◀ ▶ order."""
+    acc = acc or accent()
+    md = md or mode()
+    h, l, s = colorsys.rgb_to_hls(*(c / 255 for c in acc))
+    L = 0.60 if md == "dark" else 0.45          # readable on dark bars / on light bars
+    S = max(0.5, min(0.72, s))
+
+    def turn(deg, lum=None, sat=None):
+        return hsl(h + deg / 360, lum if lum is not None else L, sat if sat is not None else S)
+
+    out = []
+    tp = theme_partner()
+    if tp:
+        t = theme_name()
+        out.append(("theme", f"From {t[:1].upper() + t[1:]} – {hue_name(tp)}", tp))
+    for key, label, rgb in (
+            ("opposite", "Opposite", turn(180)),
+            ("opposite-cool", "Near opposite", turn(210)),
+            ("opposite-warm", "Near opposite", turn(150)),
+            ("neighbour-1", "Neighbour", turn(-25, L - 0.02, min(0.85, S + 0.13))),
+            ("neighbour-2", "Far neighbour", turn(-45, L - 0.02, max(S, 0.75))),
+            ("soft", "Soft" if md == "dark" else "Deep",
+             hsl(h, 0.80 if md == "dark" else 0.32, min(0.8, s + 0.1)))):
+        n = hue_name(rgb)
+        if key == "soft":
+            n = ("light " if md == "dark" else "dark ") + hue_name(acc)
+        out.append((key, f"{label} – {n}", rgb))
+    return out
+
+
+def chosen(st, which, plist):
+    keys = [k for k, _, _ in plist]
+    k = st[which + "Partner"]
+    return k if k in keys else keys[0]
+
+
+def resolve(st, which, plist=None):
+    """The colour of icons / halo: "" = the default (text colour / KDE's accent), else #rrggbb."""
+    plist = plist or partners()
+    if st[which] != "partner":
+        return ""
+    k = chosen(st, which, plist)
+    return hx(next(rgb for kk, _, rgb in plist if kk == k))
+
+
+# --- the halo (widgets/tasks.svg) --------------------------------------------------------------
+# Markus 2026-12-20: "a mix right in the middle between B and C", round, stronger, with more light
+# fading. KDE gives the halo the dock button only: the icon plus 8 px on every side, so the light
+# has those 8 px around the icon (and the icon's rounded corners). The profile, in the middle's
+# units (0 = centre, 50 = the button's top and bottom edge; the icon's edge is at ≈ 30–36): a soft
+# light under the icon, the brightest ring right at its edge, then a long fade to nothing.
+def profile(r):
+    core = 0.45 + 0.25 * max(0.0, (r - 18) / 14.0) if r < 32 else 0.0
+    if r < 32:
+        return min(1.0, core)
+    t = (r - 32) / 18.0                       # 0 at the icon's edge … 1 at the button's edge
+    return max(0.0, 0.95 * (1 - t) ** 1.7 + 0.08 * (1 - t))
+
+
+B = 8          # left / right border = the content margins KDE had (the icon keeps its size and gap)
+C = 100        # the stretched middle
+# Plasma's task manager makes a task button (dock height + left + right margin) wide and the dock
+# height high, so the middle (button minus the left and right borders) is square → a round halo.
+# Top and bottom borders are 1 px; the top / bottom margins (hint-*-margin) stay 8 px.
+STATES = (("", 0.0), ("normal", 0.9), ("focus", 1.0), ("hover", 1.0), ("minimized", 0.5),
+          ("attention", 0.9), ("launcher-hover", 0.4))
+
+
+def halo_svg(colour=None):
+    defs, parts = [], []
+    acc_cls = 'class="ColorScheme-Highlight" style="stop-color:currentColor"'
+    neg_cls = 'class="ColorScheme-NegativeText" style="stop-color:currentColor"'
+    fixed = f'stop-color="{colour}"' if colour else None
+    x = 0
+    for prefix, strength in STATES:
+        p = prefix + "-" if prefix else ""
+        cls = neg_cls if prefix == "attention" else (fixed or acc_cls)
+        ox = x
+        clear = 'fill="#000" fill-opacity="0"'
+        pieces = {
+            "topleft": (ox, 0, B, 1), "top": (ox + B, 0, C, 1), "topright": (ox + B + C, 0, B, 1),
+            "left": (ox, 1, B, C), "right": (ox + B + C, 1, B, C),
+            "bottomleft": (ox, 1 + C, B, 1), "bottom": (ox + B, 1 + C, C, 1),
+            "bottomright": (ox + B + C, 1 + C, B, 1)}
+        for name, (px, py, pw, ph) in pieces.items():
+            parts.append(f'<rect id="{p}{name}" x="{px}" y="{py}" width="{pw}" height="{ph}" {clear}/>')
+        cx, cy = ox + B + C / 2, 1 + C / 2
+        body = f'<rect x="{ox + B}" y="1" width="{C}" height="{C}" {clear}/>'
+        if strength > 0:
+            gid = f"halo-{prefix or 'plain'}"
+            stops = []
+            for r in range(0, 51, 2):
+                a = profile(r) * strength
+                stops.append(f'<stop offset="{r / 50:.4f}" stop-opacity="{min(1, a):.4f}" {cls}/>')
+            stops.append(f'<stop offset="1" stop-opacity="0" {cls}/>')
+            defs.append(f'<radialGradient id="{gid}" gradientUnits="userSpaceOnUse" cx="{cx}" cy="{cy}" r="50">'
+                        + "".join(stops) + '</radialGradient>')
+            body += f'<circle cx="{cx}" cy="{cy}" r="50" style="fill:url(#{gid})"/>'
+        parts.append(f'<g id="{p}center">{body}</g>')
+        # content margins as before (8 px all round), independent of the border sizes
+        my = 2 + C + 4
+        for name, w, h in (("hint-left-margin", B, 1), ("hint-right-margin", B, 1),
+                           ("hint-top-margin", 1, 8), ("hint-bottom-margin", 1, 8)):
+            parts.append(f'<rect id="{p}{name}" x="{ox + len(parts) % 4 * 10}" y="{my}" width="{w}" height="{h}" {clear}/>')
+        x += 2 * B + C + 10
+    W, H = x, 2 + C + 4 + 10
+    style = ('<style type="text/css" id="current-color-scheme">.ColorScheme-Highlight{color:#3daee9;stop-color:#3daee9;} '
+             '.ColorScheme-NegativeText{color:#da4453;stop-color:#da4453;}</style>')
+    note = f"in {colour}" if colour else "in KDE's accent colour"
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">\n'
+            f'<!-- Avola: the halo around running apps in the dock ({note}), written by avola-partner '
+            f'halo-svg. Round: the middle is as wide as the dock is high. -->\n'
+            f'<defs>{style}{"".join(defs)}</defs>\n' + "\n".join(parts) + "\n</svg>\n")
+
+
+# --- applying ------------------------------------------------------------------------------
+def notify_menu():
+    """The Avola menu reloads its colours (a changed setting in its own config makes it reload)."""
+    if DRY or not shutil.which("busctl"):
+        return
+    if subprocess.run(["busctl", "--user", "status", "org.kde.plasmashell"], capture_output=True).returncode:
+        return
+    import time
+    js = f"""var stamp = {int(time.time() * 1000) % 2000000000};
+panels().forEach(function (p) {{
+    p.widgets().forEach(function (w) {{
+        if (w.type !== "org.avola.settings") return;
+        w.currentConfigGroup = ["General"];
+        w.writeConfig("colourStamp", stamp);
+        w.reloadConfig();
+    }});
+}});"""
+    subprocess.run(["busctl", "--user", "call", "org.kde.plasmashell", "/PlasmaShell", "org.kde.PlasmaShell",
+                    "evaluateScript", "s", js], capture_output=True, text=True)
+
+
+def current_style():
+    return kread("plasmarc", "Theme", "name") or "default"
+
+
+def apply_halo(st, force=False):
+    """Make the dock halo use the chosen colour. Returns a short note."""
+    t = theme_name()
+    colour = resolve(st, "halo")
+    if not force and colour == st["haloApplied"]:
+        return ""
+    if t == "runes":
+        return "Runes keeps its own carved halo"
+    if t == "kde":
+        # Avola's own small style (avola-glow) carries the halo when it has a partner colour
+        st["haloApplied"] = colour
+        save(st)
+        if shutil.which("avola-glow") or DRY:
+            run("avola-glow", "apply")
+        return ""
+    # a downloaded theme: a tiny style with only the halo, falling back to the theme's own style
+    cur = current_style()
+    base = st["haloBase"] if cur.startswith("avola-halo-") else cur
+    if not colour:
+        if cur.startswith("avola-halo-") and base:
+            run("plasma-apply-desktoptheme", base)
+        for old in ("avola-halo-a", "avola-halo-b"):
+            if not DRY:
+                shutil.rmtree(STYLES / old, ignore_errors=True)
+        st.update(haloApplied="", haloBase=base)
+        save(st)
+        return ""
+    target = "avola-halo-b" if cur == "avola-halo-a" else "avola-halo-a"
+    d = STYLES / target
+    if not DRY:
+        shutil.rmtree(d, ignore_errors=True)
+        (d / "widgets").mkdir(parents=True)
+        (d / "metadata.json").write_text(json.dumps({
+            "KPlugin": {"Id": target, "Name": "Avola (halo)", "Description":
+                        f"Written by avola-partner: the dock halo in a partner colour; everything else is {base}.",
+                        "Authors": [{"Name": "Avola OS"}], "Version": "1", "License": "LicenseRef-TBD"},
+            "X-Plasma-API-Minimum-Version": "6.0"}, indent=1) + "\n")
+        (d / "plasmarc").write_text(f"[Settings]\nFallbackTheme={base}\n")
+        (d / "widgets/tasks.svg").write_text(halo_svg(colour))
+    run("plasma-apply-desktoptheme", target)
+    for old in ("avola-halo-a", "avola-halo-b"):
+        if old != target and not DRY:
+            shutil.rmtree(STYLES / old, ignore_errors=True)
+    st.update(haloApplied=colour, haloBase=base)
+    save(st)
+    return ""
+
+
+def as_json(st):
+    plist = partners()
+    t = theme_name()
+    return {
+        "accent": hx(accent()), "mode": mode(), "theme": t,
+        "icons": st["icons"], "halo": st["halo"],
+        "iconsPartner": chosen(st, "icons", plist), "haloPartner": chosen(st, "halo", plist),
+        "iconsColour": resolve(st, "icons", plist), "haloColour": resolve(st, "halo", plist),
+        "haloSupported": t != "runes",
+        "partners": [{"key": k, "name": n, "colour": hx(rgb)} for k, n, rgb in plist],
+    }
+
+
+def main(a):
+    if not a or a[0] in ("-h", "--help"):
+        print(__doc__.split("\n\n")[0] + "\n\n" + __doc__.split("\n\n")[1])
+        return
+    st = load()
+    cmd = a[0]
+    if cmd == "json":
+        print(json.dumps(as_json(st)))
+    elif cmd == "icons" and len(a) == 2 and a[1] in ("text", "accent", "partner"):
+        st["icons"] = a[1]
+        save(st)
+        notify_menu()
+        print(f"bar icons: {a[1]}")
+    elif cmd == "halo" and len(a) == 2 and a[1] in ("accent", "partner"):
+        st["halo"] = a[1]
+        save(st)
+        note = apply_halo(st, force=True)
+        print(note or f"dock halo: {a[1]}")
+    elif cmd in ("step", "pick") and len(a) == 3 and a[1] in ("icons", "halo"):
+        plist = partners()
+        keys = [k for k, _, _ in plist]
+        cur = keys.index(chosen(st, a[1], plist))
+        if cmd == "step":
+            if a[2] not in ("next", "prev"):
+                die("usage: avola-partner step icons|halo next|prev")
+            new = keys[(cur + (1 if a[2] == "next" else -1)) % len(keys)]
+        else:
+            if a[2] not in keys:
+                die("unknown partner colour: " + a[2] + " (" + ", ".join(keys) + ")")
+            new = a[2]
+        st[a[1] + "Partner"] = new
+        st[a[1]] = "partner"
+        save(st)
+        if a[1] == "icons":
+            notify_menu()
+        else:
+            apply_halo(st)
+        name = next(n for k, n, _ in plist if k == new)
+        print(f"{'bar icons' if a[1] == 'icons' else 'dock halo'}: {name} ({keys.index(new) + 1}/{len(keys)})")
+    elif cmd == "refresh":
+        if theme_name() == "kde" and not DRY:          # a downloaded theme's halo style is not needed
+            for old in ("avola-halo-a", "avola-halo-b"):
+                if not current_style() == old:
+                    shutil.rmtree(STYLES / old, ignore_errors=True)
+        apply_halo(st, force="--style" in a and theme_name() not in ("kde", "runes"))
+        notify_menu()
+    elif cmd == "halo-colour":
+        print(resolve(st, "halo") or "accent")
+    elif cmd == "halo-svg" and len(a) in (2, 3):
+        col = a[2] if len(a) == 3 else None
+        if col and not to_rgb(col):
+            die("colour must be #rrggbb")
+        Path(a[1]).write_text(halo_svg(col))
+    else:
+        die("usage: avola-partner json | icons text|accent|partner | halo accent|partner | "
+            "step icons|halo next|prev | pick icons|halo <key> | refresh")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

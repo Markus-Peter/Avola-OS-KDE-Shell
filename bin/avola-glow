@@ -260,8 +260,21 @@ def write_style(name, st):
     for sub in ("opaque", "solid"):
         (d / sub / "widgets").mkdir(parents=True)
         (d / sub / "widgets/panel-background.svg").write_text(solid)
-    # the dock icons' halo comes from the image's Avola style (fallback), nothing to copy
+    # the dock icons' halo: in KDE's accent it comes from the image's Avola style (fallback);
+    # in a partner colour (avola-partner, Avola settings → Colours in the bar) it is written here
+    halo = halo_colour()
+    if halo:
+        subprocess.run(["avola-partner", "halo-svg", str(d / "widgets/tasks.svg"), halo], capture_output=True)
     return d
+
+
+def halo_colour():
+    """The dock halo's partner colour (#rrggbb), or "" when it is KDE's accent."""
+    if not shutil.which("avola-partner"):
+        return ""
+    r = subprocess.run(["avola-partner", "halo-colour"], capture_output=True, text=True)
+    c = r.stdout.strip()
+    return c if c.startswith("#") else ""
 
 
 def apply(st, corners_only=False):
@@ -278,7 +291,7 @@ def apply(st, corners_only=False):
     if theme == "runes":
         return
     cur = read("--file", "plasmarc", "--group", "Theme", "--key", "name")
-    plain = st["glow"] == 0 and st["transparency"] == 0 and radius_px() <= 6
+    plain = st["glow"] == 0 and st["transparency"] == 0 and radius_px() <= 6 and not halo_colour()
     if plain:
         target = "avola" if (Path("/usr/share/plasma/desktoptheme/avola").is_dir() or DRY) else "default"
     else:

@@ -122,6 +122,7 @@ def apply_accent(st):
     acc = next((a for a in AVOLA_ACCENTS if a["id"] == (st.get("accent") or DEFAULT_ACCENT)), AVOLA_ACCENTS[0])
     run("plasma-apply-colorscheme", "--accent-color", accent_hex(acc, avola_mode()), quiet=True)
     run("avola-effects", "sync", quiet=True)          # window effects in the accent colour
+    run("avola-partner", "refresh", quiet=True)       # bar icons + dock halo partner colours
     return acc
 
 
@@ -788,6 +789,13 @@ def apply_parts(st, p, job, res):
                    RED=roles.get("error", ""), VIEW=roles.get("field", ""), YELLOW=roles.get("warning", ""))
         subprocess.run([helper, "firefox"], env=env, capture_output=True)
     run("avola-effects", "sync", quiet=True)          # window effects in the theme's accent
+    # the theme's own partner colour (role "partner", e.g. Midgard's contrast accent) for the bar
+    # icons and the dock halo (avola-partner); --style: the halo comes back on top of the new style
+    try:
+        (STATE_DIR / "theme-roles.json").write_text(json.dumps(roles) + "\n")
+    except OSError:
+        pass
+    run("avola-partner", "refresh", "--style", quiet=True)
 
 
 def apply(st):
