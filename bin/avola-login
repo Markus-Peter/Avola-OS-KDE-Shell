@@ -152,6 +152,46 @@ def picture():
     return ""
 
 
+def own_copy(pic):
+    """The helper takes only the caller's own regular JPEG/PNG file, at most 25 MB, no link
+    (build chat 2026-12-20). A picture from the image (/usr/share/wallpapers …) or behind a link is
+    copied into ~/.cache/avola first; a bigger one is left out (the login then gets the colours)."""
+    if not pic:
+        return ""
+    p = Path(pic)
+    try:
+        real = p.resolve(strict=True)
+        st = real.stat()
+    except OSError:
+        return ""
+    if not real.is_file() or st.st_size > 25 * 1024 * 1024:
+        return ""
+    if not p.is_symlink() and st.st_uid == os.getuid():
+        return str(p)
+    dst = CACHE / "avola" / ("login-picture" + real.suffix.lower())
+    try:
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        for old in dst.parent.glob("login-picture.*"):
+            old.unlink(missing_ok=True)
+        shutil.copyfile(real, dst)
+    except OSError:
+        return ""
+    return str(dst)
+
+
+def run_helper(args):
+    """pkexec + the helper; on a cancel or a refusal its message (stderr) is shown."""
+    r = subprocess.run(["pkexec", str(HELPER)] + args, capture_output=True, text=True)
+    if r.stdout.strip():
+        print(r.stdout.strip())
+    msg = next((l.strip() for l in reversed(r.stderr.splitlines()) if l.strip()), "")
+    if r.returncode in (126, 127):
+        die("cancelled – no password given" + (f" ({msg})" if msg else ""))
+    if r.returncode != 0:
+        die(msg or f"the login helper refused (exit {r.returncode})")
+    return r
+
+
 def status():
     pic = picture()
     print(json.dumps({"available": HELPER.is_file(), "picture": pic, "colours": colours()}))
@@ -166,16 +206,12 @@ def main(a):
     if not HELPER.is_file():
         die("this image has no login helper yet (avola-login-sync) – the login stays Avola's")
     if a[0] == "reset":
-        sys.exit(subprocess.run(["pkexec", str(HELPER), "reset"]).returncode)
-    pic = picture()
-    args = ["pkexec", str(HELPER), "apply"] + (["--picture", pic] if pic else []) \
-        + [f"{k}={v}" for k, v in colours().items()]
-    r = subprocess.run(args)
-    if r.returncode == 0:
-        print("Login: the current wallpaper and colours" + ("" if pic else " (no picture found – colours only)"))
-    elif r.returncode in (126, 127):
-        die("cancelled – no password given")
-    sys.exit(r.returncode)
+        run_helper(["reset"])
+        print("Login: Avola's own again")
+        return
+    pic = own_copy(picture())
+    run_helper(["apply"] + (["--picture", pic] if pic else []) + [f"{k}={v}" for k, v in colours().items()])
+    print("Login: the current wallpaper and colours" + ("" if pic else " (no picture found – colours only)"))
 
 
 if __name__ == "__main__":
