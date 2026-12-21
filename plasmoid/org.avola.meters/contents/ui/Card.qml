@@ -19,6 +19,8 @@ Rectangle {
     property string fold: ""            // a fold link in the last line ("▾ 20 cores"), empty = none
     signal foldClicked()
     property Component aside: null
+    property bool valuesLeft: false     // the CPU card: values on the left, the graph across the rest
+    property real rowHeight: 0          // the top row's height (Panel: the cards come out square)
     default property alias extra: more.data
 
     readonly property real gu: Kirigami.Units.gridUnit
@@ -43,7 +45,9 @@ Rectangle {
 
         RowLayout {
             Layout.fillWidth: true
+            Layout.preferredHeight: card.rowHeight > 0 ? card.rowHeight : -1
             spacing: Kirigami.Units.smallSpacing
+            layoutDirection: card.valuesLeft ? Qt.RightToLeft : Qt.LeftToRight
 
             // the graph takes all the room the values leave (Markus 2026-12-22: bigger, easy to read
             // while it moves); in the CPU card a fixed, wide one – Pulse's name sits on the right

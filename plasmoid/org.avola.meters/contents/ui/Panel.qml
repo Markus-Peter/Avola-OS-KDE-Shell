@@ -26,55 +26,39 @@ Item {
     function short(n) { const m = n.match(/\[([^\]]+)\][^\[]*$/); return m ? m[1] : n; }
     function topNote(k, fmt) { const t = a.topApps[k]; return t ? t.name + "  " + fmt(t.v) : ""; }
 
-    // Pulse's name in the CPU card (Markus 2026-12-22): the mark nearly as tall as the graph, PULSE in
-    // the accent, "Peek Under the Lovely System Engine" with its five initials in the accent
-    Component {
-        id: brandComp
-        Item {
-            implicitWidth: brandRow.implicitWidth
-            implicitHeight: brandRow.implicitHeight
-            RowLayout {
-                id: brandRow
-                anchors.centerIn: parent
-                spacing: panel.gu * 0.8
-                PulseLogo {
-                    Layout.preferredWidth: panel.gu * 4.4
-                    Layout.preferredHeight: Layout.preferredWidth
-                }
-                ColumnLayout {
-                    spacing: 2
-                    PlasmaComponents.Label {
-                        text: "PULSE"
-                        color: Kirigami.Theme.highlightColor
-                        font.pixelSize: panel.gu * 2.1
-                        font.weight: Font.DemiBold
-                        font.letterSpacing: panel.gu * 0.25
-                    }
-                    PlasmaComponents.Label {
-                        readonly property string a: Kirigami.Theme.highlightColor.toString()
-                        textFormat: Text.StyledText
-                        // two lines, so the name block stays compact
-                        function word(w) { return w === "the" ? w : "<font color='" + a + "'><b>" + w[0] + "</b></font>" + w.slice(1); }
-                        text: ["Peek", "Under", "the"].map(word).join(" ") + "<br>" + ["Lovely", "System", "Engine"].map(word).join(" ")
-                        font.pixelSize: panel.gu * 0.85
-                        lineHeight: 1.1
-                        opacity: 0.9
-                    }
-                }
-            }
-        }
-    }
-
     ColumnLayout {
         anchors.fill: parent
         anchors.margins: Kirigami.Units.smallSpacing * 2
         spacing: Kirigami.Units.smallSpacing
 
-        // header: KDE's System Settings (it was the bar's first button) and the pin
+        // the top row (Markus 2026-12-22): Pulse's mark, PULSE and the tagline on one line; System
+        // Settings and the pin on the right
         RowLayout {
             id: head
             Layout.fillWidth: true
-            Item { Layout.fillWidth: true }
+            spacing: panel.gu * 0.7
+            PulseLogo {
+                Layout.preferredWidth: panel.gu * 3.6
+                Layout.preferredHeight: Layout.preferredWidth
+            }
+            PlasmaComponents.Label {
+                text: "PULSE"
+                color: Kirigami.Theme.highlightColor
+                font.pixelSize: panel.gu * 1.9
+                font.weight: Font.DemiBold
+                font.letterSpacing: panel.gu * 0.22
+            }
+            PlasmaComponents.Label {
+                Layout.fillWidth: true
+                Layout.alignment: Qt.AlignVCenter
+                readonly property string a: Kirigami.Theme.highlightColor.toString()
+                function word(w) { return w === "the" ? w : "<font color='" + a + "'><b>" + w[0] + "</b></font>" + w.slice(1); }
+                textFormat: Text.StyledText
+                text: ["Peek", "Under", "the", "Lovely", "System", "Engine"].map(word).join(" ")
+                font.pixelSize: panel.gu * 0.95
+                color: Kirigami.Theme.textColor
+                clip: true
+            }
             PlasmaComponents.ToolButton {
                 icon.name: "configure"
                 display: PlasmaComponents.AbstractButton.IconOnly
@@ -96,6 +80,10 @@ Item {
                 columns: width >= panel.gu * 42 ? 3 : (width >= panel.gu * 22 ? 2 : 1)
                 columnSpacing: Kirigami.Units.smallSpacing * 1.5
                 rowSpacing: Kirigami.Units.smallSpacing * 1.5
+                // every card as high as one card is wide (Markus 2026-12-22: the small ones square); the
+                // top row gets that minus the last line
+                readonly property real cellW: (width - columnSpacing * (columns - 1)) / columns
+                readonly property real rowH: Math.max(panel.gu * 5.5, cellW - panel.gu * 1.9)
 
                 // ---- CPU, with the core list ------------------------------------------------
                 Card {
@@ -105,7 +93,8 @@ Item {
                     Layout.preferredWidth: 1
                     title: "CPU"
                     device: ""
-                    aside: brandComp
+                    valuesLeft: true                         // values on the left, the history across the rest
+                    rowHeight: grid.rowH
                     series: { panel.a.tick; return [panel.a.hist.cpu]; }
                     max: 100
                     pills: {
@@ -187,6 +176,7 @@ Item {
                 Card {
                     app: panel.a
                     Layout.preferredWidth: 1
+                    rowHeight: grid.rowH
                     title: "Memory"
                     device: panel.a.bytes(panel.s("memTotal"))
                     series: { panel.a.tick; return [panel.a.hist.mem]; }
@@ -204,6 +194,7 @@ Item {
                 Card {
                     app: panel.a
                     Layout.preferredWidth: 1
+                    rowHeight: grid.rowH
                     title: "Disk"
                     device: panel.a.diskName
                     series: { panel.a.tick; return [panel.a.hist.diskR, panel.a.hist.diskW]; }
@@ -220,6 +211,7 @@ Item {
                 Card {
                     app: panel.a
                     Layout.preferredWidth: 1
+                    rowHeight: grid.rowH
                     title: "Network"
                     device: panel.a.netName
                     series: { panel.a.tick; return [panel.a.hist.netD, panel.a.hist.netU]; }
@@ -234,6 +226,7 @@ Item {
                         required property var modelData
                         app: panel.a
                         Layout.preferredWidth: 1
+                        rowHeight: grid.rowH
                         readonly property var g: modelData
                         title: panel.a.gpusPresent.length > 1 ? "GPU " + (g.n + 1) : "GPU"
                         device: g.sensorName || panel.short(panel.a.gpuNames[g.n] || "")
@@ -256,6 +249,7 @@ Item {
                     visible: panel.a.battery.pct !== undefined
                     app: panel.a
                     Layout.preferredWidth: 1
+                    rowHeight: grid.rowH
                     readonly property var b: panel.a.battery
                     title: "Battery"
                     device: b.full > 0 ? Math.round(b.full / 1e6) + " Wh" : ""
