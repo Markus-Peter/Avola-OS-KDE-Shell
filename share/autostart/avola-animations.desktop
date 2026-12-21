@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Avola animations
-Comment=Keeps animations off when you switched them off (Avola menu)
-Exec=avola-animations restore
-OnlyShowIn=KDE;
-NoDisplay=true
-X-KDE-autostart-phase=1

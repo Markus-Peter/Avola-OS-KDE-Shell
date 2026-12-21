@@ -80,8 +80,14 @@ Between caffeine and tiling: a ball with motion lines (animations on) / a paused
 - Speed set to Instant in KDE's own settings counts as off too.
 - **A lasting preference** (Markus 2026-12-21): off stays off until switched on again – through logins,
   restarts and image updates (both the KDE key and the state file are in the home folder). At every login
-  `avola-animations restore` (autostart `avola-animations.desktop`, phase 1) puts *Instant* back if
-  something set KDE's speed again. Effects → Speed while off only changes the speed kept for later.
+  `avola-animations restore` puts *Instant* back if something set KDE's speed again. Effects → Speed while
+  off only changes the speed kept for later.
+
+## The switches at login (Markus 2026-12-21)
+Only Animations is remembered. **Do not disturb, Caffeine and Tiling start off** with every session:
+`libexec/avola-menu-login` (autostart `avola-menu-login.desktop`, phase 1) – Plasma's DND `Until` deleted
+(`plasmanotifyrc`), `avola-caffeine off`, `avola-tiling off` (Kröhnkite's Floating layout, also its start
+layout), then `avola-animations restore`. Lock is a one-off action, nothing to keep.
 
 ## Lock button, new icons (Markus 2026-12-21)
 - **Lock** (padlock) between do not disturb and caffeine: `bin/avola-lock` locks with KDE's own locker

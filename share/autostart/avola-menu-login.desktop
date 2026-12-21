@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Avola menu at login
+Comment=Animations keep your choice; Do not disturb, Caffeine and Tiling start off
+Exec=/usr/libexec/avola-menu-login
+OnlyShowIn=KDE;
+NoDisplay=true
+X-KDE-autostart-phase=1
