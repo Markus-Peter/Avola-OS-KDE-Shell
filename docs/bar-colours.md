@@ -89,3 +89,9 @@ after changing the profile.
 - partner on Avola and on Supernova;
 - after an accent change, the partner follows;
 - the bar icons change colour at once.
+
+## Downloaded themes: the halo style is the theme's style (VM 2026-12-21)
+With Supernova, Dock halo → Partner made the halo of the dock and the task bar vanish: the halo style held
+only `widgets/tasks.svg` and `FallbackTheme=<theme>`. Now `write_halo_style()` builds `avola-halo-a|b` as the
+theme's own Plasma style – every file and folder (panels, `colors`, opaque/translucent variants) a link to
+the theme's, only `widgets/tasks.svg` is ours. Still switched with KDE's `plasma-apply-desktoptheme`.

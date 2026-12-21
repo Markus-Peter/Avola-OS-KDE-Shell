@@ -293,6 +293,40 @@ def current_style():
     return kread("plasmarc", "Theme", "name") or "default"
 
 
+def style_dir(name):
+    for root in (STYLES, Path("/usr/share/plasma/desktoptheme")):
+        if (root / name).is_dir():
+            return root / name
+    return None
+
+
+def write_halo_style(d, target, base, colour):
+    """The downloaded theme's Plasma style with only widgets/tasks.svg swapped for the halo.
+    Everything else is a link to the theme's own files (its panels, its colors file, its variants),
+    so Plasma draws exactly the theme – not a fallback (VM 2026-12-21: with a style that held only
+    tasks.svg and FallbackTheme=<theme>, the halo of the dock and the task bar vanished)."""
+    src = style_dir(base)
+    (d / "widgets").mkdir(parents=True)
+    if src:
+        for e in src.iterdir():
+            if e.name in ("metadata.json", "metadata.desktop"):
+                continue
+            if e.name == "widgets" and e.is_dir():
+                for w in e.iterdir():
+                    if w.name not in ("tasks.svg", "tasks.svgz"):
+                        (d / "widgets" / w.name).symlink_to(w.resolve())
+            else:
+                (d / e.name).symlink_to(e.resolve())
+    if not (d / "plasmarc").exists():
+        (d / "plasmarc").write_text(f"[Settings]\nFallbackTheme={base}\n")
+    (d / "metadata.json").write_text(json.dumps({
+        "KPlugin": {"Id": target, "Name": "Avola (halo)", "Description":
+                    f"Written by avola-partner: {base} with the dock halo in a partner colour.",
+                    "Authors": [{"Name": "Avola OS"}], "Version": "1", "License": "LicenseRef-TBD"},
+        "X-Plasma-API-Minimum-Version": "6.0"}, indent=1) + "\n")
+    (d / "widgets/tasks.svg").write_text(halo_svg(colour))
+
+
 def apply_halo(st, force=False):
     """Make the dock halo use the chosen colour. Returns a short note."""
     t = theme_name()
@@ -324,14 +358,7 @@ def apply_halo(st, force=False):
     d = STYLES / target
     if not DRY:
         shutil.rmtree(d, ignore_errors=True)
-        (d / "widgets").mkdir(parents=True)
-        (d / "metadata.json").write_text(json.dumps({
-            "KPlugin": {"Id": target, "Name": "Avola (halo)", "Description":
-                        f"Written by avola-partner: the dock halo in a partner colour; everything else is {base}.",
-                        "Authors": [{"Name": "Avola OS"}], "Version": "1", "License": "LicenseRef-TBD"},
-            "X-Plasma-API-Minimum-Version": "6.0"}, indent=1) + "\n")
-        (d / "plasmarc").write_text(f"[Settings]\nFallbackTheme={base}\n")
-        (d / "widgets/tasks.svg").write_text(halo_svg(colour))
+        write_halo_style(d, target, base, colour)
     run("plasma-apply-desktoptheme", target)
     for old in ("avola-halo-a", "avola-halo-b"):
         if old != target and not DRY:
