@@ -226,3 +226,11 @@ per panel (switch, name with ✎, place, fold arrow; Show, Position, Size, Apps 
 remove it); on the left a mini screen drawn from the state (on = lit, Hidden = faint, On the edge = flush;
 the apps' icons inside), click a panel there to unfold its card. State: `~/.local/state/avola/sidepanels.json`.
 **To check in the VM:** two auto-hide panels on one edge – does KDE show only the one under the mouse?
+
+## Position: On the edge (Markus 2026-12-21)
+Desktop → Bars and dock → Position = KDE's panel setting "Floating" (`avola-dock edge float|attach`). On the
+edge, the full-width bars keep a gap of about 5 mm (30 px) at the left and right screen sides – KDE's own
+custom panel length, centred – so their halo goes round the lower corners like the dock's, flush only with
+the top edge. The dock ("fit") and the side panels keep their own lengths. `avola-layout` and every login
+(`avola-menu-login`) work the length out again for the screen in use. VM check 2026-12-21: on the edge, KDE
+already draws the halo straight into the screen edge with square corners there (no own code needed).

@@ -10,4 +10,7 @@ command -v avola-animations >/dev/null && avola-animations restore >/dev/null 2>
 kwriteconfig6 --notify --file plasmanotifyrc --group DoNotDisturb --key Until --delete 2>/dev/null
 # Caffeine: a user service, so it is off after a restart anyway – stopped here for a re-login too
 command -v avola-caffeine >/dev/null && avola-caffeine off >/dev/null 2>&1
+# The bars' gap at the screen sides when they sit on the edge – worked out again for the screen of
+# this session (another resolution, another monitor)
+command -v avola-dock >/dev/null && [[ $(avola-dock edge status 2>/dev/null) == attach ]] && avola-dock edge apply >/dev/null 2>&1
 exit 0
