@@ -39,6 +39,13 @@ theme's roles are saved by `avola-colours` in `theme-roles.json`.
   - In Accent mode the widget uses Kirigami's `highlightColor` directly, so it follows live.
   - When KDE's accent changes, the widget runs `avola-partner refresh` (1.5 s debounce).
   - Covered: the glyphs and the "settings" word. The "Avola" word stays in the accent.
+  - **KDE's own tray icons** (volume, network, battery, the bell, weather …, Markus 2026-12-21):
+    these are monochrome KDE icons, not ours. They follow the bar-icon colour only through
+    PTLA-portal → App icons on Theme colours with "Tray icons: Tinted too": the tinted icon set
+    then holds SVG copies with only the text colour changed (see Linux-Apps `ptla/README.md` →
+    "Bar icons"). `avola-partner icons|step|pick` runs `ptla --retint` after a change; a login
+    check (`ptla --retint --if-changed`) catches new KDE icons after an image update. Text colour
+    → no copies, KDE paints them. Generic action icons (arrows, paste) stay KDE's.
 - **Dock halo** = the Plasma style's `widgets/tasks.svg`.
   - **Accent:** the image's "avola" style. Its halo uses `ColorScheme-Highlight`, so KDE
     colours it and nothing of ours runs.

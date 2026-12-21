@@ -269,6 +269,15 @@ def halo_svg(colour=None):
 
 
 # --- applying ------------------------------------------------------------------------------
+def retint_icons():
+    """PTLA-portal → App icons on Theme colours also draws KDE's monochrome bar icons in the bar-icon
+    colour: redraw them after a change here (in the background; nothing happens when icons are
+    Original)."""
+    if not DRY and shutil.which("ptla"):
+        subprocess.Popen(["ptla", "--retint"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                         start_new_session=True)
+
+
 def notify_menu():
     """The Avola menu and the Terminal Table reload their colours (a changed setting in their own
     config makes them reload)."""
@@ -394,6 +403,7 @@ def main(a):
         st["icons"] = a[1]
         save(st)
         notify_menu()
+        retint_icons()
         print(f"bar icons: {a[1]}")
     elif cmd == "halo" and len(a) == 2 and a[1] in ("accent", "partner"):
         st["halo"] = a[1]
@@ -417,6 +427,7 @@ def main(a):
         save(st)
         if a[1] == "icons":
             notify_menu()
+            retint_icons()
         else:
             apply_halo(st)
         name = next(n for k, n, _ in plist if k == new)
