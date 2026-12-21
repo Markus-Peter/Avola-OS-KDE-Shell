@@ -530,7 +530,12 @@ def blur_cmd(a):
     b = blur_state()
     blur_save(b)
     reapply()
-    print("Focus blur: " + json.dumps(b))
+    # one plain sentence (the settings panel shows it; Markus 2026-12-21 saw the raw state)
+    if b.get("kind") in ("radial", "linear"):
+        print(f"Focus blur: {b['kind']}, strength {round(float(b.get('strength', 0)))} %, lock screen "
+              f"{'blurred too' if b.get('lock') == 'blur' else 'sharp'}.")
+    else:
+        print("Focus blur off.")
 
 
 def watch_cmd(a):

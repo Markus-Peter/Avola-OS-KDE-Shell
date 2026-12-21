@@ -203,11 +203,6 @@ PlasmoidItem {
     property bool caffeine: false
     property string tiling: "off"          // on | off | missing
     property bool calm: false              // animations off (avola-animations)
-    property bool attached: false          // bars on the screen edge (avola-dock edge)
-    function toggleEdge() {
-        attached = !attached;
-        exec.run("avola-dock edge " + (attached ? "attach" : "float"), () => refreshToggles());
-    }
     function toggleCalm() {
         calm = !calm;
         exec.run("avola-animations " + (calm ? "off" : "on"), () => refreshToggles());
@@ -215,7 +210,6 @@ PlasmoidItem {
     function refreshToggles() {
         exec.run("avola-caffeine status", (code, out) => root.caffeine = out.trim() === "on");
         exec.run("avola-animations status", (code, out) => root.calm = out.trim() === "off");
-        exec.run("avola-dock edge status", (code, out) => root.attached = out.trim() === "attach");
         exec.run("avola-tiling status", (code, out) => {
             const v = out.trim();
             root.tiling = (v === "on" || v === "off") ? v : "missing";

@@ -61,7 +61,7 @@ ColumnLayout {
         opacity: 0.75
         wrapMode: Text.WordWrap
     }
-    Field { label: "Window effects"
+    Field { label: "Effects"
         enabled: ef.s.canShow !== false
         opacity: enabled ? 1 : 0.5
         Seg {

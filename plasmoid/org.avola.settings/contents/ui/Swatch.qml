@@ -14,7 +14,10 @@ PlasmaComponents.ToolButton {
     property bool on: false            // the chosen one: a ring in the text colour
     property bool mark: false          // colour lists: the background's own accent (a small dot)
     background: Item {}
-    implicitWidth: Kirigami.Units.gridUnit * 1.5
+    // smaller and calmer (Markus 2026-12-21: "VERY colorful when you open the menu"); no padding, so
+    // the circle is exactly this size on every style
+    padding: 0
+    implicitWidth: Kirigami.Units.gridUnit * 1.05
     implicitHeight: implicitWidth
     PlasmaComponents.ToolTip.text: sw.tip
     PlasmaComponents.ToolTip.visible: hovered && sw.tip !== ""

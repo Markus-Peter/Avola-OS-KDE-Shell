@@ -84,11 +84,6 @@ Between caffeine and tiling: a ball with motion lines (animations on) / a paused
   (`org.freedesktop.ScreenSaver.Lock`, as Meta+L). Caffeine on → paused while locked (screen may sleep),
   switched on again after unlocking (the helper runs as a short user service and polls `GetActive`);
   caffeine off → untouched.
-- **Bars on the edge** (after animations, before tiling; Markus 2026-12-21): `avola-dock edge attach|float` –
-  KDE's own panel setting "Floating" for every panel (bar and dock), one setting for both layouts
-  (`~/.local/state/avola/edge`); `avola-layout` builds new panels with it (`@FLOATING@`). Glyphs
-  `bars-attach` / `bars-float`. Attached panels lose the glow on the edge side (KDE draws no border
-  there) – that's the look Markus found by accident in the bottom layout.
 - **Animations**: a person running (on) / standing (off) – glyphs `run`, `stand`.
 - **Tiling on**: four tiles (`tile`); off keeps the two overlapping windows (`float`).
 - All menu buttons take the bar-icon colour (Desktop → Colours in the bar: Text / Accent / Partner).

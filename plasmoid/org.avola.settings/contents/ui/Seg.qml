@@ -24,7 +24,8 @@ RowLayout {
             Layout.fillWidth: true
             // longer text gets more room (up to ~5 grid units, then it wraps onto a 2nd line)
             Layout.preferredWidth: Math.min(lbl.implicitWidth, Kirigami.Units.gridUnit * 5) + leftPadding + rightPadding
-            Layout.fillHeight: true
+            // one height for every choice row (Markus 2026-12-21: a two-line label made them huge)
+            Layout.alignment: Qt.AlignVCenter
             text: modelData[1]
             checked: seg.value === modelData[0]
             enabled: seg.enabledAll

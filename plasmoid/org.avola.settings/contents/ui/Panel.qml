@@ -1,6 +1,6 @@
-// The opened panel (Markus 2026-12-19, version 1): two parts side by side – Look (theme
-// gallery, theme colour, windows, sounds and folders) and Desktop (bars, dock, roundness, what
-// is in the bar, background). Runes adds its parts and boot/login looks below. Blocks reload their state when the panel
+// The opened panel (Markus 2026-12-19; rearranged 2026-12-21): two parts side by side – Look (theme
+// gallery; folds: Colours, Glow and glass, From <theme>, Login screen, Sounds and folders) and Desktop
+// (folds: Bars and dock, In the bar, Windows, Background). Runes adds its parts and boot/login looks below. Blocks reload their state when the panel
 // opens (app.changed). Every control runs an Avola command, which only sets
 // KDE's own settings.
 import QtQuick
@@ -45,6 +45,7 @@ Item {
     property int barSize: 0            // pixels; 0 = default (1.8 grid units) – KDE's panel height
     readonly property int barDefault: Math.round(Kirigami.Units.gridUnit * 1.8)
     property string buttons: "right"
+    property string edge: "float"          // bars floating or on the screen edge (avola-dock edge)
     property string wallpaper: "theme"
     // avola-wallpaper info: theme wallpapers (index/count/name), own folder, slideshow
     property var wp: ({})
@@ -140,6 +141,7 @@ Item {
             if (f.length >= 2) { btnSizeSlider.value = parseInt(f[0]); btnStrengthSlider.value = parseInt(f[1]); }
             if (f.length >= 3) roundSlider.value = parseInt(f[2]);
         });
+        app.exec.run("avola-dock edge status", (c, out) => panel.edge = out.trim() === "attach" ? "attach" : "float");
         app.exec.run("avola-buttons status", (c, out) => {
             panel.buttons = out.trim() === "left" ? "left" : "right";
         });
@@ -204,6 +206,11 @@ Item {
                     tb: themeBox
                 }
 
+                Sub { text: "Colours"; fold: "colours-look"; panel: panel }
+                ColumnLayout {      // folds with its heading
+                    Layout.fillWidth: true
+                    spacing: Math.round(Kirigami.Units.smallSpacing * 0.75)
+                    visible: !panel.isFolded("colours-look")
                 // Theme colour and accent colour – two selectors (Markus 2026-12-19). Avola has one
                 // theme colour (KDE's Breeze, greyed) and five accents (KDE's own accent colour
                 // setting); a downloaded theme shows its own ranges: its surface presets (Black,
@@ -365,75 +372,85 @@ Item {
                     PlasmaComponents.Label { text: btnStrengthSlider.v + " %"; font: Kirigami.Theme.smallFont }
                 }
 
-                // Windows in the theme colour – KDE's own colour-scheme keys (accentActiveTitlebar,
-                // TintFactor), written into a copy of the scheme by avola-look
-                Field { label: "Windows in theme colour"
-                    visible: themeBox.has("windows")
-                    Seg {
-                        Layout.fillWidth: true
-                        options: [["off", "Off"], ["titlebar", "Title bar"], ["whole", "Whole window"]]
-                        value: panel.windows
-                        onPicked: (v) => panel.act("avola-look windows " + v + " " + panel.strength)
-                    }
                 }
-                Field { label: "Strength"
-                    visible: themeBox.has("windows") && panel.windows === "whole"
+
+                // Glow and glass (Markus 2026-12-19, version 2): for every theme – Avola draws it in
+                // its own small Plasma style (avola-glow), a downloaded theme through its
+                // colour-maker. Light bleeding: dense at the edge, fading out up to ≈ 7.5 mm.
+                Sub { text: "Glow and glass"; fold: "glow"; panel: panel }
+                ColumnLayout {      // folds with its heading
+                    Layout.fillWidth: true
+                    spacing: Math.round(Kirigami.Units.smallSpacing * 0.75)
+                    visible: !panel.isFolded("glow")
+                GlowStrip {
+                    Layout.fillWidth: true
+                    glow: glowSlider.v
+                    intensity: intensitySlider.v
+                    see: seeSlider.v
+                    round: roundSlider.v / 100
+                }
+                Field { label: "Glow / shadow"
                     Sleek {
-                        id: strengthSlider
+                        id: glowSlider
                         Layout.fillWidth: true
-                        from: 5; to: 100; step: 5
-                        value: panel.strength
-                        onPressedChanged: if (!pressed) panel.act("avola-look windows whole " + v)
+                        from: -100; to: 100; step: 5
+                        value: panel.glowV
+                        onPressedChanged: if (!pressed) panel.act("avola-glow glow " + v)
                     }
-                    PlasmaComponents.Label { text: strengthSlider.v + " %"; font: Kirigami.Theme.smallFont }
+                    PlasmaComponents.Label {
+                        text: glowSlider.v === 0 ? "Flat" : (glowSlider.v > 0 ? "+" : "") + glowSlider.v
+                        font: Kirigami.Theme.smallFont
+                        Layout.minimumWidth: Kirigami.Units.gridUnit * 1.8
+                    }
                 }
-
-                // Sounds and folders
-                PlasmaComponents.Switch {
-                    font: Kirigami.Theme.smallFont
-                    text: "System sounds"
-                    checked: panel.sounds
-                    onToggled: panel.act("avola-sounds " + (checked ? "on" : "off"))
-                    PlasmaComponents.ToolTip.text: "KDE's own event sounds on or off – the sound theme stays"
-                    PlasmaComponents.ToolTip.visible: hovered
+                RowLayout {          // Shadow · Flat · Glow under the slider
+                    Layout.fillWidth: true
+                    Layout.leftMargin: Kirigami.Units.gridUnit * 4.2 + Kirigami.Units.smallSpacing
+                    Layout.rightMargin: Kirigami.Units.gridUnit * 1.8 + Kirigami.Units.smallSpacing
+                    Layout.topMargin: -Kirigami.Units.smallSpacing
+                    opacity: 0.6
+                    PlasmaComponents.Label { text: "Shadow"; font: Kirigami.Theme.smallFont }
+                    Item { Layout.fillWidth: true }
+                    PlasmaComponents.Label { text: "Flat"; font: Kirigami.Theme.smallFont }
+                    Item { Layout.fillWidth: true }
+                    PlasmaComponents.Label { text: "Glow"; font: Kirigami.Theme.smallFont }
                 }
-                PlasmaComponents.Switch {
-                    font: Kirigami.Theme.smallFont
-                    text: "Folder icons show what's inside"
-                    checked: panel.folderIcons
-                    onToggled: panel.act("avola-folder-icons " + (checked ? "on" : "off"))
-                    PlasmaComponents.ToolTip.text: "Pictures, videos, music, documents – folders in your home folder only"
-                    PlasmaComponents.ToolTip.visible: hovered
-                }
-
-                // The Avola login with this look (Markus 2026-12-20): the login stays Avola's (layout,
-                // logo) and takes the current wallpaper and colours – only on this button, with the
-                // admin password each time (pkexec); theme changes never touch the login by themselves
-                Field { label: "Login screen"
-                    visible: !!panel.login.available
-                    PillButton {
+                Field { label: "Intensity"
+                    Sleek {
+                        id: intensitySlider
                         Layout.fillWidth: true
-                        text: "Use this look"
-                        icon.name: "system-lock-screen"
-                        enabled: !panel.busy
-                        onClicked: panel.act("avola-login apply")
-                        PlasmaComponents.ToolTip.text: "The login shows your current wallpaper and colours – asks for your password"
-                        PlasmaComponents.ToolTip.visible: hovered
+                        from: 0; to: 100; step: 5
+                        value: panel.intensityV
+                        enabled: glowSlider.v !== 0
+                        onPressedChanged: if (!pressed) panel.act("avola-glow intensity " + v)
                     }
-                    PillButton {
-                        text: "Avola's own"
-                        enabled: !panel.busy
-                        onClicked: panel.act("avola-login reset")
-                        PlasmaComponents.ToolTip.text: "The plain Avola login again – asks for your password"
-                        PlasmaComponents.ToolTip.visible: hovered
+                    PlasmaComponents.Label {
+                        text: (intensitySlider.v / 100 * panel.glowMaxMm).toFixed(1) + " mm"
+                        font: Kirigami.Theme.smallFont
+                        Layout.minimumWidth: Kirigami.Units.gridUnit * 1.8
+                    }
+                }
+                Field { label: "See-through"
+                    Sleek {
+                        id: seeSlider
+                        Layout.fillWidth: true
+                        from: 0; to: 100; step: 5
+                        value: panel.seeV
+                        onPressedChanged: if (!pressed) panel.act("avola-glow transparency " + v)
+                    }
+                    PlasmaComponents.Label {
+                        text: seeSlider.v + " %"
+                        font: Kirigami.Theme.smallFont
+                        Layout.minimumWidth: Kirigami.Units.gridUnit * 1.8
                     }
                 }
 
+                }
                 // What the active theme brings beyond Avola shows up by itself (Markus 2026-12-19):
                 // e.g. Supernova's mouse pointer and sounds – the theme's, or KDE's own instead
                 Sub {
                     fold: "from"; panel: panel
-                    visible: (themeBox.st.extras || []).length > 0 || watchBox.ready
+                    visible: (themeBox.st.extras || []).length > 0 || (!!themeBox.st.pointer && !themeBox.st.pointer.kde)
                     text: "From " + (themeBox.st.theme === "kde" ? "Avola" : gallery.nice(themeBox.st.theme || ""))
                 }
                 ColumnLayout {      // folds with its heading
@@ -474,15 +491,57 @@ Item {
                     }
                 }
                 }
-                // The watch in the theme's accent wallpapers (design 3c); its own heading while no
-                // theme brings watch wallpapers (then it sits under "From <theme>")
-                Sub { text: "Watch"; visible: !watchBox.ready; fold: "watch"; panel: panel }
-                WatchBox {
-                    id: watchBox
-                    panel: panel
-                    visible: !panel.isFolded(ready ? "from" : "watch")
-                    // always there; greyed with a note until the theme has watch wallpapers
-                    dark: (themeBox.st.mode || "dark") !== "light"
+                Sub { text: "Login screen"; fold: "login"; panel: panel; visible: !!panel.login.available }
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    visible: !!panel.login.available && !panel.isFolded("login")
+                // The Avola login with this look (Markus 2026-12-20): the login stays Avola's (layout,
+                // logo) and takes the current wallpaper and colours – only on this button, with the
+                // admin password each time (pkexec); theme changes never touch the login by themselves
+                Field { label: "Use"
+                    visible: !!panel.login.available
+                    PillButton {
+                        Layout.fillWidth: true
+                        text: "Use this look"
+                        icon.name: "system-lock-screen"
+                        enabled: !panel.busy
+                        onClicked: panel.act("avola-login apply")
+                        PlasmaComponents.ToolTip.text: "The login shows your current wallpaper and colours – asks for your password"
+                        PlasmaComponents.ToolTip.visible: hovered
+                    }
+                    PillButton {
+                        text: "Avola's own"
+                        enabled: !panel.busy
+                        onClicked: panel.act("avola-login reset")
+                        PlasmaComponents.ToolTip.text: "The plain Avola login again – asks for your password"
+                        PlasmaComponents.ToolTip.visible: hovered
+                    }
+                }
+
+                }
+                Sub { text: "Sounds and folders"; fold: "sounds"; panel: panel }
+                ColumnLayout {      // folds with its heading
+                    Layout.fillWidth: true
+                    spacing: Math.round(Kirigami.Units.smallSpacing * 0.75)
+                    visible: !panel.isFolded("sounds")
+                // Sounds and folders
+                PlasmaComponents.Switch {
+                    font: Kirigami.Theme.smallFont
+                    text: "System sounds"
+                    checked: panel.sounds
+                    onToggled: panel.act("avola-sounds " + (checked ? "on" : "off"))
+                    PlasmaComponents.ToolTip.text: "KDE's own event sounds on or off – the sound theme stays"
+                    PlasmaComponents.ToolTip.visible: hovered
+                }
+                PlasmaComponents.Switch {
+                    font: Kirigami.Theme.smallFont
+                    text: "Folder icons show what's inside"
+                    checked: panel.folderIcons
+                    onToggled: panel.act("avola-folder-icons " + (checked ? "on" : "off"))
+                    PlasmaComponents.ToolTip.text: "Pictures, videos, music, documents – folders in your home folder only"
+                    PlasmaComponents.ToolTip.visible: hovered
+                }
+
                 }
             }
 
@@ -493,6 +552,12 @@ Item {
                 Layout.alignment: Qt.AlignTop
                 Layout.preferredWidth: grid.columns > 1 ? (grid.width - grid.columnSpacing) * 0.45 : grid.width
 
+
+                Sub { text: "Bars and dock"; fold: "bars"; panel: panel }
+                ColumnLayout {      // folds with its heading
+                    Layout.fillWidth: true
+                    spacing: Math.round(Kirigami.Units.smallSpacing * 0.75)
+                    visible: !panel.isFolded("bars")
                 Field { label: "Layout"
                 Seg {
                     Layout.fillWidth: true
@@ -500,6 +565,16 @@ Item {
                     value: panel.layoutName
                     // Run outside Plasma: the switch restarts the shell, which would end it
                     onPicked: (v) => panel.act('systemd-run --user --quiet --collect --unit=avola-layout-switch-$(date +%s) "$(command -v avola-layout)" ' + v)
+                }
+                }
+                // On the screen edge or floating – KDE's own panel setting "Floating" (avola-dock edge,
+                // Markus 2026-12-21: a little more room)
+                Field { label: "Position"
+                Seg {
+                    Layout.fillWidth: true
+                    options: [["float", "Floating"], ["attach", "On the edge"]]
+                    value: panel.edge
+                    onPicked: (v) => panel.act("avola-dock edge " + v)
                 }
                 }
                 Field { label: "Top bar"
@@ -590,87 +665,8 @@ Item {
                         PlasmaComponents.ToolTip { text: "Default size (as high as the top bar)" }
                     }
                 }
-                Field { label: "Window buttons"
-                Seg {
-                    Layout.fillWidth: true
-                    options: [["left", "Left"], ["right", "Right"]]
-                    value: panel.buttons
-                    onPicked: (v) => panel.act("avola-buttons " + v)
-                }
                 }
 
-                // Glow and glass (Markus 2026-12-19, version 2): for every theme – Avola draws it in
-                // its own small Plasma style (avola-glow), a downloaded theme through its
-                // colour-maker. Light bleeding: dense at the edge, fading out up to ≈ 7.5 mm.
-                Sub { text: "Glow and glass"; fold: "glow"; panel: panel }
-                ColumnLayout {      // folds with its heading
-                    Layout.fillWidth: true
-                    spacing: Math.round(Kirigami.Units.smallSpacing * 0.75)
-                    visible: !panel.isFolded("glow")
-                GlowStrip {
-                    Layout.fillWidth: true
-                    glow: glowSlider.v
-                    intensity: intensitySlider.v
-                    see: seeSlider.v
-                    round: roundSlider.v / 100
-                }
-                Field { label: "Glow / shadow"
-                    Sleek {
-                        id: glowSlider
-                        Layout.fillWidth: true
-                        from: -100; to: 100; step: 5
-                        value: panel.glowV
-                        onPressedChanged: if (!pressed) panel.act("avola-glow glow " + v)
-                    }
-                    PlasmaComponents.Label {
-                        text: glowSlider.v === 0 ? "Flat" : (glowSlider.v > 0 ? "+" : "") + glowSlider.v
-                        font: Kirigami.Theme.smallFont
-                        Layout.minimumWidth: Kirigami.Units.gridUnit * 1.8
-                    }
-                }
-                RowLayout {          // Shadow · Flat · Glow under the slider
-                    Layout.fillWidth: true
-                    Layout.leftMargin: Kirigami.Units.gridUnit * 4.2 + Kirigami.Units.smallSpacing
-                    Layout.rightMargin: Kirigami.Units.gridUnit * 1.8 + Kirigami.Units.smallSpacing
-                    Layout.topMargin: -Kirigami.Units.smallSpacing
-                    opacity: 0.6
-                    PlasmaComponents.Label { text: "Shadow"; font: Kirigami.Theme.smallFont }
-                    Item { Layout.fillWidth: true }
-                    PlasmaComponents.Label { text: "Flat"; font: Kirigami.Theme.smallFont }
-                    Item { Layout.fillWidth: true }
-                    PlasmaComponents.Label { text: "Glow"; font: Kirigami.Theme.smallFont }
-                }
-                Field { label: "Intensity"
-                    Sleek {
-                        id: intensitySlider
-                        Layout.fillWidth: true
-                        from: 0; to: 100; step: 5
-                        value: panel.intensityV
-                        enabled: glowSlider.v !== 0
-                        onPressedChanged: if (!pressed) panel.act("avola-glow intensity " + v)
-                    }
-                    PlasmaComponents.Label {
-                        text: (intensitySlider.v / 100 * panel.glowMaxMm).toFixed(1) + " mm"
-                        font: Kirigami.Theme.smallFont
-                        Layout.minimumWidth: Kirigami.Units.gridUnit * 1.8
-                    }
-                }
-                Field { label: "See-through"
-                    Sleek {
-                        id: seeSlider
-                        Layout.fillWidth: true
-                        from: 0; to: 100; step: 5
-                        value: panel.seeV
-                        onPressedChanged: if (!pressed) panel.act("avola-glow transparency " + v)
-                    }
-                    PlasmaComponents.Label {
-                        text: seeSlider.v + " %"
-                        font: Kirigami.Theme.smallFont
-                        Layout.minimumWidth: Kirigami.Units.gridUnit * 1.8
-                    }
-                }
-
-                }
                 // In the bar (Markus 2026-12-19): KDE's weather, the terminal buttons, the meters –
                 // avola-applets takes the widget out of the panel or puts it back at its place
                 Sub { text: "In the bar"; fold: "bar"; panel: panel }
@@ -703,14 +699,56 @@ Item {
                     }
                 }
 
-                }
                 // Colours in the bar (Markus 2026-12-20): bar icons Text colour | Accent | Partner, dock
                 // halo Accent | Partner – each partner with its own ◀ ▶ (avola-partner)
-                Sub { text: "Colours in the bar"; fold: "colours"; panel: panel }
                 BarColoursBox {
                     id: barColours
                     panel: panel
-                    visible: !panel.isFolded("colours")
+                }
+                }
+
+                // Windows (Markus 2026-12-21): their buttons, theme colour and effects together
+                Sub { text: "Windows"; fold: "windows"; panel: panel }
+                ColumnLayout {      // folds with its heading
+                    Layout.fillWidth: true
+                    spacing: Math.round(Kirigami.Units.smallSpacing * 0.75)
+                    visible: !panel.isFolded("windows")
+                Field { label: "Buttons"
+                Seg {
+                    Layout.fillWidth: true
+                    options: [["left", "Left"], ["right", "Right"]]
+                    value: panel.buttons
+                    onPicked: (v) => panel.act("avola-buttons " + v)
+                }
+                }
+                // Windows in the theme colour – KDE's own colour-scheme keys (accentActiveTitlebar,
+                // TintFactor), written into a copy of the scheme by avola-look
+                Field { label: "Theme colour"
+                    visible: themeBox.has("windows")
+                    Seg {
+                        Layout.fillWidth: true
+                        options: [["off", "Off"], ["titlebar", "Title bar"], ["whole", "Whole window"]]
+                        value: panel.windows
+                        onPicked: (v) => panel.act("avola-look windows " + v + " " + panel.strength)
+                    }
+                }
+                Field { label: "Strength"
+                    visible: themeBox.has("windows") && panel.windows === "whole"
+                    Sleek {
+                        id: strengthSlider
+                        Layout.fillWidth: true
+                        from: 5; to: 100; step: 5
+                        value: panel.strength
+                        onPressedChanged: if (!pressed) panel.act("avola-look windows whole " + v)
+                    }
+                    PlasmaComponents.Label { text: strengthSlider.v + " %"; font: Kirigami.Theme.smallFont }
+                }
+
+                // Window effects – KDE's own + Burn My Windows (EffectsBox.qml, Markus 2026-12-20)
+                EffectsBox {
+                    id: effectsBox
+                    panel: panel
+                }
                 }
 
                 // Background: three sources (claude/wallpaper-switcher-handover.md) – the theme's
@@ -803,6 +841,15 @@ Item {
                     id: focusBlur
                     panel: panel
                 }
+                // The watch in the theme's accent wallpapers (design 3c); its own heading while no
+                // theme brings watch wallpapers (then it sits under "From <theme>")
+                WatchBox {
+                    id: watchBox
+                    panel: panel
+                    visible: true
+                    // always there; greyed with a note until the theme has watch wallpapers
+                    dark: (themeBox.st.mode || "dark") !== "light"
+                }
                 PlasmaComponents.Label {
                     text: "Bing and your own folder stay when you change the theme."
                     font: Kirigami.Theme.smallFont
@@ -810,13 +857,6 @@ Item {
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }
-                }
-                // Window effects – KDE's own + Burn My Windows (EffectsBox.qml, Markus 2026-12-20)
-                Sub { text: "Effects"; fold: "effects"; panel: panel }
-                EffectsBox {
-                    id: effectsBox
-                    panel: panel
-                    visible: !panel.isFolded("effects")
                 }
                 Loader {
                     id: folderPicker
