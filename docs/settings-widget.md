@@ -213,3 +213,16 @@ the part below away. Which ones are folded is kept in the widget's config (`fold
   with `contrast`) → `avola-colours contrast on|off`. See `docs/midgard.md`.
 - From <theme> → Watch box: **Moving** (switch), **Speed**, **Strength** (0…100 %) – only when the theme's
   wallpapers are living (`watch status` → `living`) → `avola-wallpaper watch motion|speed|strength`.
+
+## Side panels (Markus 2026-12-21)
+A full-width part under Look and Desktop: four small KDE panels at the screen sides (left upper, left lower,
+right upper, right lower) – `bin/avola-sidepanels` (see its help). Each is a real KDE panel with KDE's
+Quick launch widget (icons only; `icontasks` if Quick launch is missing), as long as its apps need, up to
+42 % of the screen height. Show = KDE's visibility (Always / Dodge windows / Auto-hide), Position = KDE's
+Floating, Size = the panel's thickness. Names are Avola's (KDE panels have none). The panels carry
+`avolaSide=<n>` in their own config; `avola-dock` leaves them alone; `avola-layout` builds them again after
+new bars. Settings: the switch in the part's title turns all four on or off (works while folded); a card
+per panel (switch, name with ✎, place, fold arrow; Show, Position, Size, Apps with + picker, click an app to
+remove it); on the left a mini screen drawn from the state (on = lit, Hidden = faint, On the edge = flush;
+the apps' icons inside), click a panel there to unfold its card. State: `~/.local/state/avola/sidepanels.json`.
+**To check in the VM:** two auto-hide panels on one edge – does KDE show only the one under the mouse?

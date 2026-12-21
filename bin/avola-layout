@@ -122,6 +122,8 @@ ${RESTORE_JS}"
     busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s "${js}" >/dev/null
     # The new widgets get the saved bar-button size and opacity (avola-dock buttons)
     if command -v avola-dock >/dev/null; then avola-dock buttons apply >/dev/null 2>&1 || true; fi
+    # The side panels (avola-sidepanels) – the layout script removed every panel
+    if command -v avola-sidepanels >/dev/null; then avola-sidepanels apply >/dev/null 2>&1 || true; fi
     # Panels removed and re-created in one go can leave a black area where an
     # old panel was (seen in the VM, 2026-12-08). A shell restart redraws
     # everything cleanly; windows and apps stay open.

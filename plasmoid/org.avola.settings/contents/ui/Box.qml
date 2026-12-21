@@ -8,6 +8,13 @@ Rectangle {
     id: box
     property string title
     property string icon
+    // optional (Side panels): an on/off switch in the title row and a fold arrow
+    property bool hasSwitch: false
+    property bool checked: false
+    property string fold: ""
+    property var panel: null
+    readonly property bool folded: fold !== "" && !!panel && panel.isFolded(fold)
+    signal toggled(bool on)
     default property alias content: inner.data
 
     Layout.fillWidth: true
@@ -35,10 +42,23 @@ Rectangle {
                 text: box.title
                 font.weight: Font.DemiBold
             }
+            Item { Layout.fillWidth: true; visible: box.hasSwitch || box.fold !== "" }
+            PlasmaComponents.Switch {
+                visible: box.hasSwitch
+                checked: box.checked
+                onToggled: box.toggled(checked)
+            }
+            PlasmaComponents.ToolButton {
+                visible: box.fold !== ""
+                text: box.folded ? "◂" : "▾"
+                onClicked: box.panel.toggleFold(box.fold)
+                PlasmaComponents.ToolTip { text: box.folded ? "Show this part" : "Fold this part away" }
+            }
         }
         ColumnLayout {
             id: inner
             Layout.fillWidth: true
+            visible: !box.folded
             spacing: Math.round(Kirigami.Units.smallSpacing * 0.75)
         }
     }

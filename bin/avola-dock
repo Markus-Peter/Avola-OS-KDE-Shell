@@ -130,6 +130,7 @@ apply() {
     # Every top panel gets the bar's height and hiding, every bottom panel the dock's
     js="var height = ${height}, barHeight = $(bar_height "$(layout)"), hiding = \"$(hiding "${behaviour}")\", barHiding = \"$(hiding "${bar}")\";
 panels().forEach(function (p) {
+    if (p.readConfig(\"avolaSide\", \"\")) return;      // the side panels have their own settings
     if (p.location == \"top\") { p.height = barHeight; p.hiding = barHiding; return; }
     if (p.location != \"bottom\") return;
     p.height = height;
@@ -144,7 +145,7 @@ edge_now() { [[ $(cat "${EDGE}" 2>/dev/null) == attach ]] && echo attach || echo
 apply_edge() {
     busctl --user status org.kde.plasmashell >/dev/null 2>&1 || return 0
     local f; [[ $(edge_now) == attach ]] && f=false || f=true
-    evaluate "panels().forEach(function (p) { p.floating = ${f}; });"
+    evaluate "panels().forEach(function (p) { if (p.readConfig(\"avolaSide\", \"\")) return; p.floating = ${f}; });"
 }
 
 # The panels' corners follow Roundness and the sizes (avola-glow draws Avola's panel background)

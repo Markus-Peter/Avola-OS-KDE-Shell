@@ -12,6 +12,10 @@ RowLayout {
     property string text
     property string fold: ""               // the section's key – empty: a plain heading
     property var panel: null
+    // an on/off switch in the heading itself, usable while the part is folded (Side panels)
+    property bool hasSwitch: false
+    property bool checked: false
+    signal toggled(bool on)
     readonly property bool folded: fold !== "" && !!panel && panel.isFolded(fold)
     Layout.fillWidth: true
     Layout.topMargin: Kirigami.Units.smallSpacing
@@ -26,6 +30,12 @@ RowLayout {
         Layout.fillWidth: true
         height: 1
         color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.15)
+    }
+    PlasmaComponents.Switch {
+        visible: sub.hasSwitch
+        checked: sub.checked
+        onToggled: sub.toggled(checked)
+        z: 1
     }
     PlasmaComponents.Label {             // the fold arrow: ▾ open, ◂ folded
         visible: sub.fold !== ""

@@ -77,6 +77,7 @@ Item {
         focusBlur.refresh();
         barColours.refresh();
         effectsBox.refresh();
+        sidePanels.refresh();
         gallery.refresh(false);
         app.exec.run("avola-glow json", (c, out) => {
             try {
@@ -863,6 +864,24 @@ Item {
                     function open() { if (item) item.open(); else source = "WallpaperFolderPicker.qml"; }
                     onLoaded: item.chosen.connect((path) => panel.act("avola-wallpaper own " + panel.app.q(path)))
                     onStatusChanged: if (status === Loader.Ready) item.open()
+                }
+            }
+
+            // ==== Side panels (Markus 2026-12-21): four small KDE panels at the screen sides =======
+            // Full width under Look and Desktop; the switch in the title works while it's folded.
+            Box {
+                title: "Side panels"
+                icon: "view-split-left-right"
+                Layout.columnSpan: grid.columns
+                Layout.alignment: Qt.AlignTop
+                hasSwitch: true
+                checked: !!sidePanels.st.on
+                onToggled: (on) => panel.act("avola-sidepanels all " + (on ? "on" : "off"))
+                fold: "sidepanels"
+                panel: panel
+                SidePanelsBox {
+                    id: sidePanels
+                    panel: panel
                 }
             }
 
