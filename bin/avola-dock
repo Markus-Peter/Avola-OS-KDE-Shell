@@ -141,19 +141,16 @@ panels().forEach(function (p) {
 
 # Floating or on the edge: KDE's own panel setting "Floating" (Edit mode → Floating), for every panel
 EDGE=${STATE}/edge
-# The bars' gap at the screen sides when on the edge = the halo's widest reach (Markus 2026-12-21: "so
-# that with the halo at full power it can still fully fade") – avola-glow's maximum, 7.5 mm × 6 px/mm
-side_gap() {
-    local mm
-    mm=$(avola-glow json 2>/dev/null | sed -n 's/.*"maxMm": *\([0-9.]*\).*/\1/p')
-    awk -v m="${mm:-7.5}" 'BEGIN { printf "%d", m * 6 + 0.5 }'
-}
+# The bars' gap at the screen sides when on the edge = KDE's own floating gap (Markus 2026-12-21: "the
+# same width as floating – it only moves up and connects to the screen edge"): Plasma floats a panel
+# by largeSpacing (8 px at scale 1)
+side_gap() { echo 8; }
 edge_now() { [[ $(cat "${EDGE}" 2>/dev/null) == attach ]] && echo attach || echo float; }
 apply_edge() {
     busctl --user status org.kde.plasmashell >/dev/null 2>&1 || return 0
     local f; [[ $(edge_now) == attach ]] && f=false || f=true
-    # On the edge, the full-width bars keep a gap at both screen sides as wide as the halo's widest
-    # reach (Markus 2026-12-21: "so the halo goes around the corner like it does at the dock") – KDE's own
+    # On the edge, the full-width bars keep their floating width – the same gap at both screen sides –
+    # and only move up to the edge (Markus 2026-12-21) – KDE's own
     # custom panel length, centred; floating they fill the width again (KDE's gap is around them
     # anyway). The dock ("fit") and the side panels are left as they are.
     evaluate "var floating = ${f}, gap = $(side_gap);

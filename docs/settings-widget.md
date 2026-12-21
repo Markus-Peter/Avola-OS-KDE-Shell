@@ -229,10 +229,8 @@ the apps' icons inside), click a panel there to unfold its card. State: `~/.loca
 
 ## Position: On the edge (Markus 2026-12-21)
 Desktop → Bars and dock → Position = KDE's panel setting "Floating" (`avola-dock edge float|attach`). On the
-edge, the full-width bars keep a gap at the left and right screen sides exactly as wide as the halo's widest
-reach (Intensity 100 = 7.5 mm = 45 px, from `avola-glow json` → maxMm), so even a full-power halo fades out
-completely before the screen side – KDE's own
-custom panel length, centred – so their halo goes round the lower corners like the dock's, flush only with
-the top edge. The dock ("fit") and the side panels keep their own lengths. `avola-layout` and every login
+edge, the full-width bars keep their floating width (KDE's floating gap, 8 px, at the left and right screen
+sides) and only move up to the edge – KDE's own
+custom panel length, centred – so their halo goes round the lower corners, flush only with the top edge. The dock ("fit") and the side panels keep their own lengths. `avola-layout` and every login
 (`avola-menu-login`) work the length out again for the screen in use. VM check 2026-12-21: on the edge, KDE
 already draws the halo straight into the screen edge with square corners there (no own code needed).
