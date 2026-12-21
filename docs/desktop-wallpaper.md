@@ -87,6 +87,9 @@ Contract: project doc `claude/supernova-accent-wallpapers-watch-handover.md`.
   - the size with the screen's shape, crop to fill; `images_dark/` + `accent/dark/` when the
     colour scheme is dark.
   - `scene.json` (read with the executable data engine) → `watch.at[size] = [cx, cy, R]`.
+    Read when `Package` changes **and** once at the start (`Component.onCompleted`) – QML runs no
+    change handler for a property's first value, so before that every Plasma start / login with an
+    accent wallpaper already set stayed blank (VM 2026-12-21).
 - **The watch** (`WatchFace.qml`, Canvas): styles hands / comets / orbits / stars, hour stars,
   seconds spark (else redrawn once a minute); hands without a tail; glow as a soft shadow.
   Settings `Watch`, `WatchStyle`, `WatchStars`, `WatchSeconds` (main.xml), written by

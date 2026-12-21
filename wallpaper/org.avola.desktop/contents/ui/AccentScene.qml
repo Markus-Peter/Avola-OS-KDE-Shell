@@ -101,8 +101,15 @@ Item {
     // read scene.json and the picture sizes (the folder comes from our own settings)
     function q(s) { return "'" + String(s).replace(/'/g, "'\\''") + "'"; }
     property int runs: 0
-    onPkgChanged: if (pkg) reader.connectSource(": " + (++runs) + "; cat " + q(pkg + "/contents/scene.json")
-        + "; echo; echo SIZES=$(ls " + q(pkg + "/contents/images") + " | sed -n 's/\\.jpg$//p' | tr '\\n' ' ')")
+    function readPkg() {
+        if (pkg) reader.connectSource(": " + (++runs) + "; cat " + q(pkg + "/contents/scene.json")
+            + "; echo; echo SIZES=$(ls " + q(pkg + "/contents/images") + " | sed -n 's/\\.jpg$//p' | tr '\\n' ' ')");
+    }
+    onPkgChanged: readPkg()
+    // also at the start: QML runs no change handler for a property's first value, so with Package
+    // already in the config (every Plasma start / login) nothing was read and the desktop stayed
+    // blank (VM 2026-12-21)
+    Component.onCompleted: readPkg()
     P5Support.DataSource {
         id: reader
         engine: "executable"
