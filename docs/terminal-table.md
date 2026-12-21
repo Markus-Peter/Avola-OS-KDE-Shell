@@ -36,3 +36,9 @@ place under the top bar, and a fresh start (first click) opening with the Claude
 The buttons were invisible (an empty 24 px slot): with only a `compactRepresentation`, Plasma 6.8
 created no item. The buttons are now the `fullRepresentation`, shown in the panel
 (`preferredRepresentation: fullRepresentation`). See `vm-findings.md`.
+
+## Buttons in the bar-icon colour (Markus 2026-12-21)
+The buttons are Avola's own line icons (`Glyph.qml`, a copy of the Avola menu's plus terminal / code /
+server / chat) in the colour chosen under Avola settings → Desktop → Colours in the bar (text colour,
+accent or partner – `avola-partner json`), no longer the icon theme's coloured pictures. avola-partner
+writes the widget's `colourStamp` when the colour changes, so it reloads at once.

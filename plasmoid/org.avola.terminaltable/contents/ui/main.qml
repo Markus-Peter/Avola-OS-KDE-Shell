@@ -20,6 +20,25 @@ PlasmoidItem {
 
     Exec { id: exec }
 
+    // The buttons in the colour of the bar icons (Avola settings → Desktop → Colours in the bar:
+    // text colour, accent or partner – avola-partner), drawn as Avola's own line icons like the
+    // Avola menu's (Markus 2026-12-21). avola-partner writes colourStamp when it changes.
+    property string iconMode: "text"
+    property string iconHex: ""
+    readonly property color buttonColour: iconMode === "accent" ? Kirigami.Theme.highlightColor
+        : (iconMode === "partner" && iconHex) ? iconHex : Kirigami.Theme.textColor
+    function refreshColours() {
+        exec.run("avola-partner json", function (code, out) {
+            let j = null;
+            try { j = JSON.parse(out); } catch (e) { return; }
+            root.iconMode = j.icons || "text";
+            root.iconHex = j.iconsColour || "";
+        });
+    }
+    readonly property int colourStamp: Plasmoid.configuration.colourStamp || 0
+    onColourStampChanged: refreshColours()
+    readonly property var glyphs: ({ "terminal": "terminal", "claude": "code", "claude-local": "server", "lms-chat": "chat" })
+
     // [{id, label, icon}] – starts with Terminal + Claude, then whatever the machine has
     property var types: [
         { id: "terminal", label: "Terminal", icon: "utilities-terminal" },
@@ -49,7 +68,7 @@ PlasmoidItem {
             root.error = code === 0 ? "" : (err.trim() || "Could not open the terminal");
         });
     }
-    Component.onCompleted: load()
+    Component.onCompleted: { load(); refreshColours(); }
     // LM Studio may get installed later
     Timer { interval: 10 * 60 * 1000; running: true; repeat: true; onTriggered: root.load() }
 
@@ -83,12 +102,13 @@ PlasmoidItem {
                     Layout.preferredWidth: height
                     Layout.minimumWidth: Kirigami.Units.iconSizes.medium
                     onClicked: root.open(modelData.id)
-                    Kirigami.Icon {
+                    Glyph {
                         anchors.centerIn: parent
                         width: Math.max(Math.round(btn.height * root.iconScale), Kirigami.Units.iconSizes.small)
                         height: width
-                        source: btn.modelData.icon
-                        active: btn.containsMouse
+                        name: root.glyphs[btn.modelData.id] || "terminal"
+                        color: root.buttonColour
+                        opacity: btn.containsMouse ? 1 : 0.9
                     }
                 }
             }

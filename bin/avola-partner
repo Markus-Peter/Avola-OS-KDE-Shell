@@ -270,7 +270,8 @@ def halo_svg(colour=None):
 
 # --- applying ------------------------------------------------------------------------------
 def notify_menu():
-    """The Avola menu reloads its colours (a changed setting in its own config makes it reload)."""
+    """The Avola menu and the Terminal Table reload their colours (a changed setting in their own
+    config makes them reload)."""
     if DRY or not shutil.which("busctl"):
         return
     if subprocess.run(["busctl", "--user", "status", "org.kde.plasmashell"], capture_output=True).returncode:
@@ -279,7 +280,7 @@ def notify_menu():
     js = f"""var stamp = {int(time.time() * 1000) % 2000000000};
 panels().forEach(function (p) {{
     p.widgets().forEach(function (w) {{
-        if (w.type !== "org.avola.settings") return;
+        if (w.type !== "org.avola.settings" && w.type !== "org.avola.terminaltable") return;
         w.currentConfigGroup = ["General"];
         w.writeConfig("colourStamp", stamp);
         w.reloadConfig();
