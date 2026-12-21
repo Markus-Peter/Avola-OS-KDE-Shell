@@ -168,6 +168,19 @@ panels().forEach(function (p) {
 });"
 }
 
+# The nudge (Markus 2026-12-21, VM): KDE decides which sides of a panel's halo (KWin shadow) to draw
+# when the panel starts floating, and drops a side while the panel is still flush with that screen edge
+# (plasma-workspace PanelView::updateEnabledBorders runs before the float animation, not after it).
+# Then the floating top bar has no halo above it until something resizes it. 1 px taller and back
+# makes KDE decide again. If the halo still goes missing with this in place, this was not the reason:
+# take the nudge out again (here, avola-layout, libexec/avola-menu-login) and look further.
+nudge() {
+    busctl --user status org.kde.plasmashell >/dev/null 2>&1 || return 0
+    evaluate "panels().forEach(function (p) { if (p.floating) { p.writeConfig(\"avolaNudgeHeight\", String(p.height)); p.height = p.height + 1; } });"
+    sleep 0.4
+    evaluate "panels().forEach(function (p) { var h = parseInt(p.readConfig(\"avolaNudgeHeight\", \"0\")); if (h > 0) { p.height = h; p.writeConfig(\"avolaNudgeHeight\", \"\"); } });"
+}
+
 # The panels' corners follow Roundness and the sizes (avola-glow draws Avola's panel background)
 reglow() { command -v avola-glow >/dev/null && avola-glow apply --corners >/dev/null 2>&1 || true; }
 
@@ -239,7 +252,11 @@ case ${1:-} in
         mkdir -p "${STATE}"; echo "${v}" > "${EDGE}.tmp" && mv "${EDGE}.tmp" "${EDGE}"
         apply_edge
         reglow
+        [[ ${v} == float ]] && { sleep 1; nudge; }   # after KDE's float animation
         echo "bars: ${v}"
+        ;;
+    nudge)      # 1 px taller and back: KDE works out the halo's sides again (see nudge())
+        nudge
         ;;
     js-floating) # internal, for avola-layout: KDE's floating value (both layouts)
         [[ $(edge_now) == attach ]] && echo false || echo true

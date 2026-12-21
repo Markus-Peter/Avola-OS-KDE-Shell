@@ -234,3 +234,14 @@ sides) and only move up to the edge – KDE's own
 custom panel length, centred – so their halo goes round the lower corners, flush only with the top edge. The dock ("fit") and the side panels keep their own lengths. `avola-layout` and every login
 (`avola-menu-login`) work the length out again for the screen in use. VM check 2026-12-21: on the edge, KDE
 already draws the halo straight into the screen edge with square corners there (no own code needed).
+
+## The halo nudge (Markus 2026-12-21: "we remember it")
+Seen in the VM: sometimes the floating top bar has no halo above it and a straight strip at its ends, sometimes
+it is fine. KDE decides a panel's halo sides (KWin shadow) when the panel starts floating and drops a side
+while the panel is still flush with that edge – before the float animation, not after (plasma-workspace
+`PanelView::updateEnabledBorders`). `avola-dock nudge` makes every floating panel 1 px taller and back, so
+KDE decides again: a few seconds after login (`avola-menu-login`), after `avola-layout`'s shell restart and
+after `avola-dock edge float`. **Not proven to be the cause.** If the halo still goes missing with the nudge
+in place, take it out again (avola-dock `nudge()`, avola-layout, avola-menu-login) and look for the real
+reason with the VM's Claude CLI while it is happening. Not covered: a bar that defloats under a touching
+window and floats again later.

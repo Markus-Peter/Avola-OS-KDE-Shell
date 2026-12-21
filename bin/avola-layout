@@ -134,6 +134,8 @@ ${RESTORE_JS}"
         kquitapp6 plasmashell 2>/dev/null || true
         (setsid plasmashell >/dev/null 2>&1 &)
     fi
+    # The halo nudge once the new shell's bars have floated in (avola-dock nudge)
+    if command -v avola-dock >/dev/null; then (setsid bash -c 'sleep 8; avola-dock nudge' >/dev/null 2>&1 &); fi
 }
 
 case ${1:-} in
