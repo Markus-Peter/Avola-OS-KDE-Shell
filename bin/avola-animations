@@ -6,6 +6,7 @@ they really bring my CPU to boil"). The Avola menu's calm button.
   avola-animations off       calm: KDE's animation speed "Instant" + living wallpapers still
   avola-animations on        back to how it was before
   avola-animations toggle
+  avola-animations restore   at login: keeps "off" off (puts Instant back if something changed it)
 
 KDE first: the animations of Plasma, KWin (window effects too) and KDE apps all follow KDE's own
 setting System Settings → General Behavior → Animation speed (kdeglobals [KDE]
@@ -95,6 +96,21 @@ def main(a):
         save({"calm": False})
         tell_others()
         print("on")
+    elif cmd == "restore":
+        # every login (autostart avola-animations.desktop, Markus 2026-12-21: "a preference … till I
+        # switch it on again, even with updates and restarts in between"): when calm was chosen
+        # and something set KDE's speed again (a theme, a reset), put Instant back. Does nothing
+        # otherwise.
+        if load().get("calm"):
+            try:
+                ok = float(factor() or 1) == 0
+            except ValueError:
+                ok = False
+            if not ok:
+                run("kwriteconfig6", "--notify", "--file", "kdeglobals", "--group", "KDE",
+                    "--key", "AnimationDurationFactor", "0")
+                tell_others()
+        print("off" if calm() else "on")
     elif cmd == "toggle":
         main(["on" if calm() else "off"])
     else:

@@ -78,6 +78,10 @@ Between caffeine and tiling: a ball with motion lines (animations on) / a paused
 - **Avola's own:** living wallpapers stand still (`avola-wallpaper` reads the same file; the Moving row in
   Avola settings says so and is greyed); `avola-wallpaper refresh` shows the background again.
 - Speed set to Instant in KDE's own settings counts as off too.
+- **A lasting preference** (Markus 2026-12-21): off stays off until switched on again – through logins,
+  restarts and image updates (both the KDE key and the state file are in the home folder). At every login
+  `avola-animations restore` (autostart `avola-animations.desktop`, phase 1) puts *Instant* back if
+  something set KDE's speed again. Effects → Speed while off only changes the speed kept for later.
 
 ## Lock button, new icons (Markus 2026-12-21)
 - **Lock** (padlock) between do not disturb and caffeine: `bin/avola-lock` locks with KDE's own locker

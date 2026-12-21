@@ -244,7 +244,18 @@ def main(a):
             elif k == "tint" and v in ("accent", "own"):
                 st[k] = v
             elif k == "speed" and v.isdigit() and 0 <= int(v) < len(SPEED):
-                kwrite("kdeglobals", "KDE", "AnimationDurationFactor", SPEED[int(v)], notify=True)
+                # animations switched off in the Avola menu (avola-animations): that choice stays –
+                # the speed is kept for when they come back on
+                calm_file = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "avola/animations.json"
+                try:
+                    calm = json.loads(calm_file.read_text())
+                except (OSError, ValueError):
+                    calm = {}
+                if calm.get("calm"):
+                    calm["before"] = str(SPEED[int(v)])
+                    calm_file.write_text(json.dumps(calm) + "\n")
+                else:
+                    kwrite("kdeglobals", "KDE", "AnimationDurationFactor", SPEED[int(v)], notify=True)
             else:
                 die(f"not a setting: {kv}")
         st["on"] = True
