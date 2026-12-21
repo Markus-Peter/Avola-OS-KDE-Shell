@@ -4,9 +4,17 @@
       xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0 http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
   <kcfgfile name=""/>
   <group name="General">
-    <!-- World clock in the card: up to 4 time zones (IANA ids, e.g. America/New_York) -->
+    <!-- World clock in the card: up to 8 places, "name|country|lat|lon|time zone" (older entries:
+         just a time zone, e.g. America/New_York) -->
     <entry name="worldClocks" type="StringList">
       <default></default>
+    </entry>
+    <!-- World clock view: 1 orbit, 2 map, 3 watches; style soft | glow (Markus 2026-12-21) -->
+    <entry name="worldView" type="Int">
+      <default>1</default>
+    </entry>
+    <entry name="worldStyle" type="String">
+      <default>soft</default>
     </entry>
     <!-- Bar buttons (avola-dock buttons, Settings → Bar): icon size in % of the bar height
          and the strength of the pill behind them, in % -->
