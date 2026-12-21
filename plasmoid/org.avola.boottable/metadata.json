@@ -4,7 +4,7 @@
         "Authors": [ { "Name": "Avola OS" } ],
         "Category": "System Information",
         "Description": "Avola boot table: opens the Bootc Image Switcher (system images – keep, lock, update, switch) on the left half of the screen; a dot shows when a newer image is ready.",
-        "Icon": "system-software-update",
+        "Icon": "io.github.markuspeter.BootcImageSwitcher",
         "Id": "org.avola.boottable",
         "Name": "Avola Boot Table",
         "Version": "0.1",

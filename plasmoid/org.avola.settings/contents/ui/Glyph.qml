@@ -1,5 +1,5 @@
 // Copy of Avola Center's Glyph.qml (keep both in step) plus the Avola menu's own:
-// "images" (image switcher), "sliders" (Avola settings), "run" / "stand" (animations), "lock".
+// "images" (image switcher: three stacked discs, Markus 2026-12-21), "sliders" (Avola settings), "run" / "stand" (animations), "lock".
 // Avola's own line icons for the quick toggles, drawn on a 24×24 grid in
 // any colour (so they follow the theme and turn white on the accent colour).
 // Add an icon: a "stroke" path for lines and an optional "fill" path, both in
@@ -44,7 +44,7 @@ Item {
                            fill: "M13.3 6h1.6v1.6h-1.6Z M15.9 6h1.6v1.6h-1.6Z M18.5 6h1.6v1.6h-1.6Z" },
         // power buttons (PowerBlock): shut down, restart, log out
         // Avola menu: the system images (stacked layers) and the settings (sliders)
-        "images":        { stroke: "M12 3.5l8.5 4.3-8.5 4.3-8.5-4.3Z M3.5 12.2l8.5 4.3 8.5-4.3 M3.5 16.4l8.5 4.3 8.5-4.3", fill: "" },
+        "images":        { stroke: "M3 7a9 3.6 0 1 0 18 0a9 3.6 0 1 0-18 0Z M9.8 7a2.2 .9 0 1 0 4.4 0a2.2 .9 0 1 0-4.4 0Z M3 12a9 3.6 0 0 0 18 0 M3 17a9 3.6 0 0 0 18 0", fill: "" },
         "sliders":       { stroke: "M4 7.5h9 M17.5 7.5h2.5 M15.3 5.2v4.6 M4 16.5h3 M11.5 16.5h8.5 M9.2 14.2v4.6", fill: "" },
         "power":         { stroke: "M12 3.5v8 M7.2 6.6a7.5 7.5 0 1 0 9.6 0", fill: "" },
         "restart":       { stroke: "M19.5 12a7.5 7.5 0 1 1-2.2-5.3 M19.5 3.8v4.6h-4.6", fill: "" },

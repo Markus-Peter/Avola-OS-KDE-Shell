@@ -71,7 +71,8 @@ PlasmoidItem {
         Kirigami.Icon {
             anchors.fill: parent
             anchors.margins: Kirigami.Units.smallSpacing
-            source: "system-software-update"
+            source: "io.github.markuspeter.BootcImageSwitcher"     // three stacked discs, the desktop's colours
+            fallback: "system-software-update"
             active: button.containsMouse
             opacity: root.installed ? 1 : 0.4
         }
