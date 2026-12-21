@@ -1,5 +1,5 @@
 // The Avola menu in the bar (Markus 2026-12-19):
-//   [images] | [log out] [restart] [shut down] | [Avola / settings] | [do not disturb] [caffeine] [animations] [tiling]
+//   [images] | [log out] [restart] [shut down] | [Avola / settings] | [do not disturb] [lock] [caffeine] [animations] [tiling]
 // One thin divider between the four groups; every pill has the same roundness (Settings →
 // Panels → Pill roundness), strength (Button strength) and icon size (Button size).
 // The colours are switched inside the panel – no ◀ ▶ here, and no widget tooltip.
@@ -118,6 +118,14 @@ Item {
 
         // 4 · Do not disturb (KDE's own), caffeine, animations, tiling
         DndButton { app: bar.app }
+        // lock: KDE's own screen lock; caffeine is paused while locked and comes back after
+        // (avola-lock) – Markus 2026-12-21
+        MenuButton {
+            app: bar.app
+            glyph: "lock"
+            tip: "Lock the screen"
+            onClicked: bar.app.exec.run("avola-lock")
+        }
         MenuButton {
             app: bar.app
             glyph: bar.app && bar.app.caffeine ? "cup-full" : "cup-empty"
@@ -129,7 +137,7 @@ Item {
         // living wallpapers still); Markus 2026-12-21, for the VM
         MenuButton {
             app: bar.app
-            glyph: bar.app && bar.app.calm ? "still" : "motion"
+            glyph: bar.app && bar.app.calm ? "stand" : "run"
             on: !!bar.app && bar.app.calm
             tip: bar.app && bar.app.calm ? "Animations off – click to turn them back on"
                                          : "Animations on – click to turn them all off (saves CPU)"

@@ -1,5 +1,5 @@
 // Copy of Avola Center's Glyph.qml (keep both in step) plus the Avola menu's own:
-// "images" (image switcher), "sliders" (Avola settings), "motion" / "still" (animations).
+// "images" (image switcher), "sliders" (Avola settings), "run" / "stand" (animations), "lock".
 // Avola's own line icons for the quick toggles, drawn on a 24×24 grid in
 // any colour (so they follow the theme and turn white on the accent colour).
 // Add an icon: a "stroke" path for lines and an optional "fill" path, both in
@@ -28,12 +28,16 @@ Item {
                            fill: cup },
         "bell":          { stroke: bell, fill: "" },
         // animations (avola-animations): on = a ball with motion lines; off (calm) = the ball, paused
-        "motion":        { stroke: "M15 7.5a4.5 4.5 0 1 1 0 9a4.5 4.5 0 1 1 0-9Z M2.5 9h6 M4 12h4.5 M2.5 15h6", fill: "" },
-        "still":         { stroke: "M12 4a8 8 0 1 1 0 16a8 8 0 1 1 0-16Z M10 9v6 M14 9v6", fill: "" },
+        // animations (Markus 2026-12-21): a person running (on) / standing (off)
+        "run":           { stroke: "M17 4.5a2 2 0 1 1-4 0a2 2 0 1 1 4 0Z M13.5 8L11 14 M13 9.5L17 11.5 M13 9.5L9 9 M11 14L15 16L14 20.5 M11 14L8 17L5 16", fill: "" },
+        "stand":         { stroke: "M14 4.5a2 2 0 1 1-4 0a2 2 0 1 1 4 0Z M12 8V14 M12 9L9.5 13.5 M12 9L14.5 13.5 M12 14L10.5 20.5 M12 14L13.5 20.5", fill: "" },
+        // the lock button: a padlock
+        "lock":          { stroke: "M7 11h10v9H7Z M9 11V8a3 3 0 0 1 6 0v3", fill: "" },
         "bell-off":      { stroke: bell + " M3.5 3.5l17 17", fill: "" },
         // tiling off: two floating windows; on: windows side by side
         "float":         { stroke: "M3.5 5.5h11v8h-11Z M9.5 10.5h11v8h-11Z", fill: "" },
-        "tile":          { stroke: frame + " M12 4.5v15 M12 12h9", fill: "M3 4.5h9v15H3Z" },
+        // tiling on: four tiles (Markus 2026-12-21)
+        "tile":          { stroke: "M4.5 4.5h6v6h-6Z M13.5 4.5h6v6h-6Z M4.5 13.5h6v6h-6Z M13.5 13.5h6v6h-6Z", fill: "" },
         "layout-top":    { stroke: frame + " M9 16.5h6", fill: "M3 4.5h18v3.5H3Z" },
         "layout-bottom": { stroke: frame, fill: "M3 16h18v3.5H3Z" },
         "buttons-right": { stroke: frame + " M3 9h18",

@@ -78,3 +78,12 @@ Between caffeine and tiling: a ball with motion lines (animations on) / a paused
 - **Avola's own:** living wallpapers stand still (`avola-wallpaper` reads the same file; the Moving row in
   Avola settings says so and is greyed); `avola-wallpaper refresh` shows the background again.
 - Speed set to Instant in KDE's own settings counts as off too.
+
+## Lock button, new icons (Markus 2026-12-21)
+- **Lock** (padlock) between do not disturb and caffeine: `bin/avola-lock` locks with KDE's own locker
+  (`org.freedesktop.ScreenSaver.Lock`, as Meta+L). Caffeine on → paused while locked (screen may sleep),
+  switched on again after unlocking (the helper runs as a short user service and polls `GetActive`);
+  caffeine off → untouched.
+- **Animations**: a person running (on) / standing (off) – glyphs `run`, `stand`.
+- **Tiling on**: four tiles (`tile`); off keeps the two overlapping windows (`float`).
+- All menu buttons take the bar-icon colour (Desktop → Colours in the bar: Text / Accent / Partner).

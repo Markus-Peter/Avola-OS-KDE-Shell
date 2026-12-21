@@ -1,0 +1,62 @@
+#!/usr/bin/python3
+"""avola-lock – lock the screen now (the Avola menu's padlock, Markus 2026-12-21).
+
+  avola-lock
+
+KDE first: locks with KDE's own screen locker (org.freedesktop.ScreenSaver.Lock – the same as
+Meta+L), so the theme's lock screen is what you see. Caffeine (avola-caffeine) would keep the
+screen on behind the lock: when it is on, it is paused while the screen is locked – the screen
+may go dark and the laptop sleep as the power settings say – and switched on again once you are
+back. When it is off it stays off. Runs as a short user service, so the Avola menu can close.
+"""
+import os
+import shutil
+import subprocess
+import sys
+import time
+
+SVC = ("org.freedesktop.ScreenSaver", "/ScreenSaver", "org.freedesktop.ScreenSaver")
+
+
+def busctl(*args):
+    return subprocess.run(["busctl", "--user", "call", *SVC, *args], capture_output=True, text=True)
+
+
+def locked():
+    return busctl("GetActive").stdout.strip() == "b true"
+
+
+def caffeine(arg):
+    if not shutil.which("avola-caffeine"):
+        return "off"
+    return subprocess.run(["avola-caffeine", arg], capture_output=True, text=True).stdout.strip()
+
+
+def main(a):
+    if a and a[0] in ("-h", "--help"):
+        sys.exit(__doc__)
+    if not os.environ.get("AVOLA_LOCK_SERVICE") and shutil.which("systemd-run"):
+        # run on as a user service: the menu that started us may close with the lock
+        r = subprocess.run(["systemd-run", "--user", "--quiet", "--collect", f"--unit=avola-lock-{int(time.time())}",
+                            "--setenv=AVOLA_LOCK_SERVICE=1", "--description=Avola: lock the screen",
+                            os.path.abspath(sys.argv[0])])
+        if r.returncode == 0:
+            return
+    was_on = caffeine("status") == "on"
+    if was_on:
+        caffeine("off")
+    busctl("Lock")
+    if not was_on:
+        return
+    # wait for the lock to show (up to 10 s), then for you to come back
+    for _ in range(20):
+        if locked():
+            break
+        time.sleep(0.5)
+    while locked():
+        time.sleep(2)
+    caffeine("on")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
