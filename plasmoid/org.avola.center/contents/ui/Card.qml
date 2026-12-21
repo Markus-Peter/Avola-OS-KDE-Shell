@@ -33,6 +33,15 @@ Item {
         function onExpandedChanged() { if (card.app.expanded) card.refresh(); }
     }
 
+    // The pin (Pin.qml): stays open, also when the mouse leaves
+    Pin {
+        app: card.app
+        anchors.top: parent.top
+        anchors.right: parent.right
+        anchors.margins: Kirigami.Units.smallSpacing
+        z: 10
+    }
+
     RowLayout {
         anchors.fill: parent
         anchors.margins: card.gap

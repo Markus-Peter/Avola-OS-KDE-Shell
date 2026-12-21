@@ -17,6 +17,10 @@ import org.kde.kirigami as Kirigami
 
 PlasmoidItem {
     id: root
+    // The pin in the opened panel (Pin.qml): KDE's own "keep open" switch, kept in the config
+    property bool pinned: Plasmoid.configuration.pin
+    onPinnedChanged: if (Plasmoid.configuration.pin !== pinned) Plasmoid.configuration.pin = pinned
+    hideOnWindowDeactivate: !pinned
     // Bar buttons: icon size (share of the bar height) and pill strength – set from Settings
     // through avola-dock buttons, which writes this widget's config and reloads it
     readonly property real iconScale: Math.max(0.5, Math.min(1, (Plasmoid.configuration.buttonSize || 70) / 100))

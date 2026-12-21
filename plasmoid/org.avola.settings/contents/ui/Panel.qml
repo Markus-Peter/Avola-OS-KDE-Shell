@@ -182,6 +182,16 @@ Item {
         });
     }
 
+    // The pin (Pin.qml, Markus 2026-12-22) – in the Desktop part's title row
+    Pin {
+        app: panel.app
+        anchors.top: parent.top
+        anchors.right: parent.right
+        anchors.topMargin: Kirigami.Units.smallSpacing * 1.6
+        anchors.rightMargin: Kirigami.Units.smallSpacing * 2.5
+        z: 10
+    }
+
     QQC2.ScrollView {
         anchors.fill: parent
         anchors.margins: Kirigami.Units.smallSpacing

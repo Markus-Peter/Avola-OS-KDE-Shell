@@ -1,84 +1,234 @@
-// The opened panel: one card per resource (CPU, GPU, memory, network),
-// each with two minutes of history. Values: KDE's sensor service.
+// The opened panel (Markus 2026-12-22): compact cards in the theme's colours – CPU, memory, disk,
+// network, every GPU KDE's sensor service finds (gpu0 … gpu3: the ROG's second GPU appears by
+// itself), the battery when there is one. Two columns, three when the panel is pulled wider; more
+// cards just add rows. The CPU card folds out a list of every core (counted from 1), the card then
+// spans the whole width. The pin keeps the panel open. Values: KDE's sensor service.
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as QQC2
+import org.kde.plasma.components as PlasmaComponents
 import org.kde.kirigami as Kirigami
 
 Item {
     id: panel
     property var app
     readonly property real gu: Kirigami.Units.gridUnit
-
-    Layout.minimumWidth: gu * 30
-    Layout.preferredWidth: gu * 44
-    Layout.minimumHeight: gu * 20
-    Layout.preferredHeight: Math.min(col.implicitHeight + gu * 2, gu * 44)
-
-    // Card texts, refreshed with the history every second
     readonly property var a: app
+
+    Layout.minimumWidth: gu * 26
+    Layout.preferredWidth: gu * 40
+    Layout.minimumHeight: gu * 16
+    Layout.preferredHeight: Math.min(head.implicitHeight + grid.implicitHeight + gu * 2, gu * 48)
+
     function s(k) { return a.num(a.sensor(k)); }
+    function ghz(mhz) { return isNaN(mhz) || mhz <= 0 ? "" : (mhz >= 1000 ? (mhz / 1000).toFixed(2) + " GHz" : Math.round(mhz) + " MHz"); }
+    // lspci's long names: the part in the last brackets ("Radeon 880M / 890M", "GeForce RTX 5090 Laptop GPU")
+    function short(n) { const m = n.match(/\[([^\]]+)\][^\[]*$/); return m ? m[1] : n; }
+    function topNote(k, fmt) { const t = a.topApps[k]; return t ? t.name + "  " + fmt(t.v) : ""; }
 
-    QQC2.ScrollView {
+    ColumnLayout {
         anchors.fill: parent
-        anchors.margins: Kirigami.Units.largeSpacing
-        contentWidth: availableWidth
+        anchors.margins: Kirigami.Units.smallSpacing * 2
+        spacing: Kirigami.Units.smallSpacing
 
-        ColumnLayout {
-            id: col
-            width: parent.width
-            spacing: Kirigami.Units.largeSpacing
+        RowLayout {
+            id: head
+            Layout.fillWidth: true
+            PlasmaComponents.Label { text: "System"; font.weight: Font.DemiBold }
+            PlasmaComponents.Label {
+                Layout.fillWidth: true
+                text: panel.a.cpuName
+                elide: Text.ElideRight
+                opacity: 0.55
+                font: Kirigami.Theme.smallFont
+            }
+            Pin { app: panel.a }
+        }
 
-            Card {
-                app: panel.a
-                title: "CPU"
-                device: panel.a.cpuName
-                series: { panel.a.tick; return [panel.a.hist.cpu]; }
-                max: 100
-                pills: {
-                    panel.a.tick;
-                    const p = [["Usage", panel.a.pct(panel.s("cpu"))]];
-                    const f = panel.s("cpuFreq");
-                    if (!isNaN(f) && f > 0) p.push(["Clock", (f >= 1000 ? (f / 1000).toFixed(2) + " GHz" : Math.round(f) + " MHz")]);
-                    p.push(["Temp", panel.a.deg(panel.a.cpuTemperature)]);
-                    return p;
+        QQC2.ScrollView {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            contentWidth: availableWidth
+
+            GridLayout {
+                id: grid
+                width: parent.width
+                columns: width >= panel.gu * 48 ? 3 : (width >= panel.gu * 26 ? 2 : 1)
+                columnSpacing: Kirigami.Units.smallSpacing * 1.5
+                rowSpacing: Kirigami.Units.smallSpacing * 1.5
+
+                // ---- CPU, with the core list ------------------------------------------------
+                Card {
+                    id: cpuCard
+                    app: panel.a
+                    Layout.columnSpan: panel.a.coresOpen ? grid.columns : 1
+                    Layout.preferredWidth: 1
+                    title: "CPU"
+                    device: (panel.a.threads > 0 ? panel.a.threads + " threads" : "")
+                    series: { panel.a.tick; return [panel.a.hist.cpu]; }
+                    max: 100
+                    pills: {
+                        panel.a.tick;
+                        const p = [panel.a.pct(panel.s("cpu"))];
+                        const f = panel.ghz(panel.s("cpuFreq")); if (f) p.push(f);
+                        if (panel.a.cpuTemperature > 0) p.push(Math.round(panel.a.cpuTemperature) + " °C");
+                        return p;
+                    }
+                    fold: panel.a.threads > 1 ? (panel.a.coresOpen ? "▾ " : "▸ ") + panel.a.threads + " cores" : ""
+                    onFoldClicked: panel.a.coresOpen = !panel.a.coresOpen
+                    note: panel.topNote("cpu", v => v.toFixed(1) + " %")
+
+                    // every core: number from 1, a short bar, %, clock, ° only where KDE reads one per core
+                    GridLayout {
+                        visible: panel.a.coresOpen
+                        Layout.fillWidth: true
+                        Layout.topMargin: 2
+                        readonly property bool temps: { panel.a.tick; return panel.a.cores.some(c => c && c.tempV > 0); }
+                        // numbered down the columns: 1 2 3 … in the first, then the next
+                        flow: GridLayout.TopToBottom
+                        readonly property int cols: Math.max(2, Math.floor(width / (panel.gu * (temps ? 11.5 : 9.5))))
+                        rows: Math.max(1, Math.ceil(panel.a.cores.length / cols))
+                        columnSpacing: panel.gu
+                        rowSpacing: 1
+                        Repeater {
+                            model: panel.a.coresOpen ? panel.a.cores.length : 0
+                            RowLayout {
+                                id: core
+                                required property int index
+                                readonly property var c: panel.a.cores[index]
+                                readonly property real u: { panel.a.tick; return c ? c.usageV : NaN; }
+                                Layout.fillWidth: true
+                                spacing: Kirigami.Units.smallSpacing
+                                PlasmaComponents.Label {
+                                    text: core.index + 1
+                                    opacity: 0.55
+                                    font: Kirigami.Theme.smallFont
+                                    horizontalAlignment: Text.AlignRight
+                                    Layout.preferredWidth: panel.gu * 1.2
+                                }
+                                Rectangle {
+                                    Layout.preferredWidth: panel.gu * 1.8
+                                    height: 5; radius: 2.5
+                                    color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.12)
+                                    Rectangle {
+                                        width: parent.width * Math.max(0, Math.min(1, (isNaN(core.u) ? 0 : core.u) / 100))
+                                        height: parent.height; radius: parent.radius
+                                        color: Kirigami.Theme.highlightColor
+                                    }
+                                }
+                                PlasmaComponents.Label {
+                                    text: isNaN(core.u) ? "–" : Math.round(core.u) + "%"
+                                    font: Kirigami.Theme.smallFont
+                                    horizontalAlignment: Text.AlignRight
+                                    Layout.preferredWidth: panel.gu * 1.9
+                                }
+                                PlasmaComponents.Label {
+                                    text: { panel.a.tick; return core.c ? panel.ghz(core.c.freqV) : ""; }
+                                    font: Kirigami.Theme.smallFont
+                                    horizontalAlignment: Text.AlignRight
+                                    Layout.preferredWidth: panel.gu * 3.3
+                                }
+                                PlasmaComponents.Label {
+                                    visible: parent.parent.temps
+                                    text: { panel.a.tick; return core.c && core.c.tempV > 0 ? Math.round(core.c.tempV) + "°" : ""; }
+                                    font: Kirigami.Theme.smallFont
+                                    opacity: 0.6
+                                    horizontalAlignment: Text.AlignRight
+                                    Layout.preferredWidth: panel.gu * 1.6
+                                }
+                                Item { Layout.fillWidth: true }
+                            }
+                        }
+                    }
                 }
-            }
-            Card {
-                visible: panel.a.hasGpu
-                app: panel.a
-                title: "GPU"
-                device: panel.a.gpuName
-                series: { panel.a.tick; return [panel.a.hist.gpu]; }
-                max: 100
-                pills: {
-                    panel.a.tick;
-                    const p = [["Usage", panel.a.pct(panel.s("gpu"))], ["Temp", panel.a.deg(panel.s("gpuTemp"))]];
-                    const u = panel.s("gpuVram"), t = panel.s("gpuVramT");
-                    if (!isNaN(u) && !isNaN(t) && t > 0) p.push(["VRAM", panel.a.bytes(u) + " / " + panel.a.bytes(t)]);
-                    return p;
+
+                // ---- Memory -----------------------------------------------------------------
+                Card {
+                    app: panel.a
+                    Layout.preferredWidth: 1
+                    title: "Memory"
+                    device: panel.a.bytes(panel.s("memTotal"))
+                    series: { panel.a.tick; return [panel.a.hist.mem]; }
+                    max: 100
+                    pills: {
+                        panel.a.tick;
+                        const p = [panel.a.pct(panel.s("mem")), panel.a.bytes(panel.s("memUsed")) + " used"];
+                        const sw = panel.s("swap"); if (!isNaN(sw)) p.push("swap " + panel.a.pct(sw));
+                        return p;
+                    }
+                    note: panel.topNote("mem", v => panel.a.bytes(v))
                 }
-            }
-            Card {
-                app: panel.a
-                title: "Memory"
-                device: ""
-                series: { panel.a.tick; return [panel.a.hist.mem]; }
-                max: 100
-                pills: {
-                    panel.a.tick;
-                    return [["Used", panel.a.pct(panel.s("mem"))],
-                            ["", panel.a.bytes(panel.s("memUsed")) + " / " + panel.a.bytes(panel.s("memTotal"))]];
+
+                // ---- Disk -------------------------------------------------------------------
+                Card {
+                    app: panel.a
+                    Layout.preferredWidth: 1
+                    title: "Disk"
+                    device: panel.a.diskName
+                    series: { panel.a.tick; return [panel.a.hist.diskR, panel.a.hist.diskW]; }
+                    pills: {
+                        panel.a.tick;
+                        const p = ["↓ " + panel.a.bytes(panel.s("diskR"), true), "↑ " + panel.a.bytes(panel.s("diskW"), true)];
+                        const u = panel.s("disk"); if (!isNaN(u)) p.push(panel.a.pct(u) + " full");
+                        return p;
+                    }
+                    note: "read · write"
                 }
-            }
-            Card {
-                app: panel.a
-                title: "Network"
-                device: panel.a.netName
-                series: { panel.a.tick; return [panel.a.hist.netD, panel.a.hist.netU]; }
-                pills: {
-                    panel.a.tick;
-                    return [["Down", panel.a.bytes(panel.s("netD"), true)], ["Up", panel.a.bytes(panel.s("netU"), true)]];
+
+                // ---- Network ----------------------------------------------------------------
+                Card {
+                    app: panel.a
+                    Layout.preferredWidth: 1
+                    title: "Network"
+                    device: panel.a.netName
+                    series: { panel.a.tick; return [panel.a.hist.netD, panel.a.hist.netU]; }
+                    pills: { panel.a.tick; return ["↓ " + panel.a.bytes(panel.s("netD"), true), "↑ " + panel.a.bytes(panel.s("netU"), true)]; }
+                    note: panel.a.netAddress
+                }
+
+                // ---- every GPU KDE finds ------------------------------------------------------
+                Repeater {
+                    model: panel.a.gpusPresent
+                    Card {
+                        required property var modelData
+                        app: panel.a
+                        Layout.preferredWidth: 1
+                        readonly property var g: modelData
+                        title: panel.a.gpusPresent.length > 1 ? "GPU " + (g.n + 1) : "GPU"
+                        device: g.sensorName || panel.short(panel.a.gpuNames[g.n] || "")
+                        series: { panel.a.tick; return [g.hist]; }
+                        max: 100
+                        pills: {
+                            panel.a.tick;
+                            const p = [panel.a.pct(g.usageV)];
+                            const f = panel.ghz(g.freqV); if (f) p.push(f);
+                            if (g.powerV > 0) p.push(g.powerV.toFixed(1) + " W");
+                            if (g.tempV > 0) p.push(Math.round(g.tempV) + " °C");
+                            return p;
+                        }
+                        note: { panel.a.tick; return g.vramTV > 0 ? "VRAM " + panel.a.bytes(g.vramV) + " / " + panel.a.bytes(g.vramTV) : ""; }
+                    }
+                }
+
+                // ---- Battery, when there is one ----------------------------------------------
+                Card {
+                    visible: panel.a.battery.pct !== undefined
+                    app: panel.a
+                    Layout.preferredWidth: 1
+                    readonly property var b: panel.a.battery
+                    title: "Battery"
+                    device: b.full > 0 ? Math.round(b.full / 1e6) + " Wh" : ""
+                    series: []
+                    pills: {
+                        const p = [(b.pct ?? "–") + " %"];
+                        if (b.watts > 0) p.push((b.state === "Discharging" ? "−" : "+") + b.watts.toFixed(1) + " W");
+                        if (b.state === "Discharging" && b.watts > 0 && b.now > 0) {
+                            const h = b.now / 1e6 / b.watts;
+                            p.push(Math.floor(h) + " h " + Math.round((h % 1) * 60) + " m left");
+                        }
+                        return p;
+                    }
+                    note: b.state === "Discharging" ? "on battery" : (b.state === "Full" ? "full" : (b.state === "Charging" ? "charging" : (b.state || "")))
                 }
             }
         }

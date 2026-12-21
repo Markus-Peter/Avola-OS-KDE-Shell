@@ -28,5 +28,9 @@
     <entry name="buttonRadius" type="Int">
       <default>100</default>
     </entry>
+    <!-- The pin (Markus 2026-12-22): the panel stays open until clicked again (Pin.qml) -->
+    <entry name="pin" type="Bool">
+      <default>false</default>
+    </entry>
   </group>
 </kcfg>

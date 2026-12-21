@@ -1,4 +1,7 @@
-// One resource: graph on the left; name, device, value pills and "Details ›" on the right.
+// One resource, compact (Markus 2026-12-22, in the spirit of COSMIC's System Monitor, in the theme's
+// colours): a small graph on the left; on the right the name with the device, value pills (the first in
+// the accent), and a last line with the busiest app (or another note) and "Details ›" (KDE's System
+// Monitor). Content placed inside the card (`extra`) goes below, full width – the CPU's core list.
 import QtQuick
 import QtQuick.Layouts
 import org.kde.plasma.components as PlasmaComponents
@@ -11,64 +14,117 @@ Rectangle {
     property string device
     property var series: []
     property real max: 0
-    property var pills: []          // [[label, value], …]
+    property var pills: []              // [text, …] – the first one lit in the accent
+    property string note: ""            // the last line, left: busiest app, address …
+    property string fold: ""            // a fold link in the last line ("▾ 20 cores"), empty = none
+    signal foldClicked()
+    default property alias extra: more.data
+
+    readonly property real gu: Kirigami.Units.gridUnit
+    readonly property color ink: Kirigami.Theme.textColor
+    readonly property color acc: Kirigami.Theme.highlightColor
 
     Layout.fillWidth: true
-    implicitHeight: Kirigami.Units.gridUnit * 6
-    radius: Kirigami.Units.cornerRadius * 2
-    color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.06)
+    Layout.alignment: Qt.AlignTop
+    implicitHeight: col.implicitHeight + Kirigami.Units.smallSpacing * 2
+    radius: Kirigami.Units.cornerRadius * 1.5
+    color: Qt.rgba(ink.r, ink.g, ink.b, 0.05)
+    border.width: 1
+    border.color: Qt.rgba(ink.r, ink.g, ink.b, 0.09)
 
-    RowLayout {
-        anchors.fill: parent
-        anchors.margins: Kirigami.Units.largeSpacing
-        spacing: Kirigami.Units.largeSpacing
+    ColumnLayout {
+        id: col
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.margins: Kirigami.Units.smallSpacing
+        spacing: Kirigami.Units.smallSpacing
 
-        Graph {
-            Layout.fillHeight: true
-            Layout.preferredWidth: card.width * 0.48
-            series: card.series
-            max: card.max
-            tick: card.app.tick
-        }
-        ColumnLayout {
+        RowLayout {
             Layout.fillWidth: true
-            Layout.fillHeight: true
-            spacing: 2
-            PlasmaComponents.Label { text: card.title; font.weight: Font.DemiBold }
-            PlasmaComponents.Label {
-                Layout.fillWidth: true
-                text: card.device
-                visible: text !== ""
-                elide: Text.ElideRight
-                opacity: 0.7
-                font: Kirigami.Theme.smallFont
+            Layout.preferredHeight: card.gu * 5
+            spacing: Kirigami.Units.smallSpacing * 2
+
+            Graph {
+                Layout.preferredWidth: card.gu * 6
+                Layout.fillHeight: true
+                series: card.series
+                max: card.max
+                tick: card.app.tick
             }
-            Flow {
+            ColumnLayout {
                 Layout.fillWidth: true
-                spacing: Kirigami.Units.smallSpacing
-                Repeater {
-                    model: card.pills
-                    Rectangle {
-                        required property var modelData
-                        radius: height / 2
-                        color: Qt.rgba(Kirigami.Theme.highlightColor.r, Kirigami.Theme.highlightColor.g, Kirigami.Theme.highlightColor.b, 0.18)
-                        implicitWidth: pill.implicitWidth + Kirigami.Units.largeSpacing * 2
-                        implicitHeight: pill.implicitHeight + 4
-                        PlasmaComponents.Label {
-                            id: pill
-                            anchors.centerIn: parent
-                            text: (modelData[0] ? modelData[0] + " " : "") + modelData[1]
-                            font: Kirigami.Theme.smallFont
+                Layout.fillHeight: true
+                spacing: 3
+                RowLayout {
+                    Layout.fillWidth: true
+                    PlasmaComponents.Label { text: card.title; font.weight: Font.DemiBold }
+                    PlasmaComponents.Label {
+                        Layout.fillWidth: true
+                        horizontalAlignment: Text.AlignRight
+                        text: card.device
+                        elide: Text.ElideRight
+                        opacity: 0.6
+                        font: Kirigami.Theme.smallFont
+                    }
+                }
+                Flow {
+                    Layout.fillWidth: true
+                    spacing: 4
+                    Repeater {
+                        model: card.pills
+                        Rectangle {
+                            required property var modelData
+                            required property int index
+                            radius: height / 2
+                            color: index === 0 ? Qt.rgba(card.acc.r, card.acc.g, card.acc.b, 0.25)
+                                               : Qt.rgba(card.ink.r, card.ink.g, card.ink.b, 0.09)
+                            implicitWidth: pill.implicitWidth + Kirigami.Units.smallSpacing * 3
+                            implicitHeight: pill.implicitHeight + 2
+                            PlasmaComponents.Label {
+                                id: pill
+                                anchors.centerIn: parent
+                                text: modelData
+                                font: Kirigami.Theme.smallFont
+                            }
                         }
                     }
                 }
+                Item { Layout.fillHeight: true }
+                Rectangle { Layout.fillWidth: true; height: 1; color: Qt.rgba(card.ink.r, card.ink.g, card.ink.b, 0.1) }
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: Kirigami.Units.smallSpacing
+                    PlasmaComponents.Label {
+                        visible: card.fold !== ""
+                        text: card.fold
+                        color: card.acc
+                        font: Kirigami.Theme.smallFont
+                        TapHandler { onTapped: card.foldClicked() }
+                        HoverHandler { cursorShape: Qt.PointingHandCursor }
+                    }
+                    PlasmaComponents.Label {
+                        Layout.fillWidth: true
+                        text: card.note
+                        elide: Text.ElideRight
+                        opacity: 0.75
+                        font: Kirigami.Theme.smallFont
+                    }
+                    PlasmaComponents.Label {
+                        text: "Details ›"
+                        color: card.acc
+                        font: Kirigami.Theme.smallFont
+                        TapHandler { onTapped: card.app.openSystemMonitor() }
+                        HoverHandler { cursorShape: Qt.PointingHandCursor }
+                    }
+                }
             }
-            Item { Layout.fillHeight: true }
-            PlasmaComponents.ToolButton {
-                Layout.alignment: Qt.AlignRight
-                text: "Details ›"
-                onClicked: card.app.openSystemMonitor()
-            }
+        }
+        ColumnLayout {
+            id: more
+            Layout.fillWidth: true
+            visible: children.length > 0
+            spacing: 2
         }
     }
 }
