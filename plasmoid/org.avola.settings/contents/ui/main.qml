@@ -179,7 +179,11 @@ PlasmoidItem {
         const ar = rr && rr.width > 0 ? rr : Qt.rect(0, 0, sg.width, sg.height);
         const gap = Kirigami.Units.largeSpacing;
         const x = Math.round(sg.x + ar.x + gap), y = Math.round(sg.y + ar.y + gap);
-        const w = Math.round(ar.width / 2 - 1.5 * gap), h = Math.round(ar.height - 2 * gap);
+        // SLIDE, compact (Markus 2026-12-22): about 30 × 44 grid units under the Avola menu, never more
+        // than the left half / the screen's height
+        const gu = Kirigami.Units.gridUnit;
+        const w = Math.round(Math.min(ar.width / 2 - 1.5 * gap, gu * 30));
+        const h = Math.round(Math.min(ar.height - 2 * gap, gu * 44));
         exec.run(["avola-boottable open", x, y, w, h].join(" "), () => {});
         recheckImages.restart();
     }

@@ -45,7 +45,7 @@ Item {
                            fill: "M13.3 6h1.6v1.6h-1.6Z M15.9 6h1.6v1.6h-1.6Z M18.5 6h1.6v1.6h-1.6Z" },
         // power buttons (PowerBlock): shut down, restart, log out
         // Avola menu: the system images (stacked layers) and the settings (sliders)
-        "images":        { stroke: "M3 7a9 3.6 0 1 0 18 0a9 3.6 0 1 0-18 0Z M9.8 7a2.2 .9 0 1 0 4.4 0a2.2 .9 0 1 0-4.4 0Z M3 12a9 3.6 0 0 0 18 0 M3 17a9 3.6 0 0 0 18 0", fill: "" },
+        "images":        { stroke: "M3 6.5a6.5 2.6 0 1 0 13 0a6.5 2.6 0 1 0-13 0Z M6 10.5a6.5 2.6 0 1 0 13 0a6.5 2.6 0 1 0-13 0Z M9 14.5a6.5 2.6 0 1 0 13 0a6.5 2.6 0 1 0-13 0Z M3 20.5h17 M17.5 18.5l2.5 2l-2.5 2", fill: "" },
         "sliders":       { stroke: "M4 7.5h9 M17.5 7.5h2.5 M15.3 5.2v4.6 M4 16.5h3 M11.5 16.5h8.5 M9.2 14.2v4.6", fill: "" },
         "power":         { stroke: "M12 3.5v8 M7.2 6.6a7.5 7.5 0 1 0 9.6 0", fill: "" },
         "restart":       { stroke: "M19.5 12a7.5 7.5 0 1 1-2.2-5.3 M19.5 3.8v4.6h-4.6", fill: "" },

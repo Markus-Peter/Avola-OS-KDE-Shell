@@ -37,7 +37,7 @@ Item {
             glyph: "images"
             available: !bar.app || bar.app.imagesInstalled
             dot: !!bar.app && bar.app.imagesInstalled && (bar.app.imageReady || bar.app.imageWaiting)
-            tip: "System images"
+            tip: "SLIDE – system images"
             sub: !bar.app ? "" : !bar.app.imagesInstalled ? "The Bootc Image Switcher is not installed."
                 : bar.app.imageError ? "Could not check for updates: " + bar.app.imageError + "."
                 : bar.app.imageWaiting ? "A newer image starts with the next boot."

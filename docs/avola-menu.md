@@ -10,7 +10,7 @@ It is the widget `org.avola.settings` (shown as "Avola Menu" in Plasma's widget 
 
 | Part | What | Was |
 |---|---|---|
-| images | opens the Bootc Image Switcher on the left half (`avola-boottable open`); a dot when a newer image is ready or staged (`avola-boottable check`, hourly) | the Avola Boot Table widget (own bottom-left panel / after the workspaces) |
+| images | opens **SLIDE** (the Bootc Image Switcher's name for people since 2026-12-22, "Switch Lovely Images Directly and Easily"; ids unchanged) compact under the menu, ≈ 30 × 44 grid units, at most the left half (`avola-boottable open`); glyph: three discs sliding along with an arrow; a dot when a newer image is ready or staged (`avola-boottable check`, hourly) | the Avola Boot Table widget (own bottom-left panel / after the workspaces) |
 | log out, restart, shut down | `avola-power`; **one click arms** (red pill, tooltip "Click again to …"), **a second click within 4 s does it** | Avola Center's card |
 | Avola settings | two lines ("Avola" / "settings") to stay slim; opens the settings panel. No ◀ ▶ in the bar any more – colours are switched in the panel; no widget tooltip | "◀ Settings ▶" |
 | do not disturb | Plasma's own notification setting (as the tray's button: on "for a year" until switched off) | Avola Center's card |
