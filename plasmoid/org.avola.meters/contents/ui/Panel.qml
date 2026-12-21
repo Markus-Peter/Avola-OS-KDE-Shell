@@ -80,10 +80,12 @@ Item {
                 columns: width >= panel.gu * 42 ? 3 : (width >= panel.gu * 22 ? 2 : 1)
                 columnSpacing: Kirigami.Units.smallSpacing * 1.5
                 rowSpacing: Kirigami.Units.smallSpacing * 1.5
-                // every card as high as one card is wide (Markus 2026-12-22: the small ones square); the
-                // top row gets that minus the last line
+                // the graphs square (Markus 2026-12-22): a small card's graph is as high as it is wide –
+                // the card's width minus the values column (8.6 grid units), the gap and the margins; the
+                // CPU card's graph gets the same height
                 readonly property real cellW: (width - columnSpacing * (columns - 1)) / columns
-                readonly property real rowH: Math.max(panel.gu * 5.5, cellW - panel.gu * 1.9)
+                readonly property real rowH: Math.max(panel.gu * 5.5,
+                    cellW - panel.gu * 8.6 - Kirigami.Units.smallSpacing * 3 - 2)
 
                 // ---- CPU, with the core list ------------------------------------------------
                 Card {
