@@ -1,4 +1,4 @@
-// The opened panel (Markus 2026-12-22): compact cards in the theme's colours – CPU, memory, disk,
+// Pulse – the opened panel (Markus 2026-12-22): compact cards in the theme's colours – CPU, memory, disk,
 // network, every GPU KDE's sensor service finds (gpu0 … gpu3: the ROG's second GPU appears by
 // itself), the battery when there is one. Two columns, three when the panel is pulled wider; more
 // cards just add rows. The CPU card folds out a list of every core (counted from 1), the card then
@@ -15,8 +15,8 @@ Item {
     readonly property real gu: Kirigami.Units.gridUnit
     readonly property var a: app
 
-    Layout.minimumWidth: gu * 26
-    Layout.preferredWidth: gu * 40
+    Layout.minimumWidth: gu * 24
+    Layout.preferredWidth: gu * 32
     Layout.minimumHeight: gu * 16
     Layout.preferredHeight: Math.min(head.implicitHeight + grid.implicitHeight + gu * 2, gu * 48)
 
@@ -26,21 +26,61 @@ Item {
     function short(n) { const m = n.match(/\[([^\]]+)\][^\[]*$/); return m ? m[1] : n; }
     function topNote(k, fmt) { const t = a.topApps[k]; return t ? t.name + "  " + fmt(t.v) : ""; }
 
+    // Pulse's name in the CPU card (Markus 2026-12-22): the mark nearly as tall as the graph, PULSE in
+    // the accent, "Peek Under the Lovely System Engine" with its five initials in the accent
+    Component {
+        id: brandComp
+        Item {
+            implicitWidth: brandRow.implicitWidth
+            implicitHeight: brandRow.implicitHeight
+            RowLayout {
+                id: brandRow
+                anchors.centerIn: parent
+                spacing: panel.gu * 0.8
+                PulseLogo {
+                    Layout.preferredWidth: panel.gu * 4.4
+                    Layout.preferredHeight: Layout.preferredWidth
+                }
+                ColumnLayout {
+                    spacing: 2
+                    PlasmaComponents.Label {
+                        text: "PULSE"
+                        color: Kirigami.Theme.highlightColor
+                        font.pixelSize: panel.gu * 2.1
+                        font.weight: Font.DemiBold
+                        font.letterSpacing: panel.gu * 0.25
+                    }
+                    PlasmaComponents.Label {
+                        readonly property string a: Kirigami.Theme.highlightColor.toString()
+                        textFormat: Text.StyledText
+                        // two lines, so the name block stays compact
+                        function word(w) { return w === "the" ? w : "<font color='" + a + "'><b>" + w[0] + "</b></font>" + w.slice(1); }
+                        text: ["Peek", "Under", "the"].map(word).join(" ") + "<br>" + ["Lovely", "System", "Engine"].map(word).join(" ")
+                        font.pixelSize: panel.gu * 0.85
+                        lineHeight: 1.1
+                        opacity: 0.9
+                    }
+                }
+            }
+        }
+    }
+
     ColumnLayout {
         anchors.fill: parent
         anchors.margins: Kirigami.Units.smallSpacing * 2
         spacing: Kirigami.Units.smallSpacing
 
+        // header: KDE's System Settings (it was the bar's first button) and the pin
         RowLayout {
             id: head
             Layout.fillWidth: true
-            PlasmaComponents.Label { text: "System"; font.weight: Font.DemiBold }
-            PlasmaComponents.Label {
-                Layout.fillWidth: true
-                text: panel.a.cpuName
-                elide: Text.ElideRight
-                opacity: 0.55
-                font: Kirigami.Theme.smallFont
+            Item { Layout.fillWidth: true }
+            PlasmaComponents.ToolButton {
+                icon.name: "configure"
+                display: PlasmaComponents.AbstractButton.IconOnly
+                text: "System Settings"
+                onClicked: panel.a.openSystemSettings()
+                PlasmaComponents.ToolTip { text: "KDE's System Settings" }
             }
             Pin { app: panel.a }
         }
@@ -53,7 +93,7 @@ Item {
             GridLayout {
                 id: grid
                 width: parent.width
-                columns: width >= panel.gu * 48 ? 3 : (width >= panel.gu * 26 ? 2 : 1)
+                columns: width >= panel.gu * 42 ? 3 : (width >= panel.gu * 22 ? 2 : 1)
                 columnSpacing: Kirigami.Units.smallSpacing * 1.5
                 rowSpacing: Kirigami.Units.smallSpacing * 1.5
 
@@ -61,10 +101,11 @@ Item {
                 Card {
                     id: cpuCard
                     app: panel.a
-                    Layout.columnSpan: panel.a.coresOpen ? grid.columns : 1
+                    Layout.columnSpan: grid.columns           // always the whole width: Pulse's name on the right
                     Layout.preferredWidth: 1
                     title: "CPU"
-                    device: (panel.a.threads > 0 ? panel.a.threads + " threads" : "")
+                    device: ""
+                    aside: brandComp
                     series: { panel.a.tick; return [panel.a.hist.cpu]; }
                     max: 100
                     pills: {
@@ -86,9 +127,9 @@ Item {
                         readonly property bool temps: { panel.a.tick; return panel.a.cores.some(c => c && c.tempV > 0); }
                         // numbered down the columns: 1 2 3 … in the first, then the next
                         flow: GridLayout.TopToBottom
-                        readonly property int cols: Math.max(2, Math.floor(width / (panel.gu * (temps ? 11.5 : 9.5))))
+                        readonly property int cols: Math.max(2, Math.floor(width / (panel.gu * (temps ? 10.4 : 8.8))))
                         rows: Math.max(1, Math.ceil(panel.a.cores.length / cols))
-                        columnSpacing: panel.gu
+                        columnSpacing: panel.gu * 0.5
                         rowSpacing: 1
                         Repeater {
                             model: panel.a.coresOpen ? panel.a.cores.length : 0
@@ -107,7 +148,7 @@ Item {
                                     Layout.preferredWidth: panel.gu * 1.2
                                 }
                                 Rectangle {
-                                    Layout.preferredWidth: panel.gu * 1.8
+                                    Layout.preferredWidth: panel.gu * 1.6
                                     height: 5; radius: 2.5
                                     color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.12)
                                     Rectangle {
@@ -120,13 +161,13 @@ Item {
                                     text: isNaN(core.u) ? "–" : Math.round(core.u) + "%"
                                     font: Kirigami.Theme.smallFont
                                     horizontalAlignment: Text.AlignRight
-                                    Layout.preferredWidth: panel.gu * 1.9
+                                    Layout.preferredWidth: panel.gu * 1.8
                                 }
                                 PlasmaComponents.Label {
                                     text: { panel.a.tick; return core.c ? panel.ghz(core.c.freqV) : ""; }
                                     font: Kirigami.Theme.smallFont
                                     horizontalAlignment: Text.AlignRight
-                                    Layout.preferredWidth: panel.gu * 3.3
+                                    Layout.preferredWidth: panel.gu * 3.0
                                 }
                                 PlasmaComponents.Label {
                                     visible: parent.parent.temps

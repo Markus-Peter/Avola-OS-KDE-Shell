@@ -1,5 +1,5 @@
-// In the bar: [settings] CPU GPU RAM CPU° GPU° NET (Disk dropped, Markus 2026-12-19) – a small label over each
-// value, all in one pill. Click (anywhere but the settings button) opens the panel.
+// In the bar: [Pulse's mark] CPU GPU RAM CPU° GPU° NET (Disk dropped, Markus 2026-12-19) – a small label over each
+// value, all in one pill. Click opens the panel.
 import QtQuick
 import QtQuick.Layouts
 import org.kde.plasma.components as PlasmaComponents
@@ -62,15 +62,11 @@ Item {
         anchors.centerIn: parent
         spacing: Kirigami.Units.largeSpacing
 
-        PlasmaComponents.ToolButton {
-            icon.name: "configure"
-            icon.width: bar.app ? Math.round(bar.height * bar.app.iconScale) : Kirigami.Units.iconSizes.small
-            icon.height: icon.width
-            icon.color: Kirigami.Theme.highlightColor
-            display: PlasmaComponents.AbstractButton.IconOnly
-            text: "System Settings"
-            onClicked: bar.app.openSystemSettings()
-            // no Qt ToolTip here: in the bar it covers the button (Markus 2026-12-17)
+        // Pulse's mark (Markus 2026-12-22) where the System Settings button was – that one is now in
+        // the opened panel's header, next to the pin
+        PulseLogo {
+            Layout.preferredWidth: bar.app ? Math.round(bar.height * bar.app.iconScale) : Kirigami.Units.iconSizes.small
+            Layout.preferredHeight: Layout.preferredWidth
         }
         // A count, not the array: the columns stay, only their texts change each second
         Repeater {

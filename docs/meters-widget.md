@@ -1,4 +1,12 @@
-# Avola Meters – the widget (org.avola.meters)
+# Pulse (Avola Meters) – the widget (org.avola.meters)
+
+**Name (Markus 2026-12-22): Pulse – Peek Under the Lovely System Engine.** Only the name people see changed
+(widget name "Avola Pulse", tooltip, the panel); the id stays `org.avola.meters`, so layouts, `avola-applets`
+and saved settings keep working. Mark: `PulseLogo.qml` (a heartbeat in a ring, drawn in the accent) – in the
+bar where the System Settings button was (that one is now in the panel's header, next to the pin), and large
+in the CPU card with PULSE in the accent and the tagline's five initials in the accent.
+Layout v2.1: values stacked in each card (slimmer, more square cards, equally high side by side), the panel
+≈ 32 grid units wide, the CPU card always full width, the core list tighter.
 
 Built 2026-12-15 (build 3). Spec: `docs/desktop-layout.md`, section 3; design canvas board "Meters".
 

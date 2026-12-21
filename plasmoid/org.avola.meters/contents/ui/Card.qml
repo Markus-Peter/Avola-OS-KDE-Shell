@@ -1,4 +1,4 @@
-// One resource, compact (Markus 2026-12-22, in the spirit of COSMIC's System Monitor, in the theme's
+// One resource, compact (Markus 2026-12-22; values stacked, slimmer – in the spirit of COSMIC's System Monitor, in the theme's
 // colours): a small graph on the left; on the right the name with the device, value pills (the first in
 // the accent), and a last line with the busiest app (or another note) and "Details ›" (KDE's System
 // Monitor). Content placed inside the card (`extra`) goes below, full width – the CPU's core list.
@@ -18,6 +18,7 @@ Rectangle {
     property string note: ""            // the last line, left: busiest app, address …
     property string fold: ""            // a fold link in the last line ("▾ 20 cores"), empty = none
     signal foldClicked()
+    property Component aside: null
     default property alias extra: more.data
 
     readonly property real gu: Kirigami.Units.gridUnit
@@ -25,7 +26,7 @@ Rectangle {
     readonly property color acc: Kirigami.Theme.highlightColor
 
     Layout.fillWidth: true
-    Layout.alignment: Qt.AlignTop
+    Layout.fillHeight: true             // cards side by side are equally high
     implicitHeight: col.implicitHeight + Kirigami.Units.smallSpacing * 2
     radius: Kirigami.Units.cornerRadius * 1.5
     color: Qt.rgba(ink.r, ink.g, ink.b, 0.05)
@@ -42,12 +43,12 @@ Rectangle {
 
         RowLayout {
             Layout.fillWidth: true
-            Layout.preferredHeight: card.gu * 5
             spacing: Kirigami.Units.smallSpacing * 2
 
             Graph {
-                Layout.preferredWidth: card.gu * 6
+                Layout.preferredWidth: card.gu * 5.5
                 Layout.fillHeight: true
+                Layout.minimumHeight: card.gu * 5
                 series: card.series
                 max: card.max
                 tick: card.app.tick
@@ -55,6 +56,7 @@ Rectangle {
             ColumnLayout {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
+                Layout.maximumWidth: card.aside ? card.gu * 15 : Number.POSITIVE_INFINITY
                 spacing: 3
                 RowLayout {
                     Layout.fillWidth: true
@@ -68,9 +70,10 @@ Rectangle {
                         font: Kirigami.Theme.smallFont
                     }
                 }
-                Flow {
+                // the values on top of each other (Markus 2026-12-22: slimmer, more square cards)
+                Column {
                     Layout.fillWidth: true
-                    spacing: 4
+                    spacing: 3
                     Repeater {
                         model: card.pills
                         Rectangle {
@@ -118,6 +121,14 @@ Rectangle {
                         HoverHandler { cursorShape: Qt.PointingHandCursor }
                     }
                 }
+            }
+            // something on the right of the top row (the CPU card: Pulse's name)
+            Loader {
+                active: card.aside !== null
+                visible: active
+                sourceComponent: card.aside
+                Layout.fillWidth: true
+                Layout.fillHeight: true
             }
         }
         ColumnLayout {
