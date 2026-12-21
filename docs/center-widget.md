@@ -31,7 +31,7 @@ Buttons call the existing commands, so all of it also works in a terminal.
 | `Clock.qml` | the pill in the bar |
 | `Clock.qml` (bar) | caffeine · pill with time and date · tiling (since 2026-12-15); the icons switch, only the pill opens the card |
 | `Card.qml` | the card: 3 columns – time+power+calendar · do not disturb+world clock · media player+reminder |
-| `WorldClockBlock.qml` | up to 4 places (widget setting `worldClocks`, `contents/config/main.xml`); times from Plasma's `time` service (Plasma5Support), like KDE's Digital Clock; "Add a place" searches the time zones Plasma knows |
+| `WorldClockBlock.qml` | up to 4 places on a 24-hour **day band** (design C1, Markus 2026-12-21): a mark per time, same times share one mark ("Vienna · Madrid"), your own zone in the accent, others in the text colour with the difference to you; labels above, below (thin line to the mark) when they would overlap; daylight where you are (sunrise/sunset from the zone's place in `/usr/share/zoneinfo/zone1970.tab`). Marks and text 20 % bigger than the review. Places in the widget setting `worldClocks` and in `~/.local/state/avola/world-clocks.json` (restored when the widget comes back empty). Times from Plasma's `time` service, redrawn once a minute; "Add a place" / "Remove …" |
 | `DndBlock.qml` | do not disturb at the top of the card (wraps `DndToggle.qml`) |
 | `PowerBlock.qml` | power buttons (arm, then confirm), through `avola-power`; shows its error (e.g. an update holding a shutdown lock) under the buttons |
 | `Tile.qml` | look of the blocks |
@@ -139,3 +139,9 @@ next to the theme name; config dialog (24 h clock, week numbers).
 ## 2026-12-19: caffeine, tiling, Do not disturb and the power buttons moved to the Avola menu
 The bar shows only the clock pill (roundness = Settings → Pill roundness); the card keeps the
 calendar, world clock, media and reminder. See `docs/avola-menu.md`.
+
+## Settings survive a rebuilt bar (2026-12-21)
+`avola-layout` removes every panel and builds them new (first login, layout switch, dev-install).
+Since 2026-12-21 it reads the `General` settings of every `org.avola.*` widget first and writes them
+back onto the new widgets of the same kind – world clock places, terminal buttons, folded settings
+sections. The world clock also keeps its places in `~/.local/state/avola/world-clocks.json`.

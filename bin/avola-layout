@@ -83,6 +83,22 @@ dock_js() { # <height|hiding> <layout>
     esac
 }
 
+KEEP_JS='var avolaKeep = {};
+panels().forEach(function (p) { p.widgets().forEach(function (w) {
+    if (String(w.type).indexOf("org.avola.") !== 0) return;
+    w.currentConfigGroup = ["General"];
+    var keys = w.configKeys, o = {}, n = 0;
+    for (var i = 0; i < keys.length; i++) { o[keys[i]] = w.readConfig(keys[i]); n++; }
+    if (n) avolaKeep[w.type] = o;
+}); });'
+RESTORE_JS='panels().forEach(function (p) { p.widgets().forEach(function (w) {
+    var o = avolaKeep[w.type];
+    if (!o) return;
+    w.currentConfigGroup = ["General"];
+    for (var k in o) w.writeConfig(k, o[k]);
+    if (typeof w.reloadConfig === "function") w.reloadConfig();
+}); });'
+
 run_script() { # <file> <layout>
     local js
     js=$(sed -e "s|@LAUNCHERS@|$(launchers)|" \
@@ -95,6 +111,12 @@ run_script() { # <file> <layout>
     # (avola-applets, Avola settings → Desktop → In the bar)
     if command -v avola-applets >/dev/null; then js="$(avola-applets js 2>/dev/null || true)
 ${js}"; fi
+    # Keep the settings of Avola's own widgets (world clock places, terminal buttons, …): the
+    # layout script removes every panel, so they are read first and written back onto the new
+    # widgets of the same kind (VM 2026-12-21: a world clock place was gone after a rebuild)
+    js="${KEEP_JS}
+${js}
+${RESTORE_JS}"
     busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s "${js}" >/dev/null
     # The new widgets get the saved bar-button size and opacity (avola-dock buttons)
     if command -v avola-dock >/dev/null; then avola-dock buttons apply >/dev/null 2>&1 || true; fi
