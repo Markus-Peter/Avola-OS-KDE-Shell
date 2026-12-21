@@ -79,6 +79,12 @@ for p in "${SRC}"/wallpaper/*/; do
     cp -r "${p%/}" "${DATA}/plasma/wallpapers/${id}"
     echo "${DATA}/plasma/wallpapers/${id}" >> "${LIST}"
 done
+# fastfetch (the image puts it into /etc/xdg): here as your own config, but only when you have none
+FFC=${XDG_CONFIG_HOME:-$HOME/.config}/fastfetch/config.jsonc
+if [[ ! -e ${FFC} ]]; then
+    install -Dm644 "${SRC}/share/fastfetch/config.jsonc" "${FFC}"
+    echo "${FFC}" >> "${LIST}"
+fi
 for f in "${SRC}"/share/layouts/*.js; do
     install -m644 "${f}" "${DATA}/avola/layouts/"
     echo "${DATA}/avola/layouts/$(basename "${f}")" >> "${LIST}"

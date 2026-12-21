@@ -52,6 +52,10 @@ done
 # ...as the default Plasma style for every user
 install -Dm644 "${SRC}/share/plasmarc" "${ROOT}/etc/xdg/plasmarc"
 
+# fastfetch: Avola's Doorway mark in the theme's colours (avola-fastfetch-logo) for everyone
+# without an own ~/.config/fastfetch/config.jsonc – Markus 2026-12-21
+install -Dm644 "${SRC}/share/fastfetch/config.jsonc" "${ROOT}/etc/xdg/fastfetch/config.jsonc"
+
 # Old names (before the Avola rename, 2026-12-19): small stand-ins that note the call in the
 # journal (tag avola-old-name) and run the new command. Check later whether anything still
 # uses them: journalctl -t avola-old-name. Remove this block once that stays empty.

@@ -1,0 +1,78 @@
+#!/usr/bin/python3
+"""avola-fastfetch-logo – Avola's Doorway mark for fastfetch, in the theme's colours (Markus 2026-12-21).
+
+fastfetch runs it through the image's /etc/xdg/fastfetch/config.jsonc ("logo": type command-raw);
+it prints the mark in braille dots: the outer arch in KDE's text colour, the inner door in KDE's
+accent – read from kdeglobals every time, so a theme or accent change shows at the next fastfetch.
+Drawn from branding/avola/avola-mark-*.svg (Avola-OS-Themes), never recoloured beyond the theme's
+own two colours, like the mark's light/dark files.
+
+  avola-fastfetch-logo            the mark (true colour)
+  avola-fastfetch-logo --plain    without colours (a terminal without true colour, a pipe)
+"""
+import os
+import shutil
+import subprocess
+import sys
+
+# (braille line, layer per character: 1 = arch, 2 = door) – 22 × 16 cells, generated from the mark
+MARK = [
+    ("      ⢀⣠⣤⣴⣶⣶⣦⣤⣄⡀      ", "      1111111111      "),
+    ("    ⣠⣾⣿⣿⠿⠿⠛⠛⠿⠿⣿⣿⣷⣄    ", "    11111111111111    "),
+    ("  ⢀⣾⣿⡿⠋        ⠙⢿⣿⣷⡀  ", "  11111        11111  "),
+    (" ⢀⣾⣿⡟     ⣀⣀     ⢻⣿⣷⡀ ", " 1111     22     1111 "),
+    (" ⢸⣿⡿   ⣠⣾⣿⣿⣿⣿⣷⣄   ⢿⣿⡇ ", " 111   22222222   111 "),
+    (" ⣿⣿⡇  ⣸⣿⡿⠋⠁⠈⠙⢿⣿⣇  ⢸⣿⣿ ", " 111  2222222222  111 "),
+    (" ⣿⣿⡇  ⣿⣿⡇    ⢸⣿⣿  ⢸⣿⣿ ", " 111  222    222  111 "),
+    (" ⣿⣿⡇  ⣿⣿⡇    ⢸⣿⣿  ⢸⣿⣿ ", " 111  222    222  111 "),
+    (" ⣿⣿⡇  ⣿⣿⡇    ⢸⣿⣿  ⢸⣿⣿ ", " 111  222    222  111 "),
+    (" ⣿⣿⡇  ⣿⣿⡇    ⢸⣿⣿  ⢸⣿⣿ ", " 111  222    222  111 "),
+    (" ⣿⣿⡇  ⣿⣿⡇    ⢸⣿⣿  ⢸⣿⣿ ", " 111  222    222  111 "),
+    (" ⣿⣿⡇  ⣿⣿⡇    ⢸⣿⣿  ⢸⣿⣿ ", " 111  222    222  111 "),
+    (" ⠙⠿⠃  ⠙⠿⠃    ⠘⠿⠋  ⠘⠿⠋ ", " 111  222    222  111 "),
+]
+FALLBACK = {1: (233, 233, 236), 2: (230, 193, 90)}     # Avola's own: light arch, gold door
+
+
+def kread(group, key):
+    if not shutil.which("kreadconfig6"):
+        return ""
+    return subprocess.run(["kreadconfig6", "--file", "kdeglobals", "--group", group, "--key", key],
+                          capture_output=True, text=True).stdout.strip()
+
+
+def rgb(v):
+    try:
+        p = [int(x) for x in v.split(",")[:3]]
+        return tuple(p) if len(p) == 3 and all(0 <= x <= 255 for x in p) else None
+    except ValueError:
+        return None
+
+
+def colours():
+    text = rgb(kread("Colors:Window", "ForegroundNormal"))
+    # the colour KDE really highlights with (Plasma writes the accent into it), else the accent key
+    accent = rgb(kread("Colors:Selection", "BackgroundNormal")) or rgb(kread("General", "AccentColor"))
+    return {1: text or FALLBACK[1], 2: accent or FALLBACK[2]}
+
+
+def main(a):
+    plain = "--plain" in a or os.environ.get("NO_COLOR")
+    col = None if plain else colours()
+    out = []
+    for line, layers in MARK:
+        if col is None:
+            out.append(line.rstrip())
+            continue
+        s, cur = "", None
+        for ch, l in zip(line, layers):
+            if ch != " " and l != cur:
+                s += "\x1b[38;2;%d;%d;%dm" % col[int(l)]
+                cur = l
+            s += ch
+        out.append(s.rstrip() + "\x1b[0m")
+    print("\n".join(out))
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
