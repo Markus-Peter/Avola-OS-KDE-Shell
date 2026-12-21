@@ -1,7 +1,7 @@
 #!/usr/bin/bash
 # avola-menu-login – the Avola menu's switches at every login (Markus 2026-12-21): only Animations is
-# a lasting preference ("off till I switch it on again"); Do not disturb, Caffeine and Tiling start
-# off with every session. Autostart avola-menu-login.desktop. Each step only switches KDE's own
+# a lasting preference ("off till I switch it on again") and Tiling stays as it was left; Do not
+# disturb and Caffeine start off with every session. Autostart avola-menu-login.desktop. Each step only switches KDE's own
 # setting, the same way the buttons do.
 set -u
 # Animations: keep "off" off (puts KDE's speed back to Instant if something changed it)
@@ -10,8 +10,4 @@ command -v avola-animations >/dev/null && avola-animations restore >/dev/null 2>
 kwriteconfig6 --notify --file plasmanotifyrc --group DoNotDisturb --key Until --delete 2>/dev/null
 # Caffeine: a user service, so it is off after a restart anyway – stopped here for a re-login too
 command -v avola-caffeine >/dev/null && avola-caffeine off >/dev/null 2>&1
-# Tiling: Kröhnkite's Floating layout (and its start layout for the next time)
-if command -v avola-tiling >/dev/null && [[ $(avola-tiling status 2>/dev/null) != missing ]]; then
-    avola-tiling off >/dev/null 2>&1
-fi
 exit 0
