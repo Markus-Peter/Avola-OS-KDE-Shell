@@ -16,7 +16,7 @@ panels().forEach(function (p) { p.remove(); });
 var bar = new Panel;
 bar.location = "top";
 bar.height = @BAR_HEIGHT@;              // avola-dock barsize (default 1.8 grid units)
-bar.floating = true;
+bar.floating = @FLOATING@;           // avola-dock edge (float = KDE's floating panel, attach = on the edge)
 bar.hiding = "@BAR_HIDING@";            // avola-dock bar (default: always shown)
 
 // Left: launcher, workspaces and the Avola menu – always there, no off switch
@@ -50,7 +50,7 @@ addTray(bar);
 var dock = new Panel;
 dock.location = "bottom";
 dock.height = @DOCK_HEIGHT@;            // avola-dock size (default: as high as the bar)
-dock.floating = true;
+dock.floating = @FLOATING@;           // avola-dock edge (float = KDE's floating panel, attach = on the edge)
 dock.lengthMode = "fit";
 dock.alignment = "center";
 dock.hiding = "@DOCK_HIDING@";          // avola-dock behaviour (default: dodgewindows)

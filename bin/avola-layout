@@ -80,6 +80,7 @@ dock_js() { # <height|hiding> <layout>
         barhiding-top) echo none ;;
         barhiding-*)   echo autohide ;;
         barheight-*)   echo "Math.round(gridUnit * 1.8)" ;;
+        floating-*)    echo true ;;
     esac
 }
 
@@ -106,6 +107,7 @@ run_script() { # <file> <layout>
              -e "s|@DOCK_HIDING@|$(dock_js hiding "$2")|" \
              -e "s|@BAR_HIDING@|$(dock_js barhiding "$2")|" \
              -e "s|@BAR_HEIGHT@|$(dock_js barheight "$2")|" \
+             -e "s|@FLOATING@|$(dock_js floating "$2")|" \
              -e "s|@LAUNCHER_ICON@|$(launcher_icon)|" "$1")
     # Which of weather / terminals / meters are switched on, and the weather's saved settings
     # (avola-applets, Avola settings → Desktop → In the bar)

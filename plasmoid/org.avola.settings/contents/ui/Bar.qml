@@ -143,6 +143,15 @@ Item {
                                          : "Animations on – click to turn them all off (saves CPU)"
             onClicked: bar.app.toggleCalm()
         }
+        // bar and dock on the screen edge or floating (KDE's panel setting "Floating"); Markus 2026-12-21
+        MenuButton {
+            app: bar.app
+            glyph: bar.app && bar.app.attached ? "bars-attach" : "bars-float"
+            on: !!bar.app && bar.app.attached
+            tip: bar.app && bar.app.attached ? "Bars on the screen edge – click to let them float"
+                                             : "Bars floating – click to put them on the screen edge (more room)"
+            onClicked: bar.app.toggleEdge()
+        }
         MenuButton {
             app: bar.app
             glyph: bar.app && bar.app.tiling === "on" ? "tile" : "float"

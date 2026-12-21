@@ -37,6 +37,10 @@ Item {
         // tiling off: two floating windows; on: windows side by side
         "float":         { stroke: "M3.5 5.5h11v8h-11Z M9.5 10.5h11v8h-11Z", fill: "" },
         // tiling on: four tiles (Markus 2026-12-21)
+        // bars on the screen edge (avola-dock edge): attached = the bar flush at the frame's top,
+        // floating = the bar with a gap all around
+        "bars-attach":   { stroke: frame, fill: "M3 4.5h18v4H3Z" },
+        "bars-float":    { stroke: frame, fill: "M5.5 7h13v2.6h-13Z" },
         "tile":          { stroke: "M4.5 4.5h6v6h-6Z M13.5 4.5h6v6h-6Z M4.5 13.5h6v6h-6Z M13.5 13.5h6v6h-6Z", fill: "" },
         "layout-top":    { stroke: frame + " M9 16.5h6", fill: "M3 4.5h18v3.5H3Z" },
         "layout-bottom": { stroke: frame, fill: "M3 16h18v3.5H3Z" },

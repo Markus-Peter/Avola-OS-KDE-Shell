@@ -17,7 +17,7 @@ var panel = new Panel;
 panel.location = "bottom";
 panel.height = @DOCK_HEIGHT@;           // avola-dock size
 panel.hiding = "@DOCK_HIDING@";         // avola-dock behaviour
-panel.floating = true;
+panel.floating = @FLOATING@;           // avola-dock edge (float = KDE's floating panel, attach = on the edge)
 var launcher = panel.addWidget("org.kde.plasma.kickoff");
 // The app launcher shows the Avola OS logo (hicolor icon "avola-os", from the image) – KDE's own
 // Kickoff icon setting; avola-layout fills it in only if the icon is installed
@@ -46,7 +46,7 @@ panel.addWidget("org.kde.plasma.showdesktop");
 var top = new Panel;
 top.location = "top";
 top.height = @BAR_HEIGHT@;              // avola-dock barsize (default 1.8 grid units)
-top.floating = true;
+top.floating = @FLOATING@;           // avola-dock edge (float = KDE's floating panel, attach = on the edge)
 top.hiding = "@BAR_HIDING@";            // avola-dock bar (default: hidden until the top edge is touched)
 top.addWidget("org.kde.plasma.panelspacer");
 top.addWidget(clock);

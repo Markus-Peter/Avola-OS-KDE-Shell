@@ -21,6 +21,10 @@
 #                                          meters, Avola menu, terminal buttons): 0 = square,
 #                                          100 = round ends (default)
 #   avola-dock buttons status          prints: <size> <opacity> <radius>
+#   avola-dock edge float|attach|toggle   bar and dock floating (KDE's "Floating" panel setting,
+#                                          default) or attached to the screen edge (Markus 2026-12-21:
+#                                          a little more room); one setting for both layouts
+#   avola-dock edge status             prints float or attach
 #   avola-dock status                  prints: <layout> <size> <behaviour> <bar behaviour> <bar size>
 #
 # Bar and dock heights are KDE's own panel setting (Edit mode → height). The button values
@@ -134,6 +138,15 @@ panels().forEach(function (p) {
     evaluate "${js}"
 }
 
+# Floating or on the edge: KDE's own panel setting "Floating" (Edit mode → Floating), for every panel
+EDGE=${STATE}/edge
+edge_now() { [[ $(cat "${EDGE}" 2>/dev/null) == attach ]] && echo attach || echo float; }
+apply_edge() {
+    busctl --user status org.kde.plasmashell >/dev/null 2>&1 || return 0
+    local f; [[ $(edge_now) == attach ]] && f=false || f=true
+    evaluate "panels().forEach(function (p) { p.floating = ${f}; });"
+}
+
 # The panels' corners follow Roundness and the sizes (avola-glow draws Avola's panel background)
 reglow() { command -v avola-glow >/dev/null && avola-glow apply --corners >/dev/null 2>&1 || true; }
 
@@ -193,6 +206,22 @@ case ${1:-} in
             *) die "usage: avola-dock buttons size <50-100>|opacity <0-100>|radius <0-100>|status" ;;
         esac
         ;;
+    edge)
+        v=${2:-status}
+        case ${v} in
+            status) edge_now; exit 0 ;;
+            toggle) [[ $(edge_now) == attach ]] && v=float || v=attach ;;
+            float|attach) ;;
+            *) die "usage: avola-dock edge float|attach|toggle|status" ;;
+        esac
+        mkdir -p "${STATE}"; echo "${v}" > "${EDGE}.tmp" && mv "${EDGE}.tmp" "${EDGE}"
+        apply_edge
+        reglow
+        echo "bars: ${v}"
+        ;;
+    js-floating) # internal, for avola-layout: KDE's floating value (both layouts)
+        [[ $(edge_now) == attach ]] && echo false || echo true
+        ;;
     status)
         echo "$(layout) $(get size default) $(get behaviour "$( [[ $(layout) == top ]] && echo covered || echo always )") $(get bar "$(bar_default)") $(get barsize default)"
         ;;
@@ -219,6 +248,6 @@ case ${1:-} in
         hiding "${v}"
         ;;
     *)
-        sed -n '2,24p' "$0"; exit 1
+        sed -n '2,28p' "$0"; exit 1
         ;;
 esac
