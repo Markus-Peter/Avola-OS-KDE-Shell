@@ -6,6 +6,7 @@
 #   avola-terminal open <type>    terminal: show / hide the terminal
 #                                     claude, claude-local, lms-chat: a NEW tab of that type
 #   avola-terminal defaults       (once) Avola's starting values for Yakuake
+#   avola-terminal command <type> the command a tab of that type runs (read by the new tab)
 #
 # KDE first: the terminal is KDE's Yakuake – size, place, hiding when you click elsewhere,
 # tabs, the "+" button and F12 are Yakuake's own settings (Yakuake → Configure). We only
@@ -111,6 +112,12 @@ open() {
         echo "LM Studio's lms command was not found" >&2; exit 3
     fi
     if ! command -v yakuake >/dev/null; then konsole_fallback "${type}"; return; fi
+    # a type's command goes to the new tab as a note (share/profile.d/avola-terminal-tab.sh) – no
+    # D-Bus command, so Yakuake shows no warning (Markus 2026-12-22); written before the tab exists
+    if [[ ${type} != terminal ]]; then
+        printf '%s %s\n' "$(date +%s)" "${type}" > "${XDG_RUNTIME_DIR:-/tmp}/avola-terminal-tab.new"
+        mv "${XDG_RUNTIME_DIR:-/tmp}/avola-terminal-tab.new" "${XDG_RUNTIME_DIR:-/tmp}/avola-terminal-tab"
+    fi
     running || { start; fresh=true; sleep 0.3; }
 
     if [[ ${type} == terminal ]]; then
@@ -118,15 +125,12 @@ open() {
         yk /yakuake/window org.kde.yakuake toggleWindowState >/dev/null
         return
     fi
-    local sid tid
+    local sid
     if ${fresh}; then
         sid=$(yk /yakuake/sessions org.kde.yakuake activeSessionId | awk '{print $2}')
     else
         sid=$(yk /yakuake/sessions org.kde.yakuake addSession | awk '{print $2}')
     fi
-    tid=$(yk /yakuake/sessions org.kde.yakuake terminalIdsForSessionId i "${sid}" \
-          | awk '{print $2}' | tr -d '"' | cut -d, -f1)
-    yk /yakuake/sessions org.kde.yakuake runCommandInTerminal is "${tid}" "$(command_for "${type}")" >/dev/null
     yk /yakuake/tabs org.kde.yakuake setTabTitle is "${sid}" "$(label "${type}")" >/dev/null 2>&1 || true
     yk /yakuake/sessions org.kde.yakuake raiseSession i "${sid}" >/dev/null
     shown || yk /yakuake/window org.kde.yakuake toggleWindowState >/dev/null
@@ -136,5 +140,6 @@ case "${1:-}" in
 types) types ;;
 open) [[ $# -eq 2 ]] || { echo "usage: avola-terminal open <type>" >&2; exit 2; }; open "$2" ;;
 defaults) defaults ;;
-*) sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+command) [[ $# -eq 2 && -n $(label "$2") && $2 != terminal ]] || exit 2; command_for "$2" ;;   # for the new tab's note
+*) sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

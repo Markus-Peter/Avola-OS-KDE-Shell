@@ -55,6 +55,8 @@ install -Dm644 "${SRC}/share/plasmarc" "${ROOT}/etc/xdg/plasmarc"
 # fastfetch: Avola's Doorway mark in the theme's colours (avola-fastfetch-logo) for everyone
 # without an own ~/.config/fastfetch/config.jsonc – Markus 2026-12-21
 install -Dm644 "${SRC}/share/fastfetch/config.jsonc" "${ROOT}/etc/xdg/fastfetch/config.jsonc"
+# the Terminal Table's new tabs read their command from a note (no D-Bus command, no Yakuake warning)
+install -Dm644 -t "${ROOT}/etc/profile.d" "${SRC}"/share/profile.d/*.sh
 
 # Old names (before the Avola rename, 2026-12-19): small stand-ins that note the call in the
 # journal (tag avola-old-name) and run the new command. Check later whether anything still

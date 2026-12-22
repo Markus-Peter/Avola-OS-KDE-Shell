@@ -85,6 +85,10 @@ if [[ ! -e ${FFC} ]]; then
     install -Dm644 "${SRC}/share/fastfetch/config.jsonc" "${FFC}"
     echo "${FFC}" >> "${LIST}"
 fi
+# the Terminal Table's tab note (the image puts it into /etc/profile.d) – ~/.bashrc.d, which Fedora's
+# ~/.bashrc reads
+install -Dm644 "${SRC}/share/profile.d/avola-terminal-tab.sh" "$HOME/.bashrc.d/avola-terminal-tab.sh"
+echo "$HOME/.bashrc.d/avola-terminal-tab.sh" >> "${LIST}"
 for f in "${SRC}"/share/layouts/*.js; do
     install -m644 "${f}" "${DATA}/avola/layouts/"
     echo "${DATA}/avola/layouts/$(basename "${f}")" >> "${LIST}"

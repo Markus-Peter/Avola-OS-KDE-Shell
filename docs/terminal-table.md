@@ -18,7 +18,7 @@ KeepOpen off, no tray icon, no first-run dialog) – later changes in Yakuake st
 | Claude (local) | LM Studio's `lms` found | new tab, Claude Code against LM Studio's server (`ANTHROPIC_BASE_URL=http://localhost:1234`, LM Studio ≥ 0.4.1) |
 | Local AI chat | `lms` found | new tab running `lms chat` |
 
-New tabs: `addSession` → `runCommandInTerminal` → `setTabTitle` → `raiseSession` (Yakuake's
+New tabs (Markus 2026-12-22, no Yakuake D-Bus warning): a note `$XDG_RUNTIME_DIR/avola-terminal-tab` ("<time> <type>") → `addSession` → `setTabTitle` → `raiseSession`; the new tab's bash (parent = yakuake) takes the note in `/etc/profile.d/avola-terminal-tab.sh` and, when it is ≤ 20 s old, runs `avola-terminal command <type>` once. Yakuake warns once per start about `runCommandInTerminal`, which is no longer used. Before: (Yakuake's
 D-Bus API, `org.kde.yakuake`), then the window is shown if it isn't. Yakuake has no "is the
 window open?" call; we ask KWin's window search (`/WindowsRunner`, the one KRunner uses) – a
 hidden Yakuake has no window there.
