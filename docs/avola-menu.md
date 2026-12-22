@@ -58,6 +58,11 @@ What `avola-tiling` does now:
   chosen layout first, so it starts that way after a login. These are read when Kröhnkite
   starts, so **log out once** after the update; until then the switch covers the current
   workspace only.
+- `unfitGreater=false` (same group, 2026-12-22): windows stay tiled when a slot is smaller than
+  their minimum size; they may overlap a neighbour a little (about 24 px with five windows on
+  3072×1728). Kröhnkite's default floats the main window instead, even when another window is
+  the one that doesn't fit, and it stays floating until toggled or reopened. Also read when
+  Kröhnkite starts: after the update, switch tiling on (or off) once, then log out.
 - `status` = loaded and the choice is on (`~/.local/state/avola/tiling`; before the fix:
   KDE's `krohnkiteEnabled`).
 
@@ -66,6 +71,8 @@ VM checks:
 2. on/off several times quickly: tiling works every time.
 3. A tiled window is no longer "keep below" after off.
 4. After a log-out with tiling off, windows open floating.
+5. After a log-out with tiling on, open five windows including Claude and SLIDE: all stay tiled,
+   none floats (a small overlap is expected on small screens).
 
 
 ## Animations button – calm mode (Markus 2026-12-21: "a fast button … in a VM they bring my CPU to boil")

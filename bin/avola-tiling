@@ -42,11 +42,15 @@ shortcut() {
         invokeShortcut s "$1" >/dev/null 2>&1
 }
 
-# Kröhnkite's settings: one layout for every workspace (not per desktop / activity), and the
-# layout it starts with after a login = the one chosen here (its layout order: first = start)
+# Kröhnkite's settings: one layout for every workspace (not per desktop / activity), windows stay
+# tiled when their slot is too small, and the layout it starts with after a login = the one chosen
+# here (its layout order: first = start)
 settings() { # on|off
     kwriteconfig6 --file kwinrc --group "${GROUP}" --key layoutPerDesktop --type bool false
     kwriteconfig6 --file kwinrc --group "${GROUP}" --key layoutPerActivity --type bool false
+    # Too small a slot: keep the window tiled (it may overlap its neighbour a little). Kröhnkite's
+    # default floats the main window instead, even when another window is the one that doesn't fit
+    kwriteconfig6 --file kwinrc --group "${GROUP}" --key unfitGreater --type bool false
     if [[ $1 == on ]]; then
         kwriteconfig6 --file kwinrc --group "${GROUP}" --key tileLayoutOrder 1
         kwriteconfig6 --file kwinrc --group "${GROUP}" --key floatingLayoutOrder 9
