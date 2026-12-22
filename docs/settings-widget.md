@@ -245,3 +245,10 @@ after `avola-dock edge float`. **Not proven to be the cause.** If the halo still
 in place, take it out again (avola-dock `nudge()`, avola-layout, avola-menu-login) and look for the real
 reason with the VM's Claude CLI while it is happening. Not covered: a bar that defloats under a touching
 window and floats again later.
+
+## See-through (Markus 2026-12-22)
+
+Look → Glow and glass → SEE-THROUGH: **Bars and dock** (`avola-glow transparency`), **Pop-ups**
+(`avola-glow popups`, ↺ back to the theme's own), **Blur behind** (`avola-glass blur`, KWin's own, greyed
+without 3D). Desktop → Windows → **See-through** Active / Others (50 … 100 %, `avola-glass windows <a> <i>`,
+KWin's window rules). Details: `docs/glow.md` → "Pop-ups and blur".

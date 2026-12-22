@@ -1,0 +1,133 @@
+#!/usr/bin/python3 -I
+"""avola-glass – blur behind and see-through windows (Avola settings, Markus 2026-12-22).
+
+KDE first: both only switch KDE's own settings, which also show in KDE's System Settings.
+  - Blur behind: KWin's Blur effect, its strength (kwinrc [Effect-blur] BlurStrength 1…15;
+    KDE's default = the key removed). It blurs what is behind see-through bars, pop-ups and windows.
+  - Window see-through: two of KWin's own window rules (kwinrulesrc, System Settings → Window
+    Management → Window Rules): "Avola: windows see-through" forces the opacity of normal windows
+    (active / inactive), "Avola: keep solid" before it keeps video players and games at 100 %.
+    Both at 100 % = the rules are removed (KDE's normal). They sit at the END of KWin's rule list,
+    so the user's own rules win. KWin fades the whole window – text and pictures too.
+
+  avola-glass json                       values for Avola settings
+  avola-glass blur <1…15>|kde            blur strength (kde = KDE's default)
+  avola-glass windows <active> <inactive> opacity in % (50…100) of the window in use / the others
+"""
+import json
+import shutil
+import subprocess
+import sys
+
+BLUR_DEFAULT = 15          # KWin's blurconfig.kcfg (BlurStrength default 15, range 1…15)
+MIN_OPACITY = 50
+SEE = "avola-see-through"
+SOLID = "avola-keep-solid"
+# video players and games stay solid (KWin regex on the window class, any case)
+SOLID_CLASSES = ("(?i)mpv|vlc|celluloid|io\\.github\\.celluloid_player\\.celluloid|org\\.kde\\.haruna|haruna|"
+                 "totem|org\\.gnome\\.totem|showtime|org\\.gnome\\.showtime|clapper|com\\.github\\.rafostar\\.clapper|"
+                 "smplayer|kodi|tv\\.kodi\\.kodi|stremio|com\\.stremio\\.stremio|freetube|io\\.freetubeapp\\.freetube|"
+                 "steam_app_.*|steam_proton|gamescope|lutris|heroic|com\\.heroicgameslauncher\\.hgl|"
+                 "retroarch|org\\.libretro\\.retroarch|moonlight|com\\.moonlight_stream\\.moonlight|"
+                 "obs|com\\.obsproject\\.studio")
+
+
+def read(file, group, key, default=""):
+    if not shutil.which("kreadconfig6"):
+        return default
+    r = subprocess.run(["kreadconfig6", "--file", file, "--group", group, "--key", key],
+                       capture_output=True, text=True)
+    return r.stdout.strip() or default
+
+
+def write(file, group, key, value=None):
+    cmd = ["kwriteconfig6", "--file", file, "--group", group, "--key", key]
+    subprocess.run(cmd + (["--delete"] if value is None else [str(value)]), capture_output=True)
+
+
+def kwin_reconfigure():
+    subprocess.run(["busctl", "--user", "call", "org.kde.KWin", "/KWin", "org.kde.KWin", "reconfigure"],
+                   capture_output=True)
+
+
+def can_show():
+    """Blur needs 3D acceleration (OpenGL compositing); asked of KWin itself – no answer = yes."""
+    if not shutil.which("busctl"):
+        return True
+    r = subprocess.run(["busctl", "--user", "call", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects",
+                        "isEffectSupported", "s", "blur"], capture_output=True, text=True)
+    return r.returncode != 0 or r.stdout.strip() != "b false"
+
+
+def rules():
+    return [r for r in read("kwinrulesrc", "General", "rules").split(",") if r]
+
+
+def set_rules(lst):
+    write("kwinrulesrc", "General", "rules", ",".join(lst))
+    write("kwinrulesrc", "General", "count", len(lst))
+
+
+def windows_now():
+    if SEE not in rules():
+        return 100, 100
+    a = read("kwinrulesrc", SEE, "opacityactive", "100")
+    i = read("kwinrulesrc", SEE, "opacityinactive", "100")
+    return int(a) if a.isdigit() else 100, int(i) if i.isdigit() else 100
+
+
+def set_windows(active, inactive):
+    active = max(MIN_OPACITY, min(100, active))
+    inactive = max(MIN_OPACITY, min(100, inactive))
+    lst = [r for r in rules() if r not in (SEE, SOLID)]
+    if active == 100 and inactive == 100:
+        set_rules(lst)          # off: KWin only uses rules named in the list (the groups stay, unused)
+    else:
+        def w(g, k, v):
+            write("kwinrulesrc", g, k, v)
+        w(SOLID, "Description", "Avola: keep solid (video players, games)")
+        w(SOLID, "wmclass", SOLID_CLASSES)
+        w(SOLID, "wmclassmatch", 3)        # regular expression
+        w(SOLID, "wmclasscomplete", "false")
+        w(SOLID, "types", 1)               # normal windows
+        for k in ("opacityactive", "opacityinactive"):
+            w(SOLID, k, 100)
+            w(SOLID, k + "rule", 2)        # force
+        w(SEE, "Description", "Avola: windows see-through (Avola settings → Windows)")
+        w(SEE, "wmclassmatch", 0)          # every window …
+        w(SEE, "types", 1)                 # … that is a normal window (no panels, menus, dialogs)
+        w(SEE, "opacityactive", active)
+        w(SEE, "opacityactiverule", 2)
+        w(SEE, "opacityinactive", inactive)
+        w(SEE, "opacityinactiverule", 2)
+        set_rules(lst + [SOLID, SEE])      # last: the user's own rules come first and win
+    kwin_reconfigure()
+
+
+def main(a):
+    if not a or a[0] in ("-h", "--help"):
+        print(__doc__)
+        return
+    if a[0] == "json":
+        b = read("kwinrc", "Effect-blur", "BlurStrength")
+        act, ina = windows_now()
+        print(json.dumps({"blur": int(b) if b.isdigit() else BLUR_DEFAULT, "blurKde": not b.isdigit(),
+                          "blurDefault": BLUR_DEFAULT, "canBlur": can_show(),
+                          "active": act, "inactive": ina, "min": MIN_OPACITY}))
+    elif a[0] == "blur" and len(a) == 2:
+        if a[1] == "kde":
+            write("kwinrc", "Effect-blur", "BlurStrength")
+        elif a[1].isdigit():
+            write("kwinrc", "Effect-blur", "BlurStrength", max(1, min(15, int(a[1]))))
+        else:
+            sys.exit("avola-glass: blur needs 1…15 or kde")
+        subprocess.run(["busctl", "--user", "call", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects",
+                        "reconfigureEffect", "s", "blur"], capture_output=True)
+    elif a[0] == "windows" and len(a) == 3 and a[1].isdigit() and a[2].isdigit():
+        set_windows(int(a[1]), int(a[2]))
+    else:
+        sys.exit("usage: avola-glass json | blur <1…15>|kde | windows <active> <inactive>")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

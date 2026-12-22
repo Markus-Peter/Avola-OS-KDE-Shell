@@ -59,6 +59,11 @@ Item {
     property int glowV: 0
     property int intensityV: 50
     property int seeV: 15
+    // menus and pop-ups (avola-glow popups) + blur and window see-through (avola-glass), Markus 2026-12-22
+    property var popups: null              // null = the theme's own
+    property int popupsDefault: 15
+    property int popupsMax: 80
+    property var glass: ({ blur: 15, blurKde: true, blurDefault: 15, canBlur: true, active: 100, inactive: 100, min: 50 })
     property real glowMaxMm: 7.5
     readonly property bool isAvola: (themeBox.st.theme || "kde") === "kde"
     // In the bar (avola-applets): weather, terminals, meters – on unless switched off
@@ -85,6 +90,16 @@ Item {
                 panel.glowV = g.glow; panel.intensityV = g.intensity; panel.seeV = g.transparency;
                 panel.glowMaxMm = g.maxMm || 7.5;
                 glowSlider.value = g.glow; intensitySlider.value = g.intensity; seeSlider.value = g.transparency;
+                panel.popups = (g.popups === undefined) ? null : g.popups;
+                panel.popupsDefault = g.popupsDefault || 15; panel.popupsMax = g.popupsMax || 80;
+                popupSlider.value = panel.popups === null ? panel.popupsDefault : panel.popups;
+            } catch (e) {}
+        });
+        app.exec.run("avola-glass json", (c, out) => {
+            try {
+                panel.glass = JSON.parse(out);
+                blurSlider.value = panel.glass.blur;
+                activeSlider.value = panel.glass.active; inactiveSlider.value = panel.glass.inactive;
             } catch (e) {}
         });
         app.exec.run("avola-applets status", (c, out) => {
@@ -441,7 +456,16 @@ Item {
                         Layout.minimumWidth: Kirigami.Units.gridUnit * 1.8
                     }
                 }
-                Field { label: "See-through"
+                // See-through (Markus 2026-12-22): bars and dock, and – new – menus and pop-ups (every
+                // Plasma pop-up: this menu, Pulse, the calendar, the tray …); blur = KWin's own setting
+                PlasmaComponents.Label {
+                    text: "SEE-THROUGH"
+                    font.pixelSize: Kirigami.Theme.smallFont.pixelSize
+                    font.letterSpacing: 1
+                    opacity: 0.6
+                    Layout.topMargin: Kirigami.Units.smallSpacing
+                }
+                Field { label: "Bars and dock"
                     Sleek {
                         id: seeSlider
                         Layout.fillWidth: true
@@ -454,6 +478,75 @@ Item {
                         font: Kirigami.Theme.smallFont
                         Layout.minimumWidth: Kirigami.Units.gridUnit * 1.8
                     }
+                    Item { implicitWidth: Kirigami.Units.iconSizes.small + Kirigami.Units.smallSpacing * 2 }
+                }
+                Field { label: "Pop-ups"
+                    Sleek {
+                        id: popupSlider
+                        Layout.fillWidth: true
+                        from: 0; to: panel.popupsMax; step: 5
+                        value: panel.popups === null ? panel.popupsDefault : panel.popups
+                        onPressedChanged: if (!pressed) { panel.popups = v; panel.act("avola-glow popups " + v); }
+                    }
+                    PlasmaComponents.Label {
+                        text: popupSlider.v + " %"
+                        font: Kirigami.Theme.smallFont
+                        Layout.minimumWidth: Kirigami.Units.gridUnit * 1.8
+                    }
+                    PlasmaComponents.ToolButton {
+                        icon.name: "edit-undo"
+                        enabled: panel.popups !== null
+                        onClicked: {
+                            panel.popups = null;
+                            popupSlider.value = panel.popupsDefault;
+                            panel.act("avola-glow popups theme");
+                        }
+                        PlasmaComponents.ToolTip { text: "The theme's own (" + panel.popupsDefault + " %)" }
+                    }
+                }
+                PlasmaComponents.Label {
+                    visible: panel.popupsMax < 80
+                    Layout.fillWidth: true
+                    Layout.leftMargin: Kirigami.Units.gridUnit * 4.2 + Kirigami.Units.smallSpacing
+                    wrapMode: Text.WordWrap
+                    text: "This theme keeps its pop-ups at least 60 % solid."
+                    font: Kirigami.Theme.smallFont
+                    opacity: 0.6
+                }
+                Field { label: "Blur behind"
+                    enabled: panel.glass.canBlur !== false
+                    Sleek {
+                        id: blurSlider
+                        Layout.fillWidth: true
+                        from: 1; to: 15; step: 1
+                        value: panel.glass.blur
+                        onPressedChanged: if (!pressed) { panel.glass = Object.assign({}, panel.glass, { blur: v, blurKde: false });
+                                                          panel.act("avola-glass blur " + v); }
+                    }
+                    PlasmaComponents.Label {
+                        text: blurSlider.v
+                        font: Kirigami.Theme.smallFont
+                        Layout.minimumWidth: Kirigami.Units.gridUnit * 1.8
+                    }
+                    PlasmaComponents.ToolButton {
+                        icon.name: "edit-undo"
+                        enabled: !panel.glass.blurKde
+                        onClicked: {
+                            panel.glass = Object.assign({}, panel.glass, { blur: panel.glass.blurDefault, blurKde: true });
+                            blurSlider.value = panel.glass.blurDefault;
+                            panel.act("avola-glass blur kde");
+                        }
+                        PlasmaComponents.ToolTip { text: "KDE's default" }
+                    }
+                }
+                PlasmaComponents.Label {
+                    visible: panel.glass.canBlur === false
+                    Layout.fillWidth: true
+                    Layout.leftMargin: Kirigami.Units.gridUnit * 4.2 + Kirigami.Units.smallSpacing
+                    wrapMode: Text.WordWrap
+                    text: "Blur needs 3D acceleration – this computer can't show it (e.g. a virtual machine)."
+                    font: Kirigami.Theme.smallFont
+                    opacity: 0.6
                 }
 
                 }
@@ -753,6 +846,41 @@ Item {
                         onPressedChanged: if (!pressed) panel.act("avola-look windows whole " + v)
                     }
                     PlasmaComponents.Label { text: strengthSlider.v + " %"; font: Kirigami.Theme.smallFont }
+                }
+
+                // See-through windows (Markus 2026-12-22): KWin's own window rules (avola-glass) –
+                // KWin fades the whole window; video players and games stay solid
+                Field { label: "See-through"
+                    PlasmaComponents.Label { text: "Active"; font: Kirigami.Theme.smallFont; opacity: 0.7 }
+                    Sleek {
+                        id: activeSlider
+                        Layout.fillWidth: true
+                        from: panel.glass.min || 50; to: 100; step: 5
+                        value: panel.glass.active
+                        onPressedChanged: if (!pressed) panel.act("avola-glass windows " + v + " " + inactiveSlider.v)
+                    }
+                    PlasmaComponents.Label { text: activeSlider.v + " %"; font: Kirigami.Theme.smallFont
+                                             Layout.minimumWidth: Kirigami.Units.gridUnit * 1.8 }
+                }
+                Field { label: ""
+                    PlasmaComponents.Label { text: "Others"; font: Kirigami.Theme.smallFont; opacity: 0.7 }
+                    Sleek {
+                        id: inactiveSlider
+                        Layout.fillWidth: true
+                        from: panel.glass.min || 50; to: 100; step: 5
+                        value: panel.glass.inactive
+                        onPressedChanged: if (!pressed) panel.act("avola-glass windows " + activeSlider.v + " " + v)
+                    }
+                    PlasmaComponents.Label { text: inactiveSlider.v + " %"; font: Kirigami.Theme.smallFont
+                                             Layout.minimumWidth: Kirigami.Units.gridUnit * 1.8 }
+                }
+                PlasmaComponents.Label {
+                    Layout.fillWidth: true
+                    Layout.leftMargin: Kirigami.Units.gridUnit * 4.2 + Kirigami.Units.smallSpacing
+                    wrapMode: Text.WordWrap
+                    text: "100 % = KDE's normal. The whole window fades, text too; video players and games stay solid."
+                    font: Kirigami.Theme.smallFont
+                    opacity: 0.6
                 }
 
                 // Window effects – KDE's own + Burn My Windows (EffectsBox.qml, Markus 2026-12-20)

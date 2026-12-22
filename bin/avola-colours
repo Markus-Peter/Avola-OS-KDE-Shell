@@ -41,6 +41,7 @@ a KDE setting, it only switches them (KDE first).
   avola-colours palette-add <s|t|l|a|w|e> <#rrggbb>   an own colour, kept in the palette
   avola-colours themes-dir [<folder>]     where downloaded themes live (in the home folder)
   avola-colours apply                     apply the saved choice again
+  avola-colours style                     the active theme's style defaults (theme.json "style") as JSON
 
 Files: ~/.config/avola/themes.conf (themes_dir), ~/.local/state/avola/colours.json
 (choice, sliders, unlocked mix), <themes_dir>/<theme>/presets.json (the theme's presets),
@@ -141,6 +142,16 @@ def shell_glow(st):
         return int(g.get("glow", st["glow"])), int(g.get("intensity", 50)), int(g.get("transparency", st["transparency"]))
     except (OSError, ValueError, TypeError):
         return int(st["glow"]), 50, int(st["transparency"])
+
+
+def shell_popups():
+    """The shell's see-through of menus and pop-ups (avola-glow popups, Markus 2026-12-22), None =
+    the theme's own."""
+    try:
+        v = json.loads((STATE_DIR / "glow.json").read_text()).get("popups")
+        return None if v is None else max(0, min(40, int(v)))
+    except (OSError, ValueError, TypeError):
+        return None
 
 
 def shell_radius():
@@ -561,7 +572,10 @@ def make(st, p):
         "preset": p["id"], "name": p["name"], "own": own,
         "slug": SLUG.sub("-", slug.lower()).strip("-"),
         "from": p["from"] or p["id"], "mode": mode, "colours": colours,
-        "glow": shell_glow(st)[0], "intensity": shell_glow(st)[1], "transparency": shell_glow(st)[2],
+        # bars and dock: the shell's See-through ("panels", colour-maker 2); menus and pop-ups:
+        # 2 × the shell's pop-up value (the maker draws them at 1 − t/200) – left out = the theme's own
+        "glow": shell_glow(st)[0], "intensity": shell_glow(st)[1], "panels": shell_glow(st)[2],
+        **({"transparency": 2 * shell_popups()} if shell_popups() is not None else {}),
         # colour-maker 3 (themes 2d0f547): corners follow Roundness; left out = the theme's own
         **({"radius": shell_radius()} if shell_radius() is not None else {}),
         "ids": {   # the names the parts get (contract: claude/kde-shell-handover-supernova.md)
@@ -1083,6 +1097,8 @@ def main(argv):
         status(st)
     elif cmd == "themes":
         print("\n".join(["kde"] + installed_themes()))
+    elif cmd == "style":
+        print(json.dumps(theme_style(st["theme"]) if st["theme"] != "kde" else {}))
     elif cmd == "use" and len(a) == 1:
         if a[0] != "kde" and a[0] not in installed_themes():
             die(f"theme '{a[0]}' is not downloaded")

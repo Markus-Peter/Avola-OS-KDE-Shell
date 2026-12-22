@@ -7,6 +7,8 @@ Desktop → Glow and glass, Markus 2026-12-19).
   avola-glow glow <-100…100>            left = shadow, 0 = flat, right = glow in the accent colour
   avola-glow intensity <0…100>          how far the light (or shadow) reaches: 0 … about 7.5 mm
   avola-glow transparency <0…100>       see-through of the bars and the dock
+  avola-glow popups <0…80>|theme        see-through of menus and pop-ups (the Avola menu, Pulse, the
+                                        calendar, the tray …); theme = the theme's own (Breeze: 15 %)
   avola-glow reset [--no-apply]         back to Avola's default: glow 35, intensity 35, see-through 20
   avola-glow apply [--corners]          apply the saved values again (after a theme change;
                                         --corners: only Avola's corners, after a size change)
@@ -25,8 +27,13 @@ setting stays KDE's. The glow takes KDE's accent colour (ColorScheme-Highlight),
 accent needs nothing from us. KDE's own panel opacity "Opaque" still wins (opaque/ and solid/
 stay solid). The corners follow Roundness (avola-dock buttons radius).
 A downloaded theme with a colour-maker (Supernova …) gets the same values through avola-colours
-(job keys glow, intensity, transparency, radius); its maker draws its own panels – colour-maker 3
-(themes 2d0f547) with the same light-bleeding falloff.
+(job keys glow, intensity, panels = the bars' see-through, transparency = 2 × pop-ups, radius); its
+maker draws its own panels – colour-maker 3 (themes 2d0f547) with the same light-bleeding falloff.
+
+Pop-ups (Markus 2026-12-22): KDE has no setting for how see-through menus and pop-ups are – the
+Plasma style draws them (dialogs/background.svg). For Avola the small style above takes Breeze's own
+dialog background and only changes its fill (Breeze: 85 % solid); a downloaded theme's colour-maker
+draws them at 1 − transparency/200, at least 60 % solid (so its pop-ups stop at 40 %).
 """
 import json
 import math
@@ -44,6 +51,9 @@ STYLES = DATA / "plasma/desktoptheme"
 # Avola's default look (Markus 2026-12-19, "Soft glow"): glow 35, intensity 35 (≈ 2.6 mm),
 # see-through 20 – also what "Use" on Avola goes back to (avola-glow reset)
 DEFAULTS = {"glow": 35, "intensity": 35, "transparency": 20}
+BREEZE_POPUPS = 15       # Breeze's dialogs/background.svg: the frame at fill-opacity 0.85
+POPUPS_MAX = 80          # Avola; a colour-maker theme stops at 40 (its pop-ups ≥ 60 % solid)
+BREEZE_DIRS = [Path("/usr/share/plasma/desktoptheme/default")]
 PX_PER_MM = 6.0          # 14" full-HD at scale 1 – Plasma scales the SVG with the screen
 MAX_MM = 7.5             # Markus 2026-12-19: "the maximum with 7,5mm"
 DRY = os.environ.get("AVOLA_DRY") == "1"
@@ -61,13 +71,17 @@ def load():
         st = {}
     for k, v in DEFAULTS.items():
         st.setdefault(k, v)
+    st.setdefault("popups", None)            # None = the theme's own
     return st
 
 
 def save(st):
     STATE.mkdir(parents=True, exist_ok=True)
     tmp = FILE.with_suffix(".tmp")
-    tmp.write_text(json.dumps({k: int(st[k]) for k in DEFAULTS}) + "\n")
+    out = {k: int(st[k]) for k in DEFAULTS}
+    if st.get("popups") is not None:
+        out["popups"] = int(st["popups"])
+    tmp.write_text(json.dumps(out) + "\n")
     tmp.replace(FILE)
 
 
@@ -236,6 +250,47 @@ def panel_svg(glow, intensity, transparency, radius, opaque=False):
             f'<defs>{style}{"".join(defs)}</defs>{"".join(parts)}</svg>\n')
 
 
+def breeze_dialog(sub=""):
+    """Breeze's own dialogs/background.svg(z) (sub = "translucent/"), as text, or ""."""
+    import gzip
+    for base in BREEZE_DIRS:
+        for ext in (".svgz", ".svg"):
+            f = base / sub / f"dialogs/background{ext}"
+            if f.is_file():
+                data = f.read_bytes()
+                return (gzip.decompress(data) if data[:2] == b"\x1f\x8b" else data).decode("utf-8", "replace")
+    return ""
+
+
+def dialog_svg(text, popups):
+    """Breeze's dialog background with its frame at 1 − popups/100 instead of Breeze's 85 % – only
+    the pieces drawn in the colour scheme's background colour, each scaled by the same factor (the
+    thin edge lines keep their share); shadows, masks and hints stay as they are."""
+    import re
+    k = (1 - max(0, min(POPUPS_MAX, popups)) / 100) / (1 - BREEZE_POPUPS / 100)
+
+    def tag(m):
+        t = m.group(0)
+        if "ColorScheme-Background" not in t:
+            return t
+        return re.sub(r"(?<![-\w])((?:fill-)?opacity:\s*)([0-9.]+)",
+                      lambda o: f"{o.group(1)}{min(1.0, float(o.group(2)) * k):.3f}", t)
+    return re.sub(r"<(?:rect|path|circle|ellipse)\b[^>]*>", tag, text)
+
+
+def popups_default(theme=None):
+    """The pop-ups' see-through when the theme's own is used: Breeze 15 %, a colour-maker theme
+    half of its transparency_default (Supernova 20 → 10 %)."""
+    theme = theme or active_theme()
+    if theme in ("kde", "runes"):
+        return BREEZE_POPUPS
+    r = subprocess.run(["avola-colours", "style"], capture_output=True, text=True) if shutil.which("avola-colours") else None
+    try:
+        return round(int(json.loads(r.stdout).get("transparency_default", 20)) / 2)
+    except Exception:
+        return 10
+
+
 def write_style(name, st):
     """A small Plasma style in the home folder: metadata, the panel background in the three
     places Plasma looks (translucent when the blur is on; opaque/solid stay solid)."""
@@ -262,6 +317,13 @@ def write_style(name, st):
         (d / sub / "widgets/panel-background.svg").write_text(solid)
     # the dock icons' halo: in KDE's accent it comes from the image's Avola style (fallback);
     # in a partner colour (avola-partner, Avola settings → Colours in the bar) it is written here
+    # menus and pop-ups (Markus 2026-12-22): Breeze's dialog background, only its fill changed
+    if st.get("popups") is not None:
+        for sub in ("", "translucent/"):
+            text = breeze_dialog(sub)
+            if text:
+                (d / sub / "dialogs").mkdir(parents=True, exist_ok=True)
+                (d / sub / "dialogs/background.svg").write_text(dialog_svg(text, st["popups"]))
     halo = halo_colour()
     if halo:
         subprocess.run(["avola-partner", "halo-svg", str(d / "widgets/tasks.svg"), halo], capture_output=True)
@@ -291,7 +353,8 @@ def apply(st, corners_only=False):
     if theme == "runes":
         return
     cur = read("--file", "plasmarc", "--group", "Theme", "--key", "name")
-    plain = st["glow"] == 0 and st["transparency"] == 0 and radius_px() <= 6 and not halo_colour()
+    plain = (st["glow"] == 0 and st["transparency"] == 0 and radius_px() <= 6 and not halo_colour()
+             and st.get("popups") is None)
     if plain:
         target = "avola" if (Path("/usr/share/plasma/desktoptheme/avola").is_dir() or DRY) else "default"
     else:
@@ -311,9 +374,14 @@ def main(a):
         return
     st = load()
     if a[0] == "status":
-        print(f"glow {st['glow']} intensity {st['intensity']} transparency {st['transparency']}")
+        pop = st.get("popups")
+        print(f"glow {st['glow']} intensity {st['intensity']} transparency {st['transparency']} "
+              f"popups {'theme' if pop is None else pop}")
     elif a[0] == "json":
-        print(json.dumps({k: int(st[k]) for k in DEFAULTS} | {"maxMm": MAX_MM, "radius": radius_px()}))
+        kit = active_theme() not in ("kde", "runes")
+        print(json.dumps({k: int(st[k]) for k in DEFAULTS} | {
+            "maxMm": MAX_MM, "radius": radius_px(), "popups": st.get("popups"),
+            "popupsDefault": popups_default(), "popupsMax": 40 if kit else POPUPS_MAX}))
     elif a[0] in ("glow", "intensity", "transparency") and len(a) == 2:
         try:
             v = int(a[1])
@@ -321,6 +389,16 @@ def main(a):
             die(f"{a[0]} needs a number")
         lo = -100 if a[0] == "glow" else 0
         st[a[0]] = max(lo, min(100, v))
+        save(st)
+        apply(st)
+    elif a[0] == "popups" and len(a) == 2:
+        if a[1] in ("theme", "default"):
+            st["popups"] = None
+        else:
+            try:
+                st["popups"] = max(0, min(POPUPS_MAX, int(a[1])))
+            except ValueError:
+                die("popups needs a number or theme")
         save(st)
         apply(st)
     elif a[0] == "apply":

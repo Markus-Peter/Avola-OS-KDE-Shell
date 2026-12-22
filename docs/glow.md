@@ -7,7 +7,9 @@ three sleek sliders). The same values for every theme.
 |---|---|---|
 | Glow / shadow | -100 (shadow) … 0 (flat) … 100 (glow in the accent colour); default 35 | `avola-glow glow <n>` |
 | Intensity | 0 … 100 = how far the light or shadow reaches, 0 … about 7.5 mm (6 px per mm at scale 1); default 35 (≈ 2.6 mm) | `avola-glow intensity <n>` |
-| See-through | 0 … 100 % of the bars and the dock; default 20 | `avola-glow transparency <n>` |
+| See-through: Bars and dock | 0 … 100 % of the bars and the dock; default 20 | `avola-glow transparency <n>` |
+| See-through: Pop-ups | 0 … 80 % of menus and pop-ups (every Plasma pop-up: the Avola menu, Pulse, the calendar, the tray …); ↺ = the theme's own (Breeze 15 %, a colour-maker theme half its `transparency_default`); a colour-maker theme stops at 40 % (its pop-ups stay ≥ 60 % solid) | `avola-glow popups <n>\|theme` |
+| Blur behind | KWin's own Blur effect strength 1 … 15 (↺ = KDE's default, 15); greyed without 3D | `avola-glass blur <n>\|kde` |
 
 Defaults = Avola's default look ("Soft glow", Markus 2026-12-19, project doc
 `claude/avola-default-look-handover.md`); `avola-glow reset` goes back to them, and so does "Use" /
@@ -59,3 +61,21 @@ intensity, shadow, see-through, pill corners. The real Plasma/KWin test is still
 - Corners at Roundness 0 % and 100 %.
 - Floating panels.
 - After a log-out, the style is kept (`plasmarc [Theme] name=avola-glow-a|b`).
+
+## Pop-ups and blur (Markus 2026-12-22)
+
+- **Avola:** KDE has no setting for how see-through pop-ups are – the Plasma style draws them. While a
+  value is set, the small style also gets `dialogs/background.svg` and `translucent/dialogs/background.svg`:
+  Breeze's own files (`/usr/share/plasma/desktoptheme/default`, `.svgz` read too) with only the frame's
+  fill changed (Breeze: 85 % solid; every piece in `ColorScheme-Background` scaled by the same factor, so the
+  thin edge lines keep their share). Unset = no dialog files = Breeze's.
+- **Downloaded themes:** the job now sends `panels` = the bars' See-through (before, the slider went to
+  `transparency`, which the colour-maker uses for pop-ups – the bars stayed at the theme's
+  `panels_default`) and `transparency` = 2 × pop-ups (left out = the theme's own).
+- **Blur behind** and **window see-through** (Desktop → Windows) are `bin/avola-glass`: KWin's
+  `[Effect-blur] BlurStrength` and two KWin window rules (`avola-keep-solid` for video players and games,
+  `avola-see-through` for every normal window, active/inactive opacity forced), at the end of KWin's rule
+  list so the user's own rules win; both 100 % = the rules are taken out of the list. KWin fades the whole
+  window (text too) – that is KWin's window opacity, no app-by-app glass.
+- To check in the VM: pop-ups at 0 / 40 / 80 with Avola and Supernova; the rules in System Settings →
+  Window Rules; mpv / a game stays solid; blur only on a real machine.
