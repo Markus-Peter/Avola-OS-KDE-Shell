@@ -14,7 +14,7 @@ It is the widget `org.avola.settings` (shown as "Avola Menu" in Plasma's widget 
 | log out, restart, shut down | `avola-power`; **one click arms** (red pill, tooltip "Click again to …"), **a second click within 4 s does it** | Avola Center's card |
 | Avola settings | two lines ("Avola" / "settings") to stay slim; opens the settings panel. No ◀ ▶ in the bar any more – colours are switched in the panel; no widget tooltip | "◀ Settings ▶" |
 | do not disturb | Plasma's own notification setting (as the tray's button: on "for a year" until switched off) | Avola Center's card |
-| caffeine, tiling | `avola-caffeine`, `avola-tiling` (Kröhnkite: on = its Tile layout, off = its Floating layout – it stays loaded, see below) | beside the clock |
+| caffeine, tiling | `avola-caffeine`, `avola-tiling` (Kröhnkite: on = its BTree layout, off = its Floating layout – it stays loaded, see below) | beside the clock |
 
 **Same look everywhere** (Markus: "make it more consistent"): every pill – clock, meters,
 Avola menu buttons, Avola settings, terminal buttons – uses the same three settings
@@ -49,8 +49,8 @@ script was unloaded: Kröhnkite is a declarative KWin script, and its JavaScript
 outlived `unloadScript` in KWin's shared engine (a "zombie"; the next "on" started a second copy).
 
 What `avola-tiling` does now:
-- Kröhnkite is never unloaded. "on" switches to its **Tile** layout and "off" to its **Floating**
-  layout, both through its own global shortcuts (`KrohnkiteTileLayout`,
+- Kröhnkite is never unloaded. "on" switches to its **BTree** layout and "off" to its **Floating**
+  layout, both through its own global shortcuts (`KrohnkiteBTreeLayout`,
   `KrohnkiteFloatingLayout`, kglobalaccel component `kwin`). Floating puts windows on the
   normal layer, so `keepBelow` goes off, at their pre-tiling places.
 - Its settings (kwinrc `[Script-krohnkite]`): `layoutPerDesktop=false` and
@@ -58,6 +58,11 @@ What `avola-tiling` does now:
   chosen layout first, so it starts that way after a login. These are read when Kröhnkite
   starts, so **log out once** after the update; until then the switch covers the current
   workspace only.
+- **BTree, not Tile** (Markus 2026-12-22): 1 window full, 2 halves, 3 = one half + two quarters,
+  4 = four equal quarters, more keep splitting evenly (5 = 2 + 3, 8 = eight equal). Tile kept the
+  first window at half the screen and squeezed the rest into ever thinner strips. Order with
+  tiling on: `binaryTreeLayoutOrder=1`, `tileLayoutOrder=2` (Meta+\ cycles to Tile),
+  `floatingLayoutOrder=9`; off: Floating 1, BTree 2, Tile 3.
 - `unfitGreater=false` (same group, 2026-12-22): windows stay tiled when a slot is smaller than
   their minimum size; they may overlap a neighbour a little (about 24 px with five windows on
   3072×1728). Kröhnkite's default floats the main window instead, even when another window is
@@ -73,6 +78,7 @@ VM checks:
 4. After a log-out with tiling off, windows open floating.
 5. After a log-out with tiling on, open five windows including Claude and SLIDE: all stay tiled,
    none floats (a small overlap is expected on small screens).
+6. Tiling on, open windows one by one: 4 windows = four equal quarters (BTree), 5 = 2 left + 3 right.
 
 
 ## Animations button – calm mode (Markus 2026-12-21: "a fast button … in a VM they bring my CPU to boil")

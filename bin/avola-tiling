@@ -1,13 +1,15 @@
 #!/usr/bin/bash
 # avola-tiling – automatic tiling on or off (Kröhnkite, a KWin script).
 #
-#   avola-tiling on       new and existing windows are arranged side by side
+#   avola-tiling on       new and existing windows are arranged side by side (Kröhnkite's BTree
+#                         layout: 1 full, 2 halves, 3 = half + 2 quarters, 4 = four equal quarters,
+#                         more keep splitting evenly – Markus 2026-12-22)
 #   avola-tiling off      windows float again (each goes back to where it was before tiling)
 #   avola-tiling toggle
 #   avola-tiling status   prints on or off (or "missing" if Kröhnkite isn't installed)
 #
 # Used by the Avola menu's tiling button. KDE first: only Kröhnkite's own switches are used –
-# its layouts (the same as its shortcuts "Krohnkite: Tile Layout" / "Floating Layout") and its
+# its layouts (the same as its shortcuts "Krohnkite: BTree Layout" / "Floating Layout") and its
 # settings in kwinrc [Script-krohnkite], as its settings page would write them.
 #
 # Why not unload the script for "off" (2026-12-19, build chat handover claude/tiling-off-bug-
@@ -51,12 +53,16 @@ settings() { # on|off
     # Too small a slot: keep the window tiled (it may overlap its neighbour a little). Kröhnkite's
     # default floats the main window instead, even when another window is the one that doesn't fit
     kwriteconfig6 --file kwinrc --group "${GROUP}" --key unfitGreater --type bool false
+    # The tiling layout is BTree (Markus 2026-12-22: four windows = four equal quarters, not one
+    # half and three thin strips); Tile comes next in Kröhnkite's cycle (Meta+\)
     if [[ $1 == on ]]; then
-        kwriteconfig6 --file kwinrc --group "${GROUP}" --key tileLayoutOrder 1
+        kwriteconfig6 --file kwinrc --group "${GROUP}" --key binaryTreeLayoutOrder 1
+        kwriteconfig6 --file kwinrc --group "${GROUP}" --key tileLayoutOrder 2
         kwriteconfig6 --file kwinrc --group "${GROUP}" --key floatingLayoutOrder 9
     else
         kwriteconfig6 --file kwinrc --group "${GROUP}" --key floatingLayoutOrder 1
-        kwriteconfig6 --file kwinrc --group "${GROUP}" --key tileLayoutOrder 2
+        kwriteconfig6 --file kwinrc --group "${GROUP}" --key binaryTreeLayoutOrder 2
+        kwriteconfig6 --file kwinrc --group "${GROUP}" --key tileLayoutOrder 3
     fi
     mkdir -p "${STATE}"
     echo "$1" > "${STATE}/tiling"
@@ -88,7 +94,7 @@ case ${1:-} in
         settings on
         ensure_loaded || die "KWin did not load Kröhnkite"
         sleep 0.3
-        shortcut KrohnkiteTileLayout || die "Kröhnkite's Tile layout could not be switched on"
+        shortcut KrohnkiteBTreeLayout || die "Kröhnkite's BTree layout could not be switched on"
         echo on
         ;;
     off)
