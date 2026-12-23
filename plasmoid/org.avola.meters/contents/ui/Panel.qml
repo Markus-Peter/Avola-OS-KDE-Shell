@@ -42,7 +42,7 @@ Item {
                 Layout.preferredHeight: Layout.preferredWidth
             }
             PlasmaComponents.Label {
-                text: "PULSE"
+                text: i18n("PULSE")
                 color: Kirigami.Theme.highlightColor
                 font.pixelSize: panel.gu * 1.9
                 font.weight: Font.DemiBold
@@ -54,7 +54,7 @@ Item {
                 readonly property string a: Kirigami.Theme.highlightColor.toString()
                 function word(w) { return w === "the" ? w : "<font color='" + a + "'><b>" + w[0] + "</b></font>" + w.slice(1); }
                 textFormat: Text.StyledText
-                text: ["Peek", "Under", "the", "Lovely", "System", "Engine"].map(word).join(" ")
+                text: ["Peek", "Under", "the", "Lovely", "System", "Engine"].map(word).join(" ")      // the name's wordplay stays English
                 font.pixelSize: panel.gu * 0.95
                 color: Kirigami.Theme.textColor
                 clip: true
@@ -62,9 +62,9 @@ Item {
             PlasmaComponents.ToolButton {
                 icon.name: "configure"
                 display: PlasmaComponents.AbstractButton.IconOnly
-                text: "System Settings"
+                text: i18n("System Settings")
                 onClicked: panel.a.openSystemSettings()
-                PlasmaComponents.ToolTip { text: "KDE's System Settings" }
+                PlasmaComponents.ToolTip { text: i18n("KDE's System Settings") }
             }
             Pin { app: panel.a }
         }
@@ -93,7 +93,7 @@ Item {
                     app: panel.a
                     Layout.columnSpan: grid.columns           // always the whole width: Pulse's name on the right
                     Layout.preferredWidth: 1
-                    title: "CPU"
+                    title: i18n("CPU")
                     device: ""
                     valuesLeft: true                         // values on the left, the history across the rest
                     rowHeight: grid.rowH
@@ -106,7 +106,7 @@ Item {
                         if (panel.a.cpuTemperature > 0) p.push(Math.round(panel.a.cpuTemperature) + " °C");
                         return p;
                     }
-                    fold: panel.a.threads > 1 ? (panel.a.coresOpen ? "▾ " : "▸ ") + panel.a.threads + " cores" : ""
+                    fold: panel.a.threads > 1 ? (panel.a.coresOpen ? "▾ " : "▸ ") + i18np("%1 core", "%1 cores", panel.a.threads) : ""
                     onFoldClicked: panel.a.coresOpen = !panel.a.coresOpen
                     note: panel.topNote("cpu", v => v.toFixed(1) + " %")
 
@@ -179,14 +179,14 @@ Item {
                     app: panel.a
                     Layout.preferredWidth: 1
                     rowHeight: grid.rowH
-                    title: "Memory"
+                    title: i18n("Memory")
                     device: panel.a.bytes(panel.s("memTotal"))
                     series: { panel.a.tick; return [panel.a.hist.mem]; }
                     max: 100
                     pills: {
                         panel.a.tick;
-                        const p = [panel.a.pct(panel.s("mem")), panel.a.bytes(panel.s("memUsed")) + " used"];
-                        const sw = panel.s("swap"); if (!isNaN(sw)) p.push("swap " + panel.a.pct(sw));
+                        const p = [panel.a.pct(panel.s("mem")), i18n("%1 used", panel.a.bytes(panel.s("memUsed")))];
+                        const sw = panel.s("swap"); if (!isNaN(sw)) p.push(i18n("swap %1", panel.a.pct(sw)));
                         return p;
                     }
                     note: panel.topNote("mem", v => panel.a.bytes(v))
@@ -197,16 +197,16 @@ Item {
                     app: panel.a
                     Layout.preferredWidth: 1
                     rowHeight: grid.rowH
-                    title: "Disk"
+                    title: i18n("Disk")
                     device: panel.a.diskName
                     series: { panel.a.tick; return [panel.a.hist.diskR, panel.a.hist.diskW]; }
                     pills: {
                         panel.a.tick;
                         const p = ["↓ " + panel.a.bytes(panel.s("diskR"), true), "↑ " + panel.a.bytes(panel.s("diskW"), true)];
-                        const u = panel.s("disk"); if (!isNaN(u)) p.push(panel.a.pct(u) + " full");
+                        const u = panel.s("disk"); if (!isNaN(u)) p.push(i18n("%1 full", panel.a.pct(u)));
                         return p;
                     }
-                    note: "read · write"
+                    note: i18n("read · write")
                 }
 
                 // ---- Network ----------------------------------------------------------------
@@ -214,7 +214,7 @@ Item {
                     app: panel.a
                     Layout.preferredWidth: 1
                     rowHeight: grid.rowH
-                    title: "Network"
+                    title: i18n("Network")
                     device: panel.a.netName
                     series: { panel.a.tick; return [panel.a.hist.netD, panel.a.hist.netU]; }
                     pills: { panel.a.tick; return ["↓ " + panel.a.bytes(panel.s("netD"), true), "↑ " + panel.a.bytes(panel.s("netU"), true)]; }
@@ -230,7 +230,7 @@ Item {
                         Layout.preferredWidth: 1
                         rowHeight: grid.rowH
                         readonly property var g: modelData
-                        title: panel.a.gpusPresent.length > 1 ? "GPU " + (g.n + 1) : "GPU"
+                        title: panel.a.gpusPresent.length > 1 ? i18n("GPU %1", g.n + 1) : i18n("GPU")
                         device: g.sensorName || panel.short(panel.a.gpuNames[g.n] || "")
                         series: { panel.a.tick; return [g.hist]; }
                         max: 100
@@ -242,7 +242,7 @@ Item {
                             if (g.tempV > 0) p.push(Math.round(g.tempV) + " °C");
                             return p;
                         }
-                        note: { panel.a.tick; return g.vramTV > 0 ? "VRAM " + panel.a.bytes(g.vramV) + " / " + panel.a.bytes(g.vramTV) : ""; }
+                        note: { panel.a.tick; return g.vramTV > 0 ? i18n("VRAM %1 / %2", panel.a.bytes(g.vramV), panel.a.bytes(g.vramTV)) : ""; }
                     }
                 }
 
@@ -253,7 +253,7 @@ Item {
                     Layout.preferredWidth: 1
                     rowHeight: grid.rowH
                     readonly property var b: panel.a.battery
-                    title: "Battery"
+                    title: i18n("Battery")
                     device: b.full > 0 ? Math.round(b.full / 1e6) + " Wh" : ""
                     series: []
                     pills: {
@@ -261,11 +261,11 @@ Item {
                         if (b.watts > 0) p.push((b.state === "Discharging" ? "−" : "+") + b.watts.toFixed(1) + " W");
                         if (b.state === "Discharging" && b.watts > 0 && b.now > 0) {
                             const h = b.now / 1e6 / b.watts;
-                            p.push(Math.floor(h) + " h " + Math.round((h % 1) * 60) + " m left");
+                            p.push(i18n("%1 h %2 m left", Math.floor(h), Math.round((h % 1) * 60)));
                         }
                         return p;
                     }
-                    note: b.state === "Discharging" ? "on battery" : (b.state === "Full" ? "full" : (b.state === "Charging" ? "charging" : (b.state || "")))
+                    note: b.state === "Discharging" ? i18n("on battery") : (b.state === "Full" ? i18n("full") : (b.state === "Charging" ? i18n("charging") : (b.state || "")))
                 }
             }
         }

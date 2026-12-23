@@ -1,0 +1,151 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Avola OS KDE shell\n"
+"Report-Msgid-Bugs-To: https://github.com/Markus-Peter/Avola-OS-KDE-Shell\n"
+"POT-Creation-Date: 2026-12-23 09:59+0100\n"
+"PO-Revision-Date: 2026-12-23\n"
+"Last-Translator: Claude for Avola OS\n"
+"Language-Team: de\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: plasmoid/org.avola.center/contents/ui/Block.qml:31
+msgid "%1 not available"
+msgstr "%1 nicht verfügbar"
+
+#: plasmoid/org.avola.center/contents/ui/Card.qml:80
+msgid "Calendar"
+msgstr "Kalender"
+
+#: plasmoid/org.avola.center/contents/ui/Card.qml:91
+#: plasmoid/org.avola.center/contents/ui/Card.qml:94
+msgid "World clock"
+msgstr "Weltuhr"
+
+#: plasmoid/org.avola.center/contents/ui/Card.qml:105
+msgid "Playing"
+msgstr "Läuft gerade"
+
+#: plasmoid/org.avola.center/contents/ui/Card.qml:108
+msgid "Media controls"
+msgstr "Mediensteuerung"
+
+#: plasmoid/org.avola.center/contents/ui/Card.qml:113
+msgid "Reminder"
+msgstr "Erinnerung"
+
+#: plasmoid/org.avola.center/contents/ui/Clock.qml:46
+msgid "ddd d MMM"
+msgstr "ddd d. MMM"
+
+#: plasmoid/org.avola.center/contents/ui/MediaBlock.qml:56
+msgid "Nothing playing"
+msgstr "Nichts läuft"
+
+#: plasmoid/org.avola.center/contents/ui/Pin.qml:41
+msgid "Stays open – click to let it close again"
+msgstr "Bleibt offen – klicken, damit es sich wieder schließt"
+
+#: plasmoid/org.avola.center/contents/ui/Pin.qml:41
+msgid "Keep open"
+msgstr "Offen halten"
+
+#: plasmoid/org.avola.center/contents/ui/ReminderBlock.qml:42
+msgid "Time is up"
+msgstr "Die Zeit ist um"
+
+#: plasmoid/org.avola.center/contents/ui/ReminderBlock.qml:52
+msgctxt "Reminder: In [25] min"
+msgid "In"
+msgstr "In"
+
+#: plasmoid/org.avola.center/contents/ui/ReminderBlock.qml:60
+msgctxt "Reminder: In [25] min"
+msgid "min"
+msgstr "Min."
+
+#: plasmoid/org.avola.center/contents/ui/ReminderBlock.qml:70
+msgid "Remind me to…"
+msgstr "Erinnere mich an…"
+
+#: plasmoid/org.avola.center/contents/ui/ReminderBlock.qml:77
+msgid "Start"
+msgstr "Start"
+
+#: plasmoid/org.avola.center/contents/ui/ReminderBlock.qml:101
+msgid "in %1 min"
+msgstr "in %1 Min."
+
+#: plasmoid/org.avola.center/contents/ui/WorldClockBlock.qml:91
+#: plasmoid/org.avola.center/contents/ui/WorldClockBlock.qml:103
+msgid "here"
+msgstr "hier"
+
+#: plasmoid/org.avola.center/contents/ui/WorldClockBlock.qml:91
+msgid "%1 · tmrw"
+msgstr "%1 · morgen"
+
+#: plasmoid/org.avola.center/contents/ui/WorldClockBlock.qml:91
+msgid "%1 · yday"
+msgstr "%1 · gestern"
+
+#: plasmoid/org.avola.center/contents/ui/WorldClockBlock.qml:91
+#: plasmoid/org.avola.center/contents/ui/WorldClockBlock.qml:256
+msgid "same time"
+msgstr "gleiche Zeit"
+
+#: plasmoid/org.avola.center/contents/ui/WorldClockBlock.qml:195
+msgid "Orbit – a 24-hour dial with the places around it"
+msgstr "Umlauf – ein 24-Stunden-Ziffernblatt mit den Orten rundherum"
+
+#: plasmoid/org.avola.center/contents/ui/WorldClockBlock.qml:195
+msgid "Map – the world with the real night shadow"
+msgstr "Karte – die Welt mit dem echten Nachtschatten"
+
+#: plasmoid/org.avola.center/contents/ui/WorldClockBlock.qml:195
+msgid "Watches – a watch for each place"
+msgstr "Uhren – eine Uhr für jeden Ort"
+
+#: plasmoid/org.avola.center/contents/ui/WorldClockBlock.qml:201
+msgid "Soft"
+msgstr "Sanft"
+
+#: plasmoid/org.avola.center/contents/ui/WorldClockBlock.qml:201
+msgid "Glow"
+msgstr "Schein"
+
+#: plasmoid/org.avola.center/contents/ui/WorldClockBlock.qml:202
+msgid "Soft – tinted in the accent"
+msgstr "Sanft – im Akzent getönt"
+
+#: plasmoid/org.avola.center/contents/ui/WorldClockBlock.qml:202
+msgid "Glow – fine bright lines and glowing dots"
+msgstr "Schein – feine helle Linien und leuchtende Punkte"
+
+#: plasmoid/org.avola.center/contents/ui/WorldClockBlock.qml:209
+msgid "Up to %1 places"
+msgstr "Bis zu %1 Orte"
+
+#: plasmoid/org.avola.center/contents/ui/WorldClockBlock.qml:209
+msgid "Add a place"
+msgstr "Ort hinzufügen"
+
+#: plasmoid/org.avola.center/contents/ui/WorldClockBlock.qml:217
+msgid "Done"
+msgstr "Fertig"
+
+#: plasmoid/org.avola.center/contents/ui/WorldClockBlock.qml:217
+msgid "Remove places"
+msgstr "Orte entfernen"
+
+#: plasmoid/org.avola.center/contents/ui/WorldClockBlock.qml:230
+msgid "City, e.g. Chiang Mai"
+msgstr "Stadt, z. B. Chiang Mai"
+
+#: plasmoid/org.avola.center/contents/ui/WorldClockBlock.qml:268
+msgid "No places yet – add one with +."
+msgstr "Noch keine Orte – füge einen mit + hinzu."

@@ -133,7 +133,7 @@ Rectangle {
                 font: Kirigami.Theme.smallFont
             }
             PlasmaComponents.Label {
-                text: "Details ›"
+                text: i18n("Details ›")
                 color: card.acc
                 font: Kirigami.Theme.smallFont
                 TapHandler { onTapped: card.app.openSystemMonitor() }

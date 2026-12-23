@@ -2,6 +2,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Avola OS KDE shell\n"
+"Report-Msgid-Bugs-To: https://github.com/Markus-Peter/Avola-OS-KDE-Shell\n"
+"POT-Creation-Date: 2026-12-23 09:59+0100\n"
 "PO-Revision-Date: 2026-12-23\n"
 "Last-Translator: Claude for Avola OS\n"
 "Language-Team: en_US\n"
@@ -139,8 +141,8 @@ msgstr ""
 
 #: plasmoid/org.avola.settings/contents/ui/EffectsBox.qml:59
 msgid ""
-"This computer's graphics can't show window effects (no 3D acceleration – "
-"e.g. a virtual machine). KDE keeps them switched off."
+"This computer's graphics can't show window effects (no 3D acceleration – e."
+"g. a virtual machine). KDE keeps them switched off."
 msgstr ""
 
 #: plasmoid/org.avola.settings/contents/ui/EffectsBox.qml:64
@@ -512,6 +514,7 @@ msgid "The theme's own (%1 %)"
 msgstr ""
 
 #: plasmoid/org.avola.settings/contents/ui/Panel.qml:513
+#, kde-format
 msgid "This theme keeps its pop-ups at least 60 % solid."
 msgstr ""
 
@@ -1034,8 +1037,7 @@ msgid ""
 "Back to Avola's look: its colours, Avola gold, soft glow. The wallpaper "
 "stays."
 msgstr ""
-"Back to Avola's look: its colors, Avola gold, soft glow. The wallpaper "
-"stays."
+"Back to Avola's look: its colors, Avola gold, soft glow. The wallpaper stays."
 
 #: plasmoid/org.avola.settings/contents/ui/ThemeGallery.qml:217
 msgid "Update"

@@ -23,12 +23,12 @@ PlasmoidItem {
     // With only a compactRepresentation, Plasma 6.8 creates no item at all (seen in the VM
     // 2026-12-16: the widget got a 24 px slot and stayed empty).
     preferredRepresentation: fullRepresentation
-    toolTipMainText: "System images"
-    toolTipSubText: !installed ? "The Bootc Image Switcher is not installed."
-        : checkError ? "Could not check for updates: " + checkError + "."
-        : waiting ? "A newer image starts with the next boot."
-        : ready ? "A newer image is ready."
-        : "Keep, lock, update or switch the system image." + (checkedText ? "\n" + checkedText : "")
+    toolTipMainText: i18n("System images")
+    toolTipSubText: !installed ? i18n("The Bootc Image Switcher is not installed.")
+        : checkError ? i18n("Could not check for updates: %1.", checkError)
+        : waiting ? i18n("A newer image starts with the next boot.")
+        : ready ? i18n("A newer image is ready.")
+        : i18n("Keep, lock, update or switch the system image.") + (checkedText ? "\n" + checkedText : "")
 
     function check() {
         exec.run("avola-boottable check", function (code, out) {
@@ -38,7 +38,7 @@ PlasmoidItem {
             root.ready = !!r.ready;
             root.waiting = !!r.staged;
             root.checkError = r.error ? String(r.error) : "";
-            root.checkedText = r.checked ? "Checked " + new Date(r.checked * 1000).toLocaleString(Qt.locale(), Locale.ShortFormat) : "";
+            root.checkedText = r.checked ? i18n("Checked %1", new Date(r.checked * 1000).toLocaleString(Qt.locale(), Locale.ShortFormat)) : "";
         });
     }
     Timer { interval: 3600 * 1000; running: true; repeat: true; triggeredOnStart: true; onTriggered: root.check() }

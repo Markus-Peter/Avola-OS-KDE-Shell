@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Avola OS KDE shell\n"
 "Report-Msgid-Bugs-To: https://github.com/Markus-Peter/Avola-OS-KDE-Shell\n"
-"POT-Creation-Date: 2026-12-23 09:52+0100\n"
+"POT-Creation-Date: 2026-12-23 10:00+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -518,7 +518,7 @@ msgid "The theme's own (%1 %)"
 msgstr ""
 
 #: plasmoid/org.avola.settings/contents/ui/Panel.qml:513
-#, javascript-format
+#, kde-format
 msgid "This theme keeps its pop-ups at least 60 % solid."
 msgstr ""
 

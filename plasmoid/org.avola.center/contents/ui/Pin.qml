@@ -38,7 +38,7 @@ PlasmaComponents.ToolButton {
     implicitHeight: implicitWidth
     padding: 0
     onClicked: app.pinned = !app.pinned
-    PlasmaComponents.ToolTip.text: on ? "Stays open – click to let it close again" : "Keep open"
+    PlasmaComponents.ToolTip.text: on ? i18n("Stays open – click to let it close again") : i18n("Keep open")
     PlasmaComponents.ToolTip.visible: hovered
     background: Rectangle {
         radius: width / 2

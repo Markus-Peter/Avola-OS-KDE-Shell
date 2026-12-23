@@ -39,7 +39,7 @@ ColumnLayout {
 
     function start() {
         const mins = minutes.value;
-        const text = what.text.trim() || "Time is up";
+        const text = what.text.trim() || i18n("Time is up");
         app.exec.run("avola-remind " + mins + " " + app.q(text), () => reminder.refresh());
         what.text = "";
         what.focus = false;
@@ -49,7 +49,7 @@ ColumnLayout {
         Layout.fillWidth: true
         spacing: Kirigami.Units.smallSpacing
 
-        PlasmaComponents.Label { text: "In" }
+        PlasmaComponents.Label { text: i18nc("Reminder: In [25] min", "In") }
         PlasmaComponents.SpinBox {
             id: minutes
             from: 1
@@ -57,7 +57,7 @@ ColumnLayout {
             value: 25
             editable: true
         }
-        PlasmaComponents.Label { text: "min" }
+        PlasmaComponents.Label { text: i18nc("Reminder: In [25] min", "min") }
     }
 
     RowLayout {
@@ -67,14 +67,14 @@ ColumnLayout {
         PlasmaComponents.TextField {
             id: what
             Layout.fillWidth: true
-            placeholderText: "Remind me to…"
+            placeholderText: i18n("Remind me to…")
             onAccepted: reminder.start()
             // Don't let the card close while typing
             onActiveFocusChanged: if (reminder.app) reminder.app.keepOpen = activeFocus
         }
         PlasmaComponents.Button {
             icon.name: "chronometer-start"
-            text: "Start"
+            text: i18n("Start")
             onClicked: reminder.start()
         }
     }
@@ -98,7 +98,7 @@ ColumnLayout {
                 Layout.fillWidth: true
             }
             PlasmaComponents.Label {
-                text: "in " + modelData.left + " min"
+                text: i18n("in %1 min", modelData.left)
                 opacity: 0.7
             }
             PlasmaComponents.ToolButton {

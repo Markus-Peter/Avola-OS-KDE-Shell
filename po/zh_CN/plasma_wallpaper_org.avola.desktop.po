@@ -1,0 +1,122 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Avola OS KDE shell\n"
+"Report-Msgid-Bugs-To: https://github.com/Markus-Peter/Avola-OS-KDE-Shell\n"
+"POT-Creation-Date: 2026-12-23 09:59+0100\n"
+"PO-Revision-Date: 2026-12-23\n"
+"Last-Translator: Claude for Avola OS\n"
+"Language-Team: zh_CN\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:25
+msgid "Follow the colour scheme"
+msgstr "跟随配色方案"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:26
+msgid "Light"
+msgstr "浅色"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:27
+msgid "Dark"
+msgstr "深色"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:28
+msgid "Dynamic (sunrise and sunset)"
+msgstr "动态（日出和日落）"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:30
+msgid "Follow the Avola theme"
+msgstr "跟随 Avola 主题"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:33
+msgid "Fixed colour of the palette"
+msgstr "调色板的固定颜色"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:34
+msgid "Cycle through all seven"
+msgstr "轮流显示全部七种"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:35
+msgid "Cycle through a chosen set"
+msgstr "轮流显示选中的颜色"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:36
+msgid "Breathing glow in one colour"
+msgstr "单色呼吸光晕"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:37
+msgid "Random colour each time"
+msgstr "每次随机颜色"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:40
+msgid "All day"
+msgstr "全天"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:41
+msgid "Only at night (fixed colour by day)"
+msgstr "仅在夜间（白天固定颜色）"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:53
+msgid "%1 s"
+msgstr "%1 秒"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:54
+msgid "%1 min"
+msgstr "%1 分钟"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:57
+msgid "%1 h"
+msgstr "%1 小时"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:57
+msgid "%1 h %2 min"
+msgstr "%1 小时 %2 分钟"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:61
+msgid "Light or dark picture:"
+msgstr "浅色或深色图片："
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:70
+msgid "Latitude (north):"
+msgstr "纬度（北）："
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:77
+msgid "Longitude (east):"
+msgstr "经度（东）："
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:84
+msgid "Glow colour:"
+msgstr "光晕颜色："
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:93
+msgid "Live colours:"
+msgstr "动态颜色："
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:94
+msgid "The carving glows in changing colours"
+msgstr "雕刻以变换的颜色发光"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:100
+msgid "Colour pattern:"
+msgstr "颜色模式："
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:110
+msgid "Colours in the cycle:"
+msgstr "循环中的颜色："
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:126
+msgid "Time per colour:"
+msgstr "每种颜色的时间："
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:144
+msgid "When the colours change:"
+msgstr "颜色何时变化："
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:154
+msgid "Glow strength:"
+msgstr "光晕强度："

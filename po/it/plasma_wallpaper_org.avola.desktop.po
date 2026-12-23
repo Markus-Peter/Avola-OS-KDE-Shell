@@ -1,0 +1,122 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Avola OS KDE shell\n"
+"Report-Msgid-Bugs-To: https://github.com/Markus-Peter/Avola-OS-KDE-Shell\n"
+"POT-Creation-Date: 2026-12-23 09:59+0100\n"
+"PO-Revision-Date: 2026-12-23\n"
+"Last-Translator: Claude for Avola OS\n"
+"Language-Team: it\n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:25
+msgid "Follow the colour scheme"
+msgstr "Segui lo schema di colori"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:26
+msgid "Light"
+msgstr "Chiaro"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:27
+msgid "Dark"
+msgstr "Scuro"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:28
+msgid "Dynamic (sunrise and sunset)"
+msgstr "Dinamico (alba e tramonto)"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:30
+msgid "Follow the Avola theme"
+msgstr "Segui il tema Avola"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:33
+msgid "Fixed colour of the palette"
+msgstr "Colore fisso della tavolozza"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:34
+msgid "Cycle through all seven"
+msgstr "Passa per tutti e sette"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:35
+msgid "Cycle through a chosen set"
+msgstr "Passa per una selezione"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:36
+msgid "Breathing glow in one colour"
+msgstr "Bagliore che respira in un colore"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:37
+msgid "Random colour each time"
+msgstr "Un colore casuale ogni volta"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:40
+msgid "All day"
+msgstr "Tutto il giorno"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:41
+msgid "Only at night (fixed colour by day)"
+msgstr "Solo di notte (colore fisso di giorno)"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:53
+msgid "%1 s"
+msgstr "%1 s"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:54
+msgid "%1 min"
+msgstr "%1 min"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:57
+msgid "%1 h"
+msgstr "%1 h"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:57
+msgid "%1 h %2 min"
+msgstr "%1 h %2 min"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:61
+msgid "Light or dark picture:"
+msgstr "Immagine chiara o scura:"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:70
+msgid "Latitude (north):"
+msgstr "Latitudine (nord):"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:77
+msgid "Longitude (east):"
+msgstr "Longitudine (est):"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:84
+msgid "Glow colour:"
+msgstr "Colore del bagliore:"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:93
+msgid "Live colours:"
+msgstr "Colori vivi:"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:94
+msgid "The carving glows in changing colours"
+msgstr "L'incisione brilla in colori che cambiano"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:100
+msgid "Colour pattern:"
+msgstr "Schema dei colori:"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:110
+msgid "Colours in the cycle:"
+msgstr "Colori del ciclo:"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:126
+msgid "Time per colour:"
+msgstr "Tempo per colore:"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:144
+msgid "When the colours change:"
+msgstr "Quando cambiano i colori:"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:154
+msgid "Glow strength:"
+msgstr "Intensità del bagliore:"

@@ -28,7 +28,7 @@ Loader {
     Component {
         id: failed
         PlasmaComponents.Label {
-            text: block.what + " not available"
+            text: i18n("%1 not available", block.what)
             opacity: 0.6
             wrapMode: Text.Wrap
         }

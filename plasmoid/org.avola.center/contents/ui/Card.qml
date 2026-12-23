@@ -77,7 +77,7 @@ Item {
             Tile {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                Block { app: card.app; card: card; file: "CalendarBlock.qml"; what: "Calendar" }
+                Block { app: card.app; card: card; file: "CalendarBlock.qml"; what: i18n("Calendar") }
             }
         }
 
@@ -88,10 +88,10 @@ Item {
             spacing: card.gap
 
             Tile {
-                title: "World clock"
+                title: i18n("World clock")
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                Block { app: card.app; card: card; file: "WorldClockBlock.qml"; what: "World clock" }
+                Block { app: card.app; card: card; file: "WorldClockBlock.qml"; what: i18n("World clock") }
             }
         }
 
@@ -102,15 +102,15 @@ Item {
             spacing: card.gap
 
             Tile {
-                title: "Playing"
+                title: i18n("Playing")
                 Layout.fillWidth: true
                 Block {
-                    app: card.app; card: card; file: "MediaBlock.qml"; what: "Media controls"
+                    app: card.app; card: card; file: "MediaBlock.qml"; what: i18n("Media controls")
                     Layout.fillHeight: false
                 }
             }
             Tile {
-                title: "Reminder"
+                title: i18n("Reminder")
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 ReminderBlock { app: card.app; card: card; Layout.fillWidth: true; Layout.fillHeight: true }

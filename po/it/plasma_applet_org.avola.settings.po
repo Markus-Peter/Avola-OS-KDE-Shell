@@ -2,6 +2,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Avola OS KDE shell\n"
+"Report-Msgid-Bugs-To: https://github.com/Markus-Peter/Avola-OS-KDE-Shell\n"
+"POT-Creation-Date: 2026-12-23 09:59+0100\n"
 "PO-Revision-Date: 2026-12-23\n"
 "Last-Translator: Claude for Avola OS\n"
 "Language-Team: it\n"
@@ -515,6 +517,7 @@ msgid "The theme's own (%1 %)"
 msgstr "Quello del tema (%1 %)"
 
 #: plasmoid/org.avola.settings/contents/ui/Panel.qml:513
+#, kde-format
 msgid "This theme keeps its pop-ups at least 60 % solid."
 msgstr "Questo tema mantiene le finestre a comparsa opache almeno al 60 %."
 

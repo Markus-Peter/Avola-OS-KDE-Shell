@@ -43,7 +43,7 @@ RowLayout {
             }
             PlasmaComponents.Label { text: "·"; opacity: 0.6 }
             PlasmaComponents.Label {
-                text: bar.app ? Qt.formatDate(bar.app.now, "ddd d MMM") : ""
+                text: bar.app ? Qt.formatDate(bar.app.now, i18n("ddd d MMM")) : ""
                 opacity: 0.85
             }
         }

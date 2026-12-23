@@ -1,0 +1,42 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Avola OS KDE shell\n"
+"Report-Msgid-Bugs-To: https://github.com/Markus-Peter/Avola-OS-KDE-Shell\n"
+"POT-Creation-Date: 2026-12-23 09:59+0100\n"
+"PO-Revision-Date: 2026-12-23\n"
+"Last-Translator: Claude for Avola OS\n"
+"Language-Team: zh_CN\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: plasmoid/org.avola.boottable/contents/ui/main.qml:26
+msgid "System images"
+msgstr "系统映像"
+
+#: plasmoid/org.avola.boottable/contents/ui/main.qml:27
+msgid "The Bootc Image Switcher is not installed."
+msgstr "未安装 Bootc Image Switcher。"
+
+#: plasmoid/org.avola.boottable/contents/ui/main.qml:28
+msgid "Could not check for updates: %1."
+msgstr "无法检查更新：%1。"
+
+#: plasmoid/org.avola.boottable/contents/ui/main.qml:29
+msgid "A newer image starts with the next boot."
+msgstr "较新的映像将在下次启动时运行。"
+
+#: plasmoid/org.avola.boottable/contents/ui/main.qml:30
+msgid "A newer image is ready."
+msgstr "较新的映像已准备就绪。"
+
+#: plasmoid/org.avola.boottable/contents/ui/main.qml:31
+msgid "Keep, lock, update or switch the system image."
+msgstr "保留、锁定、更新或切换系统映像。"
+
+#: plasmoid/org.avola.boottable/contents/ui/main.qml:41
+msgid "Checked %1"
+msgstr "已检查：%1"

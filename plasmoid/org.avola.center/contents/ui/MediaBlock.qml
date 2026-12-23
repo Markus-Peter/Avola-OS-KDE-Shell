@@ -53,7 +53,7 @@ ColumnLayout {
             spacing: 0
             PlasmaComponents.Label {
                 Layout.fillWidth: true
-                text: media.hasPlayer ? (media.player.track || media.player.identity || "") : "Nothing playing"
+                text: media.hasPlayer ? (media.player.track || media.player.identity || "") : i18n("Nothing playing")
                 font.weight: Font.DemiBold
                 elide: Text.ElideRight
                 maximumLineCount: 2

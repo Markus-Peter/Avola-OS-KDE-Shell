@@ -1,0 +1,122 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Avola OS KDE shell\n"
+"Report-Msgid-Bugs-To: https://github.com/Markus-Peter/Avola-OS-KDE-Shell\n"
+"POT-Creation-Date: 2026-12-23 09:59+0100\n"
+"PO-Revision-Date: 2026-12-23\n"
+"Last-Translator: Claude for Avola OS\n"
+"Language-Team: hi\n"
+"Language: hi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:25
+msgid "Follow the colour scheme"
+msgstr "रंग योजना के अनुसार"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:26
+msgid "Light"
+msgstr "हल्का"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:27
+msgid "Dark"
+msgstr "गहरा"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:28
+msgid "Dynamic (sunrise and sunset)"
+msgstr "गतिशील (सूर्योदय और सूर्यास्त)"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:30
+msgid "Follow the Avola theme"
+msgstr "Avola थीम के अनुसार"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:33
+msgid "Fixed colour of the palette"
+msgstr "पैलेट का तय रंग"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:34
+msgid "Cycle through all seven"
+msgstr "सातों रंग बारी-बारी"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:35
+msgid "Cycle through a chosen set"
+msgstr "चुने हुए रंग बारी-बारी"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:36
+msgid "Breathing glow in one colour"
+msgstr "एक रंग में साँस लेती चमक"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:37
+msgid "Random colour each time"
+msgstr "हर बार कोई भी रंग"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:40
+msgid "All day"
+msgstr "पूरे दिन"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:41
+msgid "Only at night (fixed colour by day)"
+msgstr "सिर्फ़ रात में (दिन में तय रंग)"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:53
+msgid "%1 s"
+msgstr "%1 सेकंड"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:54
+msgid "%1 min"
+msgstr "%1 मिनट"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:57
+msgid "%1 h"
+msgstr "%1 घंटे"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:57
+msgid "%1 h %2 min"
+msgstr "%1 घंटे %2 मिनट"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:61
+msgid "Light or dark picture:"
+msgstr "हल्की या गहरी तस्वीर:"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:70
+msgid "Latitude (north):"
+msgstr "अक्षांश (उत्तर):"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:77
+msgid "Longitude (east):"
+msgstr "देशांतर (पूर्व):"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:84
+msgid "Glow colour:"
+msgstr "चमक का रंग:"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:93
+msgid "Live colours:"
+msgstr "जीवंत रंग:"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:94
+msgid "The carving glows in changing colours"
+msgstr "नक्काशी बदलते रंगों में चमकती है"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:100
+msgid "Colour pattern:"
+msgstr "रंगों का पैटर्न:"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:110
+msgid "Colours in the cycle:"
+msgstr "चक्र के रंग:"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:126
+msgid "Time per colour:"
+msgstr "हर रंग का समय:"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:144
+msgid "When the colours change:"
+msgstr "रंग कब बदलें:"
+
+#: wallpaper/org.avola.desktop/contents/ui/config.qml:154
+msgid "Glow strength:"
+msgstr "चमक की तीव्रता:"

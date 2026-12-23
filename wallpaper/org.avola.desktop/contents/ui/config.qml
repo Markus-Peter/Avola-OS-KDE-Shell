@@ -22,23 +22,23 @@ Kirigami.FormLayout {
     property int cfg_GlowStrength
 
     readonly property var appearanceChoices: [
-        { text: "Follow the colour scheme", value: "scheme" },
-        { text: "Light", value: "light" },
-        { text: "Dark", value: "dark" },
-        { text: "Dynamic (sunrise and sunset)", value: "dynamic" }
+        { text: i18n("Follow the colour scheme"), value: "scheme" },
+        { text: i18n("Light"), value: "light" },
+        { text: i18n("Dark"), value: "dark" },
+        { text: i18n("Dynamic (sunrise and sunset)"), value: "dynamic" }
     ]
-    readonly property var paletteChoices: [ { text: "Follow the Avola theme", value: "" } ]
+    readonly property var paletteChoices: [ { text: i18n("Follow the Avola theme"), value: "" } ]
         .concat(Palettes.PALETTES.map(p => ({ text: p.name, value: p.slug })))
     readonly property var patternChoices: [
-        { text: "Fixed colour of the palette", value: "accent" },
-        { text: "Cycle through all seven", value: "cycle" },
-        { text: "Cycle through a chosen set", value: "subset" },
-        { text: "Breathing glow in one colour", value: "breathing" },
-        { text: "Random colour each time", value: "random" }
+        { text: i18n("Fixed colour of the palette"), value: "accent" },
+        { text: i18n("Cycle through all seven"), value: "cycle" },
+        { text: i18n("Cycle through a chosen set"), value: "subset" },
+        { text: i18n("Breathing glow in one colour"), value: "breathing" },
+        { text: i18n("Random colour each time"), value: "random" }
     ]
     readonly property var windowChoices: [
-        { text: "All day", value: "always" },
-        { text: "Only at night (fixed colour by day)", value: "night" }
+        { text: i18n("All day"), value: "always" },
+        { text: i18n("Only at night (fixed colour by day)"), value: "night" }
     ]
 
     function chosen(slug) {
@@ -50,15 +50,15 @@ Kirigami.FormLayout {
     }
 
     function formatSeconds(s) {
-        if (s < 60) return s + " s";
-        if (s < 3600) return Math.round(s / 60) + " min";
+        if (s < 60) return i18n("%1 s", s);
+        if (s < 3600) return i18n("%1 min", Math.round(s / 60));
         var h = Math.floor(s / 3600);
         var m = Math.round((s % 3600) / 60);
-        return m === 0 ? h + " h" : h + " h " + m + " min";
+        return m === 0 ? i18n("%1 h", h) : i18n("%1 h %2 min", h, m);
     }
 
     QQC2.ComboBox {
-        Kirigami.FormData.label: "Light or dark picture:"
+        Kirigami.FormData.label: i18n("Light or dark picture:")
         model: page.appearanceChoices
         textRole: "text"
         valueRole: "value"
@@ -67,21 +67,21 @@ Kirigami.FormLayout {
     }
 
     QQC2.TextField {
-        Kirigami.FormData.label: "Latitude (north):"
+        Kirigami.FormData.label: i18n("Latitude (north):")
         text: String(page.cfg_Latitude)
         validator: DoubleValidator { bottom: -89.9; top: 89.9; decimals: 4 }
         onEditingFinished: page.cfg_Latitude = Number(text)
     }
 
     QQC2.TextField {
-        Kirigami.FormData.label: "Longitude (east):"
+        Kirigami.FormData.label: i18n("Longitude (east):")
         text: String(page.cfg_Longitude)
         validator: DoubleValidator { bottom: -180; top: 180; decimals: 4 }
         onEditingFinished: page.cfg_Longitude = Number(text)
     }
 
     QQC2.ComboBox {
-        Kirigami.FormData.label: "Glow colour:"
+        Kirigami.FormData.label: i18n("Glow colour:")
         model: page.paletteChoices
         textRole: "text"
         valueRole: "value"
@@ -90,14 +90,14 @@ Kirigami.FormLayout {
     }
 
     QQC2.CheckBox {
-        Kirigami.FormData.label: "Live colours:"
-        text: "The carving glows in changing colours"
+        Kirigami.FormData.label: i18n("Live colours:")
+        text: i18n("The carving glows in changing colours")
         checked: page.cfg_LiveColours
         onToggled: page.cfg_LiveColours = checked
     }
 
     QQC2.ComboBox {
-        Kirigami.FormData.label: "Colour pattern:"
+        Kirigami.FormData.label: i18n("Colour pattern:")
         enabled: page.cfg_LiveColours
         model: page.patternChoices
         textRole: "text"
@@ -107,7 +107,7 @@ Kirigami.FormLayout {
     }
 
     ColumnLayout {
-        Kirigami.FormData.label: "Colours in the cycle:"
+        Kirigami.FormData.label: i18n("Colours in the cycle:")
         enabled: page.cfg_LiveColours && page.cfg_ColourPattern === "subset"
         spacing: 0
 
@@ -123,7 +123,7 @@ Kirigami.FormLayout {
     }
 
     RowLayout {
-        Kirigami.FormData.label: "Time per colour:"
+        Kirigami.FormData.label: i18n("Time per colour:")
         enabled: page.cfg_LiveColours && page.cfg_ColourPattern !== "accent"
 
         QQC2.Slider {
@@ -141,7 +141,7 @@ Kirigami.FormLayout {
     }
 
     QQC2.ComboBox {
-        Kirigami.FormData.label: "When the colours change:"
+        Kirigami.FormData.label: i18n("When the colours change:")
         enabled: page.cfg_LiveColours
         model: page.windowChoices
         textRole: "text"
@@ -151,7 +151,7 @@ Kirigami.FormLayout {
     }
 
     RowLayout {
-        Kirigami.FormData.label: "Glow strength:"
+        Kirigami.FormData.label: i18n("Glow strength:")
 
         QQC2.Slider {
             Layout.fillWidth: true

@@ -1,0 +1,121 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the Avola OS KDE shell package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: Avola OS KDE shell\n"
+"Report-Msgid-Bugs-To: https://github.com/Markus-Peter/Avola-OS-KDE-Shell\n"
+"POT-Creation-Date: 2026-12-23 10:00+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+
+#: plasmoid/org.avola.meters/contents/ui/Card.qml:136
+msgid "Details ›"
+msgstr ""
+
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:45
+msgid "PULSE"
+msgstr ""
+
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:65
+msgid "System Settings"
+msgstr ""
+
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:67
+msgid "KDE's System Settings"
+msgstr ""
+
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:96
+msgid "CPU"
+msgstr ""
+
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:109
+msgid "%1 core"
+msgid_plural "%1 cores"
+msgstr[0] ""
+msgstr[1] ""
+
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:182
+msgid "Memory"
+msgstr ""
+
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:188
+msgid "%1 used"
+msgstr ""
+
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:189
+msgid "swap %1"
+msgstr ""
+
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:200
+msgid "Disk"
+msgstr ""
+
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:206
+msgid "%1 full"
+msgstr ""
+
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:209
+msgid "read · write"
+msgstr ""
+
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:217
+msgid "Network"
+msgstr ""
+
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:233
+msgid "GPU %1"
+msgstr ""
+
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:233
+msgid "GPU"
+msgstr ""
+
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:245
+msgid "VRAM %1 / %2"
+msgstr ""
+
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:256
+msgid "Battery"
+msgstr ""
+
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:264
+msgid "%1 h %2 m left"
+msgstr ""
+
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:268
+msgid "on battery"
+msgstr ""
+
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:268
+msgid "full"
+msgstr ""
+
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:268
+msgid "charging"
+msgstr ""
+
+#: plasmoid/org.avola.meters/contents/ui/Pin.qml:41
+msgid "Stays open – click to let it close again"
+msgstr ""
+
+#: plasmoid/org.avola.meters/contents/ui/Pin.qml:41
+msgid "Keep open"
+msgstr ""
+
+#: plasmoid/org.avola.meters/contents/ui/main.qml:172
+msgid "Pulse"
+msgstr ""
+
+#: plasmoid/org.avola.meters/contents/ui/main.qml:173
+msgid "CPU %1 · RAM %2 – click for every value"
+msgstr ""

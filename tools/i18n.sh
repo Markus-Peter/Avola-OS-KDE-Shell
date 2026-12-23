@@ -32,6 +32,8 @@ case ${1:-} in
             xgettext --from-code=UTF-8 -L JavaScript --keyword= "${KEYS[@]}" --add-comments=i18n \
                 --package-name="Avola OS KDE shell" --msgid-bugs-address="https://github.com/Markus-Peter/Avola-OS-KDE-Shell" \
                 -o "${PO}/${dom}.pot.new" "${files[@]}" 2>/dev/null || true
+            # KDE's i18n uses %1 %2 …, not JavaScript's printf – check them as KDE format strings
+            [[ -s ${PO}/${dom}.pot.new ]] && sed -i 's/\bjavascript-format\b/kde-format/' "${PO}/${dom}.pot.new"
             if [[ -s ${PO}/${dom}.pot.new ]]; then mv "${PO}/${dom}.pot.new" "${PO}/${dom}.pot"; echo "${dom}: $(($(grep -c '^msgid "' "${PO}/${dom}.pot") - 1)) texts"
             else rm -f "${PO}/${dom}.pot.new"; fi
         done

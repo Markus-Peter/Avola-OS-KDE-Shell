@@ -169,8 +169,8 @@ PlasmoidItem {
     function openSystemMonitor() { exec.run("plasma-systemmonitor >/dev/null 2>&1 &", null); }
     function openSystemSettings() { exec.run("systemsettings >/dev/null 2>&1 &", null); }
 
-    toolTipMainText: "Pulse"
-    toolTipSubText: "CPU " + pct(num(cpuUsage)) + " · RAM " + pct(num(memPct)) + " – click for every value"
+    toolTipMainText: i18n("Pulse")
+    toolTipSubText: i18n("CPU %1 · RAM %2 – click for every value", pct(num(cpuUsage)), pct(num(memPct)))
 
     preferredRepresentation: compactRepresentation
     compactRepresentation: Bar { app: root }

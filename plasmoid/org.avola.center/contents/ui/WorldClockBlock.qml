@@ -88,7 +88,7 @@ ColumnLayout {
                        off: off, min: min, time: hhmm(min), here: here,
                        day: Sun.isDay(p.lat, p.lon, now),
                        daylight: Sun.daylight(p.lat, p.lon, now, off),
-                       note: here ? "here" : (diffText(off) + (dayN > 0 ? " · tmrw" : dayN < 0 ? " · yday" : "")) || "same time" });
+                       note: here ? i18n("here") : (dayN > 0 ? i18n("%1 · tmrw", diffText(off)) : dayN < 0 ? i18n("%1 · yday", diffText(off)) : diffText(off)) || i18n("same time") });
         });
         // your place first, then by time difference
         return out.sort((a, b) => (b.here - a.here) || (a.off - b.off));
@@ -100,7 +100,7 @@ ColumnLayout {
             const k = String(it.off);
             if (!by[k]) { by[k] = { off: it.off, min: it.min, time: it.time, here: false, note: it.note, members: [] }; order.push(k); }
             by[k].members.push(it);
-            if (it.here) { by[k].here = true; by[k].note = "here"; }
+            if (it.here) { by[k].here = true; by[k].note = i18n("here"); }
         }
         return order.map(k => by[k]);
     }
@@ -192,21 +192,21 @@ ColumnLayout {
         Item { Layout.fillWidth: true }
         Segments {
             model: ["V1", "V2", "V3"]
-            tips: ["Orbit – a 24-hour dial with the places around it", "Map – the world with the real night shadow", "Watches – a watch for each place"]
+            tips: [i18n("Orbit – a 24-hour dial with the places around it"), i18n("Map – the world with the real night shadow"), i18n("Watches – a watch for each place")]
             current: wc.view - 1
             accent: wc.accent
             onPicked: (i) => Plasmoid.configuration.worldView = i + 1
         }
         Segments {
-            model: ["Soft", "Glow"]
-            tips: ["Soft – tinted in the accent", "Glow – fine bright lines and glowing dots"]
+            model: [i18n("Soft"), i18n("Glow")]
+            tips: [i18n("Soft – tinted in the accent"), i18n("Glow – fine bright lines and glowing dots")]
             current: wc.style === "glow" ? 1 : 0
             accent: wc.accent
             onPicked: (i) => Plasmoid.configuration.worldStyle = i === 1 ? "glow" : "soft"
         }
         RoundToggle {
             glyph: "+"
-            tip: wc.entries.length >= wc.maxPlaces ? "Up to " + wc.maxPlaces + " places" : "Add a place"
+            tip: wc.entries.length >= wc.maxPlaces ? i18n("Up to %1 places", wc.maxPlaces) : i18n("Add a place")
             enabled: wc.entries.length < wc.maxPlaces
             on: wc.adding
             accent: wc.accent
@@ -214,7 +214,7 @@ ColumnLayout {
         }
         RoundToggle {
             glyph: "✎"
-            tip: wc.editing ? "Done" : "Remove places"
+            tip: wc.editing ? i18n("Done") : i18n("Remove places")
             enabled: wc.entries.length > 0
             on: wc.editing
             accent: wc.accent
@@ -227,7 +227,7 @@ ColumnLayout {
         id: search
         visible: wc.adding
         Layout.fillWidth: true
-        placeholderText: "City, e.g. Chiang Mai"
+        placeholderText: i18n("City, e.g. Chiang Mai")
         onActiveFocusChanged: if (wc.app) wc.app.keepOpen = activeFocus
         Keys.onEscapePressed: { wc.adding = false; if (wc.app) wc.app.keepOpen = false; }
         onAccepted: if (wc.found.length) wc.addCity(wc.found[0])
@@ -253,7 +253,7 @@ ColumnLayout {
                 PlasmaComponents.Label { text: p[0]; Layout.fillWidth: true; elide: Text.ElideRight }
                 PlasmaComponents.Label {
                     readonly property var off: wc.offsetOf(p[4])
-                    text: p[1] + (off === null ? "" : "  ·  " + (wc.diffText(off) || "same time"))
+                    text: p[1] + (off === null ? "" : "  ·  " + (wc.diffText(off) || i18n("same time")))
                     opacity: 0.6
                     font: Kirigami.Theme.smallFont
                 }
@@ -265,7 +265,7 @@ ColumnLayout {
     PlasmaComponents.Label {
         visible: wc.entries.length === 0 && !wc.adding
         Layout.fillWidth: true
-        text: "No places yet – add one with +."
+        text: i18n("No places yet – add one with +.")
         opacity: 0.6
         wrapMode: Text.WordWrap
     }

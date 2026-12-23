@@ -1,8 +1,10 @@
 # Translations (Markus 2026-12-23)
 
-**Step 1 (in progress): make every visible text translatable.** Step 2: the languages – German first, then
-French, Spanish, Italian, Portuguese (Brazil), US English. Names and their wordplay taglines stay English
-(Avola, SLIDE, PTLA, Pulse).
+**Languages (Markus 2026-12-23, for every Avola project):** British English (the base, in the code),
+US English (`en_US` – only the spellings that differ: colour → color …), German (`de`), Italian (`it`),
+French (`fr`), Spanish (`es`), Portuguese (Brazil, `pt_BR`), Hindi (`hi`), Simplified Chinese (`zh_CN`),
+Russian (`ru`). Names and their wordplay taglines stay English (Avola, SLIDE, PTLA, PULSE – "Peek Under the
+Lovely System Engine", the small "settings" under "Avola" on the bar button).
 
 **KDE first:** KDE's own translation system (KI18n / gettext). Avola follows the language set in KDE's
 System Settings → Region & Language; no language switch of its own. A text without a translation shows in
@@ -29,7 +31,13 @@ Rules for texts in code: whole sentences in one `i18n()` (no gluing pieces toget
 numbers with `%1` (`i18n("%1 px", v)`); short words that can mean two things get a context
 (`i18nc("dock position", "Floating")`). Keep German in mind: about 30 % longer – rows of buttons need room.
 
-**Done:** Terminal Table (German too) – the proof of the pipeline.
-**To do (step 1):** Avola settings (~600 texts), Avola Center, Pulse, wallpaper, scripts' messages,
-SLIDE and PTLA (Linux-Apps), PTLA's catalogue (~8,000 words – its own format), menu entries (.desktop).
-**VM check of the proof:** set KDE's language to Deutsch, log out/in → the Terminal Table's tooltip is German.
+Empty on purpose: a translation that must show nothing (Hindi/Chinese "In" before the reminder minutes –
+the word order is "[25] min-in") is a zero-width space, because an empty one falls back to English.
+`tools/i18n.sh extract` marks the texts `kde-format`, so `msgfmt -c` checks that every `%1` is kept.
+
+**Done (all 9 languages):** Avola settings (278 texts), Avola Center (33), Pulse (25), Boot Table (7),
+Terminal Table (4), Avola Desktop wallpaper settings (27).
+**To do:** scripts' messages (bin/, libexec/), SLIDE and PTLA (Linux-Apps), PTLA's catalogue (~8,000
+words – its own format), menu entries (.desktop), widget names (metadata.json).
+**VM check:** set KDE's language to Deutsch (or any of the others), log out/in → Avola settings, the Center,
+Pulse and the tooltips are in that language.
