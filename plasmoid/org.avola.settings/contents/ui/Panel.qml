@@ -211,6 +211,8 @@ Item {
         anchors.fill: parent
         anchors.margins: Kirigami.Units.smallSpacing
         contentWidth: availableWidth
+        // always visible while there is more to scroll (Markus 2026-12-23)
+        QQC2.ScrollBar.vertical.policy: QQC2.ScrollBar.vertical.size < 1 ? QQC2.ScrollBar.AlwaysOn : QQC2.ScrollBar.AlwaysOff
 
         GridLayout {
             id: grid

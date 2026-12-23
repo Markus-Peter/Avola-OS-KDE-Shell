@@ -73,6 +73,7 @@ Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
             contentWidth: availableWidth
+            QQC2.ScrollBar.vertical.policy: QQC2.ScrollBar.vertical.size < 1 ? QQC2.ScrollBar.AlwaysOn : QQC2.ScrollBar.AlwaysOff
 
             GridLayout {
                 id: grid

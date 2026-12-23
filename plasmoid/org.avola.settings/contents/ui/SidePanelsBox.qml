@@ -290,12 +290,14 @@ RowLayout {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 clip: true
+                QQC2.ScrollBar.vertical: QQC2.ScrollBar { policy: size < 1 ? QQC2.ScrollBar.AlwaysOn : QQC2.ScrollBar.AlwaysOff }
+                readonly property real barW: QQC2.ScrollBar.vertical.visible ? QQC2.ScrollBar.vertical.width : 0
                 readonly property var have: (sp.pn(sp.picking).apps || []).map(a => a.id)
                 model: sp.allApps.filter(a => list.have.indexOf(a.id) < 0
                                          && (!search.text || a.name.toLowerCase().indexOf(search.text.toLowerCase()) >= 0))
                 delegate: PlasmaComponents.ItemDelegate {
                     required property var modelData
-                    width: ListView.view.width
+                    width: ListView.view.width - ListView.view.barW
                     icon.name: modelData.icon
                     text: modelData.name
                     onClicked: { picker.close(); sp.run("add " + sp.picking + " " + sp.panel.app.q(modelData.id)); }
