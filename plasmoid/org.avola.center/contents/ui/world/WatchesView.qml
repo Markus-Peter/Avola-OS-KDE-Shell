@@ -6,7 +6,7 @@ Item {
     id: v
     property var clock
     readonly property int n: clock.items.length
-    function radius(c) { return Math.min(width / c / 2.5, height / Math.ceil(n / c) / 2.75); }
+    function radius(c) { return Math.min(width / c / 2.2, height / Math.ceil(n / c) / 2.75); }
     // the grid with the biggest watches – but a full grid wins when its watches are at most 15 % smaller
     // (8 places: 4 × 2 rather than 3 × 3 with a gap)
     readonly property int cols: {
@@ -24,7 +24,7 @@ Item {
     readonly property real cellH: Math.min(height / rows, r * 2.9)
     readonly property real offsetY: (height - cellH * rows) / 2
     // the watch's radius: fits its cell with the name and note under it
-    readonly property real r: Math.max(20, Math.min(cellW / 2.5, height / rows / 2.75))
+    readonly property real r: Math.max(20, Math.min(cellW / 2.2, height / rows / 2.75))
     Repeater {
         model: clock.items
         DayWatch {
