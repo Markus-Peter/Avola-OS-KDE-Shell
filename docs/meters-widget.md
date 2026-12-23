@@ -67,3 +67,7 @@ tray), kept in the widget's config (`pin`). Off: an outline in the text colour; 
 colour (`avola-partner json`). Avola Center's close-when-the-mouse-leaves also waits while pinned. Not on the
 bar, the dock or the side panels. The Terminal Table opens Yakuake, which has its own pin ("keep open") in its
 title bar.
+
+**Graphs across the whole card (Markus 2026-12-23):** no values column beside the graph any more – name and
+device on the first line, the value pills in a row under it (they wrap on a narrow card), the graph across
+the whole card below; a card's top part is 0.6 × its width high. The battery (no history) shows no graph.

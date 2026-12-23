@@ -1,7 +1,8 @@
-// One resource, compact (Markus 2026-12-22; values stacked, slimmer – in the spirit of COSMIC's System Monitor, in the theme's
-// colours): a small graph on the left; on the right the name with the device, value pills (the first in
-// the accent), and a last line with the busiest app (or another note) and "Details ›" (KDE's System
-// Monitor). Content placed inside the card (`extra`) goes below, full width – the CPU's core list.
+// One resource, compact (Markus 2026-12-22, in the spirit of COSMIC's System Monitor, in the theme's colours):
+// the name with the device, value pills in a row (the first in the accent), the graph across the whole card
+// under them (2026-12-23: no values column beside it – the graph gets that room), and a last line with the
+// busiest app (or another note) and "Details ›" (KDE's System Monitor). Content placed inside the card
+// (`extra`) goes below, full width – the CPU's core list.
 import QtQuick
 import QtQuick.Layouts
 import org.kde.plasma.components as PlasmaComponents
@@ -18,9 +19,7 @@ Rectangle {
     property string note: ""            // the last line, left: busiest app, address …
     property string fold: ""            // a fold link in the last line ("▾ 20 cores"), empty = none
     signal foldClicked()
-    property Component aside: null
-    property bool valuesLeft: false     // the CPU card: values on the left, the graph across the rest
-    property real rowHeight: 0          // the top row's height (Panel: the cards come out square)
+    property real rowHeight: 0          // name + values + graph together (Panel: from the card's width)
     default property alias extra: more.data
 
     readonly property real gu: Kirigami.Units.gridUnit
@@ -43,73 +42,56 @@ Rectangle {
         anchors.margins: Kirigami.Units.smallSpacing
         spacing: 3
 
+        // name and device, then the values in a row (they wrap when the card is narrow) – the graph gets the
+        // whole width and the rest of the height under them (Markus 2026-12-23: no empty values column)
         RowLayout {
+            id: titleRow
             Layout.fillWidth: true
-            Layout.preferredHeight: card.rowHeight > 0 ? card.rowHeight : -1
             spacing: Kirigami.Units.smallSpacing
-            layoutDirection: card.valuesLeft ? Qt.RightToLeft : Qt.LeftToRight
-
-            // the graph takes all the room the values leave (Markus 2026-12-22: bigger, easy to read
-            // while it moves); in the CPU card a fixed, wide one – Pulse's name sits on the right
-            Graph {
-                Layout.fillWidth: card.aside === null
-                Layout.preferredWidth: card.aside ? card.gu * 13 : card.gu * 8
-                Layout.minimumWidth: card.gu * 6
-                Layout.fillHeight: true
-                Layout.minimumHeight: card.gu * 5.5
-                series: card.series
-                max: card.max
-                tick: card.app.tick
+            PlasmaComponents.Label { text: card.title; font.weight: Font.DemiBold }
+            PlasmaComponents.Label {
+                Layout.fillWidth: true
+                visible: card.device !== ""
+                text: card.device
+                elide: Text.ElideRight
+                opacity: 0.6
+                font: Kirigami.Theme.smallFont
             }
-            // the values: a narrow column on the right (name, device under it, values stacked)
-            ColumnLayout {
-                Layout.preferredWidth: card.gu * 8.6
-                Layout.maximumWidth: card.gu * 8.6
-                Layout.fillHeight: true
-                spacing: 2
-                PlasmaComponents.Label { text: card.title; font.weight: Font.DemiBold }
-                PlasmaComponents.Label {
-                    Layout.fillWidth: true
-                    Layout.topMargin: -3
-                    visible: card.device !== ""
-                    text: card.device
-                    elide: Text.ElideRight
-                    opacity: 0.6
-                    font: Kirigami.Theme.smallFont
-                }
-                // the values on top of each other (Markus 2026-12-22: slimmer, more square cards)
-                Column {
-                    Layout.fillWidth: true
-                    spacing: 3
-                    Repeater {
-                        model: card.pills
-                        Rectangle {
-                            required property var modelData
-                            required property int index
-                            radius: height / 2
-                            color: index === 0 ? Qt.rgba(card.acc.r, card.acc.g, card.acc.b, 0.25)
-                                               : Qt.rgba(card.ink.r, card.ink.g, card.ink.b, 0.09)
-                            implicitWidth: pill.implicitWidth + Kirigami.Units.smallSpacing * 3
-                            implicitHeight: pill.implicitHeight + 2
-                            PlasmaComponents.Label {
-                                id: pill
-                                anchors.centerIn: parent
-                                text: modelData
-                                font: Kirigami.Theme.smallFont
-                            }
-                        }
+        }
+        Flow {
+            id: pillRow
+            Layout.fillWidth: true
+            spacing: 3
+            Repeater {
+                model: card.pills
+                Rectangle {
+                    required property var modelData
+                    required property int index
+                    radius: height / 2
+                    color: index === 0 ? Qt.rgba(card.acc.r, card.acc.g, card.acc.b, 0.25)
+                                       : Qt.rgba(card.ink.r, card.ink.g, card.ink.b, 0.09)
+                    implicitWidth: pill.implicitWidth + Kirigami.Units.smallSpacing * 3
+                    implicitHeight: pill.implicitHeight + 2
+                    PlasmaComponents.Label {
+                        id: pill
+                        anchors.centerIn: parent
+                        text: modelData
+                        font: Kirigami.Theme.smallFont
                     }
                 }
-                Item { Layout.fillHeight: true }
             }
-            // something on the right of the top row (the CPU card: Pulse's name)
-            Loader {
-                active: card.aside !== null
-                visible: active
-                sourceComponent: card.aside
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-            }
+        }
+        // the graph: the whole width; the card keeps the height the panel gives it (rowHeight), the graph
+        // takes what the name and the values leave
+        Graph {
+            visible: card.series.length > 0          // the battery has no history: no empty graph
+            Layout.fillWidth: true
+            Layout.preferredHeight: Math.max(card.gu * 4.5, card.rowHeight > 0
+                ? card.rowHeight - titleRow.implicitHeight - pillRow.implicitHeight - col.spacing * 2
+                : card.gu * 6)
+            series: card.series
+            max: card.max
+            tick: card.app.tick
         }
         // the last line across the whole card: busiest app or a note, the fold link, "Details ›"
         Rectangle { Layout.fillWidth: true; height: 1; color: Qt.rgba(card.ink.r, card.ink.g, card.ink.b, 0.1) }

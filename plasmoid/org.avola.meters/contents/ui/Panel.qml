@@ -89,12 +89,11 @@ Item {
                 columns: 6
                 columnSpacing: Kirigami.Units.smallSpacing * 1.5
                 rowSpacing: Kirigami.Units.smallSpacing * 1.5
-                // the graphs square (Markus 2026-12-22): a small card's graph is as high as it is wide –
-                // the card's width minus the values column (8.6 grid units), the gap and the margins; the
-                // CPU card's graph gets the same height
+                // the height of a card's top part (name, values, graph): 0.6 × a card's width – the graph
+                // across the whole card is then a bit higher than the old square one beside the values
+                // (Markus 2026-12-23); the CPU card gets the same height
                 readonly property real cellW: (width - columnSpacing * (cols - 1)) / cols
-                readonly property real rowH: Math.max(panel.gu * 5.5,
-                    cellW - panel.gu * 8.6 - Kirigami.Units.smallSpacing * 3 - 2)
+                readonly property real rowH: Math.max(panel.gu * 7, cellW * 0.6)
 
                 // ---- CPU, with the core list ------------------------------------------------
                 Card {
@@ -104,7 +103,6 @@ Item {
                     Layout.preferredWidth: 1
                     title: i18n("CPU")
                     device: ""
-                    valuesLeft: true                         // values on the left, the history across the rest
                     rowHeight: grid.rowH
                     series: { panel.a.tick; return [panel.a.hist.cpu]; }
                     max: 100
