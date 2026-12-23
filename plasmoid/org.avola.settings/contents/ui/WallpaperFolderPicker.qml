@@ -4,6 +4,6 @@ import QtQuick.Dialogs
 
 FolderDialog {
     signal chosen(string path)
-    title: "Folder with your wallpapers"
+    title: i18n("Folder with your wallpapers")
     onAccepted: chosen(decodeURIComponent(String(selectedFolder).replace(/^file:\/\//, "")))
 }

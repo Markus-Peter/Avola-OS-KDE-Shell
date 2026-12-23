@@ -22,7 +22,7 @@ MenuButton {
 
     glyph: inhibited ? "bell-off" : "bell"
     on: inhibited
-    tip: inhibited ? "Do not disturb is on – notifications are hidden" : "Do not disturb"
+    tip: inhibited ? i18n("Do not disturb is on – notifications are hidden") : i18n("Do not disturb")
 
     onClicked: {
         if (inhibited) {

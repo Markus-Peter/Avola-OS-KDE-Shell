@@ -33,11 +33,11 @@ ColumnLayout {
     function set(args) { panel.act("avola-wallpaper watch " + args); }
 
     // Watch: label + "A watch in the wallpaper", switch at the right edge
-    Field { label: "Watch"
+    Field { label: i18n("Watch")
         PlasmaComponents.Label {
             Layout.fillWidth: true
-            text: wb.ready ? "A watch in the wallpaper"
-                : "Comes with the accent wallpapers of Supernova 2026.12.4 and later themes"
+            text: wb.ready ? i18n("A watch in the wallpaper")
+                : i18n("Comes with the accent wallpapers of Supernova 2026.12.4 and later themes")
             font: Kirigami.Theme.smallFont
             opacity: wb.ready ? 1 : 0.6
             wrapMode: Text.WordWrap
@@ -50,12 +50,12 @@ ColumnLayout {
     }
     // Living wallpapers (motion-1, Midgard 2026.12.4): Moving on/off, Speed and Strength (0…100,
     // default 50) – `avola-wallpaper watch motion|speed|strength`, kept per theme like the watch
-    Field { label: "Moving"
+    Field { label: i18n("Moving")
         visible: wb.ready && !!wb.info.living
         PlasmaComponents.Label {
             Layout.fillWidth: true
-            text: wb.info.calm ? "Still – animations are off (the calm button in the Avola menu)"
-                               : "Living wallpapers – mist, water, stars, rain and snow move"
+            text: wb.info.calm ? i18n("Still – animations are off (the calm button in the Avola menu)")
+                               : i18n("Living wallpapers – mist, water, stars, rain and snow move")
             font: Kirigami.Theme.smallFont
             wrapMode: Text.WordWrap
         }
@@ -65,7 +65,7 @@ ColumnLayout {
             onToggled: wb.set("motion " + (checked ? "on" : "off"))
         }
     }
-    Field { label: "Speed"
+    Field { label: i18n("Speed")
         visible: wb.ready && !!wb.info.living
         enabled: wb.info.motion !== false && !wb.info.calm
         opacity: enabled ? 1 : 0.45
@@ -78,7 +78,7 @@ ColumnLayout {
         }
         PlasmaComponents.Label { text: speedSlider.v + " %"; font: Kirigami.Theme.smallFont }
     }
-    Field { label: "Strength"
+    Field { label: i18n("Strength")
         visible: wb.ready && !!wb.info.living
         enabled: wb.info.motion !== false && !wb.info.calm
         opacity: enabled ? 1 : 0.45
@@ -91,13 +91,13 @@ ColumnLayout {
         }
         PlasmaComponents.Label { text: strengthSlider.v + " %"; font: Kirigami.Theme.smallFont }
     }
-    Field { label: "Hands"
+    Field { label: i18n("Hands")
         visible: wb.ready
         enabled: !!wb.info.watch
         opacity: enabled ? 1 : 0.45
         Seg {
             Layout.fillWidth: true
-            options: [["hands", "Hands"], ["comets", "Comets"], ["orbits", "Orbits"], ["stars", "Hour stars"]]
+            options: [["hands", i18n("Hands")], ["comets", i18n("Comets")], ["orbits", i18n("Orbits")], ["stars", i18n("Hour stars")]]
             value: wb.info.style || "hands"
             onPicked: (v) => wb.set("style " + v)
         }
@@ -114,23 +114,23 @@ ColumnLayout {
             Layout.alignment: Qt.AlignTop
             spacing: Math.round(Kirigami.Units.smallSpacing * 0.75)
             RowLayout {
-                PlasmaComponents.Label { text: "Hour stars"; font: Kirigami.Theme.smallFont; opacity: 0.75 }
+                PlasmaComponents.Label { text: i18n("Hour stars"); font: Kirigami.Theme.smallFont; opacity: 0.75 }
                 PlasmaComponents.Switch {
                     checked: !!(wb.shown && wb.shown.stars)
                     onToggled: if (wb.shown) wb.set("stars " + (checked ? "on " : "off ") + wb.shown.id)
-                    PlasmaComponents.ToolTip.text: "For " + (wb.shown ? wb.shown.name : "this wallpaper")
+                    PlasmaComponents.ToolTip.text: wb.shown ? i18n("For %1", wb.shown.name) : i18n("For this wallpaper")
                     PlasmaComponents.ToolTip.visible: hovered
                 }
             }
             RowLayout {
-                PlasmaComponents.Label { text: "Seconds"; font: Kirigami.Theme.smallFont; opacity: 0.75 }
+                PlasmaComponents.Label { text: i18n("Seconds"); font: Kirigami.Theme.smallFont; opacity: 0.75 }
                 PlasmaComponents.Switch {
                     checked: !!wb.info.seconds
                     onToggled: wb.set("seconds " + (checked ? "on" : "off"))
                 }
             }
             PlasmaComponents.Label {
-                text: "Preview on"
+                text: i18n("Preview on")
                 font: Kirigami.Theme.smallFont
                 opacity: 0.6
                 Layout.topMargin: Kirigami.Units.smallSpacing

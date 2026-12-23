@@ -56,17 +56,17 @@ ColumnLayout {
     PlasmaComponents.Label {
         visible: ef.s.canShow === false
         Layout.fillWidth: true
-        text: "This computer's graphics can't show window effects (no 3D acceleration – e.g. a virtual machine). KDE keeps them switched off."
+        text: i18n("This computer's graphics can't show window effects (no 3D acceleration – e.g. a virtual machine). KDE keeps them switched off.")
         font: Kirigami.Theme.smallFont
         opacity: 0.75
         wrapMode: Text.WordWrap
     }
-    Field { label: "Effects"
+    Field { label: i18n("Effects")
         enabled: ef.s.canShow !== false
         opacity: enabled ? 1 : 0.5
         Seg {
             Layout.fillWidth: true
-            options: [["off", "Off"], ["on", "On"]]
+            options: [["off", i18n("Off")], ["on", i18n("On")]]
             value: ef.s.on ? "on" : "off"
             onPicked: (v) => ef.panel.act("avola-effects " + v)
         }
@@ -80,15 +80,15 @@ ColumnLayout {
         Layout.fillWidth: true
         spacing: Math.round(Kirigami.Units.smallSpacing * 0.75)
 
-        Field { label: "Moving windows"
+        Field { label: i18n("Moving windows")
             Seg {
                 Layout.fillWidth: true
-                options: [["still", "Still"], ["wobbly", "Wobbly"]]
+                options: [["still", i18n("Still")], ["wobbly", i18n("Wobbly")]]
                 value: ef.s.move
                 onPicked: (v) => ef.set("move=" + v)
             }
         }
-        Field { label: "Wobbliness"
+        Field { label: i18n("Wobbliness")
             visible: ef.s.move === "wobbly"
             Sleek {
                 id: wob
@@ -97,26 +97,26 @@ ColumnLayout {
                 value: ef.s.wobble
                 onPressedChanged: if (!pressed) ef.set("wobble=" + v)
             }
-            PlasmaComponents.Label { text: ["Less", "A little", "Medium", "More", "Most"][wob.v]; font: Kirigami.Theme.smallFont }
+            PlasmaComponents.Label { text: [i18n("Less"), i18n("A little"), i18n("Medium"), i18n("More"), i18n("Most")][wob.v]; font: Kirigami.Theme.smallFont }
         }
-        Field { label: "Minimize"
+        Field { label: i18n("Minimize")
             Seg {
                 Layout.fillWidth: true
-                options: [["plain", "Plain"], ["lamp", "Magic Lamp"], ["squash", "Squash"]]
+                options: [["plain", i18n("Plain")], ["lamp", i18n("Magic Lamp")], ["squash", i18n("Squash")]]
                 value: ef.s.minimize
                 onPicked: (v) => ef.set("minimize=" + v)
             }
         }
-        Field { label: "Closing"
+        Field { label: i18n("Closing")
             ColumnLayout {
                 Layout.fillWidth: true
                 spacing: 2
-                Group { text: "KDE" }
+                Group { text: i18n("KDE") }
                 Chips { items: ef.s.kde || []; value: ef.s.close; onPicked: (v) => ef.set("close=" + v) }
-                Group { text: "Burn My Windows"; visible: (ef.s.bmw || []).length > 0 }
+                Group { text: i18n("Burn My Windows"); visible: (ef.s.bmw || []).length > 0 }
                 Chips {
                     visible: (ef.s.bmw || []).length > 0
-                    items: ef.bmwShown.concat((ef.s.bmw || []).length > 7 ? [["__more", ef.more ? "Fewer" : "More…"]] : [])
+                    items: ef.bmwShown.concat((ef.s.bmw || []).length > 7 ? [["__more", ef.more ? i18n("Fewer") : i18n("More…")]] : [])
                     value: ef.s.close
                     onPicked: (v) => { if (v === "__more") ef.more = !ef.more; else ef.set("close=" + v); }
                 }
@@ -124,11 +124,11 @@ ColumnLayout {
         }
         // its own opening effect: only with a Burn My Windows (or Fall Apart) closing effect – KDE's other
         // open/close effects always do both
-        Field { label: "Opening"
+        Field { label: i18n("Opening")
             visible: !!ef.s.ownOpen && (ef.s.bmw || []).length > 0
             Seg {
                 Layout.fillWidth: true
-                options: [["same", "Same as closing"], ["own", "Its own"]]
+                options: [["same", i18n("Same as closing")], ["own", i18n("Its own")]]
                 value: ef.s.open === "same" ? "same" : "own"
                 onPicked: (v) => ef.set("open=" + (v === "same" ? "same" : "plain"))
             }
@@ -136,22 +136,22 @@ ColumnLayout {
         Field { label: " "
             visible: !!ef.s.ownOpen && ef.s.open !== "same" && (ef.s.bmw || []).length > 0
             Chips {
-                items: [["plain", "Plain"]].concat(ef.s.bmw || [])
+                items: [["plain", i18n("Plain")]].concat(ef.s.bmw || [])
                 value: ef.s.open
                 onPicked: (v) => ef.set("open=" + v)
             }
         }
-        Field { label: "Effect colour"
+        Field { label: i18n("Effect colour")
             visible: (ef.s.bmw || []).length > 0
             Seg {
                 Layout.fillWidth: true
-                options: [["accent", "Accent colour"], ["own", "The effect's own"]]
+                options: [["accent", i18n("Accent colour")], ["own", i18n("The effect's own")]]
                 value: ef.s.tint
                 onPicked: (v) => ef.set("tint=" + v)
             }
         }
         // KDE's own animation speed (System Settings → Animation speed) – every animation of the desktop
-        Field { label: "Speed"
+        Field { label: i18n("Speed")
             Sleek {
                 id: spd
                 Layout.fillWidth: true

@@ -37,7 +37,7 @@ ColumnLayout {
             text: "◀"
             enabled: !bc.panel.busy && st.list.length > 1
             onClicked: bc.panel.act("avola-partner step " + st.which + " prev")
-            PlasmaComponents.ToolTip { text: "Previous partner colour" }
+            PlasmaComponents.ToolTip { text: i18n("Previous partner colour") }
         }
         Rectangle {
             implicitWidth: Kirigami.Units.gridUnit * 0.9
@@ -57,14 +57,14 @@ ColumnLayout {
             text: "▶"
             enabled: !bc.panel.busy && st.list.length > 1
             onClicked: bc.panel.act("avola-partner step " + st.which + " next")
-            PlasmaComponents.ToolTip { text: "Next partner colour" }
+            PlasmaComponents.ToolTip { text: i18n("Next partner colour") }
         }
     }
 
-    Field { label: "Bar icons"
+    Field { label: i18n("Bar icons")
         Seg {
             Layout.fillWidth: true
-            options: [["text", "Text colour"], ["accent", "Accent"], ["partner", "Partner"]]
+            options: [["text", i18n("Text colour")], ["accent", i18n("Accent")], ["partner", i18n("Partner")]]
             value: bc.j.icons
             enabledAll: !bc.panel.busy
             onPicked: (v) => bc.panel.act("avola-partner icons " + v)
@@ -72,10 +72,10 @@ ColumnLayout {
     }
     Stepper { which: "icons"; visible: bc.j.icons === "partner" }
 
-    Field { label: "Dock halo"
+    Field { label: i18n("Dock halo")
         Seg {
             Layout.fillWidth: true
-            options: [["accent", "Accent"], ["partner", "Partner"]]
+            options: [["accent", i18n("Accent")], ["partner", i18n("Partner")]]
             value: bc.j.halo
             enabledAll: !bc.panel.busy && bc.j.haloSupported !== false
             onPicked: (v) => bc.panel.act("avola-partner halo " + v)
@@ -86,7 +86,7 @@ ColumnLayout {
         visible: bc.j.haloSupported === false
         Layout.fillWidth: true
         Layout.leftMargin: Kirigami.Units.gridUnit * 4.2 + Kirigami.Units.smallSpacing
-        text: "Runes keeps its own carved halo."
+        text: i18n("Runes keeps its own carved halo.")
         font: Kirigami.Theme.smallFont
         opacity: 0.6
         wrapMode: Text.WordWrap

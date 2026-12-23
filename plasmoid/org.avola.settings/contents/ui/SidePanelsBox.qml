@@ -150,7 +150,7 @@ RowLayout {
                         }
                         PlasmaComponents.Label {
                             visible: !card.editing
-                            text: card.p.name || ("Panel " + card.n)
+                            text: card.p.name || i18n("Panel %1", card.n)
                             elide: Text.ElideRight
                             Layout.fillWidth: true
                         }
@@ -172,7 +172,7 @@ RowLayout {
                                 if (card.editing) nameField.accepted();
                                 else { card.editing = true; nameField.forceActiveFocus(); nameField.selectAll(); }
                             }
-                            PlasmaComponents.ToolTip { text: card.editing ? "Save the name" : "Rename" }
+                            PlasmaComponents.ToolTip { text: card.editing ? i18n("Save the name") : i18n("Rename") }
                         }
                         PlasmaComponents.Label {
                             text: (card.n > 2 ? "right" : "left") + " · " + (card.n % 2 ? "upper" : "lower")
@@ -190,25 +190,25 @@ RowLayout {
                         Layout.fillWidth: true
                         spacing: Math.round(Kirigami.Units.smallSpacing * 0.75)
                         opacity: card.p.on && sp.st.on ? 1 : 0.6
-                        Field { label: "Show"
+                        Field { label: i18n("Show")
                             Seg {
                                 Layout.fillWidth: true
-                                options: [["always", "Always"], ["covered", "Hide if covered"], ["hidden", "Hidden"]]
+                                options: [["always", i18n("Always")], ["covered", i18n("Hide if covered")], ["hidden", i18n("Hidden")]]
                                 value: card.p.show || "covered"
                                 enabledAll: !sp.panel.busy
                                 onPicked: (v) => sp.run("show " + card.n + " " + v)
                             }
                         }
-                        Field { label: "Position"
+                        Field { label: i18n("Position")
                             Seg {
                                 Layout.fillWidth: true
-                                options: [["float", "Floating"], ["attach", "On the edge"]]
+                                options: [["float", i18n("Floating")], ["attach", i18n("On the edge")]]
                                 value: card.p.position || "float"
                                 enabledAll: !sp.panel.busy
                                 onPicked: (v) => sp.run("position " + card.n + " " + v)
                             }
                         }
-                        Field { label: "Size"
+                        Field { label: i18n("Size")
                             Sleek {
                                 id: sizeSlider
                                 Layout.fillWidth: true
@@ -218,7 +218,7 @@ RowLayout {
                             }
                             PlasmaComponents.Label { text: sizeSlider.v + " px"; font: Kirigami.Theme.smallFont }
                         }
-                        Field { label: "Apps"
+                        Field { label: i18n("Apps")
                             Flow {
                                 Layout.fillWidth: true
                                 spacing: 2
@@ -231,7 +231,7 @@ RowLayout {
                                         implicitWidth: Kirigami.Units.iconSizes.small * 1.7
                                         implicitHeight: implicitWidth
                                         onClicked: sp.run("remove " + card.n + " " + sp.panel.app.q(modelData.id))
-                                        PlasmaComponents.ToolTip { text: modelData.name + " – click to remove" }
+                                        PlasmaComponents.ToolTip { text: i18n("%1 – click to remove", modelData.name) }
                                     }
                                 }
                                 PlasmaComponents.ToolButton {
@@ -240,7 +240,7 @@ RowLayout {
                                     implicitHeight: implicitWidth
                                     enabled: !sp.panel.busy
                                     onClicked: picker.openFor(card.n)
-                                    PlasmaComponents.ToolTip { text: "Add an app" }
+                                    PlasmaComponents.ToolTip { text: i18n("Add an app") }
                                 }
                             }
                         }
@@ -277,13 +277,13 @@ RowLayout {
         contentItem: ColumnLayout {
             spacing: Kirigami.Units.smallSpacing
             PlasmaComponents.Label {
-                text: "Add an app to " + (sp.pn(sp.picking).name || "")
+                text: i18n("Add an app to %1", sp.pn(sp.picking).name || "")
                 font.weight: Font.DemiBold
             }
             PlasmaComponents.TextField {
                 id: search
                 Layout.fillWidth: true
-                placeholderText: "Search"
+                placeholderText: i18n("Search")
             }
             ListView {
                 id: list

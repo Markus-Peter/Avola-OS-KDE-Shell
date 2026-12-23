@@ -37,12 +37,12 @@ Item {
             glyph: "images"
             available: !bar.app || bar.app.imagesInstalled
             dot: !!bar.app && bar.app.imagesInstalled && (bar.app.imageReady || bar.app.imageWaiting)
-            tip: "SLIDE – system images"
-            sub: !bar.app ? "" : !bar.app.imagesInstalled ? "The Bootc Image Switcher is not installed."
-                : bar.app.imageError ? "Could not check for updates: " + bar.app.imageError + "."
-                : bar.app.imageWaiting ? "A newer image starts with the next boot."
-                : bar.app.imageReady ? "A newer image is ready."
-                : "Keep, lock, update or switch the system image."
+            tip: i18n("SLIDE – system images")
+            sub: !bar.app ? "" : !bar.app.imagesInstalled ? i18n("The Bootc Image Switcher is not installed.")
+                : bar.app.imageError ? i18n("Could not check for updates: %1.", bar.app.imageError)
+                : bar.app.imageWaiting ? i18n("A newer image starts with the next boot.")
+                : bar.app.imageReady ? i18n("A newer image is ready.")
+                : i18n("Keep, lock, update or switch the system image.")
             onClicked: bar.app.openImages()
         }
         Divider {}
@@ -56,7 +56,8 @@ Item {
                 glyph: modelData === "off" ? "power" : (modelData === "reboot" ? "restart" : "logout")
                 armed: !!bar.app && bar.app.armed === modelData
                 tip: !bar.app ? "" : bar.app.armed === modelData
-                     ? "Click again to " + bar.app.powerNames[modelData].toLowerCase()
+                     ? ({ logout: i18n("Click again to log out"), reboot: i18n("Click again to restart"),
+                          off: i18n("Click again to shut down") })[modelData]
                      : bar.app.powerNames[modelData]
                 sub: bar.app && bar.app.powerError ? bar.app.powerError : ""
                 onClicked: bar.app.press(modelData)
@@ -93,7 +94,7 @@ Item {
                 ColumnLayout {
                     spacing: 0
                     PlasmaComponents.Label {
-                        text: "Avola"
+                        text: i18n("Avola")
                         font.pixelSize: Math.max(9, Math.round(bar.height * 0.30))
                         font.weight: Font.DemiBold
                         color: Kirigami.Theme.highlightColor
@@ -123,14 +124,14 @@ Item {
         MenuButton {
             app: bar.app
             glyph: "lock"
-            tip: "Lock the screen"
+            tip: i18n("Lock the screen")
             onClicked: bar.app.exec.run("avola-lock")
         }
         MenuButton {
             app: bar.app
             glyph: bar.app && bar.app.caffeine ? "cup-full" : "cup-empty"
             on: !!bar.app && bar.app.caffeine
-            tip: bar.app && bar.app.caffeine ? "Caffeine on – the screen stays on" : "Caffeine – keep the screen on"
+            tip: bar.app && bar.app.caffeine ? i18n("Caffeine on – the screen stays on") : i18n("Caffeine – keep the screen on")
             onClicked: bar.app.toggleCaffeine()
         }
         // calm: every animation off at once (avola-animations – KDE's animation speed 0.2 (not Instant – the halo),
@@ -139,8 +140,8 @@ Item {
             app: bar.app
             glyph: bar.app && bar.app.calm ? "stand" : "run"
             on: !!bar.app && bar.app.calm
-            tip: bar.app && bar.app.calm ? "Animations off – click to turn them back on"
-                                         : "Animations on – click to turn them all off (saves CPU)"
+            tip: bar.app && bar.app.calm ? i18n("Animations off – click to turn them back on")
+                                         : i18n("Animations on – click to turn them all off (saves CPU)")
             onClicked: bar.app.toggleCalm()
         }
         MenuButton {
@@ -148,8 +149,8 @@ Item {
             glyph: bar.app && bar.app.tiling === "on" ? "tile" : "float"
             on: !!bar.app && bar.app.tiling === "on"
             available: !bar.app || bar.app.tiling !== "missing"
-            tip: !bar.app ? "" : bar.app.tiling === "missing" ? "Tiling is not installed"
-                 : bar.app.tiling === "on" ? "Tiling on – windows are arranged side by side" : "Tiling off – windows float freely"
+            tip: !bar.app ? "" : bar.app.tiling === "missing" ? i18n("Tiling is not installed")
+                 : bar.app.tiling === "on" ? i18n("Tiling on – windows are arranged side by side") : i18n("Tiling off – windows float freely")
             onClicked: bar.app.toggleTiling()
         }
     }

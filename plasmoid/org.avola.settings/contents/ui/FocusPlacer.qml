@@ -20,7 +20,7 @@ Window {
     readonly property real shortSide: Math.min(width, height)
     flags: Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool
     color: "transparent"
-    title: "Focus blur"
+    title: i18n("Focus blur")
 
     function start() {
         pl.b = Object.assign({}, box.b);
@@ -129,7 +129,7 @@ Window {
             visible: !pl.radial
             x: pl.width * 0.38 - width / 2; y: pl.lineY - height / 2
             icon.name: pl.b.side === "bottom" ? "go-down" : "go-up"
-            text: pl.b.side === "bottom" ? "Blur below" : "Blur above"
+            text: pl.b.side === "bottom" ? i18n("Blur below") : i18n("Blur above")
             onClicked: pl.upd("side", pl.b.side === "bottom" ? "top" : "bottom")
         }
 
@@ -146,14 +146,14 @@ Window {
                 id: row
                 anchors.centerIn: parent
                 PlasmaComponents.Label {
-                    text: (pl.radial ? "Drag the middle to move it · the rings to size them"
-                                     : "Drag the line · the faint line for the soft edge")
-                          + " · scroll = blur " + Math.round(pl.b.strength || 0) + " %"
+                    text: i18n("%1 · scroll = blur %2 %", pl.radial ? i18n("Drag the middle to move it · the rings to size them")
+                                                                  : i18n("Drag the line · the faint line for the soft edge"),
+                               Math.round(pl.b.strength || 0))
                     opacity: 0.75
                     font: Kirigami.Theme.smallFont
                 }
-                PillButton { text: "Cancel"; onClicked: pl.finish(false) }
-                PillButton { text: "✓ Done"; accent: true; onClicked: pl.finish(true) }
+                PillButton { text: i18n("Cancel"); onClicked: pl.finish(false) }
+                PillButton { text: i18n("✓ Done"); accent: true; onClicked: pl.finish(true) }
             }
         }
     }

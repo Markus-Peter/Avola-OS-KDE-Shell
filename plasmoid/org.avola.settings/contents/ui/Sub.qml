@@ -49,5 +49,5 @@ RowLayout {
         enabled: sub.fold !== "" && !!sub.panel
         onTapped: sub.panel.toggleFold(sub.fold)
     }
-    PlasmaComponents.ToolTip { text: sub.folded ? "Show this part" : "Fold this part away"; visible: hover.hovered && sub.fold !== "" }
+    PlasmaComponents.ToolTip { text: sub.folded ? i18n("Show this part") : i18n("Fold this part away"); visible: hover.hovered && sub.fold !== "" }
 }

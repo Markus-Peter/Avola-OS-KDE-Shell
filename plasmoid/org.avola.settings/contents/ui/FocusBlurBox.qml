@@ -29,10 +29,10 @@ ColumnLayout {
     }
     function set(args) { panel.act("avola-wallpaper blur " + args); }
 
-    Field { label: "Focus blur"
+    Field { label: i18n("Focus blur")
         Seg {
             Layout.fillWidth: true
-            options: [["off", "Off"], ["radial", "Radial"], ["linear", "Linear"]]
+            options: [["off", i18n("Off")], ["radial", i18n("Radial")], ["linear", i18n("Linear")]]
             value: fb.b.kind
             onPicked: (v) => fb.set(v)
         }
@@ -43,21 +43,21 @@ ColumnLayout {
         Layout.fillWidth: true
         spacing: Math.round(Kirigami.Units.smallSpacing * 0.75)
 
-        Field { label: fb.radial ? "Spot" : "Line"
+        Field { label: fb.radial ? i18n("Spot") : i18n("Line")
             PillButton {
                 Layout.fillWidth: true
-                text: "Place on desktop…"
+                text: i18n("Place on desktop…")
                 icon.name: fb.radial ? "draw-circle" : "draw-line"
                 onClicked: placer.open()
             }
             PillButton {
                 icon.name: "edit-undo"
-                PlasmaComponents.ToolTip.text: fb.radial ? "Back to the middle" : "Back to the default line"
+                PlasmaComponents.ToolTip.text: fb.radial ? i18n("Back to the middle") : i18n("Back to the default line")
                 PlasmaComponents.ToolTip.visible: hovered
                 onClicked: fb.set(fb.radial ? "set x=0.5 y=0.5" : "set line=0.45")
             }
         }
-        Field { label: "Sharp radius"
+        Field { label: i18n("Sharp radius")
             enabled: fb.radial
             opacity: enabled ? 1 : 0.4
             Sleek {
@@ -69,7 +69,7 @@ ColumnLayout {
             }
             PlasmaComponents.Label { text: rS.v + " %"; font: Kirigami.Theme.smallFont }
         }
-        Field { label: "Line position"
+        Field { label: i18n("Line position")
             enabled: fb.linear
             opacity: enabled ? 1 : 0.4
             Sleek {
@@ -81,17 +81,17 @@ ColumnLayout {
             }
             PlasmaComponents.Label { text: lS.v + " %"; font: Kirigami.Theme.smallFont }
         }
-        Field { label: "Blurred side"
+        Field { label: i18n("Blurred side")
             enabled: fb.linear
             opacity: enabled ? 1 : 0.4
             Seg {
                 Layout.fillWidth: true
-                options: [["top", "Above the line"], ["bottom", "Below the line"]]
+                options: [["top", i18n("Above the line")], ["bottom", i18n("Below the line")]]
                 value: fb.b.side
                 onPicked: (v) => fb.set("set side=" + v)
             }
         }
-        Field { label: "Soft edge"
+        Field { label: i18n("Soft edge")
             Sleek {
                 id: eS
                 Layout.fillWidth: true
@@ -101,7 +101,7 @@ ColumnLayout {
             }
             PlasmaComponents.Label { text: eS.v + " %"; font: Kirigami.Theme.smallFont }
         }
-        Field { label: "Blur strength"
+        Field { label: i18n("Blur strength")
             Sleek {
                 id: sS
                 Layout.fillWidth: true
@@ -111,10 +111,10 @@ ColumnLayout {
             }
             PlasmaComponents.Label { text: sS.v + " %"; font: Kirigami.Theme.smallFont }
         }
-        Field { label: "Lock screen"
+        Field { label: i18n("Lock screen")
             Seg {
                 Layout.fillWidth: true
-                options: [["sharp", "Sharp"], ["blur", "Blurred too"]]
+                options: [["sharp", i18n("Sharp")], ["blur", i18n("Blurred too")]]
                 value: fb.b.lock
                 onPicked: (v) => fb.set("lock " + v)
             }

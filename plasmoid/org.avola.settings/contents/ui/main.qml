@@ -151,7 +151,7 @@ PlasmoidItem {
     toolTipSubText: ""
     // No palettes installed (clean Breeze image): say why ◀ ▶ do nothing
     readonly property string tipText: slug ? ((names[slug] || slug) + " · " + mode)
-        : "Breeze · " + mode + " – no theme colours to step through"
+        : i18n("Breeze · %1 – no theme colours to step through", mode)
 
     // --- Image switcher (Bootc Image Switcher, repo Markus-Peter/Linux-Apps) -------------------
     property bool imagesInstalled: true
@@ -191,7 +191,7 @@ PlasmoidItem {
     // --- Log out, restart, shut down: one click arms, a second within 4 s does it -------------
     property string armed: ""              // logout | reboot | off
     property string powerError: ""
-    readonly property var powerNames: ({ "logout": "Log out", "reboot": "Restart", "off": "Shut down" })
+    readonly property var powerNames: ({ "logout": i18n("Log out"), "reboot": i18n("Restart"), "off": i18n("Shut down") })
     Timer { id: disarm; interval: 4000; onTriggered: root.armed = "" }
     function press(action) {
         powerError = "";

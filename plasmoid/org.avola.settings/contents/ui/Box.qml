@@ -52,7 +52,7 @@ Rectangle {
                 visible: box.fold !== ""
                 text: box.folded ? "◂" : "▾"
                 onClicked: box.panel.toggleFold(box.fold)
-                PlasmaComponents.ToolTip { text: box.folded ? "Show this part" : "Fold this part away" }
+                PlasmaComponents.ToolTip { text: box.folded ? i18n("Show this part") : i18n("Fold this part away") }
             }
         }
         ColumnLayout {

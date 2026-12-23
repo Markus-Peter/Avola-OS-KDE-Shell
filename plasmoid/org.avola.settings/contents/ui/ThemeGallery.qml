@@ -38,14 +38,14 @@ ColumnLayout {
     // Avola first, then the online list, then themes only on this computer
     readonly property var cards: {
         const st = g.tb ? g.tb.st : { theme: "kde", themes: ["kde"] };
-        const out = [{ id: "kde", name: "Avola", description: "KDE's Breeze, clean and fast. Built in.",
+        const out = [{ id: "kde", name: "Avola", description: i18n("KDE's Breeze, clean and fast. Built in."),
                        builtin: true, state: "installed" }];
         const seen = { kde: true };
         (g.list.themes || []).forEach(t => { seen[t.id] = true; out.push(t); });
         (st.themes || []).forEach(id => {
             if (seen[id]) return;
             seen[id] = true;
-            out.push({ id: id, name: g.nice(id), description: "On this computer", state: "installed", local: true });
+            out.push({ id: id, name: g.nice(id), description: i18n("On this computer"), state: "installed", local: true });
         });
         return out;
     }
@@ -64,7 +64,7 @@ ColumnLayout {
         wrapMode: Text.Wrap
         font: Kirigami.Theme.smallFont
         opacity: 0.7
-        text: g.list.error + ((g.list.themes || []).length ? " – showing the last checked list." : "")
+        text: (g.list.themes || []).length ? i18n("%1 – showing the last checked list.", g.list.error) : g.list.error
     }
 
     // --- the cards ------------------------------------------------------------------------
@@ -162,8 +162,8 @@ ColumnLayout {
                         font: Kirigami.Theme.smallFont
                         opacity: card.t.unsigned || card.t.state === "needs-update" ? 1 : 0.7
                         color: card.t.unsigned || card.t.state === "needs-update" ? Kirigami.Theme.negativeTextColor : Kirigami.Theme.textColor
-                        text: card.t.unsigned ? "Unsigned test theme"
-                              : card.t.state === "needs-update" ? "Needs a system update (" + card.t.why + ")"
+                        text: card.t.unsigned ? i18n("Unsigned test theme")
+                              : card.t.state === "needs-update" ? i18n("Needs a system update (%1)", card.t.why)
                               : (card.t.description || "") + (card.t.bytes && !card.installed ? " · " + g.mb(card.t.bytes) : "")
                         FontMetrics { id: fm; font: Kirigami.Theme.smallFont }
                     }
@@ -180,7 +180,7 @@ ColumnLayout {
                             horizontalAlignment: Text.AlignHCenter
                             font: Kirigami.Theme.smallFont
                             opacity: 0.6
-                            text: "built in"
+                            text: i18n("built in")
                         }
                         PlasmaComponents.Label {
                             visible: card.isActive
@@ -188,17 +188,17 @@ ColumnLayout {
                             horizontalAlignment: Text.AlignHCenter
                             font: Kirigami.Theme.smallFont
                             color: Kirigami.Theme.highlightColor
-                            text: "In use"
+                            text: i18n("In use")
                         }
                         // Avola in use: back to its default look (scheme, Avola gold, soft glow) –
                         // the same as "Use" (Markus 2026-12-19); the wallpaper stays
                         PillButton {
                             visible: !!card.t.builtin && card.isActive
                             enabled: !g.locked && !panel.busy
-                            text: "Reset"
+                            text: i18n("Reset")
                             font: Kirigami.Theme.smallFont
                             onClicked: panel.act("avola-colours use kde")
-                            PlasmaComponents.ToolTip.text: "Back to Avola's look: its colours, Avola gold, soft glow. The wallpaper stays."
+                            PlasmaComponents.ToolTip.text: i18n("Back to Avola's look: its colours, Avola gold, soft glow. The wallpaper stays.")
                             PlasmaComponents.ToolTip.visible: hovered
                         }
                         PillButton {
@@ -206,7 +206,7 @@ ColumnLayout {
                             Layout.fillWidth: true
                             accent: true
                             enabled: !g.locked && !panel.busy && card.t.state !== "needs-update"
-                            text: "Use"
+                            text: i18n("Use")
                             font: Kirigami.Theme.smallFont
                             onClicked: panel.act("avola-colours use " + panel.app.q(card.t.id))
                         }
@@ -214,7 +214,7 @@ ColumnLayout {
                             visible: card.t.state === "download" || card.t.state === "update"
                             Layout.fillWidth: true
                             enabled: !panel.busy
-                            text: card.t.state === "update" ? "Update" : "Download"
+                            text: card.t.state === "update" ? i18n("Update") : i18n("Download")
                             icon.name: "download"
                             font: Kirigami.Theme.smallFont
                             onClicked: g.install(card.t.id)
@@ -223,7 +223,7 @@ ColumnLayout {
                             visible: !card.t.builtin && !!card.installed && card.t.removable !== false
                             icon.name: "edit-delete"
                             display: PlasmaComponents.AbstractButton.IconOnly
-                            text: "Remove " + card.t.name
+                            text: i18n("Remove %1", card.t.name)
                             Layout.preferredWidth: implicitHeight
                             onClicked: g.confirm = card.t.id
                             PlasmaComponents.ToolTip.text: text
@@ -233,7 +233,7 @@ ColumnLayout {
                             visible: !card.t.builtin && !!card.t.system && card.t.removable === false && !card.isActive
                             font: Kirigami.Theme.smallFont
                             opacity: 0.6
-                            text: "comes with Avola OS"
+                            text: i18n("comes with Avola OS")
                         }
                     }
                     // Remove? keep my presets / remove all / cancel
@@ -243,9 +243,9 @@ ColumnLayout {
                         spacing: 2
                         PillButton {
                             Layout.fillWidth: true
-                            text: "Remove"; font: Kirigami.Theme.smallFont
+                            text: i18n("Remove"); font: Kirigami.Theme.smallFont
                             onClicked: { g.confirm = ""; panel.act("avola-themes remove " + panel.app.q(card.t.id)); }
-                            PlasmaComponents.ToolTip.text: "Your own presets are kept"
+                            PlasmaComponents.ToolTip.text: i18n("Your own presets are kept")
                             PlasmaComponents.ToolTip.visible: hovered
                         }
                         RowLayout {
@@ -253,10 +253,10 @@ ColumnLayout {
                             spacing: 2
                             PillButton {
                                 Layout.fillWidth: true
-                                text: "Also my presets"; font: Kirigami.Theme.smallFont
+                                text: i18n("Also my presets"); font: Kirigami.Theme.smallFont
                                 onClicked: { g.confirm = ""; panel.act("avola-themes remove " + panel.app.q(card.t.id) + " --drop-presets"); }
                             }
-                            PillButton { icon.name: "dialog-cancel"; display: PlasmaComponents.AbstractButton.IconOnly; text: "Cancel"; onClicked: g.confirm = "" }
+                            PillButton { icon.name: "dialog-cancel"; display: PlasmaComponents.AbstractButton.IconOnly; text: i18n("Cancel"); onClicked: g.confirm = "" }
                         }
                     }
                 }
@@ -269,7 +269,7 @@ ColumnLayout {
             visible: !view.atXBeginning
             icon.name: "go-previous"
             display: PlasmaComponents.AbstractButton.IconOnly
-            text: "Previous themes"
+            text: i18n("Previous themes")
             onClicked: view.contentX = Math.max(0, view.contentX - view.width * 0.8)
         }
         PlasmaComponents.ToolButton {
@@ -278,7 +278,7 @@ ColumnLayout {
             visible: !view.atXEnd
             icon.name: "go-next"
             display: PlasmaComponents.AbstractButton.IconOnly
-            text: "More themes"
+            text: i18n("More themes")
             onClicked: view.contentX = Math.min(view.contentWidth - view.width, view.contentX + view.width * 0.8)
         }
     }
@@ -287,16 +287,16 @@ ColumnLayout {
         Layout.fillWidth: true
         spacing: 2
         PlasmaComponents.Switch {
-            text: "Test themes"
+            text: i18n("Test themes")
             font: Kirigami.Theme.smallFont
             checked: g.list.test
             onToggled: panel.act("avola-themes test " + (checked ? "on" : "off"))
-            PlasmaComponents.ToolTip.text: "Install a theme file that isn't signed – for trying themes before they are published"
+            PlasmaComponents.ToolTip.text: i18n("Install a theme file that isn't signed – for trying themes before they are published")
             PlasmaComponents.ToolTip.visible: hovered
         }
         PillButton {
             visible: g.list.test
-            text: "Install a theme file…"
+            text: i18n("Install a theme file…")
             icon.name: "document-open"
             font: Kirigami.Theme.smallFont
             onClicked: { if (!g.list.folder) { g.pending = "<file>"; folderPicker.open(); } else filePicker.open(); }
@@ -305,8 +305,8 @@ ColumnLayout {
         PlasmaComponents.ToolButton {
             icon.name: "folder-open"
             display: PlasmaComponents.AbstractButton.IconOnly
-            text: g.list.folder ? "Themes folder: " + g.list.folder.replace(/^\/(var\/)?home\/[^\/]+/, "~") + " – choose another"
-                                : "Choose the themes folder (asked for at the first download)"
+            text: g.list.folder ? i18n("Themes folder: %1 – choose another", g.list.folder.replace(/^\/(var\/)?home\/[^\/]+/, "~"))
+                                : i18n("Choose the themes folder (asked for at the first download)")
             onClicked: { g.pending = ""; folderPicker.open(); }
             PlasmaComponents.ToolTip.text: text
             PlasmaComponents.ToolTip.visible: hovered
@@ -314,7 +314,7 @@ ColumnLayout {
         PlasmaComponents.ToolButton {
             icon.name: "view-refresh"
             display: PlasmaComponents.AbstractButton.IconOnly
-            text: "Check the theme list again"
+            text: i18n("Check the theme list again")
             onClicked: g.refresh(true)
             PlasmaComponents.ToolTip.text: text
             PlasmaComponents.ToolTip.visible: hovered

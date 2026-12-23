@@ -47,7 +47,7 @@ ColumnLayout {
         wrapMode: Text.Wrap
         color: Kirigami.Theme.negativeTextColor
         font: Kirigami.Theme.smallFont
-        text: "The colour-maker is missing – colours can't be applied."
+        text: i18n("The colour-maker is missing – colours can't be applied.")
     }
 
     // (Glow / shadow and see-through moved to Desktop → Glow and glass, avola-glow – the same
@@ -59,17 +59,17 @@ ColumnLayout {
         Layout.fillWidth: true
         PillButton {
             icon.name: "object-unlocked"
-            text: "Unlock colours"
+            text: i18n("Unlock colours")
             font: Kirigami.Theme.smallFont
             onClicked: tb.run("avola-colours unlock")
-            PlasmaComponents.ToolTip.text: "Change surfaces, text, lines, accent or status colours one by one"
+            PlasmaComponents.ToolTip.text: i18n("Change surfaces, text, lines, accent or status colours one by one")
             PlasmaComponents.ToolTip.visible: hovered
         }
         Item { Layout.fillWidth: true }
         PillButton {
             visible: !!tb.current && tb.current.own
             icon.name: "edit-delete"
-            text: "Delete preset"
+            text: i18n("Delete preset")
             font: Kirigami.Theme.smallFont
             onClicked: tb.run("avola-colours delete " + tb.current.id)
         }
@@ -83,22 +83,22 @@ ColumnLayout {
         spacing: 2
         RowLayout {
             Layout.fillWidth: true
-            PlasmaComponents.Label { text: "Login screen"; font: Kirigami.Theme.smallFont; opacity: 0.75 }
+            PlasmaComponents.Label { text: i18n("Login screen"); font: Kirigami.Theme.smallFont; opacity: 0.75 }
             Item { Layout.fillWidth: true }
             PillButton {
                 enabled: !!tb.st.bootLogin && tb.st.bootLogin.possible
                 icon.name: "system-lock-screen"
-                text: "Use " + ((tb.st.bootLogin && tb.st.bootLogin.presetName) || "this preset")
+                text: (tb.st.bootLogin && tb.st.bootLogin.presetName) ? i18n("Use %1", tb.st.bootLogin.presetName) : i18n("Use this preset")
                 font: Kirigami.Theme.smallFont
                 onClicked: tb.run("avola-colours boot-login")
-                PlasmaComponents.ToolTip.text: "The login screen in this preset's colours – for every user. Asks for the admin password. (The boot menu is always Avola OS's.)"
+                PlasmaComponents.ToolTip.text: i18n("The login screen in this preset's colours – for every user. Asks for the admin password. (The boot menu is always Avola OS's.)")
                 PlasmaComponents.ToolTip.visible: hovered
             }
             PillButton {
-                text: "Image's own"
+                text: i18n("Image's own")
                 font: Kirigami.Theme.smallFont
                 onClicked: tb.run("avola-colours boot-login reset")
-                PlasmaComponents.ToolTip.text: "Back to Avola OS's own login screen (asks for the admin password)"
+                PlasmaComponents.ToolTip.text: i18n("Back to Avola OS's own login screen (asks for the admin password)")
                 PlasmaComponents.ToolTip.visible: hovered
             }
         }
@@ -108,7 +108,7 @@ ColumnLayout {
             font: Kirigami.Theme.smallFont
             opacity: 0.65
             text: tb.st.bootLogin && tb.st.bootLogin.why ? tb.st.bootLogin.why
-                  : "At the next login. Changing presets doesn't change it."
+                  : i18n("At the next login. Changing presets doesn't change it.")
         }
     }
 
@@ -120,14 +120,14 @@ ColumnLayout {
         // the five groups (Status = warning + error)
         Seg {
             Layout.fillWidth: true
-            options: [["s", "Surfaces"], ["t", "Text"], ["l", "Lines"], ["a", "Accent"], ["st", "Status"]]
+            options: [["s", i18n("Surfaces")], ["t", i18n("Text")], ["l", i18n("Lines")], ["a", i18n("Accent")], ["st", i18n("Status")]]
             value: tb.role === "w" || tb.role === "e" ? "st" : tb.role
             onPicked: (v) => tb.role = v === "st" ? "w" : v
         }
         Seg {
             visible: tb.role === "w" || tb.role === "e"
             Layout.fillWidth: true
-            options: [["w", "Warning"], ["e", "Error"]]
+            options: [["w", i18n("Warning")], ["e", i18n("Error")]]
             value: tb.role
             onPicked: (v) => tb.role = v
         }
@@ -158,7 +158,7 @@ ColumnLayout {
             PlasmaComponents.ToolButton {
                 icon.name: "list-add"
                 display: PlasmaComponents.AbstractButton.IconOnly
-                text: "Add an own colour"
+                text: i18n("Add an own colour")
                 onClicked: { picker.selectedColor = tb.st.colours[tb.role] || "#808080"; picker.open(); }
                 PlasmaComponents.ToolTip.text: text
                 PlasmaComponents.ToolTip.visible: hovered
@@ -166,7 +166,7 @@ ColumnLayout {
         }
         ColorDialog {
             id: picker
-            title: "Own colour"
+            title: i18n("Own colour")
             onAccepted: {
                 const c = selectedColor;
                 const h = "#" + [c.r, c.g, c.b].map(v => ("0" + Math.round(v * 255).toString(16)).slice(-2)).join("");
@@ -182,7 +182,7 @@ ColumnLayout {
             Item { Layout.fillWidth: true }
             PillButton {
                 icon.name: "object-locked"
-                text: "Lock"
+                text: i18n("Lock")
             font: Kirigami.Theme.smallFont
                 onClicked: tb.lockStep = "ask"
             }
@@ -190,11 +190,11 @@ ColumnLayout {
         ColumnLayout {
             visible: tb.lockStep === "ask"
             Layout.fillWidth: true
-            PlasmaComponents.Label { text: "Save as a new preset?"; font.weight: Font.DemiBold }
+            PlasmaComponents.Label { text: i18n("Save as a new preset?"); font.weight: Font.DemiBold }
             RowLayout {
-                PillButton { text: "Yes"; icon.name: "document-save"; onClicked: { tb.lockStep = "name"; nameField.text = ""; nameField.forceActiveFocus(); } }
-                PillButton { text: "No"; icon.name: "edit-undo"; onClicked: tb.run("avola-colours lock discard") }
-                PillButton { text: "Keep editing"; onClicked: tb.lockStep = "" }
+                PillButton { text: i18n("Yes"); icon.name: "document-save"; onClicked: { tb.lockStep = "name"; nameField.text = ""; nameField.forceActiveFocus(); } }
+                PillButton { text: i18n("No"); icon.name: "edit-undo"; onClicked: tb.run("avola-colours lock discard") }
+                PillButton { text: i18n("Keep editing"); onClicked: tb.lockStep = "" }
             }
         }
         RowLayout {
@@ -203,18 +203,18 @@ ColumnLayout {
             PlasmaComponents.TextField {
                 id: nameField
                 Layout.fillWidth: true
-                placeholderText: "Name of the preset"
+                placeholderText: i18n("Name of the preset")
                 maximumLength: 40
                 onAccepted: saveBtn.clicked()
             }
             PillButton {
                 id: saveBtn
-                text: "Save"
+                text: i18n("Save")
                 icon.name: "document-save"
                 enabled: nameField.text.trim().length > 0
                 onClicked: tb.run("avola-colours lock save " + panel.app.q(nameField.text.trim()))
             }
-            PillButton { text: "Back"; onClicked: tb.lockStep = "ask" }
+            PillButton { text: i18n("Back"); onClicked: tb.lockStep = "ask" }
         }
     }
 }
