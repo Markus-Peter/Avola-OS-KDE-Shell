@@ -1,7 +1,23 @@
 [Desktop Entry]
 Type=Application
 Name=Avola first look
+Name[de]=Avola – erster Look
+Name[fr]=Avola – premier aspect
+Name[es]=Avola – primer aspecto
+Name[it]=Avola – primo aspetto
+Name[pt_BR]=Avola – primeira aparência
+Name[ru]=Avola – первый вид
+Name[hi]=Avola – पहला रूप
+Name[zh_CN]=Avola 初始外观
 Comment=Applies the Avola theme and layout once per user
+Comment[de]=Setzt das Avola-Thema und die Anordnung einmal pro Benutzer
+Comment[fr]=Applique le thème et la disposition d'Avola une fois par utilisateur
+Comment[es]=Aplica el tema y la disposición de Avola una vez por usuario
+Comment[it]=Applica il tema e la disposizione di Avola una volta per utente
+Comment[pt_BR]=Aplica o tema e o layout do Avola uma vez por usuário
+Comment[ru]=Один раз для каждого пользователя применяет тему и раскладку Avola
+Comment[hi]=हर उपयोगकर्ता के लिए एक बार Avola थीम और लेआउट लागू करता है
+Comment[zh_CN]=为每个用户应用一次 Avola 主题和布局
 Exec=/usr/libexec/avola-first-look
 OnlyShowIn=KDE;
 NoDisplay=true

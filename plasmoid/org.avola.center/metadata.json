@@ -1,9 +1,21 @@
 {
     "KPackageStructure": "Plasma/Applet",
     "KPlugin": {
-        "Authors": [ { "Name": "Avola OS" } ],
+        "Authors": [
+            {
+                "Name": "Avola OS"
+            }
+        ],
         "Category": "Date and Time",
         "Description": "Clock for the Avola top bar, with caffeine and tiling switches beside it. Hover it: do not disturb, calendar, world clock, media player, reminder and power buttons.",
+        "Description[de]": "Uhr für die obere Avola-Leiste, mit Koffein- und Kachel-Schaltern daneben. Mit der Maus darüber: Nicht stören, Kalender, Weltuhr, Mediensteuerung, Erinnerung und Ein/Aus-Knöpfe.",
+        "Description[fr]": "Horloge pour la barre du haut d'Avola, avec les interrupteurs caféine et pavage à côté. Au survol : Ne pas déranger, calendrier, horloge mondiale, lecteur multimédia, rappel et boutons d'alimentation.",
+        "Description[es]": "Reloj para la barra superior de Avola, con los interruptores de cafeína y mosaico al lado. Al pasar el ratón: No molestar, calendario, reloj mundial, reproductor, recordatorio y botones de energía.",
+        "Description[it]": "Orologio per la barra in alto di Avola, con gli interruttori caffeina e affiancamento accanto. Al passaggio del mouse: Non disturbare, calendario, orologio mondiale, lettore multimediale, promemoria e pulsanti di accensione.",
+        "Description[pt_BR]": "Relógio para a barra superior do Avola, com os interruptores de cafeína e lado a lado ao lado. Ao passar o mouse: Não perturbe, calendário, relógio mundial, player de mídia, lembrete e botões de energia.",
+        "Description[ru]": "Часы для верхней панели Avola с переключателями кофеина и мозаики рядом. При наведении: «Не беспокоить», календарь, мировое время, медиаплеер, напоминание и кнопки питания.",
+        "Description[hi]": "Avola की ऊपरी बार के लिए घड़ी, बगल में कैफ़ीन और टाइलिंग स्विच। माउस ले जाएँ: परेशान न करें, कैलेंडर, विश्व घड़ी, मीडिया प्लेयर, रिमाइंडर और पावर बटन।",
+        "Description[zh_CN]": "Avola 顶栏的时钟，旁边是咖啡因和平铺开关。悬停时：勿扰、日历、世界时钟、媒体播放器、提醒和电源按钮。",
         "Icon": "preferences-system-time",
         "Id": "org.avola.center",
         "Name": "Avola Center",

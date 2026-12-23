@@ -2,6 +2,14 @@
 Type=Application
 Name=Claude CLI
 Comment=A new Claude Code tab in a terminal
+Comment[de]=Ein neuer Claude-Code-Tab in einem Terminal
+Comment[fr]=Un nouvel onglet Claude Code dans un terminal
+Comment[es]=Una pestaña nueva de Claude Code en una terminal
+Comment[it]=Una nuova scheda Claude Code in un terminale
+Comment[pt_BR]=Uma nova aba do Claude Code em um terminal
+Comment[ru]=Новая вкладка Claude Code в терминале
+Comment[hi]=टर्मिनल में Claude Code का नया टैब
+Comment[zh_CN]=在终端中打开新的 Claude Code 标签页
 Exec=konsole --profile Avola -e /usr/libexec/avola-claude-tab
 Icon=utilities-terminal
 Terminal=false

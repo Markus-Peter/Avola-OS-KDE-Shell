@@ -1,12 +1,25 @@
 {
-  "KPlugin": {
-    "Id": "avola",
-    "Name": "Avola",
-    "Description": "KDE's Breeze with one change: the halo around the app icons in the dock and task bar (theme colour, from the colour scheme). Everything else falls back to Breeze.",
-    "Authors": [ { "Name": "Markus" } ],
-    "Version": "0.1.0",
-    "License": "LicenseRef-TBD",
-    "Website": "https://github.com/Markus-Peter/Avola-OS-KDE-Shell"
-  },
-  "X-Plasma-API-Minimum-Version": "6.0"
+    "KPlugin": {
+        "Id": "avola",
+        "Name": "Avola",
+        "Description": "KDE's Breeze with one change: the halo around the app icons in the dock and task bar (theme colour, from the colour scheme). Everything else falls back to Breeze.",
+        "Description[en_US]": "KDE's Breeze with one change: the halo around the app icons in the dock and task bar (theme color, from the color scheme). Everything else falls back to Breeze.",
+        "Description[de]": "KDEs Breeze mit einer Änderung: der Schein um die App-Symbole im Dock und in der Leiste (Themenfarbe, aus dem Farbschema). Alles andere kommt von Breeze.",
+        "Description[fr]": "Breeze de KDE avec un seul changement : le halo autour des icônes d'apps dans le dock et la barre (couleur du thème, tirée du jeu de couleurs). Tout le reste vient de Breeze.",
+        "Description[es]": "Breeze de KDE con un solo cambio: el halo alrededor de los iconos de apps en el dock y la barra (color del tema, del esquema de colores). Todo lo demás viene de Breeze.",
+        "Description[it]": "Breeze di KDE con una sola modifica: l'alone intorno alle icone delle app nel dock e nella barra (colore del tema, dallo schema di colori). Tutto il resto viene da Breeze.",
+        "Description[pt_BR]": "Breeze do KDE com uma só mudança: o halo em volta dos ícones de apps no dock e na barra (cor do tema, do esquema de cores). Todo o resto vem do Breeze.",
+        "Description[ru]": "Breeze от KDE с одним изменением: ореол вокруг значков приложений в доке и на панели (цвет темы из цветовой схемы). Всё остальное — от Breeze.",
+        "Description[hi]": "KDE का Breeze, एक बदलाव के साथ: डॉक और बार में ऐप आइकनों के चारों ओर आभा (थीम का रंग, रंग योजना से)। बाकी सब Breeze से आता है।",
+        "Description[zh_CN]": "KDE 的 Breeze，只改了一处：程序坞和任务栏中应用图标周围的光环（主题色，取自配色方案）。其余一切沿用 Breeze。",
+        "Authors": [
+            {
+                "Name": "Markus"
+            }
+        ],
+        "Version": "0.1.0",
+        "License": "LicenseRef-TBD",
+        "Website": "https://github.com/Markus-Peter/Avola-OS-KDE-Shell"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
 }

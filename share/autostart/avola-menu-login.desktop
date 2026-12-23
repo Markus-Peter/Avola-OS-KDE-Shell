@@ -1,7 +1,23 @@
 [Desktop Entry]
 Type=Application
 Name=Avola menu at login
+Name[de]=Avola-Menü bei der Anmeldung
+Name[fr]=Menu Avola à la connexion
+Name[es]=Menú Avola al iniciar sesión
+Name[it]=Menu Avola all'accesso
+Name[pt_BR]=Menu Avola ao entrar
+Name[ru]=Меню Avola при входе
+Name[hi]=लॉगिन पर Avola मेनू
+Name[zh_CN]=登录时的 Avola 菜单
 Comment=Animations and Tiling keep your choice; Do not disturb and Caffeine start off
+Comment[de]=Animationen und Kacheln behalten deine Wahl; Nicht stören und Koffein starten aus
+Comment[fr]=Animations et pavage gardent votre choix ; Ne pas déranger et caféine démarrent désactivés
+Comment[es]=Las animaciones y el mosaico mantienen tu elección; No molestar y cafeína empiezan apagados
+Comment[it]=Animazioni e affiancamento mantengono la tua scelta; Non disturbare e caffeina partono spenti
+Comment[pt_BR]=Animações e lado a lado mantêm sua escolha; Não perturbe e cafeína começam desligados
+Comment[ru]=Анимации и мозаика сохраняют ваш выбор; «Не беспокоить» и кофеин стартуют выключенными
+Comment[hi]=एनिमेशन और टाइलिंग आपकी पसंद रखते हैं; परेशान न करें और कैफ़ीन बंद से शुरू होते हैं
+Comment[zh_CN]=动画和平铺保留你的选择；勿扰和咖啡因开机时关闭
 Exec=/usr/libexec/avola-menu-login
 OnlyShowIn=KDE;
 NoDisplay=true

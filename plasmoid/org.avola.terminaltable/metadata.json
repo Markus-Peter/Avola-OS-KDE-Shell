@@ -1,12 +1,32 @@
 {
     "KPackageStructure": "Plasma/Applet",
     "KPlugin": {
-        "Authors": [ { "Name": "Avola OS" } ],
+        "Authors": [
+            {
+                "Name": "Avola OS"
+            }
+        ],
         "Category": "System Information",
         "Description": "Avola terminal table: one button per terminal type (Terminal, Claude, local AI when LM Studio is installed). Opens KDE's Yakuake terminal on the right half; a type button always opens a new tab.",
+        "Description[de]": "Avola Terminal-Tisch: ein Knopf pro Terminal-Art (Terminal, Claude, lokale KI, wenn LM Studio installiert ist). Öffnet KDEs Yakuake-Terminal auf der rechten Hälfte; ein Art-Knopf öffnet immer einen neuen Tab.",
+        "Description[fr]": "Table des terminaux Avola : un bouton par type de terminal (Terminal, Claude, IA locale si LM Studio est installé). Ouvre le terminal Yakuake de KDE sur la moitié droite ; un bouton de type ouvre toujours un nouvel onglet.",
+        "Description[es]": "Mesa de terminales Avola: un botón por tipo de terminal (Terminal, Claude, IA local si LM Studio está instalado). Abre la terminal Yakuake de KDE en la mitad derecha; un botón de tipo siempre abre una pestaña nueva.",
+        "Description[it]": "Tavolo dei terminali Avola: un pulsante per tipo di terminale (Terminale, Claude, IA locale se LM Studio è installato). Apre il terminale Yakuake di KDE sulla metà destra; un pulsante di tipo apre sempre una nuova scheda.",
+        "Description[pt_BR]": "Mesa de terminais Avola: um botão por tipo de terminal (Terminal, Claude, IA local quando o LM Studio está instalado). Abre o terminal Yakuake do KDE na metade direita; um botão de tipo sempre abre uma nova aba.",
+        "Description[ru]": "Стол терминалов Avola: по кнопке на каждый тип терминала (Терминал, Claude, локальный ИИ, если установлен LM Studio). Открывает терминал Yakuake от KDE на правой половине; кнопка типа всегда открывает новую вкладку.",
+        "Description[hi]": "Avola टर्मिनल टेबल: हर टर्मिनल प्रकार का एक बटन (टर्मिनल, Claude, LM Studio इंस्टॉल हो तो लोकल AI)। KDE का Yakuake टर्मिनल दाईं आधी स्क्रीन पर खोलता है; प्रकार वाला बटन हमेशा नया टैब खोलता है।",
+        "Description[zh_CN]": "Avola 终端台：每种终端一个按钮（终端、Claude，安装了 LM Studio 时还有本地 AI）。在屏幕右半边打开 KDE 的 Yakuake 终端；类型按钮总是打开新标签页。",
         "Icon": "utilities-terminal",
         "Id": "org.avola.terminaltable",
         "Name": "Avola Terminal Table",
+        "Name[de]": "Avola Terminal-Tisch",
+        "Name[fr]": "Table des terminaux Avola",
+        "Name[es]": "Mesa de terminales Avola",
+        "Name[it]": "Tavolo dei terminali Avola",
+        "Name[pt_BR]": "Mesa de terminais Avola",
+        "Name[ru]": "Стол терминалов Avola",
+        "Name[hi]": "Avola टर्मिनल टेबल",
+        "Name[zh_CN]": "Avola 终端台",
         "Version": "0.1",
         "Website": "https://github.com/Markus-Peter/Avola-OS-KDE-Shell"
     },
