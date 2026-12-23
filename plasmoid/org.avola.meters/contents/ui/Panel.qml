@@ -1,7 +1,7 @@
 // Pulse – the opened panel (Markus 2026-12-22): compact cards in the theme's colours – CPU, memory, disk,
 // network, every GPU KDE's sensor service finds (gpu0 … gpu3: the ROG's second GPU appears by
 // itself), the battery when there is one. Two columns, three when the panel is pulled wider; more
-// cards just add rows. The CPU card folds out a list of every core (counted from 1), the card then
+// cards just add rows, and a row that isn't full shares the whole width. The CPU card folds out a list of every core (counted from 1), the card then
 // spans the whole width. The pin keeps the panel open. Values: KDE's sensor service.
 import QtQuick
 import QtQuick.Layouts
@@ -16,7 +16,7 @@ Item {
     readonly property var a: app
 
     Layout.minimumWidth: gu * 24
-    Layout.preferredWidth: gu * 32
+    Layout.preferredWidth: gu * 36            // 36 (was 32, Markus 2026-12-23): the tagline fits beside the buttons
     Layout.minimumHeight: gu * 16
     Layout.preferredHeight: Math.min(head.implicitHeight + grid.implicitHeight + gu * 2, gu * 48)
 
@@ -77,13 +77,22 @@ Item {
             GridLayout {
                 id: grid
                 width: parent.width
-                columns: width >= panel.gu * 42 ? 3 : (width >= panel.gu * 22 ? 2 : 1)
+                // cards per row (cols); the layout itself has 6 columns, so a last row that isn't full can
+                // share the whole width (Markus 2026-12-23: "fill the gaps") – 3 cards in 2 columns:
+                // the third spans both; 4 or 5 in 3 columns: the last ones share the row
+                readonly property int cols: width >= panel.gu * 42 ? 3 : (width >= panel.gu * 22 ? 2 : 1)
+                readonly property int nSmall: 3 + panel.a.gpusPresent.length + (panel.a.battery.pct !== undefined ? 1 : 0)
+                function span(i) {
+                    const rest = nSmall % cols;
+                    return rest === 0 || i < nSmall - rest ? 6 / cols : 6 / rest;
+                }
+                columns: 6
                 columnSpacing: Kirigami.Units.smallSpacing * 1.5
                 rowSpacing: Kirigami.Units.smallSpacing * 1.5
                 // the graphs square (Markus 2026-12-22): a small card's graph is as high as it is wide –
                 // the card's width minus the values column (8.6 grid units), the gap and the margins; the
                 // CPU card's graph gets the same height
-                readonly property real cellW: (width - columnSpacing * (columns - 1)) / columns
+                readonly property real cellW: (width - columnSpacing * (cols - 1)) / cols
                 readonly property real rowH: Math.max(panel.gu * 5.5,
                     cellW - panel.gu * 8.6 - Kirigami.Units.smallSpacing * 3 - 2)
 
@@ -91,7 +100,7 @@ Item {
                 Card {
                     id: cpuCard
                     app: panel.a
-                    Layout.columnSpan: grid.columns           // always the whole width: Pulse's name on the right
+                    Layout.columnSpan: 6                      // always the whole width: Pulse's name on the right
                     Layout.preferredWidth: 1
                     title: i18n("CPU")
                     device: ""
@@ -177,7 +186,7 @@ Item {
                 // ---- Memory -----------------------------------------------------------------
                 Card {
                     app: panel.a
-                    Layout.preferredWidth: 1
+                    Layout.columnSpan: grid.span(0); Layout.preferredWidth: grid.span(0)
                     rowHeight: grid.rowH
                     title: i18n("Memory")
                     device: panel.a.bytes(panel.s("memTotal"))
@@ -195,7 +204,7 @@ Item {
                 // ---- Disk -------------------------------------------------------------------
                 Card {
                     app: panel.a
-                    Layout.preferredWidth: 1
+                    Layout.columnSpan: grid.span(1); Layout.preferredWidth: grid.span(1)
                     rowHeight: grid.rowH
                     title: i18n("Disk")
                     device: panel.a.diskName
@@ -212,7 +221,7 @@ Item {
                 // ---- Network ----------------------------------------------------------------
                 Card {
                     app: panel.a
-                    Layout.preferredWidth: 1
+                    Layout.columnSpan: grid.span(2); Layout.preferredWidth: grid.span(2)
                     rowHeight: grid.rowH
                     title: i18n("Network")
                     device: panel.a.netName
@@ -226,8 +235,9 @@ Item {
                     model: panel.a.gpusPresent
                     Card {
                         required property var modelData
+                        required property int index
                         app: panel.a
-                        Layout.preferredWidth: 1
+                        Layout.columnSpan: grid.span(3 + index); Layout.preferredWidth: grid.span(3 + index)
                         rowHeight: grid.rowH
                         readonly property var g: modelData
                         title: panel.a.gpusPresent.length > 1 ? i18n("GPU %1", g.n + 1) : i18n("GPU")
@@ -250,7 +260,7 @@ Item {
                 Card {
                     visible: panel.a.battery.pct !== undefined
                     app: panel.a
-                    Layout.preferredWidth: 1
+                    Layout.columnSpan: grid.span(3 + panel.a.gpusPresent.length); Layout.preferredWidth: grid.span(3 + panel.a.gpusPresent.length)
                     rowHeight: grid.rowH
                     readonly property var b: panel.a.battery
                     title: i18n("Battery")

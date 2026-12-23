@@ -6,7 +6,7 @@ and saved settings keep working. Mark: `PulseLogo.qml` (a heartbeat in a ring, d
 bar where the System Settings button was (that one is now in the panel's header, next to the pin), and large
 in the CPU card with PULSE in the accent and the tagline's five initials in the accent.
 Layout v2.1: values stacked in each card (slimmer, more square cards, equally high side by side), the panel
-≈ 32 grid units wide, the CPU card always full width, the core list tighter.
+≈ 36 grid units wide (32 until 2026-12-23 – the pin hid the tagline's last word), the CPU card always full width, the core list tighter.
 
 Built 2026-12-15 (build 3). Spec: `docs/desktop-layout.md`, section 3; design canvas board "Meters".
 
@@ -43,7 +43,7 @@ second. Checked in the VM: width stayed 306 px from 368 B/s to 36.7 MB/s.
 
 In the spirit of COSMIC's System Monitor, in the theme's colours, smaller: compact cards (≈ 5 grid units
 high) – a graph on the left; name, device and value pills (the first in the accent) on the right; a last line
-with the busiest app or a note and "Details ›" (KDE's System Monitor). Two columns, three when the panel is
+with the busiest app or a note and "Details ›" (KDE's System Monitor). A row that isn't full shares the whole width (Markus 2026-12-23: the layout has 6 columns, a card spans 6 / cards-per-row, the last ones 6 / what is left – 3 cards in 2 columns: the third spans both). Two columns, three when the panel is
 pulled wider (Plasma 6 popups can be resized); more cards add rows.
 
 - **Found by themselves:** every GPU KDE's sensor service has (`gpu/gpu0` … `gpu3`, `GpuSensors.qml` – shown
