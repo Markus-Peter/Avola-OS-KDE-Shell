@@ -7,6 +7,10 @@ Both from Natural Earth (public domain, https://www.naturalearthdata.com – Geo
 github.com/nvkelso/natural-earth-vector, folder geojson/). Writes world.js (land as one SVG path in a
 360 × 180 box) and cities.js (cities over 40 000 people and every capital, with country, position
 and IANA time zone, biggest first).
+
+The time zone comes from the city's position (timezonefinder, MIT licence, `pip install timezonefinder`):
+Natural Earth's own TIMEZONE field has mistakes (Prague → America/Chicago, Cardiff → Australia/Sydney,
+Lagos → Europe/Athens …) and is empty for some big cities (Sydney). Its value is only the fallback.
 """
 import json
 import sys
@@ -16,11 +20,13 @@ OUT = Path(__file__).resolve().parents[1] / "plasmoid/org.avola.center/contents/
 
 
 def main(land_file, places_file):
+    from timezonefinder import TimezoneFinder
+    finder = TimezoneFinder()
     rows = []
     for f in json.load(open(places_file))["features"]:
         p = f["properties"]
-        tz = p.get("TIMEZONE")
-        if not tz or "/" not in tz:
+        tz = finder.timezone_at(lat=p["LATITUDE"], lng=p["LONGITUDE"]) or p.get("TIMEZONE")
+        if not tz or "/" not in tz or tz.startswith("Etc/"):
             continue
         pop = p.get("POP_MAX") or 0
         if pop < 40000 and not p.get("ADM0CAP"):

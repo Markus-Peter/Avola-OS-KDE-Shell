@@ -16,10 +16,12 @@ Item {
     readonly property real gu: Kirigami.Units.gridUnit
     readonly property real gap: Kirigami.Units.largeSpacing
 
-    Layout.minimumWidth: gu * 52
-    Layout.preferredWidth: gu * 56
-    Layout.minimumHeight: gu * 25
-    Layout.preferredHeight: gu * 27
+    // wider and taller since 2026-12-23 (Markus): the world clock fits 8 watches (V3, 4 × 2) and
+    // its frame has the map's proportion (V2: the 2 : 1 map with a row of bubbles above and below)
+    Layout.minimumWidth: gu * 60
+    Layout.preferredWidth: gu * 64
+    Layout.minimumHeight: gu * 28
+    Layout.preferredHeight: gu * 30
 
     // Hover tracking for "close when the mouse leaves"
     HoverHandler {
@@ -83,7 +85,7 @@ Item {
 
         // --- Middle: world clock (Do not disturb moved to the Avola menu, 2026-12-19) ---
         ColumnLayout {
-            Layout.preferredWidth: card.gu * 18
+            Layout.preferredWidth: card.gu * 27
             Layout.fillHeight: true
             spacing: card.gap
 
@@ -97,7 +99,7 @@ Item {
 
         // --- Right: media player, reminder ---------------------------------------------
         ColumnLayout {
-            Layout.preferredWidth: card.gu * 17
+            Layout.preferredWidth: card.gu * 16
             Layout.fillHeight: true
             spacing: card.gap
 
