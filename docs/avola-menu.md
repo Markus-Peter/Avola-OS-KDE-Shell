@@ -111,3 +111,10 @@ off`, then `avola-animations restore`. Lock is a one-off action, nothing to keep
 - **Animations**: a person running (on) / standing (off) – glyphs `run`, `stand`.
 - **Tiling on**: four tiles (`tile`); off keeps the two overlapping windows (`float`).
 - All menu buttons take the bar-icon colour (Desktop → Colours in the bar: Text / Accent / Partner).
+
+## Log out (2026-12-23)
+`avola-power logout` uses KDE's own logout (`org.kde.Shutdown.logout`, what the Log Out button uses after
+its dialog). Before, it only ended the login session (`loginctl terminate-session`); Plasma runs as systemd
+user services and kept running, the next login started a second desktop into it and the VM crashed (twice,
+VM 2026-12-22/23). KDE's logout asks the apps to close and stops Plasma's services; an app with unsaved work
+may ask first. Shut down and restart still go straight to systemd. **VM check:** log out, log in, twice.

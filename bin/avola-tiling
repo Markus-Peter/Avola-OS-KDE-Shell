@@ -7,6 +7,7 @@
 #   avola-tiling off      windows float again (each goes back to where it was before tiling)
 #   avola-tiling toggle
 #   avola-tiling status   prints on or off (or "missing" if Kröhnkite isn't installed)
+#   avola-tiling gaps     margins to the screen edges again (17 px top while the bars float, else 4)
 #
 # Used by the Avola menu's tiling button. KDE first: only Kröhnkite's own switches are used –
 # its layouts (the same as its shortcuts "Krohnkite: BTree Layout" / "Floating Layout") and its
@@ -48,6 +49,17 @@ shortcut() {
 # tiled when their slot is too small, 4 px between tiled windows and the screen edges (so floating
 # panels stay floating), and the layout it starts with after a login = the one chosen here (its layout
 # order: first = start)
+# 17 px at the top only while the bars float (avola-dock edge); on the edge the windows go right
+# under the bar (4 px). Kröhnkite reads it only at its start: it counts from the next login.
+gaps() {
+    local side top=17
+    [[ $(cat "${STATE}/edge" 2>/dev/null) == attach ]] && top=4
+    for side in Left Right Bottom; do
+        kwriteconfig6 --file kwinrc --group "${GROUP}" --key "screenGap${side}" 4
+    done
+    kwriteconfig6 --file kwinrc --group "${GROUP}" --key screenGapTop "${top}"
+}
+
 settings() { # on|off
     kwriteconfig6 --file kwinrc --group "${GROUP}" --key layoutPerDesktop --type bool false
     kwriteconfig6 --file kwinrc --group "${GROUP}" --key layoutPerActivity --type bool false
@@ -59,11 +71,7 @@ settings() { # on|off
     # window is KDE's floating gap (8 px) larger on each side than the 58 px it reserves: 74 px. So 17 px
     # at the top (the top bar); 4 px at the sides and the bottom, whose panels (side panels: Windows go
     # below, dock: Hide if covered) never go back to the edge
-    local side
-    for side in Left Right Bottom; do
-        kwriteconfig6 --file kwinrc --group "${GROUP}" --key "screenGap${side}" 4
-    done
-    kwriteconfig6 --file kwinrc --group "${GROUP}" --key screenGapTop 17
+    gaps
     # The tiling layout is BTree (Markus 2026-12-22: four windows = four equal quarters, not one
     # half and three thin strips); Tile comes next in Kröhnkite's cycle (Meta+\)
     if [[ $1 == on ]]; then
@@ -119,6 +127,9 @@ case ${1:-} in
         ;;
     toggle)
         if [[ $("$0" status) == on ]]; then "$0" off; else "$0" on; fi
+        ;;
+    gaps)      # for avola-dock edge: the margins follow the bars' position (next login)
+        gaps
         ;;
     status)
         if ! installed; then echo missing

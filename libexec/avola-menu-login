@@ -13,6 +13,6 @@ command -v avola-caffeine >/dev/null && avola-caffeine off >/dev/null 2>&1
 # The bars' gap at the screen sides when they sit on the edge – worked out again for the screen of
 # this session (another resolution, another monitor)
 command -v avola-dock >/dev/null && [[ $(avola-dock edge status 2>/dev/null) == attach ]] && avola-dock edge apply >/dev/null 2>&1
-# The halo nudge (avola-dock nudge): a few seconds after login, once the bars have floated in
+# The halo (avola-dock nudge, only with animations off): a few seconds after login, once the bars have floated in
 command -v avola-dock >/dev/null && ( sleep 6; avola-dock nudge >/dev/null 2>&1 ) &
 exit 0

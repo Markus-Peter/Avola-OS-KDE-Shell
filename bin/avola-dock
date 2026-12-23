@@ -173,17 +173,24 @@ panels().forEach(function (p) {
     sidepanels_again
 }
 
-# The nudge (Markus 2026-12-21, VM): KDE decides which sides of a panel's halo (KWin shadow) to draw
-# when the panel starts floating, and drops a side while the panel is still flush with that screen edge
-# (plasma-workspace PanelView::updateEnabledBorders runs before the float animation, not after it).
-# Then the floating top bar has no halo above it until something resizes it. 1 px taller and back
-# makes KDE decide again. If the halo still goes missing with this in place, this was not the reason:
-# take the nudge out again (here, avola-layout, libexec/avola-menu-login) and look further.
+# The halo after floating (VM 2026-12-23, replaces the 1 px "nudge" of 2026-12-21, which could not
+# help): Plasma 6.8 (panelview.cpp) updates a panel's floatingness only while its floating animation
+# runs. With animations off (Avola's calm mode, AnimationDurationFactor=0) it stays at "attached", so
+# updateEnabledBorders() leaves out the halo's side at the screen edge – no halo above a floating top
+# bar. A KDE bug. Workaround, only while animations are off: animations on for a moment, every
+# floating panel attached and floated again, animations back to off. Tested in the VM: the halo stays.
 nudge() {
     busctl --user status org.kde.plasmashell >/dev/null 2>&1 || return 0
-    evaluate "panels().forEach(function (p) { if (p.floating) { p.writeConfig(\"avolaNudgeHeight\", String(p.height)); p.height = p.height + 1; } });"
-    sleep 0.4
-    evaluate "panels().forEach(function (p) { var h = parseInt(p.readConfig(\"avolaNudgeHeight\", \"0\")); if (h > 0) { p.height = h; p.writeConfig(\"avolaNudgeHeight\", \"\"); } });"
+    local f
+    f=$(kreadconfig6 --file kdeglobals --group KDE --key AnimationDurationFactor 2>/dev/null || true)
+    [[ ${f} == 0 || ${f} == 0.0 ]] || return 0
+    kwriteconfig6 --notify --file kdeglobals --group KDE --key AnimationDurationFactor 1
+    sleep 1
+    evaluate "panels().forEach(function (p) { if (p.floating) { p.writeConfig(\"avolaRefloat\", \"1\"); p.floating = false; } });"
+    sleep 0.3
+    evaluate "panels().forEach(function (p) { if (p.readConfig(\"avolaRefloat\", \"\") == \"1\") { p.floating = true; p.writeConfig(\"avolaRefloat\", \"\"); } });"
+    sleep 2
+    kwriteconfig6 --notify --file kdeglobals --group KDE --key AnimationDurationFactor "${f}"
 }
 
 # The panels' corners follow Roundness and the sizes (avola-glow draws Avola's panel background)
@@ -256,11 +263,13 @@ case ${1:-} in
         esac
         mkdir -p "${STATE}"; echo "${v}" > "${EDGE}.tmp" && mv "${EDGE}.tmp" "${EDGE}"
         apply_edge
+        # Kröhnkite's top margin follows (17 px floating, 4 px on the edge) – it reads it at its next start
+        command -v avola-tiling >/dev/null && avola-tiling gaps >/dev/null 2>&1 || true
         reglow
         [[ ${v} == float ]] && { sleep 1; nudge; }   # after KDE's float animation
         echo "bars: ${v}"
         ;;
-    nudge)      # 1 px taller and back: KDE works out the halo's sides again (see nudge())
+    nudge)      # with animations off: float the floating panels again with animations on (see nudge())
         nudge
         ;;
     js-floating) # internal, for avola-layout: KDE's floating value (both layouts)

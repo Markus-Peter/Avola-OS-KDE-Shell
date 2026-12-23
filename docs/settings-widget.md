@@ -248,16 +248,16 @@ custom panel length, centred – so their halo goes round the lower corners, flu
 (`avola-menu-login`) work the length out again for the screen in use. VM check 2026-12-21: on the edge, KDE
 already draws the halo straight into the screen edge with square corners there (no own code needed).
 
-## The halo nudge (Markus 2026-12-21: "we remember it")
-Seen in the VM: sometimes the floating top bar has no halo above it and a straight strip at its ends, sometimes
-it is fine. KDE decides a panel's halo sides (KWin shadow) when the panel starts floating and drops a side
-while the panel is still flush with that edge – before the float animation, not after (plasma-workspace
-`PanelView::updateEnabledBorders`). `avola-dock nudge` makes every floating panel 1 px taller and back, so
-KDE decides again: a few seconds after login (`avola-menu-login`), after `avola-layout`'s shell restart and
-after `avola-dock edge float`. **Not proven to be the cause.** If the halo still goes missing with the nudge
-in place, take it out again (avola-dock `nudge()`, avola-layout, avola-menu-login) and look for the real
-reason with the VM's Claude CLI while it is happening. Not covered: a bar that defloats under a touching
-window and floats again later.
+## The halo above a floating bar (found 2026-12-23)
+Seen in the VM: sometimes the floating top bar had no halo above it. The 1 px "nudge" of 2026-12-21 was not
+the reason and is gone. The real cause (VM's Claude CLI, plasma-workspace 6.8.4 `panelview.cpp`): a panel's
+floatingness only changes while its floating animation runs; with animations off (Avola's calm mode,
+`AnimationDurationFactor=0`) it stays "attached", and `updateEnabledBorders()` leaves out the halo's side at
+the screen edge. A KDE bug. `avola-dock nudge` now does the workaround, only while animations are off:
+animations on (`--notify`), every floating panel attached and floated again, animations back. It runs a few
+seconds after login (`avola-menu-login`), after `avola-layout`'s shell restart and after `avola-dock edge
+float`. Tested by hand in the VM: the halo stays. Not covered yet: side panels floated by `avola-sidepanels`
+while animations are off.
 
 ## See-through (Markus 2026-12-22)
 

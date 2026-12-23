@@ -3,7 +3,7 @@
 #
 #   avola-power off      shut down now
 #   avola-power reboot   restart now
-#   avola-power logout   end the session now
+#   avola-power logout   log out (KDE's own logout – Plasma's services must stop)
 #
 # Plasma's own buttons first ask every window to close and wait for it; one
 # window that doesn't close (a browser, a terminal with something running …)
@@ -13,7 +13,8 @@
 # (SIGTERM) and closes the way it does at a normal shutdown – browsers keep
 # their session – but nobody can hold it up. Only an app that would have asked
 # "save changes?" doesn't get to ask. Used by the Avola Center's power
-# buttons (Markus, 2026-12-14).
+# buttons (Markus, 2026-12-14). That holds for "off" and "reboot" (systemd stops the
+# whole system, Plasma included); "logout" uses KDE's own logout since 2026-12-23 (see below).
 set -euo pipefail
 
 fail() {
@@ -33,11 +34,14 @@ case ${1:-} in
     off|poweroff|shutdown) run poweroff "Shutting down" ;;
     reboot|restart)        run reboot "Restarting" ;;
     logout)
-        # The desktop session (the panel runs as a user service and has no
-        # XDG_SESSION_ID of its own)
-        session=${XDG_SESSION_ID:-$(loginctl show-user "$(id -un)" -p Display --value 2>/dev/null || true)}
-        [[ -n ${session} ]] || fail "Logging out didn't work: no desktop session found"
-        loginctl terminate-session "${session}"
+        # KDE's own logout (VM 2026-12-23: two whole-VM crashes after log out + log in). Ending only
+        # the login session (loginctl terminate-session) left Plasma running – it runs as systemd user
+        # services (kwin_wayland, plasmashell, kded6), so the next login started a second desktop into
+        # the first and crashed. KDE's logout (org.kde.Shutdown, as the Log Out button uses after its
+        # dialog) asks the apps to close, then stops Plasma's services properly. An app with unsaved
+        # work may ask first; one that hangs gets KDE's "blocking logout" notice – correctness first.
+        busctl --user call org.kde.Shutdown /Shutdown org.kde.Shutdown logout >/dev/null 2>&1 \
+            || fail "Logging out didn't work: KDE's logout service (org.kde.Shutdown) didn't answer"
         ;;
     *) sed -n '2,6p' "$0"; exit 1 ;;
 esac
