@@ -133,7 +133,7 @@ Item {
             tip: bar.app && bar.app.caffeine ? "Caffeine on – the screen stays on" : "Caffeine – keep the screen on"
             onClicked: bar.app.toggleCaffeine()
         }
-        // calm: every animation off at once (avola-animations – KDE's animation speed "Instant",
+        // calm: every animation off at once (avola-animations – KDE's animation speed 0.2 (not Instant – the halo),
         // living wallpapers still); Markus 2026-12-21, for the VM
         MenuButton {
             app: bar.app

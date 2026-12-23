@@ -48,8 +48,10 @@ BMW_COLOURS = {"energize-a": ["Color"], "energize-b": ["Color"], "glitch": ["Col
                "hexagon": ["LineColor", "GlowColor"], "incinerate": ["Color"], "portal": ["Color"],
                "tv-glitch": ["Color"], "tv": ["Color"]}
 MINIMIZE = {"lamp": "magiclamp", "squash": "squash"}
-SPEED = [4.0, 2.0, 1.0, 0.5, 0.25, 0.0]          # KDE's AnimationDurationFactor: very slow … instant
-SPEED_NAMES = ["Very slow", "Slow", "Normal", "Fast", "Very fast", "Instant"]
+# KDE's AnimationDurationFactor, very slow … fastest. The fastest is 0.2, not KDE's Instant (0): at 0 a
+# floating top bar loses its halo (Plasma 6.8, see avola-animations) – the same value as calm mode
+SPEED = [4.0, 2.0, 1.0, 0.5, 0.33, 0.2]
+SPEED_NAMES = ["Very slow", "Slow", "Normal", "Fast", "Very fast", "Fastest"]
 DEFAULTS = {"on": False, "move": "wobbly", "wobble": 2, "minimize": "lamp", "close": "tv",
             "open": "same", "tint": "accent"}
 

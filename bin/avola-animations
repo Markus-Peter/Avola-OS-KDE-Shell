@@ -3,15 +3,19 @@
 they really bring my CPU to boil"). The Avola menu's calm button.
 
   avola-animations status    prints "on" (animations run) or "off" (calm)
-  avola-animations off       calm: KDE's animation speed "Instant" + living wallpapers still
+  avola-animations off       calm: KDE's animation speed at 0.2 (5× faster than normal) + living
+                             wallpapers still
   avola-animations on        back to how it was before
   avola-animations toggle
-  avola-animations restore   at login: keeps "off" off (puts Instant back if something changed it)
+  avola-animations restore   at login: keeps "off" off (puts 0.2 back if something changed it)
 
 KDE first: the animations of Plasma, KWin (window effects too) and KDE apps all follow KDE's own
 setting System Settings → General Behavior → Animation speed (kdeglobals [KDE]
 AnimationDurationFactor, 0 = Instant). This only switches that setting – the value from before is
-kept and put back. Avola's own: the living wallpapers (Avola Desktop) stand still while it's off
+kept and put back. Calm is 0.2, not 0 (Markus 2026-12-23, VM-tested): Plasma 6.8 only updates a floating
+panel's floatingness while its float animation runs, so at 0 the top bar lost the halo above it every
+time a window touched it and moved away (0, 0.05, 0.1 lost it; 0.2 and more kept it). At 0.2 every
+animation lasts a few hundredths of a second. Avola's own: the living wallpapers (Avola Desktop) stand still while it's off
 (avola-wallpaper reads the same state file). State: ~/.local/state/avola/animations.json.
 """
 import json
@@ -23,6 +27,7 @@ from pathlib import Path
 
 STATE = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "avola"
 FILE = STATE / "animations.json"
+CALM = 0.2          # calm mode's animation speed (see above); 0 would cost the halo
 
 
 def run(*cmd):
@@ -51,14 +56,23 @@ def factor():
                            "AnimationDurationFactor"], capture_output=True, text=True).stdout.strip()
 
 
+def num(v, default=1.0):
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        return default
+
+
 def calm():
-    """Calm = our state says so, or KDE's animation speed is Instant anyway."""
+    """Calm = our state says so, or KDE's animation speed is at calm's value or faster anyway."""
     if load().get("calm"):
         return True
-    try:
-        return float(factor() or 1) == 0
-    except ValueError:
-        return False
+    return num(factor() or 1) <= CALM + 1e-6
+
+
+def write_factor(v):
+    run("kwriteconfig6", "--notify", "--file", "kdeglobals", "--group", "KDE",
+        "--key", "AnimationDurationFactor", *(["--delete"] if v is None else [str(v)]))
 
 
 def tell_others():
@@ -74,42 +88,26 @@ def main(a):
     elif cmd == "off":
         st = load()
         if not st.get("calm"):
-            st = {"calm": True, "before": factor()}       # "" = KDE's default (not set)
+            before = factor()
+            # a speed already at calm's value or faster (also an old Instant) counts as KDE's default
+            st = {"calm": True, "before": before if num(before or 1) > CALM + 1e-6 else ""}
             save(st)
-        run("kwriteconfig6", "--notify", "--file", "kdeglobals", "--group", "KDE",
-            "--key", "AnimationDurationFactor", "0")
+        write_factor(CALM)
         tell_others()
         print("off")
     elif cmd == "on":
-        st = load()
-        before = st.get("before", "")
-        try:
-            restore = before and float(before) > 0
-        except ValueError:
-            restore = False
-        if restore:
-            run("kwriteconfig6", "--notify", "--file", "kdeglobals", "--group", "KDE",
-                "--key", "AnimationDurationFactor", before)
-        else:                                            # KDE's default speed
-            run("kwriteconfig6", "--notify", "--file", "kdeglobals", "--group", "KDE",
-                "--key", "AnimationDurationFactor", "--delete")
+        before = load().get("before", "")
+        write_factor(before if before and num(before, 0) > CALM + 1e-6 else None)   # None = KDE's default
         save({"calm": False})
         tell_others()
         print("on")
     elif cmd == "restore":
-        # every login (autostart avola-animations.desktop, Markus 2026-12-21: "a preference … till I
-        # switch it on again, even with updates and restarts in between"): when calm was chosen
-        # and something set KDE's speed again (a theme, a reset), put Instant back. Does nothing
-        # otherwise.
-        if load().get("calm"):
-            try:
-                ok = float(factor() or 1) == 0
-            except ValueError:
-                ok = False
-            if not ok:
-                run("kwriteconfig6", "--notify", "--file", "kdeglobals", "--group", "KDE",
-                    "--key", "AnimationDurationFactor", "0")
-                tell_others()
+        # every login (autostart, Markus 2026-12-21: "a preference … till I switch it on again"): when
+        # calm was chosen and KDE's speed is something else (a theme, a reset, an old 0 from before
+        # 2026-12-23), put calm's 0.2 back. Does nothing otherwise.
+        if load().get("calm") and abs(num(factor() or 1) - CALM) > 1e-6:
+            write_factor(CALM)
+            tell_others()
         print("off" if calm() else "on")
     elif cmd == "toggle":
         main(["on" if calm() else "off"])
