@@ -1,0 +1,88 @@
+#!/usr/bin/bash
+# avola-sizes – mouse pointer size and window border size (Markus 2026-12-23: thin window edges
+# are hard to grab, the pointer is small on a 4K screen).
+#
+#   avola-sizes pointer <px>|default    pointer size, e.g. 32 (default = Avola's, from the image)
+#   avola-sizes border <size>|default   None, Tiny, Normal, Large, VeryLarge, Huge, VeryHuge
+#                                       (default = Avola's, from the image; theme's own if none)
+#   avola-sizes status                  JSON for Avola settings
+#
+# KDE first: both are KDE's own settings – System Settings → Pointers (size) and Window
+# Decorations (window border size); this only switches them, changing them there works too.
+# "default" removes the user's own value, so the image's default in /etc/xdg applies again.
+set -euo pipefail
+
+# translations (Markus 2026-12-23): gettext domain "avola-shell" – the desktop's language (KDE: System
+# Settings → Region & Language), English when there is no translation (or no gettext command)
+t() {
+    local s=""
+    if command -v gettext >/dev/null 2>&1; then
+        s=$(TEXTDOMAINDIR="${HOME}/.local/share/locale" gettext -d avola-shell -- "$1" 2>/dev/null || true)
+        [[ ${s} != "$1" ]] || s=$(gettext -d avola-shell -- "$1" 2>/dev/null || true)
+    fi
+    printf '%s' "${s:-$1}"
+}
+tf() { local f; f=$(t "$1"); shift; printf -- "${f}" "$@"; }   # with %s placeholders
+
+BORDERS="None Tiny Normal Large VeryLarge Huge VeryHuge"
+DECO=org.kde.kdecoration2
+
+# The image's defaults (/etc/xdg), else KDE's own
+image_pointer() { kreadconfig6 --file /etc/xdg/kcminputrc --group Mouse --key cursorSize --default 24; }
+image_border() {
+    if [[ $(kreadconfig6 --file /etc/xdg/kwinrc --group "${DECO}" --key BorderSizeAuto --default true) == false ]]; then
+        kreadconfig6 --file /etc/xdg/kwinrc --group "${DECO}" --key BorderSize --default Normal
+    else
+        echo auto
+    fi
+}
+
+# KWin and running apps pick the new pointer size up from KDE's own change signal (the same
+# one System Settings sends); apps started later get it from the session environment
+pointer_changed() {
+    local px=$1
+    busctl --user emit /KGlobalSettings org.kde.KGlobalSettings notifyChange ii 5 0 >/dev/null 2>&1 || true
+    systemctl --user set-environment "XCURSOR_SIZE=${px}" >/dev/null 2>&1 || true
+    dbus-update-activation-environment "XCURSOR_SIZE=${px}" >/dev/null 2>&1 || true
+}
+kwin_reconfigure() { busctl --user call org.kde.KWin /KWin org.kde.KWin reconfigure >/dev/null 2>&1 || true; }
+
+case ${1:-} in
+    pointer)
+        v=${2:-}
+        if [[ ${v} == default ]]; then
+            kwriteconfig6 --file kcminputrc --group Mouse --key cursorSize --delete
+            v=$(kreadconfig6 --file kcminputrc --group Mouse --key cursorSize --default 24)
+        elif [[ ${v} =~ ^[0-9]+$ ]] && (( v >= 16 && v <= 128 )); then
+            kwriteconfig6 --file kcminputrc --group Mouse --key cursorSize "${v}"
+        else
+            echo "$(t "Pointer size: a number from 16 to 128, or default")" >&2; exit 1
+        fi
+        pointer_changed "${v}"
+        echo "$(tf "Pointer size: %s px" "${v}")"
+        ;;
+    border)
+        v=${2:-}
+        if [[ ${v} == default ]]; then
+            kwriteconfig6 --file kwinrc --group "${DECO}" --key BorderSize --delete
+            kwriteconfig6 --file kwinrc --group "${DECO}" --key BorderSizeAuto --delete
+            v=$(image_border); [[ ${v} != auto ]] || v=$(t "the theme's own")
+        elif [[ " ${BORDERS} " == *" ${v} "* ]]; then
+            kwriteconfig6 --file kwinrc --group "${DECO}" --key BorderSize "${v}"
+            kwriteconfig6 --file kwinrc --group "${DECO}" --key BorderSizeAuto false
+        else
+            echo "$(tf "Window borders: one of %s, or default" "${BORDERS}")" >&2; exit 1
+        fi
+        kwin_reconfigure
+        echo "$(tf "Window borders: %s" "${v}")"
+        ;;
+    status)
+        px=$(kreadconfig6 --file kcminputrc --group Mouse --key cursorSize --default 24)
+        auto=$(kreadconfig6 --file kwinrc --group "${DECO}" --key BorderSizeAuto --default true)
+        border=$(kreadconfig6 --file kwinrc --group "${DECO}" --key BorderSize --default Normal)
+        [[ ${auto} == false ]] || border=auto
+        printf '{"pointer": %s, "pointerDefault": %s, "border": "%s", "borderDefault": "%s"}\n' \
+            "${px:-24}" "$(image_pointer)" "${border}" "$(image_border)"
+        ;;
+    *) sed -n '2,12p' "$0"; exit 1 ;;
+esac

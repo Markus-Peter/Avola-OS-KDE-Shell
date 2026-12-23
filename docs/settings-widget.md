@@ -273,3 +273,20 @@ Look → Glow and glass → SEE-THROUGH: **Bars and dock** (`avola-glow transpar
 (`avola-glow popups`, ↺ back to the theme's own), **Blur behind** (`avola-glass blur`, KWin's own, greyed
 without 3D). Desktop → Windows → **See-through** Active / Others (50 … 100 %, `avola-glass windows <a> <i>`,
 KWin's window rules). Details: `docs/glow.md` → "Pop-ups and blur".
+
+## Pointer and window borders (Markus 2026-12-23)
+Desktop → "Pointer and window borders" (folds, key `sizes`), under Windows. Thin window edges were hard to
+grab and the pointer small on a 4K screen.
+- **Pointer size** – slider 24 · 32 · 48 · 64 · 72 · 96 px (sizes the Breeze pointers and the themes' painted
+  pointers both come in). ↶ = Avola's default.
+- **Window borders** – slider None · Tiny · Normal · Large · Very large · Huge · Very huge; "Theme's own" while
+  KDE's automatic size is on (Breeze: no borders). ↶ = Avola's default.
+- `bin/avola-sizes pointer <px>|default`, `border <size>|default`, `status` (JSON). KDE first: these are KDE's
+  own settings (kcminputrc `[Mouse] cursorSize`; kwinrc `[org.kde.kdecoration2] BorderSize` + `BorderSizeAuto`),
+  the same as System Settings → Pointers and Window Decorations. The pointer change is announced with KDE's own
+  signal (KGlobalSettings notifyChange 5) and put in the session environment (XCURSOR_SIZE) for apps started
+  later; borders: KWin reconfigure.
+- `default` deletes the user's value, so the image's `/etc/xdg` default applies again. Avola's defaults
+  (build chat): pointer **32**, borders **Large** (`/etc/xdg/kcminputrc`, `/etc/xdg/kwinrc` with
+  `BorderSizeAuto=false`). Without them in the image, "default" = KDE's own (24 px, theme's own borders).
+- VM check: does the pointer resize at once in KWin and running apps (X11 apps may need a restart)?

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Avola OS KDE shell\n"
 "Report-Msgid-Bugs-To: https://github.com/Markus-Peter/Avola-OS-KDE-Shell\n"
-"POT-Creation-Date: 2026-12-23 10:48+0100\n"
+"POT-Creation-Date: 2026-12-23 12:28+0100\n"
 "PO-Revision-Date: 2026-12-23\n"
 "Last-Translator: Claude for Avola OS\n"
 "Language-Team: hi\n"
@@ -29,73 +29,73 @@ msgstr "सिस्टम सेटिंग"
 msgid "KDE's System Settings"
 msgstr "KDE की सिस्टम सेटिंग"
 
-#: plasmoid/org.avola.meters/contents/ui/Panel.qml:104
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:105
 msgid "CPU"
 msgstr ""
 
-#: plasmoid/org.avola.meters/contents/ui/Panel.qml:116
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:117
 msgid "%1 core"
 msgid_plural "%1 cores"
 msgstr[0] "%1 कोर"
 msgstr[1] "%1 कोर"
 
-#: plasmoid/org.avola.meters/contents/ui/Panel.qml:189
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:190
 msgid "Memory"
 msgstr "मेमोरी"
 
-#: plasmoid/org.avola.meters/contents/ui/Panel.qml:195
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:196
 msgid "%1 used"
 msgstr "%1 इस्तेमाल में"
 
-#: plasmoid/org.avola.meters/contents/ui/Panel.qml:196
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:197
 msgid "swap %1"
 msgstr "स्वैप %1"
 
-#: plasmoid/org.avola.meters/contents/ui/Panel.qml:207
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:208
 msgid "Disk"
 msgstr "डिस्क"
 
-#: plasmoid/org.avola.meters/contents/ui/Panel.qml:213
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:214
 msgid "%1 full"
 msgstr "%1 भरी"
 
-#: plasmoid/org.avola.meters/contents/ui/Panel.qml:216
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:217
 msgid "read · write"
 msgstr "पढ़ना · लिखना"
 
-#: plasmoid/org.avola.meters/contents/ui/Panel.qml:224
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:225
 msgid "Network"
 msgstr "नेटवर्क"
 
-#: plasmoid/org.avola.meters/contents/ui/Panel.qml:241
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:242
 msgid "GPU %1"
 msgstr "GPU %1"
 
-#: plasmoid/org.avola.meters/contents/ui/Panel.qml:241
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:242
 msgid "GPU"
 msgstr ""
 
-#: plasmoid/org.avola.meters/contents/ui/Panel.qml:253
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:254
 msgid "VRAM %1 / %2"
 msgstr "VRAM %1 / %2"
 
-#: plasmoid/org.avola.meters/contents/ui/Panel.qml:264
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:265
 msgid "Battery"
 msgstr "बैटरी"
 
-#: plasmoid/org.avola.meters/contents/ui/Panel.qml:272
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:273
 msgid "%1 h %2 m left"
 msgstr "%1 घंटे %2 मिनट बाकी"
 
-#: plasmoid/org.avola.meters/contents/ui/Panel.qml:276
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:277
 msgid "on battery"
 msgstr "बैटरी पर"
 
-#: plasmoid/org.avola.meters/contents/ui/Panel.qml:276
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:277
 msgid "full"
 msgstr "पूरी भरी"
 
-#: plasmoid/org.avola.meters/contents/ui/Panel.qml:276
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:277
 msgid "charging"
 msgstr "चार्ज हो रही है"
 

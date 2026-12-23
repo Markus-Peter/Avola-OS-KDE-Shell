@@ -45,6 +45,23 @@ Item {
     property int barSize: 0            // pixels; 0 = default (1.8 grid units) – KDE's panel height
     readonly property int barDefault: Math.round(Kirigami.Units.gridUnit * 1.8)
     property string buttons: "right"
+    // Pointer size and window border size – KDE's own settings, switched by avola-sizes (Markus 2026-12-23)
+    readonly property var pointerSizes: [24, 32, 48, 64, 72, 96]
+    readonly property var borderSizes: [["None", i18n("None")], ["Tiny", i18n("Tiny")], ["Normal", i18n("Normal")],
+                                        ["Large", i18n("Large")], ["VeryLarge", i18n("Very large")],
+                                        ["Huge", i18n("Huge")], ["VeryHuge", i18n("Very huge")]]
+    property var sizes: ({ pointer: 24, pointerDefault: 32, border: "auto", borderDefault: "Large" })   // avola-sizes status
+    property bool borderMoved: false       // the slider was moved since the status was read
+    readonly property string borderNow: borderMoved ? borderSizes[borderSlider.v][0] : sizes.border
+    function nearestIndex(list, x) {
+        let best = 0;
+        for (let i = 1; i < list.length; i++) if (Math.abs(list[i] - x) < Math.abs(list[best] - x)) best = i;
+        return best;
+    }
+    function borderIndex(name) {
+        for (let i = 0; i < borderSizes.length; i++) if (borderSizes[i][0] === name) return i;
+        return 0;                          // "auto" – the theme's own (Breeze: no borders)
+    }
     property string edge: "float"          // bars floating or on the screen edge (avola-dock edge)
     property string wallpaper: "theme"
     // avola-wallpaper info: theme wallpapers (index/count/name), own folder, slideshow
@@ -160,6 +177,12 @@ Item {
         app.exec.run("avola-dock edge status", (c, out) => panel.edge = out.trim() === "attach" ? "attach" : "float");
         app.exec.run("avola-buttons status", (c, out) => {
             panel.buttons = out.trim() === "left" ? "left" : "right";
+        });
+        app.exec.run("avola-sizes status", (c, out) => {
+            try { panel.sizes = JSON.parse(out); } catch (e) { return; }
+            panel.borderMoved = false;
+            pointerSlider.value = panel.nearestIndex(panel.pointerSizes, panel.sizes.pointer);
+            borderSlider.value = panel.borderIndex(panel.sizes.border);
         });
         app.exec.run("avola-wallpaper info", (c, out) => {
             try {
@@ -903,6 +926,72 @@ Item {
                 EffectsBox {
                     id: effectsBox
                     panel: panel
+                }
+                }
+
+                // Pointer size and window borders (Markus 2026-12-23: thin window edges are hard to
+                // grab, pointers small on 4K) – KDE's own settings (Pointers, Window Decorations),
+                // only switched here by avola-sizes
+                Sub { text: i18n("Pointer and window borders"); fold: "sizes"; panel: panel }
+                ColumnLayout {      // folds with its heading
+                    Layout.fillWidth: true
+                    spacing: Math.round(Kirigami.Units.smallSpacing * 0.75)
+                    visible: !panel.isFolded("sizes")
+                Field { label: i18n("Pointer size")
+                    Sleek {
+                        id: pointerSlider
+                        Layout.fillWidth: true
+                        from: 0; to: panel.pointerSizes.length - 1; step: 1
+                        value: panel.nearestIndex(panel.pointerSizes, panel.sizes.pointer)
+                        onPressedChanged: if (!pressed) panel.act("avola-sizes pointer " + panel.pointerSizes[v])
+                    }
+                    PlasmaComponents.Label { text: panel.pointerSizes[pointerSlider.v] + " px"; font: Kirigami.Theme.smallFont
+                                             Layout.minimumWidth: Kirigami.Units.gridUnit * 1.8 }
+                    PlasmaComponents.ToolButton {
+                        icon.name: "edit-undo"
+                        enabled: panel.pointerSizes[pointerSlider.v] !== panel.sizes.pointerDefault
+                        onClicked: {
+                            pointerSlider.value = panel.nearestIndex(panel.pointerSizes, panel.sizes.pointerDefault);
+                            panel.sizes = Object.assign({}, panel.sizes, { pointer: panel.sizes.pointerDefault });
+                            panel.act("avola-sizes pointer default");
+                        }
+                        PlasmaComponents.ToolTip { text: i18n("Avola's default (%1 px)", panel.sizes.pointerDefault) }
+                    }
+                }
+                Field { label: i18n("Window borders")
+                    Sleek {
+                        id: borderSlider
+                        Layout.fillWidth: true
+                        from: 0; to: panel.borderSizes.length - 1; step: 1
+                        value: panel.borderIndex(panel.sizes.border)
+                        onPressedChanged: if (!pressed) {
+                            panel.borderMoved = true;
+                            panel.act("avola-sizes border " + panel.borderSizes[v][0]);
+                        }
+                    }
+                    PlasmaComponents.Label { text: panel.borderNow === "auto" ? i18n("Theme's own") : panel.borderSizes[borderSlider.v][1]
+                                             font: Kirigami.Theme.smallFont
+                                             Layout.minimumWidth: Kirigami.Units.gridUnit * 3.2 }
+                    PlasmaComponents.ToolButton {
+                        icon.name: "edit-undo"
+                        enabled: panel.borderNow !== panel.sizes.borderDefault
+                        onClicked: {
+                            borderSlider.value = panel.borderIndex(panel.sizes.borderDefault);
+                            panel.sizes = Object.assign({}, panel.sizes, { border: panel.sizes.borderDefault });
+                            panel.borderMoved = false;
+                            panel.act("avola-sizes border default");
+                        }
+                        PlasmaComponents.ToolTip { text: panel.sizes.borderDefault === "auto" ? i18n("Back to the theme's own")
+                                                         : i18n("Avola's default (%1)", panel.borderSizes[panel.borderIndex(panel.sizes.borderDefault)][1]) }
+                    }
+                }
+                PlasmaComponents.Label {
+                    Layout.fillWidth: true
+                    Layout.leftMargin: Kirigami.Units.gridUnit * 4.2 + Kirigami.Units.smallSpacing
+                    wrapMode: Text.WordWrap
+                    text: i18n("Wider borders are easier to grab. Meta + right mouse button resizes a window from anywhere inside it.")
+                    font: Kirigami.Theme.smallFont
+                    opacity: 0.6
                 }
                 }
 

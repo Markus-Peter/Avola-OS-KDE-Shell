@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Avola OS KDE shell\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 10:48+0100\n"
+"POT-Creation-Date: 2026-12-23 12:28+0100\n"
 "PO-Revision-Date: 2026-12-23\n"
 "Last-Translator: Claude for Avola OS\n"
 "Language-Team: de\n"
@@ -914,6 +914,26 @@ msgstr "Die Zeit muss wie 25, 25m, 1h oder 90s aussehen"
 #: bin/avola-remind:84
 msgid "time must be more than 0"
 msgstr "Die Zeit muss mehr als 0 sein"
+
+#: bin/avola-sizes:59
+msgid "Pointer size: a number from 16 to 128, or default"
+msgstr "Zeigergröße: eine Zahl von 16 bis 128 oder default"
+
+#: bin/avola-sizes:62
+msgid "Pointer size: %s px"
+msgstr "Zeigergröße: %s px"
+
+#: bin/avola-sizes:69
+msgid "the theme's own"
+msgstr "die eigene des Themas"
+
+#: bin/avola-sizes:74
+msgid "Window borders: one of %s, or default"
+msgstr "Fensterrahmen: einer von %s oder default"
+
+#: bin/avola-sizes:77
+msgid "Window borders: %s"
+msgstr "Fensterrahmen: %s"
 
 #: bin/avola-sounds:25
 msgid "system sounds: %s"
