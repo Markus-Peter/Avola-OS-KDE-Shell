@@ -234,19 +234,20 @@ for it. `avola-dock` runs `apply` again when a bar changes (size, visibility, fl
 needs `maxSectionCount=1` (0 = no icons). Show "Always" + Floating = KDE's **Windows go below** (Markus
 2026-12-23): KDE puts an always-shown floating panel back on the edge as soon as a window touches it, so it
 would never look floating; windows going below keep it floating (the panel covers their outer few px). On the
-edge, "Always" stays KDE's "Always visible". For the bars: Kröhnkite keeps 17 px between tiled windows and the
-top edge and 4 px at the sides and bottom (`screenGap*`, `avola-tiling`; a floating bar's window is 74 px for
-58 px reserved), so tiled windows don't touch the floating top bar – after the next
-tiling on/off and a log-in (Kröhnkite reads its settings only at start).
+edge, "Always" stays KDE's "Always visible". Kröhnkite keeps 4 px between tiled windows and the screen edges
+(`screenGap*`, `avola-tiling`; after the next tiling on/off and a log-in – it reads its settings only at start).
 **To check in the VM:** two auto-hide panels on one edge – does KDE show only the one under the mouse?
 
-## Position: On the edge (Markus 2026-12-21)
-Desktop → Bars and dock → Position = KDE's panel setting "Floating" (`avola-dock edge float|attach`). On the
-edge, the full-width bars keep a gap of 16 px at the left and right screen sides (twice KDE's floating gap,
-Markus 2026-12-23) and only move up to the edge – KDE's own
-custom panel length, centred – so their halo goes round the lower corners, flush only with the top edge. The dock ("fit") and the side panels keep their own lengths. `avola-layout` and every login
-(`avola-menu-login`) work the length out again for the screen in use. VM check 2026-12-21: on the edge, KDE
-already draws the halo straight into the screen edge with square corners there (no own code needed).
+## Top bar always on the edge, Dock position (Markus 2026-12-21 / 2026-12-23)
+The full-width bars – the top bar, and in the bottom layout the panel and the slim top bar – **always** sit on
+the screen edge (2026-12-23). KDE puts an "always shown" floating bar back on the edge whenever a window
+touches it (plasma-desktop `Panel.qml`: only panels that hide never stop floating), and with animations off it
+then lost its halo above it. On the edge they keep a gap of 16 px at the left and right screen sides (KDE's own
+custom panel length, centred), so their halo goes round the lower corners, flush only with the top edge.
+`avola-layout` and every login (`avola-menu-login`) work the length out again for the screen in use.
+Desktop → Bars and dock → **Dock position** (top layout only) = KDE's panel setting "Floating" for the dock
+alone (`avola-dock edge float|attach`). A note under "Top bar" says the bar sits on the edge. Side panels keep
+their own Position.
 
 ## The halo above a floating bar (found 2026-12-23)
 Seen in the VM: sometimes the floating top bar had no halo above it. The 1 px "nudge" of 2026-12-21 was not

@@ -7,7 +7,7 @@
 #   avola-tiling off      windows float again (each goes back to where it was before tiling)
 #   avola-tiling toggle
 #   avola-tiling status   prints on or off (or "missing" if Kröhnkite isn't installed)
-#   avola-tiling gaps     margins to the screen edges again (17 px top while the bars float, else 4)
+#   avola-tiling gaps     margins to the screen edges again (4 px)
 #
 # Used by the Avola menu's tiling button. KDE first: only Kröhnkite's own switches are used –
 # its layouts (the same as its shortcuts "Krohnkite: BTree Layout" / "Floating Layout") and its
@@ -46,18 +46,16 @@ shortcut() {
 }
 
 # Kröhnkite's settings: one layout for every workspace (not per desktop / activity), windows stay
-# tiled when their slot is too small, 4 px between tiled windows and the screen edges (so floating
-# panels stay floating), and the layout it starts with after a login = the one chosen here (its layout
+# tiled when their slot is too small, 4 px between tiled windows and the screen edges, and the layout it starts with after a login = the one chosen here (its layout
 # order: first = start)
-# 17 px at the top only while the bars float (avola-dock edge); on the edge the windows go right
-# under the bar (4 px). Kröhnkite reads it only at its start: it counts from the next login.
+# 4 px between tiled windows and the screen edges (Markus 2026-12-23). The top bar no longer floats
+# (it sat flat whenever a window touched it), so no extra room at the top is needed. Kröhnkite reads it
+# only at its start: it counts from the next login.
 gaps() {
-    local side top=17
-    [[ $(cat "${STATE}/edge" 2>/dev/null) == attach ]] && top=4
-    for side in Left Right Bottom; do
+    local side
+    for side in Left Right Top Bottom; do
         kwriteconfig6 --file kwinrc --group "${GROUP}" --key "screenGap${side}" 4
     done
-    kwriteconfig6 --file kwinrc --group "${GROUP}" --key screenGapTop "${top}"
 }
 
 settings() { # on|off
@@ -128,7 +126,7 @@ case ${1:-} in
     toggle)
         if [[ $("$0" status) == on ]]; then "$0" off; else "$0" on; fi
         ;;
-    gaps)      # for avola-dock edge: the margins follow the bars' position (next login)
+    gaps)      # the margins to the screen edges again (next login)
         gaps
         ;;
     status)

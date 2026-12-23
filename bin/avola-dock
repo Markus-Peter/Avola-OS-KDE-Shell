@@ -21,9 +21,10 @@
 #                                          meters, Avola menu, terminal buttons): 0 = square,
 #                                          100 = round ends (default)
 #   avola-dock buttons status          prints: <size> <opacity> <radius>
-#   avola-dock edge float|attach|toggle   bar and dock floating (KDE's "Floating" panel setting,
-#                                          default) or attached to the screen edge (Markus 2026-12-21:
-#                                          a little more room); one setting for both layouts
+#   avola-dock edge float|attach|toggle   the dock floating (KDE's "Floating" panel setting,
+#                                          default) or on the screen edge. The full-width bars always
+#                                          sit on the edge, 16 px from the screen sides (Markus
+#                                          2026-12-23); "apply" works their length out again
 #   avola-dock edge status             prints float or attach
 #   avola-dock status                  prints: <layout> <size> <behaviour> <bar behaviour> <bar size>
 #
@@ -143,7 +144,8 @@ panels().forEach(function (p) {
 # The side panels start under the top bar (avola-sidepanels): place them again when a bar changes
 sidepanels_again() { command -v avola-sidepanels >/dev/null && avola-sidepanels apply >/dev/null 2>&1 || true; }
 
-# Floating or on the edge: KDE's own panel setting "Floating" (Edit mode → Floating), for every panel
+# Floating or on the edge: KDE's own panel setting "Floating" (Edit mode → Floating) – since 2026-12-23
+# for the dock only; the full-width bars always sit on the edge
 EDGE=${STATE}/edge
 # The bars' gap at the screen sides when on the edge = KDE's own floating gap (Markus 2026-12-21: "the
 # same width as floating – it only moves up and connects to the screen edge"): Plasma floats a panel
@@ -153,17 +155,17 @@ edge_now() { [[ $(cat "${EDGE}" 2>/dev/null) == attach ]] && echo attach || echo
 apply_edge() {
     busctl --user status org.kde.plasmashell >/dev/null 2>&1 || return 0
     local f; [[ $(edge_now) == attach ]] && f=false || f=true
-    # On the edge, the full-width bars keep their floating width – the same gap at both screen sides –
-    # and only move up to the edge (Markus 2026-12-21) – KDE's own
-    # custom panel length, centred; floating they fill the width again (KDE's gap is around them
-    # anyway). The dock ("fit") and the side panels are left as they are.
+    # Markus 2026-12-23: the full-width bars (the top bar; the bottom layout's panel and slim top bar)
+    # ALWAYS sit on the screen edge – KDE puts an "always shown" floating bar back on the edge whenever
+    # a window touches it, and with that its halo went missing. They keep a gap at both screen sides
+    # (KDE's own custom panel length, centred). Floating | On the edge (Avola settings → Dock position)
+    # is for the dock alone. Side panels have their own Position (avola-sidepanels).
     evaluate "var floating = ${f}, gap = $(side_gap);
 panels().forEach(function (p) {
     if (p.readConfig(\"avolaSide\", \"\")) return;
-    p.floating = floating;
     if (p.location != \"top\" && p.location != \"bottom\") return;
-    if (p.lengthMode == \"fit\") return;
-    if (floating) { p.lengthMode = \"fill\"; return; }
+    if (p.lengthMode == \"fit\") { p.floating = floating; return; }      // the dock
+    p.floating = false;                                                   // a full-width bar
     var w = screenGeometry(p.screen).width - 2 * gap;
     p.lengthMode = \"custom\";
     p.alignment = \"center\";
@@ -263,11 +265,9 @@ case ${1:-} in
         esac
         mkdir -p "${STATE}"; echo "${v}" > "${EDGE}.tmp" && mv "${EDGE}.tmp" "${EDGE}"
         apply_edge
-        # Kröhnkite's top margin follows (17 px floating, 4 px on the edge) – it reads it at its next start
-        command -v avola-tiling >/dev/null && avola-tiling gaps >/dev/null 2>&1 || true
         reglow
         [[ ${v} == float ]] && { sleep 1; nudge; }   # after KDE's float animation
-        echo "bars: ${v}"
+        echo "dock: ${v} (the top bar always sits on the edge)"
         ;;
     nudge)      # with animations off: float the floating panels again with animations on (see nudge())
         nudge

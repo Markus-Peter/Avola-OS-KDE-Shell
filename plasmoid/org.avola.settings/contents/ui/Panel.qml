@@ -671,16 +671,6 @@ Item {
                     onPicked: (v) => panel.act('systemd-run --user --quiet --collect --unit=avola-layout-switch-$(date +%s) "$(command -v avola-layout)" ' + v)
                 }
                 }
-                // On the screen edge or floating – KDE's own panel setting "Floating" (avola-dock edge,
-                // Markus 2026-12-21: a little more room)
-                Field { label: "Position"
-                Seg {
-                    Layout.fillWidth: true
-                    options: [["float", "Floating"], ["attach", "On the edge"]]
-                    value: panel.edge
-                    onPicked: (v) => panel.act("avola-dock edge " + v)
-                }
-                }
                 Field { label: "Top bar"
                 Seg {
                     Layout.fillWidth: true
@@ -688,6 +678,18 @@ Item {
                     value: panel.barMode
                     onPicked: (v) => panel.act("avola-dock bar " + v)
                 }
+                }
+                // The full-width bars always sit on the screen edge (Markus 2026-12-23: a floating top bar
+                // went flat – and lost its halo – whenever a window touched it); only the dock floats
+                PlasmaComponents.Label {
+                    Layout.fillWidth: true
+                    Layout.leftMargin: Kirigami.Units.gridUnit * 4.2 + Kirigami.Units.smallSpacing
+                    wrapMode: Text.WordWrap
+                    text: panel.layoutName === "top"
+                          ? "The top bar sits on the screen edge, with a small gap at both sides."
+                          : "The bars sit on the screen edge, with a small gap at both sides."
+                    font: Kirigami.Theme.smallFont
+                    opacity: 0.6
                 }
                 // Bar height = KDE's own panel height (Edit mode → height), just switched here
                 Field { label: "Bar height"
@@ -744,6 +746,17 @@ Item {
                     options: [["always", "Always"], ["covered", "Hide if covered"], ["hidden", "Hidden"]]
                     value: panel.dockMode
                     onPicked: (v) => panel.act("avola-dock behaviour " + v)
+                }
+                }
+                // The dock floating or on the screen edge – KDE's own panel setting "Floating"
+                // (avola-dock edge; Markus 2026-12-21, for the dock only since 2026-12-23)
+                Field { label: "Dock position"
+                    visible: panel.layoutName === "top"
+                Seg {
+                    Layout.fillWidth: true
+                    options: [["float", "Floating"], ["attach", "On the edge"]]
+                    value: panel.edge
+                    onPicked: (v) => panel.act("avola-dock edge " + v)
                 }
                 }
                 Field { label: panel.layoutName === "top" ? "Dock size" : "Panel size"

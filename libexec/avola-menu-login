@@ -10,9 +10,10 @@ command -v avola-animations >/dev/null && avola-animations restore >/dev/null 2>
 kwriteconfig6 --notify --file plasmanotifyrc --group DoNotDisturb --key Until --delete 2>/dev/null
 # Caffeine: a user service, so it is off after a restart anyway – stopped here for a re-login too
 command -v avola-caffeine >/dev/null && avola-caffeine off >/dev/null 2>&1
-# The bars' gap at the screen sides when they sit on the edge – worked out again for the screen of
-# this session (another resolution, another monitor)
-command -v avola-dock >/dev/null && [[ $(avola-dock edge status 2>/dev/null) == attach ]] && avola-dock edge apply >/dev/null 2>&1
+# The top bar always sits on the edge with a gap at both screen sides (Markus 2026-12-23) – its length
+# worked out again for the screen of this session (another resolution, another monitor); the dock
+# floats or not as chosen
+command -v avola-dock >/dev/null && avola-dock edge apply >/dev/null 2>&1
 # The halo (avola-dock nudge, only with animations off): as soon as Plasma's shell answers and has its
 # panels (checked every 0.5 s, at most 20 s), then 1 s for the bars to settle – no fixed 6 s wait any more
 # (Markus 2026-12-23: "it took a while until the bar floated and had its halo")
