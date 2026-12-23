@@ -76,7 +76,7 @@ ColumnLayout {
             id: view
             anchors.left: parent.left
             anchors.right: parent.right
-            implicitHeight: contentItem.childrenRect.height + (bar.visible ? bar.height + Kirigami.Units.smallSpacing : 0)
+            implicitHeight: contentItem.childrenRect.height + (contentWidth > width ? bar.implicitHeight + Kirigami.Units.smallSpacing : 0)
             QQC2.ScrollBar.horizontal: QQC2.ScrollBar { id: bar; policy: size < 1 ? QQC2.ScrollBar.AlwaysOn : QQC2.ScrollBar.AlwaysOff }
             orientation: ListView.Horizontal
             spacing: Kirigami.Units.smallSpacing
