@@ -13,6 +13,19 @@ command -v avola-caffeine >/dev/null && avola-caffeine off >/dev/null 2>&1
 # The bars' gap at the screen sides when they sit on the edge – worked out again for the screen of
 # this session (another resolution, another monitor)
 command -v avola-dock >/dev/null && [[ $(avola-dock edge status 2>/dev/null) == attach ]] && avola-dock edge apply >/dev/null 2>&1
-# The halo (avola-dock nudge, only with animations off): a few seconds after login, once the bars have floated in
-command -v avola-dock >/dev/null && ( sleep 6; avola-dock nudge >/dev/null 2>&1 ) &
+# The halo (avola-dock nudge, only with animations off): as soon as Plasma's shell answers and has its
+# panels (checked every 0.5 s, at most 20 s), then 1 s for the bars to settle – no fixed 6 s wait any more
+# (Markus 2026-12-23: "it took a while until the bar floated and had its halo")
+if command -v avola-dock >/dev/null; then
+    (
+        for _ in $(seq 40); do
+            out=$(busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s \
+                  'print(panels().length > 0 ? "avola-ready" : "")' 2>/dev/null || true)
+            [[ ${out} == *avola-ready* ]] && break
+            sleep 0.5
+        done
+        sleep 1
+        avola-dock nudge >/dev/null 2>&1
+    ) &
+fi
 exit 0
