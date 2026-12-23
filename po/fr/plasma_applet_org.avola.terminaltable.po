@@ -19,10 +19,11 @@ msgstr "Terminal"
 
 #: plasmoid/org.avola.terminaltable/contents/ui/main.qml:53
 msgid "Terminal table"
-msgstr "Table des terminaux"
+msgstr ""
 
 #: plasmoid/org.avola.terminaltable/contents/ui/main.qml:54
-msgid "Terminal shows or hides the terminal; the other buttons open a new tab."
+msgid ""
+"Terminal shows or hides the terminal; the other buttons open a new tab."
 msgstr ""
 "« Terminal » affiche ou masque le terminal ; les autres boutons ouvrent un "
 "nouvel onglet."

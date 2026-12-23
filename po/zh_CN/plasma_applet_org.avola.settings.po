@@ -1120,7 +1120,7 @@ msgstr "动态"
 
 #: plasmoid/org.avola.settings/contents/ui/WatchBox.qml:57
 msgid "Still – animations are off (the calm button in the Avola menu)"
-msgstr "静止 – 动画已关闭（Avola 菜单中的平静按钮）"
+msgstr "静止 – 动画已关闭（Avola Menu 中的平静按钮）"
 
 #: plasmoid/org.avola.settings/contents/ui/WatchBox.qml:58
 msgid "Living wallpapers – mist, water, stars, rain and snow move"

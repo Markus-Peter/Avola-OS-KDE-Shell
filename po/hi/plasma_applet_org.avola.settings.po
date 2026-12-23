@@ -1134,7 +1134,7 @@ msgstr "चलता हुआ"
 
 #: plasmoid/org.avola.settings/contents/ui/WatchBox.qml:57
 msgid "Still – animations are off (the calm button in the Avola menu)"
-msgstr "स्थिर – एनिमेशन बंद हैं (Avola मेनू में शांत बटन)"
+msgstr "स्थिर – एनिमेशन बंद हैं (Avola Menu में शांत बटन)"
 
 #: plasmoid/org.avola.settings/contents/ui/WatchBox.qml:58
 msgid "Living wallpapers – mist, water, stars, rain and snow move"

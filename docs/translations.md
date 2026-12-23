@@ -3,8 +3,11 @@
 **Languages (Markus 2026-12-23, for every Avola project):** British English (the base, in the code),
 US English (`en_US` – only the spellings that differ: colour → color …), German (`de`), Italian (`it`),
 French (`fr`), Spanish (`es`), Portuguese (Brazil, `pt_BR`), Hindi (`hi`), Simplified Chinese (`zh_CN`),
-Russian (`ru`). Names and their wordplay taglines stay English (Avola, SLIDE, PTLA, PULSE – "Peek Under the
-Lovely System Engine", the small "settings" under "Avola" on the bar button).
+Russian (`ru`). **Names stay English everywhere, also inside translated sentences** (Markus 2026-12-23): Avola,
+Pulse / PULSE, Avola Center, Avola Desktop, Avola Menu, Terminal Table, Boot Table, SLIDE, PTLA-portal / Portal,
+Bootc Image Switcher – and the wordplay taglines ("Peek Under the Lovely System Engine", "Switch Lovely
+Images Directly and Easily", "Portal To Lovely Apps"), which only work in English; also the small
+"settings" under "Avola" on the bar button. Descriptive titles are translated ("Avola settings", "World clock").
 
 **KDE first:** KDE's own translation system (KI18n / gettext). Avola follows the language set in KDE's
 System Settings → Region & Language; no language switch of its own. A text without a translation shows in

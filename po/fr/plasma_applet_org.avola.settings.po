@@ -1156,7 +1156,7 @@ msgstr "Animé"
 #: plasmoid/org.avola.settings/contents/ui/WatchBox.qml:57
 msgid "Still – animations are off (the calm button in the Avola menu)"
 msgstr ""
-"Immobile – les animations sont désactivées (le bouton calme du menu Avola)"
+"Immobile – les animations sont désactivées (le bouton calme de l'Avola Menu)"
 
 #: plasmoid/org.avola.settings/contents/ui/WatchBox.qml:58
 msgid "Living wallpapers – mist, water, stars, rain and snow move"
