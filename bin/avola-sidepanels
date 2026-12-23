@@ -189,7 +189,14 @@ want.forEach(function (w) {
     p.location = w.edge;
     p.alignment = "left";                // vertical panels: left = measured from the upper end
     p.height = w.size > 0 ? w.size : Math.round(gridUnit * 2.4);
+    // KDE decides "floating or flat" only when the floating setting changes, not when the visibility
+    // does (VM 2026-12-23: a panel stayed flat after Always + Floating) – so after a new visibility the
+    // floating setting is set once off and on again. Plasma reads "windowsgobelow" back as "none", so the
+    // last visibility we set is kept in our own key.
+    var hidingChanged = p.readConfig("avolaSideHiding", "") != w.hiding;
     p.hiding = w.hiding;
+    p.writeConfig("avolaSideHiding", w.hiding);
+    if (hidingChanged && w.floating) p.floating = false;
     p.floating = w.floating;
     p.writeConfig("avolaSideName", w.name);
     p.widgets().forEach(function (x) {
@@ -211,11 +218,19 @@ want.forEach(function (w) {
 // Per edge only the thickest always-shown panel reserves space (Plasma, shouldPanelReserveSpace), and
 // only that one is moved under an always-shown top bar by KWin; the others are placed on the whole
 // screen. Equally thick ones: Plasma's choice is random, so ours is made 1 px thicker.
+// Plasma's scripting reads "windowsgobelow" back as "none" (plasma-workspace 6.8: Panel::hiding() has
+// no case for it) – for our own panels the visibility we set counts, not what Plasma reports
+var wantHiding = {};
+want.forEach(function (w) { wantHiding[w.n] = w.hiding; });
+function hidingOf(p) {
+    var n = parseInt(p.readConfig("avolaSide", "0"));
+    return n && wantHiding[n] ? wantHiding[n] : p.hiding;
+}
 var reserving = {};
 ["left", "right"].forEach(function (edge) {
     var best = null, tie = false;
     panels().forEach(function (p) {
-        if (p.location != edge || p.hiding != "none") return;
+        if (p.location != edge || hidingOf(p) != "none") return;
         if (!best || p.height > best.height) { best = p; tie = false; }
         else if (p.height == best.height) tie = true;
     });
@@ -233,7 +248,7 @@ want.forEach(function (w) {
         var seen = b.height + (b.floating ? 8 : 0);
         if (b.location == "top") {
             barEnd = Math.max(barEnd, seen);
-            if (b.hiding == "none" && reserving[p.id]) moved = Math.max(moved, b.height);
+            if (hidingOf(b) == "none" && reserving[p.id]) moved = Math.max(moved, b.height);
         }
         if (b.location == "bottom") bottom = Math.min(bottom, g.height - seen);
     });
@@ -325,9 +340,12 @@ def main(a):
                 die("no such app in the menu: " + a[2])
             if a[2] not in lst:
                 lst.append(a[2])
-        elif a[2] in lst:
-            lst.remove(a[2])
         name = info["name"] if info else a[2]
+        if cmd == "remove":
+            if a[2] not in lst:
+                print(f"{name} is not in {st['panels'][n - 1]['name']}.")
+                return
+            lst.remove(a[2])
         note = f"{name} {'added to' if cmd == 'add' else 'removed from'} {st['panels'][n - 1]['name']}."
     elif cmd == "move" and len(a) == 4 and a[3] in ("left", "right"):
         n = panel_n(a[1])
