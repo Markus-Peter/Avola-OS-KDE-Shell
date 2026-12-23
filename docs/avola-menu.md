@@ -78,7 +78,7 @@ VM checks:
 4. After a log-out with tiling off, windows open floating.
 5. After a log-out with tiling on, open five windows including Claude and SLIDE: all stay tiled,
    none floats (a small overlap is expected on small screens).
-7. Tiling on, Position Floating: tiled windows stop 4 px short of the bars, which stay floating.
+7. Tiling on, Position Floating: tiled windows stay 17 px under the top edge (4 px at the sides and bottom); the top bar stays floating.
 6. Tiling on, open windows one by one: 4 windows = four equal quarters (BTree), 5 = 2 left + 3 right.
 
 

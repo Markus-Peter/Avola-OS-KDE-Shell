@@ -54,12 +54,16 @@ settings() { # on|off
     # Too small a slot: keep the window tiled (it may overlap its neighbour a little). Kröhnkite's
     # default floats the main window instead, even when another window is the one that doesn't fit
     kwriteconfig6 --file kwinrc --group "${GROUP}" --key unfitGreater --type bool false
-    # 4 px between the tiled windows and the screen's edges (= the panels) – Markus 2026-12-23: KDE puts a
-    # floating panel back on the edge as soon as a window touches it, and tiled windows always did
+    # Gaps between the tiled windows and the screen's edges (= the panels) – Markus 2026-12-23: KDE puts
+    # an always-shown floating panel back on the edge as soon as a window touches its window, and that
+    # window is KDE's floating gap (8 px) larger on each side than the 58 px it reserves: 74 px. So 17 px
+    # at the top (the top bar); 4 px at the sides and the bottom, whose panels (side panels: Windows go
+    # below, dock: Hide if covered) never go back to the edge
     local side
-    for side in Left Right Top Bottom; do
+    for side in Left Right Bottom; do
         kwriteconfig6 --file kwinrc --group "${GROUP}" --key "screenGap${side}" 4
     done
+    kwriteconfig6 --file kwinrc --group "${GROUP}" --key screenGapTop 17
     # The tiling layout is BTree (Markus 2026-12-22: four windows = four equal quarters, not one
     # half and three thin strips); Tile comes next in Kröhnkite's cycle (Meta+\)
     if [[ $1 == on ]]; then

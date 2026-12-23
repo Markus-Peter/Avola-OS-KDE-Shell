@@ -234,8 +234,9 @@ for it. `avola-dock` runs `apply` again when a bar changes (size, visibility, fl
 needs `maxSectionCount=1` (0 = no icons). Show "Always" + Floating = KDE's **Windows go below** (Markus
 2026-12-23): KDE puts an always-shown floating panel back on the edge as soon as a window touches it, so it
 would never look floating; windows going below keep it floating (the panel covers their outer few px). On the
-edge, "Always" stays KDE's "Always visible". For the bars: Kröhnkite keeps 4 px between tiled windows and the
-screen edges (`screenGap*`, `avola-tiling`), so tiled windows don't touch the floating bars – after the next
+edge, "Always" stays KDE's "Always visible". For the bars: Kröhnkite keeps 17 px between tiled windows and the
+top edge and 4 px at the sides and bottom (`screenGap*`, `avola-tiling`; a floating bar's window is 74 px for
+58 px reserved), so tiled windows don't touch the floating top bar – after the next
 tiling on/off and a log-in (Kröhnkite reads its settings only at start).
 **To check in the VM:** two auto-hide panels on one edge – does KDE show only the one under the mouse?
 
