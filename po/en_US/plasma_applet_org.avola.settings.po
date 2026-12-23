@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Avola OS KDE shell\n"
 "Report-Msgid-Bugs-To: https://github.com/Markus-Peter/Avola-OS-KDE-Shell\n"
-"POT-Creation-Date: 2026-12-23 12:28+0100\n"
+"POT-Creation-Date: 2026-12-23 22:41+0100\n"
 "PO-Revision-Date: 2026-12-23\n"
 "Last-Translator: Claude for Avola OS\n"
 "Language-Team: en_US\n"
@@ -141,8 +141,8 @@ msgstr ""
 
 #: plasmoid/org.avola.settings/contents/ui/EffectsBox.qml:59
 msgid ""
-"This computer's graphics can't show window effects (no 3D acceleration – "
-"e.g. a virtual machine). KDE keeps them switched off."
+"This computer's graphics can't show window effects (no 3D acceleration – e."
+"g. a virtual machine). KDE keeps them switched off."
 msgstr ""
 
 #: plasmoid/org.avola.settings/contents/ui/EffectsBox.qml:64
@@ -641,19 +641,19 @@ msgstr ""
 
 #: plasmoid/org.avola.settings/contents/ui/Panel.qml:703
 #: plasmoid/org.avola.settings/contents/ui/Panel.qml:772
-#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:196
+#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:210
 msgid "Always"
 msgstr ""
 
 #: plasmoid/org.avola.settings/contents/ui/Panel.qml:703
 #: plasmoid/org.avola.settings/contents/ui/Panel.qml:772
-#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:196
+#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:210
 msgid "Hide if covered"
 msgstr ""
 
 #: plasmoid/org.avola.settings/contents/ui/Panel.qml:703
 #: plasmoid/org.avola.settings/contents/ui/Panel.qml:772
-#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:196
+#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:210
 msgid "Hidden"
 msgstr ""
 
@@ -690,12 +690,12 @@ msgid "Dock position"
 msgstr ""
 
 #: plasmoid/org.avola.settings/contents/ui/Panel.qml:783
-#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:205
+#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:219
 msgid "Floating"
 msgstr ""
 
 #: plasmoid/org.avola.settings/contents/ui/Panel.qml:783
-#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:205
+#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:219
 msgid "On the edge"
 msgstr ""
 
@@ -812,8 +812,8 @@ msgstr ""
 
 #: plasmoid/org.avola.settings/contents/ui/Panel.qml:992
 msgid ""
-"Wider borders are easier to grab. Meta + right mouse button resizes a window"
-" from anywhere inside it."
+"Wider borders are easier to grab. Meta + right mouse button resizes a window "
+"from anywhere inside it."
 msgstr ""
 
 #: plasmoid/org.avola.settings/contents/ui/Panel.qml:1000
@@ -899,47 +899,52 @@ msgstr ""
 msgid "Keep open"
 msgstr ""
 
-#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:153
+#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:167
 msgid "Panel %1"
 msgstr ""
 
-#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:175
+#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:189
 msgid "Save the name"
 msgstr ""
 
-#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:175
+#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:189
 msgid "Rename"
 msgstr ""
 
-#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:193
+#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:207
 msgid "Show"
 msgstr ""
 
-#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:202
+#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:216
 msgid "Position"
 msgstr ""
 
-#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:211
+#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:225
 msgid "Size"
 msgstr ""
 
-#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:221
+#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:235
+msgid "Content"
+msgstr ""
+
+#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:239
+#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:245
 msgid "Apps"
 msgstr ""
 
-#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:234
+#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:259
 msgid "%1 – click to remove"
 msgstr ""
 
-#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:243
+#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:268
 msgid "Add an app"
 msgstr ""
 
-#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:280
+#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:305
 msgid "Add an app to %1"
 msgstr ""
 
-#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:286
+#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:311
 msgid "Search"
 msgstr ""
 
@@ -1096,8 +1101,7 @@ msgid ""
 "Back to Avola's look: its colours, Avola gold, soft glow. The wallpaper "
 "stays."
 msgstr ""
-"Back to Avola's look: its colors, Avola gold, soft glow. The wallpaper "
-"stays."
+"Back to Avola's look: its colors, Avola gold, soft glow. The wallpaper stays."
 
 #: plasmoid/org.avola.settings/contents/ui/ThemeGallery.qml:218
 msgid "Update"

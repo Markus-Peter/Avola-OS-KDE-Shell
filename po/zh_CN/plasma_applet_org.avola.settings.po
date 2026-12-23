@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Avola OS KDE shell\n"
 "Report-Msgid-Bugs-To: https://github.com/Markus-Peter/Avola-OS-KDE-Shell\n"
-"POT-Creation-Date: 2026-12-23 12:28+0100\n"
+"POT-Creation-Date: 2026-12-23 22:41+0100\n"
 "PO-Revision-Date: 2026-12-23\n"
 "Last-Translator: Claude for Avola OS\n"
 "Language-Team: zh_CN\n"
@@ -640,19 +640,19 @@ msgstr "顶栏"
 
 #: plasmoid/org.avola.settings/contents/ui/Panel.qml:703
 #: plasmoid/org.avola.settings/contents/ui/Panel.qml:772
-#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:196
+#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:210
 msgid "Always"
 msgstr "始终"
 
 #: plasmoid/org.avola.settings/contents/ui/Panel.qml:703
 #: plasmoid/org.avola.settings/contents/ui/Panel.qml:772
-#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:196
+#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:210
 msgid "Hide if covered"
 msgstr "被覆盖时隐藏"
 
 #: plasmoid/org.avola.settings/contents/ui/Panel.qml:703
 #: plasmoid/org.avola.settings/contents/ui/Panel.qml:772
-#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:196
+#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:210
 msgid "Hidden"
 msgstr "隐藏"
 
@@ -689,12 +689,12 @@ msgid "Dock position"
 msgstr "程序坞位置"
 
 #: plasmoid/org.avola.settings/contents/ui/Panel.qml:783
-#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:205
+#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:219
 msgid "Floating"
 msgstr "浮动"
 
 #: plasmoid/org.avola.settings/contents/ui/Panel.qml:783
-#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:205
+#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:219
 msgid "On the edge"
 msgstr "贴边"
 
@@ -898,47 +898,52 @@ msgstr "保持打开 – 点击后可再次自动关闭"
 msgid "Keep open"
 msgstr "保持打开"
 
-#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:153
+#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:167
 msgid "Panel %1"
 msgstr "面板 %1"
 
-#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:175
+#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:189
 msgid "Save the name"
 msgstr "保存名称"
 
-#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:175
+#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:189
 msgid "Rename"
 msgstr "重命名"
 
-#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:193
+#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:207
 msgid "Show"
 msgstr "显示"
 
-#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:202
+#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:216
 msgid "Position"
 msgstr "位置"
 
-#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:211
+#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:225
 msgid "Size"
 msgstr "大小"
 
-#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:221
+#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:235
+msgid "Content"
+msgstr "内容"
+
+#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:239
+#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:245
 msgid "Apps"
 msgstr "应用"
 
-#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:234
+#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:259
 msgid "%1 – click to remove"
 msgstr "%1 – 点击移除"
 
-#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:243
+#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:268
 msgid "Add an app"
 msgstr "添加应用"
 
-#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:280
+#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:305
 msgid "Add an app to %1"
 msgstr "向 %1 添加应用"
 
-#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:286
+#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:311
 msgid "Search"
 msgstr "搜索"
 

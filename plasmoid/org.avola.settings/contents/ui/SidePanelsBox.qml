@@ -2,6 +2,7 @@
 // right upper, right lower. Version 1 (a card per panel) with version 2's mini screen on the left,
 // which redraws itself from the state (which panels are on, their apps, floating or on the edge).
 // Everything runs `avola-sidepanels …` (KDE's own panels + Quick launch; see the command's help).
+// A panel can hold PLUG's dock strip instead of apps (Markus 2026-12-23) – offered while PLUG is installed.
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as QQC2
@@ -25,6 +26,7 @@ RowLayout {
     function run(args) { panel.act("avola-sidepanels " + args); }
     function pn(n) { return (st.panels || [])[n - 1] || {}; }
     function shown(n) { return !!st.on && !!pn(n).on; }
+    function isPlug(n) { return !!st.plug && pn(n).content === "plug"; }
 
     // ---- the mini screen (left) ------------------------------------------------------------
     Item {
@@ -67,7 +69,9 @@ RowLayout {
                 readonly property real thick: Math.max(9, mini.sw * 0.065)
                 readonly property real step: thick * 0.95
                 readonly property int count: (p.apps || []).length
-                readonly property real len: Math.min(mini.sh * 0.42, Math.max(thick * 1.6, count * step + thick * 0.5))
+                readonly property bool plug: sp.isPlug(n)
+                readonly property real len: plug ? mini.sh * 0.42 - thick
+                                          : Math.min(mini.sh * 0.42, Math.max(thick * 1.6, count * step + thick * 0.5))
                 readonly property real gap: p.position === "attach" ? 0 : 3
                 width: thick; height: len
                 x: onRight ? mini.sw - thick - gap : gap
@@ -86,7 +90,7 @@ RowLayout {
                     anchors.horizontalCenter: parent.horizontalCenter
                     y: mp.thick * 0.25
                     spacing: mp.step - mp.thick * 0.7
-                    visible: mp.on
+                    visible: mp.on && !mp.plug
                     Repeater {
                         model: mp.p.apps || []
                         Kirigami.Icon {
@@ -97,6 +101,16 @@ RowLayout {
                             width: mp.thick * 0.7; height: width
                         }
                     }
+                }
+                PlasmaComponents.Label {                 // PLUG's strip: its name along the panel
+                    visible: mp.on && mp.plug
+                    anchors.centerIn: parent
+                    rotation: -90
+                    text: "PLUG"
+                    color: mini.acc
+                    font.pointSize: Kirigami.Theme.smallFont.pointSize * 0.75
+                    font.weight: Font.DemiBold
+                    font.letterSpacing: 1
                 }
                 PlasmaComponents.Label {
                     text: mp.p.name || ""
@@ -213,12 +227,23 @@ RowLayout {
                                 id: sizeSlider
                                 Layout.fillWidth: true
                                 from: 24; to: 72; step: 2
-                                value: card.p.size > 0 ? card.p.size : Math.round(Kirigami.Units.gridUnit * 2.4)
+                                value: card.p.size > 0 ? card.p.size : Math.round(Kirigami.Units.gridUnit * (sp.isPlug(card.n) ? 3.4 : 2.4))
                                 onPressedChanged: if (!pressed) sp.run("size " + card.n + " " + v)
                             }
                             PlasmaComponents.Label { text: sizeSlider.v + " px"; font: Kirigami.Theme.smallFont }
                         }
+                        Field { label: i18n("Content")
+                            visible: !!sp.st.plug || card.p.content === "plug"
+                            Seg {
+                                Layout.fillWidth: true
+                                options: [["apps", i18n("Apps")], ["plug", "PLUG"]]     // the name stays English
+                                value: sp.isPlug(card.n) ? "plug" : "apps"
+                                enabledAll: !sp.panel.busy
+                                onPicked: (v) => sp.run("content " + card.n + " " + v)
+                            }
+                        }
                         Field { label: i18n("Apps")
+                            visible: !sp.isPlug(card.n)
                             Flow {
                                 Layout.fillWidth: true
                                 spacing: 2

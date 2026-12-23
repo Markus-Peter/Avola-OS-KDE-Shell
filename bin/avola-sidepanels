@@ -9,6 +9,7 @@
   avola-sidepanels show <n> always|covered|hidden
   avola-sidepanels position <n> float|attach
   avola-sidepanels size <n> <pixels|default>
+  avola-sidepanels content <n> apps|plug    what the panel holds: apps (Quick launch) or PLUG's dock strip
   avola-sidepanels add <n> <app.desktop>    an app from the menu
   avola-sidepanels remove <n> <app.desktop>
   avola-sidepanels move <n> <app.desktop> left|right
@@ -24,6 +25,12 @@ widget (app icons only, no running windows – the lightest one). Show = KDE's p
 (Always / Dodge windows / Auto-hide), Position = KDE's "Floating". Only the names are Avola's
 (KDE panels have none). The panels carry the key avolaSide=<n> in their own config, so only ours
 are touched. State: ~/.local/state/avola/sidepanels.json.
+
+PLUG (Markus 2026-12-23, claude/plug-shell-handover.md): a panel can hold PLUG's widget (org.avola.plug,
+from Linux-Apps app-plug/) instead of Quick launch – it draws its own dock strip (categories, a pause
+button) and scrolls itself, so the panel is as thick as the strip (about 3.4 grid units) and as long as
+its room allows (up to 42 %). Offered only while the widget is installed; without it the panel shows its
+apps again. The apps list stays in the state, so switching back restores it.
 """
 import configparser
 import glob
@@ -44,6 +51,7 @@ _t = next((t.gettext for d in (os.path.expanduser("~/.local/share/locale"), None
 STATE = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "avola"
 FILE = STATE / "sidepanels.json"
 DRY = os.environ.get("AVOLA_DRY") == "1"
+PLUG = "org.avola.plug"
 PLACES = {1: ("left", "top"), 2: ("left", "bottom"), 3: ("right", "top"), 4: ("right", "bottom")}
 GAP = 80      # logical px under the top bar / the middle of the screen (Markus 2026-12-23: fixed, at least 1 cm)
 SHOWS = {"always": "none", "covered": "dodgewindows", "hidden": "autohide"}
@@ -55,7 +63,15 @@ def die(msg):
 
 
 def default_panel(n):
-    return {"name": f"Panel {n}", "on": n == 1, "show": "covered", "position": "float", "size": 0, "apps": []}
+    return {"name": f"Panel {n}", "on": n == 1, "show": "covered", "position": "float", "size": 0, "apps": [],
+            "content": "apps"}
+
+
+def plug_installed():
+    """PLUG's widget is in one of Plasma's widget folders (the image's, or the user's own)."""
+    data = os.environ.get("XDG_DATA_HOME") or str(Path.home() / ".local/share")
+    dirs = [data] + [d for d in (os.environ.get("XDG_DATA_DIRS") or "/usr/local/share:/usr/share").split(":") if d]
+    return any((Path(d) / "plasma/plasmoids" / PLUG / "metadata.json").exists() for d in dirs)
 
 
 def load():
@@ -168,11 +184,13 @@ def apply(st):
     """Bring KDE's panels in line with the state: missing ones are made, switched-off ones removed,
     the others changed in place (no flicker, the apps stay where they are)."""
     want = []
+    plug = plug_installed()
     for n, p in enumerate(st["panels"], 1):
         if not (st["on"] and p["on"]):
             continue
         edge, half = PLACES[n]
         want.append({"n": n, "edge": edge, "upper": half == "top",
+                     "plug": plug and p.get("content") == "plug",
                      "hiding": hiding_of(p), "floating": p["position"] != "attach",
                      "size": int(p["size"] or 0), "name": p["name"],
                      "urls": [app_url(a) for a in p["apps"]]})
@@ -185,17 +203,22 @@ panels().forEach(function (p) {
     byN[n] = p;
 });
 var types = typeof knownWidgetTypes !== "undefined" ? knownWidgetTypes : [];   // a list, not a function
-var kind = types.indexOf("org.kde.plasma.quicklaunch") >= 0 ? "org.kde.plasma.quicklaunch" : "org.kde.plasma.icontasks";
+var apps = types.indexOf("org.kde.plasma.quicklaunch") >= 0 ? "org.kde.plasma.quicklaunch" : "org.kde.plasma.icontasks";
 want.forEach(function (w) {
-    var p = byN[w.n];
+    var p = byN[w.n], kind = w.plug ? "%s" : apps;
     if (!p) {
         p = new Panel;
         p.writeConfig("avolaSide", String(w.n));
+    }
+    // the content: Quick launch (apps) or PLUG's strip – a panel that holds the other one is emptied first
+    var has = p.widgets().some(function (x) { return x.type == kind; });
+    if (!has) {
+        p.widgets().forEach(function (x) { x.remove(); });
         p.addWidget(kind);
     }
     p.location = w.edge;
     p.alignment = "left";                // vertical panels: left = measured from the upper end
-    p.height = w.size > 0 ? w.size : Math.round(gridUnit * 2.4);
+    p.height = w.size > 0 ? w.size : Math.round(gridUnit * (w.plug ? 3.4 : 2.4));
     // KDE decides "floating or flat" only when the floating setting changes, not when the visibility
     // does (VM 2026-12-23: a panel stayed flat after Always + Floating) – so after a new visibility the
     // floating setting is set once off and on again. Plasma reads "windowsgobelow" back as "none", so the
@@ -264,13 +287,14 @@ want.forEach(function (w) {
     var room = Math.min((w.upper ? middle : bottom) - 8 - start - 2 * pad, Math.round(g.height * 0.42));
     // one square cell per app, as wide as the panel inside its margins (8 px a side in Avola's panel style;
     // with other margins the cells give way a little), + the ends. KDE's own "fit" length cannot be used: Plasma ignores the offset with it
-    var len = Math.min(Math.max(1, w.urls.length) * (p.height - 16) + 20, room) + 2 * pad;
+    // PLUG's strip takes all the room it has and scrolls itself
+    var len = (w.plug ? room : Math.min(Math.max(1, w.urls.length) * (p.height - 16) + 20, room)) + 2 * pad;
     p.lengthMode = "custom";
     p.minimumLength = Math.min(len, p.minimumLength);     // never min > max on the way
     p.maximumLength = len;
     p.minimumLength = len;
     p.offset = start - moved;
-});""" % (json.dumps(want), GAP)
+});""" % (json.dumps(want), GAP, PLUG)
     evaluate(js)
 
 
@@ -285,7 +309,7 @@ def panel_n(a):
 
 
 def status(st):
-    out = {"on": st["on"], "panels": []}
+    out = {"on": st["on"], "plug": plug_installed(), "panels": []}
     for n, p in enumerate(st["panels"], 1):
         q = dict(p, n=n, edge=PLACES[n][0], half=PLACES[n][1])
         q["apps"] = [app_info(a) or {"id": a, "name": a, "icon": "application-x-executable"} for a in p["apps"]]
@@ -338,6 +362,13 @@ def main(a):
             die(_t("size must be 24–96 pixels or default"))
         st["panels"][n - 1]["size"] = v
         note = f"{st['panels'][n - 1]['name']}: {'default size' if v == 0 else str(v) + ' px'}."
+    elif cmd == "content" and len(a) == 3 and a[2] in ("apps", "plug"):
+        n = panel_n(a[1])
+        if a[2] == "plug" and not plug_installed():
+            die(_t("PLUG isn't installed yet – it comes with a later Avola update."))
+        st["panels"][n - 1]["content"] = a[2]
+        note = _t("{name} now holds PLUG.") if a[2] == "plug" else _t("{name} now holds its apps.")
+        note = note.format(name=st["panels"][n - 1]["name"])
     elif cmd in ("add", "remove") and len(a) == 3:
         n = panel_n(a[1])
         lst = st["panels"][n - 1]["apps"]
@@ -365,7 +396,7 @@ def main(a):
         note = "Order changed."
     else:
         die("usage: avola-sidepanels status|apps|apply | all on|off | on|off <n> | name <n> <text> | "
-            "show <n> always|covered|hidden | position <n> float|attach | size <n> <px|default> | "
+            "show <n> always|covered|hidden | position <n> float|attach | size <n> <px|default> | content <n> apps|plug | "
             "add|remove <n> <app.desktop> | move <n> <app.desktop> left|right")
     save(st)
     apply(st)

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Avola OS KDE shell\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 12:28+0100\n"
+"POT-Creation-Date: 2026-12-23 22:41+0100\n"
 "PO-Revision-Date: 2026-12-23\n"
 "Last-Translator: Claude for Avola OS\n"
 "Language-Team: hi\n"
@@ -372,25 +372,39 @@ msgstr "डॉक आभा: {name} ({n}/{total})"
 msgid "colour must be #rrggbb"
 msgstr "रंग #rrggbb होना चाहिए"
 
-#: bin/avola-sidepanels:153
+#: bin/avola-sidepanels:169
 #, python-brace-format
 msgid "Plasma could not change the side panels: {output}"
 msgstr "Plasma साइड पैनल नहीं बदल सका: {output}"
 
-#: bin/avola-sidepanels:283
+#: bin/avola-sidepanels:307
 msgid "the panel number is 1–4"
 msgstr "पैनल संख्या 1–4 है"
 
-#: bin/avola-sidepanels:338
+#: bin/avola-sidepanels:362
 msgid "size must be 24–96 pixels or default"
 msgstr "आकार 24–96 पिक्सेल या default होना चाहिए"
 
-#: bin/avola-sidepanels:347
+#: bin/avola-sidepanels:368
+msgid "PLUG isn't installed yet – it comes with a later Avola update."
+msgstr "PLUG अभी इंस्टॉल नहीं है – यह Avola के किसी अगले अपडेट के साथ आएगा।"
+
+#: bin/avola-sidepanels:370
+#, python-brace-format
+msgid "{name} now holds PLUG."
+msgstr "{name} में अब PLUG है।"
+
+#: bin/avola-sidepanels:370
+#, python-brace-format
+msgid "{name} now holds its apps."
+msgstr "{name} में फिर से उसके ऐप हैं।"
+
+#: bin/avola-sidepanels:378
 #, python-brace-format
 msgid "no such app in the menu: {app}"
 msgstr "मेनू में ऐसा कोई ऐप नहीं: {app}"
 
-#: bin/avola-sidepanels:353
+#: bin/avola-sidepanels:384
 #, python-brace-format
 msgid "{name} is not in {name2}."
 msgstr "{name}, {name2} में नहीं है।"

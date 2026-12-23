@@ -245,6 +245,13 @@ edge, "Always" stays KDE's "Always visible". Kröhnkite keeps 4 px between tiled
 (`screenGap*`, `avola-tiling`; after the next tiling on/off and a log-in – it reads its settings only at start).
 **To check in the VM:** two auto-hide panels on one edge – does KDE show only the one under the mouse?
 
+**PLUG instead of apps (Markus 2026-12-23, `claude/plug-shell-handover.md`):** a card gets "Content: Apps | PLUG"
+while PLUG's widget (`org.avola.plug`, Linux-Apps `app-plug/`) is installed – `avola-sidepanels content <n>
+apps|plug`, state key `content`. With PLUG the panel holds that widget instead of Quick launch (the other widget is
+removed, the apps list stays in the state for switching back), is 3.4 grid units thick by default and as long as
+its room allows (up to 42 %) – the strip scrolls itself. If the widget is gone again, the panel shows its apps.
+The mini screen draws a PLUG panel full length with "PLUG" along it. Not in an image yet: PLUG has no engine.
+
 ## Top bar always on the edge, Dock position (Markus 2026-12-21 / 2026-12-23)
 The full-width bars – the top bar, and in the bottom layout the panel and the slim top bar – **always** sit on
 the screen edge (2026-12-23). KDE puts an "always shown" floating bar back on the edge whenever a window
