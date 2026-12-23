@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Avola OS KDE shell\n"
 "Report-Msgid-Bugs-To: https://github.com/Markus-Peter/Avola-OS-KDE-Shell\n"
-"POT-Creation-Date: 2026-12-23 10:00+0100\n"
+"POT-Creation-Date: 2026-12-23 10:48+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,7 +18,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-#: plasmoid/org.avola.meters/contents/ui/Card.qml:136
+#: plasmoid/org.avola.meters/contents/ui/Card.qml:118
 msgid "Details ›"
 msgstr ""
 
@@ -34,73 +34,73 @@ msgstr ""
 msgid "KDE's System Settings"
 msgstr ""
 
-#: plasmoid/org.avola.meters/contents/ui/Panel.qml:96
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:104
 msgid "CPU"
 msgstr ""
 
-#: plasmoid/org.avola.meters/contents/ui/Panel.qml:109
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:116
 msgid "%1 core"
 msgid_plural "%1 cores"
 msgstr[0] ""
 msgstr[1] ""
 
-#: plasmoid/org.avola.meters/contents/ui/Panel.qml:182
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:189
 msgid "Memory"
 msgstr ""
 
-#: plasmoid/org.avola.meters/contents/ui/Panel.qml:188
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:195
 msgid "%1 used"
 msgstr ""
 
-#: plasmoid/org.avola.meters/contents/ui/Panel.qml:189
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:196
 msgid "swap %1"
 msgstr ""
 
-#: plasmoid/org.avola.meters/contents/ui/Panel.qml:200
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:207
 msgid "Disk"
 msgstr ""
 
-#: plasmoid/org.avola.meters/contents/ui/Panel.qml:206
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:213
 msgid "%1 full"
 msgstr ""
 
-#: plasmoid/org.avola.meters/contents/ui/Panel.qml:209
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:216
 msgid "read · write"
 msgstr ""
 
-#: plasmoid/org.avola.meters/contents/ui/Panel.qml:217
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:224
 msgid "Network"
 msgstr ""
 
-#: plasmoid/org.avola.meters/contents/ui/Panel.qml:233
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:241
 msgid "GPU %1"
 msgstr ""
 
-#: plasmoid/org.avola.meters/contents/ui/Panel.qml:233
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:241
 msgid "GPU"
 msgstr ""
 
-#: plasmoid/org.avola.meters/contents/ui/Panel.qml:245
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:253
 msgid "VRAM %1 / %2"
 msgstr ""
 
-#: plasmoid/org.avola.meters/contents/ui/Panel.qml:256
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:264
 msgid "Battery"
 msgstr ""
 
-#: plasmoid/org.avola.meters/contents/ui/Panel.qml:264
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:272
 msgid "%1 h %2 m left"
 msgstr ""
 
-#: plasmoid/org.avola.meters/contents/ui/Panel.qml:268
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:276
 msgid "on battery"
 msgstr ""
 
-#: plasmoid/org.avola.meters/contents/ui/Panel.qml:268
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:276
 msgid "full"
 msgstr ""
 
-#: plasmoid/org.avola.meters/contents/ui/Panel.qml:268
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:276
 msgid "charging"
 msgstr ""
 

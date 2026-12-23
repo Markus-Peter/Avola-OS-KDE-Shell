@@ -60,6 +60,13 @@ import sys
 import time
 from pathlib import Path
 
+# translations (Markus 2026-12-23): gettext domain "avola-shell" – the desktop's language (KDE: System
+# Settings → Region & Language), English when there is no translation
+import gettext as _gettext
+_t = next((t.gettext for d in (os.path.expanduser("~/.local/share/locale"), None)
+           for t in [_gettext.translation("avola-shell", d, fallback=True)]
+           if type(t) is not _gettext.NullTranslations), lambda s: s)
+
 HOME = Path.home()
 STATE = Path(os.environ.get("XDG_STATE_HOME") or HOME / ".local/state") / "avola"
 DATA = Path(os.environ.get("XDG_DATA_HOME") or HOME / ".local/share")
@@ -125,15 +132,15 @@ def evaluate(js):
     Bing "worked" but nothing changed), so only a printed "avola-ok" counts."""
     if subprocess.run(["busctl", "--user", "status", "org.kde.plasmashell"],
                       capture_output=True).returncode != 0:
-        die("Plasma is not running")
+        die(_t("Plasma is not running"))
     r = subprocess.run(["busctl", "--user", "call", "org.kde.plasmashell", "/PlasmaShell",
                         "org.kde.PlasmaShell", "evaluateScript", "s", js + '\nprint("avola-ok");'],
                        capture_output=True, text=True)
     out = (r.stdout + r.stderr).strip()
     if r.returncode != 0:
-        die(f"Plasma refused the script: {out}")
+        die(_t('Plasma refused the script: {out}').format(out=out))
     if "avola-ok" not in out:
-        die(f"Plasma could not change the background: {out[2:] if out.startswith('s ') else out}")
+        die(_t('Plasma could not change the background: {value}').format(value=out[2:] if out.startswith('s ') else out))
     return out
 
 
@@ -521,7 +528,7 @@ def blur_cmd(a):
         for kv in a[1:]:
             k, _, v = kv.partition("=")
             if k not in ("x", "y", "r", "edge", "line", "side", "strength") or not v:
-                die(f"unknown setting: {kv}")
+                die(_t('unknown setting: {kv}').format(kv=kv))
             b[k] = v
     else:
         die("usage: avola-wallpaper blur status|off|radial|linear|lock sharp|blur|"
@@ -532,10 +539,9 @@ def blur_cmd(a):
     reapply()
     # one plain sentence (the settings panel shows it; Markus 2026-12-21 saw the raw state)
     if b.get("kind") in ("radial", "linear"):
-        print(f"Focus blur: {b['kind']}, strength {round(float(b.get('strength', 0)))} %, lock screen "
-              f"{'blurred too' if b.get('lock') == 'blur' else 'sharp'}.")
+        print(_t('Focus blur: {kind}, strength {strength} %, lock screen {value}.').format(kind=b['kind'], strength=round(float(b.get('strength', 0))), value=_t('blurred too') if b.get('lock') == 'blur' else _t('sharp')))
     else:
-        print("Focus blur off.")
+        print(_t("Focus blur off."))
 
 
 def watch_cmd(a):
@@ -556,14 +562,14 @@ def watch_cmd(a):
         try:
             v = float(a[1])
         except ValueError:
-            die(f"{a[0]} needs a number 0…100")
+            die(_t('{value} needs a number 0…100').format(value=a[0]))
         watch_save(theme, **{a[0]: unit(v / 100, 0.5)})
     elif a[0] == "stars" and len(a) in (2, 3) and a[1] in onoff:
         lst = theme_wallpapers(theme)
         pkg = next((p for p in lst if len(a) == 3 and Path(p).name == a[2]), None) if len(a) == 3 \
             else (lst[theme_index(theme, len(lst))] if lst else None)
         if not pkg or not scene_of(pkg):
-            die("no such accent wallpaper of this theme")
+            die(_t("no such accent wallpaper of this theme"))
         watch_save(theme, stars={Path(pkg).name: onoff[a[1]]})
     else:
         die("usage: avola-wallpaper watch status|on|off|style <hands|comets|orbits|stars>|"
@@ -605,7 +611,7 @@ def pictures(folder):
 def apply_own(kv, restart=False):
     folder, pic = kv.get("folder", ""), kv.get("picture", "")
     if not folder or not Path(folder).is_dir():
-        die("no folder chosen yet")
+        die(_t("no folder chosen yet"))
     if kv["slideshow"] == "on":
         kv["slidepath"] = slideshow_wallpaper(folder, "file://" + pic if pic else "",
                                               kv["interval"], kv["order"],
@@ -614,7 +620,7 @@ def apply_own(kv, restart=False):
         if not pic:
             lst = pictures(folder)
             if not lst:
-                die(f"no pictures in {folder}")
+                die(_t('no pictures in {folder}').format(folder=folder))
             pic = kv["picture"] = lst[0]
         image_wallpaper("file://" + pic)
     write_kv("own-wallpaper", kv)
@@ -626,7 +632,7 @@ def step_own(step):
     folder = kv.get("folder", "")
     lst = pictures(folder)
     if not lst:
-        die(f"no pictures in {folder or 'the folder'}")
+        die(_t('no pictures in {value}').format(value=folder or _t('the folder')))
     if kv["slideshow"] == "on" and (step > 0 or kv["order"] == "random") and blur_state()["kind"] == "off":
         # ▶ (and any arrow in random order – KDE has no "back" there): KDE's own next picture,
         # which also restarts its timer
@@ -669,20 +675,20 @@ def main(a):
         blur_cmd(a[1:])
         return
     if c == "lock-sync":
-        print(f"Lock screen: as the desktop ({lock_sync()})")
+        print(_t('Lock screen: as the desktop ({lock_sync})').format(lock_sync=lock_sync()))
         return
     if c == "theme":
         step = {"next": 1, "prev": -1}.get(a[1] if len(a) > 1 else "", 0)
         i, lst = apply_theme(step)
-        print(f"Background: the theme's ({i + 1}/{len(lst)} {label(lst[i])})")
+        print(_t("Background: the theme's ({n}/{total} {label})").format(n=i + 1, total=len(lst), label=label(lst[i])))
     elif c == "bing":
         # KDE's own Picture of the Day wallpaper. Checked by its folder: in Plasma 6.8
         # knownWallpaperPlugins() is keyed by display name, so an id check always failed.
         if not any((b / "plasma/wallpapers/org.kde.potd").is_dir() for b in (Path("/usr/share"), DATA)):
-            die("KDE's Picture of the Day wallpaper (kdeplasma-addons) is not installed")
+            die(_t("KDE's Picture of the Day wallpaper (kdeplasma-addons) is not installed"))
         show("potd", provider="bing")          # with the focus blur: Avola Desktop + KDE's own downloader
         save_source("bing")
-        print("Background: Bing picture of the day")
+        print(_t("Background: Bing picture of the day"))
     elif c == "own":
         arg = a[1] if len(a) > 1 else ""
         if arg in ("next", "prev"):
@@ -690,7 +696,7 @@ def main(a):
         elif arg:
             p = Path(arg.replace("file://", "", 1)).expanduser()
             if not p.exists():
-                die(f"no such folder or picture: {p}")
+                die(_t('no such folder or picture: {p}').format(p=p))
             p = p.resolve()
             kv = own_settings()
             if p.is_dir():
@@ -701,7 +707,7 @@ def main(a):
         else:
             apply_own(own_settings())             # back to the folder chosen before
         i = info()
-        print(f"Background: {i['folder']}" + (" (slideshow)" if i["slideshow"] else f" – {i['pictureName']}"))
+        print((_t("Background: {folder} (slideshow)") if i["slideshow"] else _t("Background: {folder} – {picture}")).format(folder=i['folder'], picture=i.get('pictureName', '')))
     elif c == "slideshow":
         kv = own_settings()
         if len(a) < 2 or a[1] not in ("on", "off"):
@@ -709,12 +715,12 @@ def main(a):
         kv["slideshow"] = a[1]
         if len(a) > 2:
             if not a[2].isdigit() or not 1 <= int(a[2]) <= 1440:
-                die("the interval is 1–1440 minutes")
+                die(_t("the interval is 1–1440 minutes"))
             kv["interval"] = a[2]
         write_kv("own-wallpaper", kv)
         if source() == "own" and kv.get("folder"):
             apply_own(kv)
-        print(f"Slideshow: {kv['slideshow']}, every {kv['interval']} min")
+        print(_t('Slideshow: {slideshow}, every {interval} min').format(slideshow=kv['slideshow'], interval=kv['interval']))
     elif c == "order":
         if len(a) < 2 or a[1] not in ("random", "sorted"):
             die("usage: avola-wallpaper order random|sorted")
@@ -723,7 +729,7 @@ def main(a):
         write_kv("own-wallpaper", kv)
         if source() == "own" and kv.get("folder") and kv["slideshow"] == "on":
             apply_own(kv)
-        print(f"Slideshow order: {a[1]}")
+        print(_t('Slideshow order: {value}').format(value=a[1]))
     elif c in ("next", "prev"):
         s = source()
         if s == "theme":
@@ -731,7 +737,7 @@ def main(a):
         elif s == "own":
             main(["own", c])
         else:
-            die("Bing's picture of the day has no next or previous picture")
+            die(_t("Bing's picture of the day has no next or previous picture"))
     elif c == "status":
         s = source()
         print("own " + own_settings().get("folder", "") if s == "own" else s)

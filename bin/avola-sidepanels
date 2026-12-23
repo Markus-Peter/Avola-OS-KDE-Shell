@@ -34,6 +34,13 @@ import subprocess
 import sys
 from pathlib import Path
 
+# translations (Markus 2026-12-23): gettext domain "avola-shell" – the desktop's language (KDE: System
+# Settings → Region & Language), English when there is no translation
+import gettext as _gettext
+_t = next((t.gettext for d in (os.path.expanduser("~/.local/share/locale"), None)
+           for t in [_gettext.translation("avola-shell", d, fallback=True)]
+           if type(t) is not _gettext.NullTranslations), lambda s: s)
+
 STATE = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "avola"
 FILE = STATE / "sidepanels.json"
 DRY = os.environ.get("AVOLA_DRY") == "1"
@@ -143,7 +150,7 @@ def evaluate(js):
                        capture_output=True, text=True, timeout=30)
     out = r.stdout + r.stderr
     if r.returncode != 0 or "avola-ok" not in out:
-        die("Plasma could not change the side panels: " + out.strip()[:300])
+        die(_t("Plasma could not change the side panels: {output}").format(output=out.strip()[:300]))
     return out
 
 
@@ -273,7 +280,7 @@ def panel_n(a):
     except ValueError:
         n = 0
     if n not in PLACES:
-        die("the panel number is 1–4")
+        die(_t("the panel number is 1–4"))
     return n
 
 
@@ -328,7 +335,7 @@ def main(a):
         n = panel_n(a[1])
         v = 0 if a[2] == "default" else (int(a[2]) if a[2].isdigit() else -1)
         if v != 0 and not 24 <= v <= 96:
-            die("size must be 24–96 pixels or default")
+            die(_t("size must be 24–96 pixels or default"))
         st["panels"][n - 1]["size"] = v
         note = f"{st['panels'][n - 1]['name']}: {'default size' if v == 0 else str(v) + ' px'}."
     elif cmd in ("add", "remove") and len(a) == 3:
@@ -337,13 +344,13 @@ def main(a):
         info = app_info(a[2])
         if cmd == "add":
             if not info:
-                die("no such app in the menu: " + a[2])
+                die(_t("no such app in the menu: {app}").format(app=a[2]))
             if a[2] not in lst:
                 lst.append(a[2])
         name = info["name"] if info else a[2]
         if cmd == "remove":
             if a[2] not in lst:
-                print(f"{name} is not in {st['panels'][n - 1]['name']}.")
+                print(_t('{name} is not in {name2}.').format(name=name, name2=st['panels'][n - 1]['name']))
                 return
             lst.remove(a[2])
         note = f"{name} {'added to' if cmd == 'add' else 'removed from'} {st['panels'][n - 1]['name']}."

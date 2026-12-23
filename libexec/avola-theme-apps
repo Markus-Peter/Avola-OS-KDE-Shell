@@ -24,6 +24,13 @@ import time
 import zipfile
 from pathlib import Path
 
+# translations (Markus 2026-12-23): gettext domain "avola-shell" – the desktop's language (KDE: System
+# Settings → Region & Language), English when there is no translation
+import gettext as _gettext
+_t = next((t.gettext for d in (os.path.expanduser("~/.local/share/locale"), None)
+           for t in [_gettext.translation("avola-shell", d, fallback=True)]
+           if type(t) is not _gettext.NullTranslations), lambda s: s)
+
 HOME = Path.home()
 CFG = Path(os.environ.get("XDG_CONFIG_HOME") or HOME / ".config")
 STATE = Path(os.environ.get("XDG_STATE_HOME") or HOME / ".local/state") / "avola"
@@ -132,7 +139,7 @@ def firefox():
         put_block(prof / "chrome/userChrome.css", chrome)
         put_block(prof / "chrome/userContent.css", content)
         n += 1
-    print(f"Firefox: {n} profile(s) coloured" if n else "Firefox: no profile yet (gets the colours after its first start)")
+    print(_t("Firefox: {n} profile(s) coloured").format(n=n) if n else _t("Firefox: no profile yet (gets the colours after its first start)"))
 
 
 def vscode_theme():
@@ -205,7 +212,7 @@ def vscode_theme():
 def vscode():
     code = shutil.which("code") or str(HOME / ".local/bin/code")
     if not os.access(code, os.X_OK):
-        print("VS Code: not installed")
+        print(_t("VS Code: not installed"))
         return
     version = f"1.0.{int(time.time())}"
     pkg = {
@@ -242,7 +249,7 @@ def vscode():
     r = subprocess.run([code, "--install-extension", str(vsix), "--force"],
                        capture_output=True, text=True, timeout=180)
     if r.returncode != 0:
-        print("VS Code: theme not installed:", (r.stderr or r.stdout).strip()[-300:])
+        print(_t("VS Code: theme not installed:"), (r.stderr or r.stdout).strip()[-300:])
         return
     # Select it once, only if the user has no settings yet
     settings = CFG / "Code/User/settings.json"
@@ -257,7 +264,7 @@ def vscode():
                                           '"workbench.colorTheme": "Avola"'), encoding="utf-8")
     subprocess.run([code, "--uninstall-extension", "gladsheim.gladsheim-theme"],
                    capture_output=True, text=True, timeout=120)
-    print("VS Code: Avola colour theme updated (Ctrl+K Ctrl+T → \"Avola\"; open windows: reload)")
+    print(_t("VS Code: Avola colour theme updated (Ctrl+K Ctrl+T → \"Avola\"; open windows: reload)"))
 
 
 if __name__ == "__main__":

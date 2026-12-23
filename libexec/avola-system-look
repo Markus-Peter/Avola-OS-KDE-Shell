@@ -14,6 +14,17 @@
 # /var/lib/avola; until then /etc/gladsheim and gladsheim-grub-sync are used.
 set -euo pipefail
 
+# translations (Markus 2026-12-23): gettext domain "avola-shell" – the desktop's language (KDE: System
+# Settings → Region & Language), English when there is no translation (or no gettext command)
+t() {
+    local s=""
+    if command -v gettext >/dev/null 2>&1; then
+        s=$(TEXTDOMAINDIR="${HOME}/.local/share/locale" gettext -d avola-shell -- "$1" 2>/dev/null || true)
+        [[ ${s} != "$1" ]] || s=$(gettext -d avola-shell -- "$1" 2>/dev/null || true)
+    fi
+    printf '%s' "${s:-$1}"
+}
+tf() { local f; f=$(t "$1"); shift; printf -- "${f}" "$@"; }   # with %s placeholders
 if [[ -d /var/lib/avola ]]; then ETC=/etc/avola; else ETC=/etc/gladsheim; fi
 CONF=${ETC}/system-look.conf
 SDDM_CONF=/etc/sddm.conf.d/30-avola-look.conf
@@ -35,7 +46,7 @@ case ${1:-} in
         ;;
     set)
         shift
-        (( EUID == 0 )) || die "needs the admin password – run through pkexec"
+        (( EUID == 0 )) || die "$(t "needs the admin password – run through pkexec")"
         boot=$(get boot-look); login=$(get login-look); bg=$(get boot-background)
         boot=${boot:-std1}; login=${login:-std1}; bg=${bg:-granite}
         for arg in "$@"; do
@@ -43,7 +54,7 @@ case ${1:-} in
                 boot-look=std1|boot-look=std2|boot-look=runes) boot=${arg#*=} ;;
                 login-look=std1|login-look=std2|login-look=runes) login=${arg#*=} ;;
                 boot-background=granite|boot-background=stones) bg=${arg#*=} ;;
-                *) die "not allowed: ${arg}" ;;
+                *) die "$(tf "not allowed: %s" "${arg}")" ;;
             esac
         done
         install -d -m755 "${ETC}"
@@ -61,9 +72,9 @@ case ${1:-} in
         fi
         # Boot menu: render it into /boot now instead of at the next start
         if [[ -n ${GRUB_SYNC} ]]; then
-            "${GRUB_SYNC}" || echo "note: the boot menu is updated at the next start"
+            "${GRUB_SYNC}" || echo "$(t "note: the boot menu is updated at the next start")"
         fi
-        echo "Boot menu ${boot}, login ${login}, background ${bg}"
+        echo "$(tf "Boot menu %s, login %s, background %s" "${boot}" "${login}" "${bg}")"
         ;;
     *)
         sed -n '2,15p' "$0"; exit 1

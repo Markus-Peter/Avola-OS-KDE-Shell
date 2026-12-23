@@ -11,6 +11,17 @@ set -euo pipefail
 
 # Layout files: ~/.local/share/avola/layouts wins if it exists (testing a
 # changed layout with dev-install.sh), else the image's copy.
+# translations (Markus 2026-12-23): gettext domain "avola-shell" – the desktop's language (KDE: System
+# Settings → Region & Language), English when there is no translation (or no gettext command)
+t() {
+    local s=""
+    if command -v gettext >/dev/null 2>&1; then
+        s=$(TEXTDOMAINDIR="${HOME}/.local/share/locale" gettext -d avola-shell -- "$1" 2>/dev/null || true)
+        [[ ${s} != "$1" ]] || s=$(gettext -d avola-shell -- "$1" 2>/dev/null || true)
+    fi
+    printf '%s' "${s:-$1}"
+}
+tf() { local f; f=$(t "$1"); shift; printf -- "${f}" "$@"; }   # with %s placeholders
 if [[ -z ${AVOLA_LAYOUTS:-} && -d ${XDG_DATA_HOME:-$HOME/.local/share}/avola/layouts ]]; then
     AVOLA_LAYOUTS=${XDG_DATA_HOME:-$HOME/.local/share}/avola/layouts
 fi
@@ -140,8 +151,8 @@ ${RESTORE_JS}"
 
 case ${1:-} in
     top|bottom)
-        [[ -f ${LAYOUTS}/$1.js ]] || die "layout file ${LAYOUTS}/$1.js missing"
-        busctl --user status org.kde.plasmashell >/dev/null 2>&1 || die "Plasma is not running"
+        [[ -f ${LAYOUTS}/$1.js ]] || die "$(tf "layout file %s/%s.js missing" "${LAYOUTS}" "$1")"
+        busctl --user status org.kde.plasmashell >/dev/null 2>&1 || die "$(t "Plasma is not running")"
         mkdir -p "${STATE}"
         if [[ -f ${CFG}/plasma-org.kde.plasma.desktop-appletsrc ]]; then
             cp "${CFG}/plasma-org.kde.plasma.desktop-appletsrc" "${STATE}/panels-$(date +%Y%m%d-%H%M%S).appletsrc"
@@ -150,7 +161,7 @@ case ${1:-} in
         # widget runs this command, the restart can end it too (VM, 2026-12-08:
         # the switch back to "top" failed because "bottom" was never saved).
         echo "$1" > "${STATE}/layout"
-        echo "Layout: $1"
+        echo "$(tf "Layout: %s" "$1")"
         run_script "${LAYOUTS}/$1.js" "$1"
         ;;
     status)

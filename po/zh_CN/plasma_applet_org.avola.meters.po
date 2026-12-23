@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Avola OS KDE shell\n"
 "Report-Msgid-Bugs-To: https://github.com/Markus-Peter/Avola-OS-KDE-Shell\n"
-"POT-Creation-Date: 2026-12-23 09:59+0100\n"
+"POT-Creation-Date: 2026-12-23 10:48+0100\n"
 "PO-Revision-Date: 2026-12-23\n"
 "Last-Translator: Claude for Avola OS\n"
 "Language-Team: zh_CN\n"
@@ -13,7 +13,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: plasmoid/org.avola.meters/contents/ui/Card.qml:136
+#: plasmoid/org.avola.meters/contents/ui/Card.qml:118
 msgid "Details ›"
 msgstr "详细信息 ›"
 
@@ -29,72 +29,72 @@ msgstr "系统设置"
 msgid "KDE's System Settings"
 msgstr "KDE 的系统设置"
 
-#: plasmoid/org.avola.meters/contents/ui/Panel.qml:96
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:104
 msgid "CPU"
 msgstr ""
 
-#: plasmoid/org.avola.meters/contents/ui/Panel.qml:109
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:116
 msgid "%1 core"
 msgid_plural "%1 cores"
 msgstr[0] "%1 个核心"
 
-#: plasmoid/org.avola.meters/contents/ui/Panel.qml:182
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:189
 msgid "Memory"
 msgstr "内存"
 
-#: plasmoid/org.avola.meters/contents/ui/Panel.qml:188
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:195
 msgid "%1 used"
 msgstr "已用 %1"
 
-#: plasmoid/org.avola.meters/contents/ui/Panel.qml:189
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:196
 msgid "swap %1"
 msgstr "交换 %1"
 
-#: plasmoid/org.avola.meters/contents/ui/Panel.qml:200
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:207
 msgid "Disk"
 msgstr "磁盘"
 
-#: plasmoid/org.avola.meters/contents/ui/Panel.qml:206
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:213
 msgid "%1 full"
 msgstr "已满 %1"
 
-#: plasmoid/org.avola.meters/contents/ui/Panel.qml:209
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:216
 msgid "read · write"
 msgstr "读 · 写"
 
-#: plasmoid/org.avola.meters/contents/ui/Panel.qml:217
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:224
 msgid "Network"
 msgstr "网络"
 
-#: plasmoid/org.avola.meters/contents/ui/Panel.qml:233
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:241
 msgid "GPU %1"
 msgstr "GPU %1"
 
-#: plasmoid/org.avola.meters/contents/ui/Panel.qml:233
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:241
 msgid "GPU"
 msgstr ""
 
-#: plasmoid/org.avola.meters/contents/ui/Panel.qml:245
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:253
 msgid "VRAM %1 / %2"
 msgstr "显存 %1 / %2"
 
-#: plasmoid/org.avola.meters/contents/ui/Panel.qml:256
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:264
 msgid "Battery"
 msgstr "电池"
 
-#: plasmoid/org.avola.meters/contents/ui/Panel.qml:264
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:272
 msgid "%1 h %2 m left"
 msgstr "剩余 %1 小时 %2 分钟"
 
-#: plasmoid/org.avola.meters/contents/ui/Panel.qml:268
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:276
 msgid "on battery"
 msgstr "使用电池"
 
-#: plasmoid/org.avola.meters/contents/ui/Panel.qml:268
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:276
 msgid "full"
 msgstr "已充满"
 
-#: plasmoid/org.avola.meters/contents/ui/Panel.qml:268
+#: plasmoid/org.avola.meters/contents/ui/Panel.qml:276
 msgid "charging"
 msgstr "正在充电"
 

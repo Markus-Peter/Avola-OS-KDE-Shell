@@ -10,6 +10,17 @@
 # Used by the Avola Center widget.
 set -euo pipefail
 
+# translations (Markus 2026-12-23): gettext domain "avola-shell" – the desktop's language (KDE: System
+# Settings → Region & Language), English when there is no translation (or no gettext command)
+t() {
+    local s=""
+    if command -v gettext >/dev/null 2>&1; then
+        s=$(TEXTDOMAINDIR="${HOME}/.local/share/locale" gettext -d avola-shell -- "$1" 2>/dev/null || true)
+        [[ ${s} != "$1" ]] || s=$(gettext -d avola-shell -- "$1" 2>/dev/null || true)
+    fi
+    printf '%s' "${s:-$1}"
+}
+tf() { local f; f=$(t "$1"); shift; printf -- "${f}" "$@"; }   # with %s placeholders
 STATE=${XDG_STATE_HOME:-$HOME/.local/state}/avola/reminders
 SELF=$(readlink -f "$0")
 
@@ -17,7 +28,7 @@ die() { echo "avola-remind: $*" >&2; exit 1; }
 
 seconds() { # <time> → seconds
     local t=$1
-    [[ ${t} =~ ^[0-9]{1,5}[smh]?$ ]] || die "time must look like 25, 25m, 1h or 90s"
+    [[ ${t} =~ ^[0-9]{1,5}[smh]?$ ]] || die "$(t "time must look like 25, 25m, 1h or 90s")"
     case ${t} in
         *h) echo $(( 10#${t%h} * 3600 )) ;;
         *m) echo $(( 10#${t%m} * 60 )) ;;
@@ -70,7 +81,7 @@ case ${1:-} in
         ;;
     *)
         secs=$(seconds "$1"); shift
-        (( secs > 0 )) || die "time must be more than 0"
+        (( secs > 0 )) || die "$(t "time must be more than 0")"
         text=${*:-Time is up}
         text=${text//$'\t'/ }; text=${text//$'\n'/ }
         id=$(date +%s%N | cut -c1-13)

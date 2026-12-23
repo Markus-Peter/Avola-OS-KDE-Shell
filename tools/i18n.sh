@@ -4,6 +4,7 @@
 # anything not translated shows in English).
 #   QML in widgets / the wallpaper: i18n("…"), i18nc("context", "…"), i18np("one", "%1 many", n)
 #   Translation domain per package = Plasma's own: plasma_applet_<id>, plasma_wallpaper_<id>
+#   The commands (bin/, libexec/): domain avola-shell – Python _t("… {name} …").format(…), bash t "…" / tf "… %s …"
 #   Files: po/<domain>.pot (template, made here) and po/<lang>/<domain>.po (the translations)
 #
 #   tools/i18n.sh extract     make the templates from the code (needs xgettext)
@@ -37,6 +38,16 @@ case ${1:-} in
             if [[ -s ${PO}/${dom}.pot.new ]]; then mv "${PO}/${dom}.pot.new" "${PO}/${dom}.pot"; echo "${dom}: $(($(grep -c '^msgid "' "${PO}/${dom}.pot") - 1)) texts"
             else rm -f "${PO}/${dom}.pot.new"; fi
         done
+        # the commands' messages (bin/, libexec/): domain avola-shell – Python _t("…{name}…") and bash
+        # t "…" / tf "…%s…" (printf: a literal % is written %%)
+        mapfile -t py < <(grep -l '^#!.*python' bin/* libexec/* 2>/dev/null | sort)
+        mapfile -t sh < <(grep -l '^#!.*\(bash\|/sh\)' bin/* libexec/* 2>/dev/null | sort)
+        xgettext --from-code=UTF-8 -L Python --keyword= -k_t -kN_ --package-name="Avola OS KDE shell" -o "${PO}/avola-shell.py.pot" "${py[@]}" 2>/dev/null || true
+        xgettext --from-code=UTF-8 -L Shell --keyword= -kt -ktf --package-name="Avola OS KDE shell" -o "${PO}/avola-shell.sh.pot" "${sh[@]}" 2>/dev/null || true
+        msgcat --use-first "${PO}"/avola-shell.*.pot -o "${PO}/avola-shell.pot" 2>/dev/null
+        rm -f "${PO}"/avola-shell.*.pot
+        sed -i 's/\bjavascript-format\b/kde-format/' "${PO}/avola-shell.pot"
+        echo "avola-shell: $(($(grep -c '^msgid "' "${PO}/avola-shell.pot") - 1)) texts"
         ;;
     update)
         for po in "${PO}"/*/*.po; do

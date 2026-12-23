@@ -3,9 +3,20 @@
 # Code session (earlier chats: claude --continue / claude --resume). Claude Code
 # is installed into the home folder at the first login; if it isn't there yet,
 # the terminal says so and stays open.
+# translations (Markus 2026-12-23): gettext domain "avola-shell" – the desktop's language (KDE: System
+# Settings → Region & Language), English when there is no translation (or no gettext command)
+t() {
+    local s=""
+    if command -v gettext >/dev/null 2>&1; then
+        s=$(TEXTDOMAINDIR="${HOME}/.local/share/locale" gettext -d avola-shell -- "$1" 2>/dev/null || true)
+        [[ ${s} != "$1" ]] || s=$(gettext -d avola-shell -- "$1" 2>/dev/null || true)
+    fi
+    printf '%s' "${s:-$1}"
+}
+tf() { local f; f=$(t "$1"); shift; printf -- "${f}" "$@"; }   # with %s placeholders
 for c in "${HOME}/.local/bin/claude" "$(command -v claude 2>/dev/null)"; do
     [[ -n ${c} && -x ${c} ]] && exec "${c}"
 done
-echo "Claude Code is not installed yet – it is set up at the first login when there is a network."
-echo "Install it now with:  curl -fsSL https://claude.ai/install.sh | bash"
+echo "$(t "Claude Code is not installed yet – it is set up at the first login when there is a network.")"
+echo "$(t "Install it now with:  curl -fsSL https://claude.ai/install.sh | bash")"
 exec "${SHELL:-/bin/bash}" -l

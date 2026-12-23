@@ -9,6 +9,17 @@
 # Titlebar Buttons; changing it there works too.
 set -euo pipefail
 
+# translations (Markus 2026-12-23): gettext domain "avola-shell" – the desktop's language (KDE: System
+# Settings → Region & Language), English when there is no translation (or no gettext command)
+t() {
+    local s=""
+    if command -v gettext >/dev/null 2>&1; then
+        s=$(TEXTDOMAINDIR="${HOME}/.local/share/locale" gettext -d avola-shell -- "$1" 2>/dev/null || true)
+        [[ ${s} != "$1" ]] || s=$(gettext -d avola-shell -- "$1" 2>/dev/null || true)
+    fi
+    printf '%s' "${s:-$1}"
+}
+tf() { local f; f=$(t "$1"); shift; printf -- "${f}" "$@"; }   # with %s placeholders
 set_buttons() { # <left> <right>
     kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnLeft "$1"
     kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnRight "$2"
@@ -16,8 +27,8 @@ set_buttons() { # <left> <right>
 }
 
 case ${1:-} in
-    right) set_buttons "M" "IAX"; echo "Window buttons: right" ;;
-    left)  set_buttons "XIA" "M"; echo "Window buttons: left" ;;
+    right) set_buttons "M" "IAX"; echo "$(t "Window buttons: right")" ;;
+    left)  set_buttons "XIA" "M"; echo "$(t "Window buttons: left")" ;;
     status)
         left=$(kreadconfig6 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnLeft --default M)
         if [[ ${left} == *X* ]]; then echo left; else echo right; fi

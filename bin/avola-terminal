@@ -15,6 +15,17 @@
 # the bottom is a KDE wish since 2007, bug 150631). Without Yakuake: Konsole windows.
 set -euo pipefail
 
+# translations (Markus 2026-12-23): gettext domain "avola-shell" – the desktop's language (KDE: System
+# Settings → Region & Language), English when there is no translation (or no gettext command)
+t() {
+    local s=""
+    if command -v gettext >/dev/null 2>&1; then
+        s=$(TEXTDOMAINDIR="${HOME}/.local/share/locale" gettext -d avola-shell -- "$1" 2>/dev/null || true)
+        [[ ${s} != "$1" ]] || s=$(gettext -d avola-shell -- "$1" 2>/dev/null || true)
+    fi
+    printf '%s' "${s:-$1}"
+}
+tf() { local f; f=$(t "$1"); shift; printf -- "${f}" "$@"; }   # with %s placeholders
 STATE="${XDG_STATE_HOME:-${HOME}/.local/state}/avola"
 YK=org.kde.yakuake
 
@@ -36,8 +47,8 @@ claude_bin() {
 # label, icon and the command a tab of that type runs
 label() {
     case $1 in
-    terminal) echo "Terminal" ;; claude) echo "Claude" ;;
-    claude-local) echo "Claude (local)" ;; lms-chat) echo "Local AI chat" ;;
+    terminal) echo "$(t "Terminal")" ;; claude) echo "Claude" ;;
+    claude-local) echo "$(t "Claude (local)")" ;; lms-chat) echo "$(t "Local AI chat")" ;;
     esac
 }
 icon() {
@@ -94,7 +105,7 @@ start() {
     if command -v kstart >/dev/null; then kstart yakuake >/dev/null 2>&1 &
     else setsid -f yakuake >/dev/null 2>&1; fi
     for _ in $(seq 50); do running && return 0; sleep 0.1; done
-    echo "Yakuake did not start" >&2
+    echo "$(t "Yakuake did not start")" >&2
     exit 1
 }
 

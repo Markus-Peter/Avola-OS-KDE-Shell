@@ -32,6 +32,13 @@ import sys
 import time
 from pathlib import Path
 
+# translations (Markus 2026-12-23): gettext domain "avola-shell" – the desktop's language (KDE: System
+# Settings → Region & Language), English when there is no translation
+import gettext as _gettext
+_t = next((t.gettext for d in (os.path.expanduser("~/.local/share/locale"), None)
+           for t in [_gettext.translation("avola-shell", d, fallback=True)]
+           if type(t) is not _gettext.NullTranslations), lambda s: s)
+
 HOME = Path.home()
 STATE = Path(os.environ.get("XDG_STATE_HOME") or HOME / ".local/state") / "avola/folder-icons.json"
 UNIT = "avola-folder-icons.service"
@@ -277,11 +284,11 @@ def main(argv):
     cmd = argv[0] if argv else ""
     if cmd == "on":
         systemctl("enable", "--now", UNIT)
-        print("folder icons: on")
+        print(_t("folder icons: on"))
     elif cmd == "off":
         systemctl("disable", "--now", UNIT)
         clear_all()
-        print("folder icons: off (the icons it set are removed)")
+        print(_t("folder icons: off (the icons it set are removed)"))
     elif cmd == "status":
         print("on" if systemctl("is-enabled", UNIT).stdout.strip() == "enabled" else "off")
     elif cmd == "scan":

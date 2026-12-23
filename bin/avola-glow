@@ -43,6 +43,13 @@ import subprocess
 import sys
 from pathlib import Path
 
+# translations (Markus 2026-12-23): gettext domain "avola-shell" – the desktop's language (KDE: System
+# Settings → Region & Language), English when there is no translation
+import gettext as _gettext
+_t = next((t.gettext for d in (os.path.expanduser("~/.local/share/locale"), None)
+           for t in [_gettext.translation("avola-shell", d, fallback=True)]
+           if type(t) is not _gettext.NullTranslations), lambda s: s)
+
 HOME = Path.home()
 STATE = Path(os.environ.get("XDG_STATE_HOME") or HOME / ".local/state") / "avola"
 DATA = Path(os.environ.get("XDG_DATA_HOME") or HOME / ".local/share")
@@ -348,7 +355,7 @@ def apply(st, corners_only=False):
         cmd = shutil.which("avola-colours")
         if cmd:
             subprocess.run([cmd, "apply"], capture_output=True, text=True)
-        print(f"{theme}: glow {st['glow']}, intensity {st['intensity']} %, see-through {st['transparency']} %")
+        print(_t('{theme}: glow {glow}, intensity {intensity} %, see-through {transparency} %').format(theme=theme, glow=st['glow'], intensity=st['intensity'], transparency=st['transparency']))
         return
     if theme == "runes":
         return
@@ -365,7 +372,7 @@ def apply(st, corners_only=False):
     for old in ("avola-glow-a", "avola-glow-b"):
         if old != target and (STYLES / old).is_dir() and not DRY:
             shutil.rmtree(STYLES / old, ignore_errors=True)
-    print(f"Avola: glow {st['glow']}, intensity {st['intensity']} %, see-through {st['transparency']} %")
+    print(_t('Avola: glow {glow}, intensity {intensity} %, see-through {transparency} %').format(glow=st['glow'], intensity=st['intensity'], transparency=st['transparency']))
 
 
 def main(a):
@@ -386,7 +393,7 @@ def main(a):
         try:
             v = int(a[1])
         except ValueError:
-            die(f"{a[0]} needs a number")
+            die(_t('{value} needs a number').format(value=a[0]))
         lo = -100 if a[0] == "glow" else 0
         st[a[0]] = max(lo, min(100, v))
         save(st)
@@ -398,7 +405,7 @@ def main(a):
             try:
                 st["popups"] = max(0, min(POPUPS_MAX, int(a[1])))
             except ValueError:
-                die("popups needs a number or theme")
+                die(_t("popups needs a number or theme"))
         save(st)
         apply(st)
     elif a[0] == "apply":

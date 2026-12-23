@@ -21,6 +21,17 @@
 # Floating layout: windows float on the normal layer (keepBelow off) at their own places.
 set -euo pipefail
 
+# translations (Markus 2026-12-23): gettext domain "avola-shell" – the desktop's language (KDE: System
+# Settings → Region & Language), English when there is no translation (or no gettext command)
+t() {
+    local s=""
+    if command -v gettext >/dev/null 2>&1; then
+        s=$(TEXTDOMAINDIR="${HOME}/.local/share/locale" gettext -d avola-shell -- "$1" 2>/dev/null || true)
+        [[ ${s} != "$1" ]] || s=$(gettext -d avola-shell -- "$1" 2>/dev/null || true)
+    fi
+    printf '%s' "${s:-$1}"
+}
+tf() { local f; f=$(t "$1"); shift; printf -- "${f}" "$@"; }   # with %s placeholders
 SCRIPT=krohnkite
 DATA=${XDG_DATA_HOME:-$HOME/.local/share}
 STATE=${XDG_STATE_HOME:-$HOME/.local/state}/avola
@@ -107,11 +118,11 @@ state() {
 
 case ${1:-} in
     on)
-        installed || die "Kröhnkite is not installed"
+        installed || die "$(t "Kröhnkite is not installed")"
         settings on
-        ensure_loaded || die "KWin did not load Kröhnkite"
+        ensure_loaded || die "$(t "KWin did not load Kröhnkite")"
         sleep 0.3
-        shortcut KrohnkiteBTreeLayout || die "Kröhnkite's BTree layout could not be switched on"
+        shortcut KrohnkiteBTreeLayout || die "$(t "Kröhnkite's BTree layout could not be switched on")"
         echo on
         ;;
     off)
@@ -119,7 +130,7 @@ case ${1:-} in
         # Not loaded: nothing tiles. Loaded: its Floating layout – windows float again on the
         # normal layer (keepBelow off) at the places they had before tiling.
         if loaded; then
-            shortcut KrohnkiteFloatingLayout || die "Kröhnkite's Floating layout could not be switched on"
+            shortcut KrohnkiteFloatingLayout || die "$(t "Kröhnkite's Floating layout could not be switched on")"
         fi
         echo off
         ;;

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Avola OS KDE shell\n"
 "Report-Msgid-Bugs-To: https://github.com/Markus-Peter/Avola-OS-KDE-Shell\n"
-"POT-Creation-Date: 2026-12-23 09:59+0100\n"
+"POT-Creation-Date: 2026-12-23 10:48+0100\n"
 "PO-Revision-Date: 2026-12-23\n"
 "Last-Translator: Claude for Avola OS\n"
 "Language-Team: pt_BR\n"
@@ -17,24 +17,24 @@ msgstr ""
 msgid "%1 not available"
 msgstr "%1 indisponível"
 
-#: plasmoid/org.avola.center/contents/ui/Card.qml:80
+#: plasmoid/org.avola.center/contents/ui/Card.qml:83
 msgid "Calendar"
 msgstr "Calendário"
 
-#: plasmoid/org.avola.center/contents/ui/Card.qml:91
 #: plasmoid/org.avola.center/contents/ui/Card.qml:94
+#: plasmoid/org.avola.center/contents/ui/Card.qml:97
 msgid "World clock"
 msgstr "Relógio mundial"
 
-#: plasmoid/org.avola.center/contents/ui/Card.qml:105
+#: plasmoid/org.avola.center/contents/ui/Card.qml:108
 msgid "Playing"
 msgstr "Tocando"
 
-#: plasmoid/org.avola.center/contents/ui/Card.qml:108
+#: plasmoid/org.avola.center/contents/ui/Card.qml:111
 msgid "Media controls"
 msgstr "Controles de mídia"
 
-#: plasmoid/org.avola.center/contents/ui/Card.qml:113
+#: plasmoid/org.avola.center/contents/ui/Card.qml:116
 msgid "Reminder"
 msgstr "Lembrete"
 

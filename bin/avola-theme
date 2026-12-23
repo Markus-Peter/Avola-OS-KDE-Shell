@@ -21,6 +21,17 @@
 # theme lives in a marked block at its end.
 set -euo pipefail
 
+# translations (Markus 2026-12-23): gettext domain "avola-shell" – the desktop's language (KDE: System
+# Settings → Region & Language), English when there is no translation (or no gettext command)
+t() {
+    local s=""
+    if command -v gettext >/dev/null 2>&1; then
+        s=$(TEXTDOMAINDIR="${HOME}/.local/share/locale" gettext -d avola-shell -- "$1" 2>/dev/null || true)
+        [[ ${s} != "$1" ]] || s=$(gettext -d avola-shell -- "$1" 2>/dev/null || true)
+    fi
+    printf '%s' "${s:-$1}"
+}
+tf() { local f; f=$(t "$1"); shift; printf -- "${f}" "$@"; }   # with %s placeholders
 THEMES=${AVOLA_THEMES:-/usr/share/avola/themes}
 CFG=${XDG_CONFIG_HOME:-$HOME/.config}
 DATA=${XDG_DATA_HOME:-$HOME/.local/share}
@@ -80,9 +91,9 @@ apps_helper() {
 }
 apps() { # needs the theme's env values sourced
     local h
-    h=$(apps_helper) || { echo "note: avola-theme-apps not found"; return 0; }
+    h=$(apps_helper) || { echo "$(t "note: avola-theme-apps not found")"; return 0; }
     export ID MODE ACCENT ACCENT2 ACCENT_FG BG CARD CARD2 DIM FG GREEN HEADER RED VIEW YELLOW
-    "${h}" firefox || echo "note: Firefox colours not written"
+    "${h}" firefox || echo "$(t "note: Firefox colours not written")"
     # VS Code's installer takes a few seconds – don't make the theme switch wait
     ( "${h}" vscode >/dev/null 2>&1 & ) || true
 }
@@ -107,13 +118,13 @@ gtk_import() { # <gtk dir> <css file>
 
 apply() {
     local slug=$1 mode=$2 env=${THEMES}/env/${slug}-${mode}.env
-    [[ -f ${env} ]] || die "no theme '${slug}' (${mode}) – see: avola-theme list"
+    [[ -f ${env} ]] || die "$(tf "no theme '%s' (%s) – see: avola-theme list" "${slug}" "${mode}")"
     # shellcheck source=/dev/null
     source "${env}"
 
     # KDE / Qt
     if command -v plasma-apply-colorscheme >/dev/null; then
-        plasma-apply-colorscheme "${ID}" || echo "note: plasma-apply-colorscheme failed (not in a Plasma session?)"
+        plasma-apply-colorscheme "${ID}" || echo "$(t "note: plasma-apply-colorscheme failed (not in a Plasma session?)")"
     fi
     # Panels, dock and widget pop-ups (Plasma style), icons, window borders,
     # app controls, pointer, sounds: avola-look applies the level chosen for
@@ -158,13 +169,13 @@ EOF
     local look
     look=$(command -v avola-look || echo "$(dirname "$(readlink -f "$0")")/avola-look")
     if [[ -x ${look} ]]; then
-        "${look}" apply || echo "note: avola-look apply failed"
+        "${look}" apply || echo "$(t "note: avola-look apply failed")"
     fi
 
     # Firefox and VS Code don't follow the KDE colours: their own colour files
     apps
 
-    echo "Applied ${NAME}. Apps that are already open pick it up after a restart."
+    echo "$(tf "Applied %s. Apps that are already open pick it up after a restart." "${NAME}")"
 }
 
 # Clean KDE: Breeze / Breeze Dark colours, KDE's own GTK sync, Konsole's Breeze
@@ -172,7 +183,7 @@ apply_breeze() {
     local mode=$1 scheme=BreezeDark
     [[ ${mode} == light ]] && scheme=BreezeLight
     if command -v plasma-apply-colorscheme >/dev/null; then
-        plasma-apply-colorscheme "${scheme}" || echo "note: plasma-apply-colorscheme failed (not in a Plasma session?)"
+        plasma-apply-colorscheme "${scheme}" || echo "$(t "note: plasma-apply-colorscheme failed (not in a Plasma session?)")"
     fi
     # Our GTK colour blocks out again – KDE's own GTK sync takes over
     local dir tmp
@@ -202,9 +213,9 @@ apply_breeze() {
     local look
     look=$(command -v avola-look || echo "$(dirname "$(readlink -f "$0")")/avola-look")
     if [[ -x ${look} ]]; then
-        "${look}" apply || echo "note: avola-look apply failed"
+        "${look}" apply || echo "$(t "note: avola-look apply failed")"
     fi
-    echo "Applied KDE's Breeze ${mode}."
+    echo "$(tf "Applied KDE's Breeze %s." "${mode}")"
 }
 
 if (( BREEZE )); then
@@ -214,7 +225,7 @@ if (( BREEZE )); then
             mode=${3:-}
             [[ ${2:-} == dark || ${2:-} == light ]] && mode=$2
             mode=${mode:-dark}
-            [[ ${mode} == dark || ${mode} == light ]] || die "mode must be dark or light"
+            [[ ${mode} == dark || ${mode} == light ]] || die "$(t "mode must be dark or light")"
             apply_breeze "${mode}"
             avola_accent
             ;;
@@ -241,7 +252,7 @@ case ${1:-} in
         # "set dark|light" = the current (Avola: the only) palette in that mode
         if [[ ${slug} == dark || ${slug} == light ]]; then mode=${slug}; slug=$(default_slug); fi
         (( AVOLA_ONLY )) && slug=avola
-        [[ ${mode} == dark || ${mode} == light ]] || die "mode must be dark or light"
+        [[ ${mode} == dark || ${mode} == light ]] || die "$(t "mode must be dark or light")"
         apply "${slug}" "${mode}"
         avola_accent
         ;;
@@ -251,7 +262,7 @@ case ${1:-} in
     apps)
         read -r slug mode < "${STATE}/theme" 2>/dev/null || { slug=$(default_slug); mode=dark; }
         env=${THEMES}/env/${slug}-${mode}.env
-        [[ -f ${env} ]] || die "no theme '${slug}' (${mode})"
+        [[ -f ${env} ]] || die "$(tf "no theme '%s' (%s)" "${slug}" "${mode}")"
         # shellcheck source=/dev/null
         source "${env}"
         apps

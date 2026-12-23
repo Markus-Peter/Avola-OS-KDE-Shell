@@ -1,0 +1,970 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Avola OS KDE shell\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-23 10:48+0100\n"
+"PO-Revision-Date: 2026-12-23\n"
+"Last-Translator: Claude for Avola OS\n"
+"Language-Team: zh_CN\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: bin/avola-applets:75
+#, python-brace-format
+msgid "Plasma is not reachable: {e}"
+msgstr "无法连接 Plasma：{e}"
+
+#: bin/avola-applets:78
+#, python-brace-format
+msgid "Plasma could not change the panel: {output}"
+msgstr "Plasma 无法更改面板：{output}"
+
+#: bin/avola-colours:198 bin/avola-look:62
+#, python-brace-format
+msgid "note: {value} not found – skipped"
+msgstr "注意：未找到 {value} – 已跳过"
+
+#: bin/avola-colours:202 bin/avola-look:66
+#, python-brace-format
+msgid "note: {command} failed: {output}"
+msgstr "注意：{command} 失败：{output}"
+
+#: bin/avola-colours:302 bin/avola-themes:126
+msgid "the themes folder must be inside your home folder"
+msgstr "主题文件夹必须位于你的主文件夹内"
+
+#: bin/avola-colours:619
+msgid "the colour-maker is not installed (/usr/share/avola/colour-maker)"
+msgstr "未安装颜色生成器（/usr/share/avola/colour-maker）"
+
+#: bin/avola-colours:677
+#, python-brace-format
+msgid "colour-maker failed: {output}"
+msgstr "颜色生成器失败：{output}"
+
+#: bin/avola-colours:681
+msgid "colour-maker gave no answer"
+msgstr "颜色生成器没有响应"
+
+#: bin/avola-colours:764
+#, python-brace-format
+msgid "note: colour scheme {scheme} not found – GTK colours unchanged"
+msgstr "注意：未找到配色方案 {scheme} – GTK 颜色未改变"
+
+#: bin/avola-colours:861
+msgid "note: Kvantum is not installed – app controls stay Breeze"
+msgstr "注意：未安装 Kvantum – 应用控件保持 Breeze"
+
+#: bin/avola-colours:945
+#, python-brace-format
+msgid "theme '{theme}' has no presets (is it downloaded?)"
+msgstr "主题“{theme}”没有预设（是否已下载？）"
+
+#: bin/avola-colours:960
+#, python-brace-format
+msgid "Applied {name} ({mode}) – unlocked, not saved yet."
+msgstr "已应用 {name}（{mode}）– 已解锁，尚未保存。"
+
+#: bin/avola-colours:960
+#, python-brace-format
+msgid "Applied {name} ({mode})."
+msgstr "已应用 {name}（{mode}）。"
+
+#: bin/avola-colours:1171
+#, python-brace-format
+msgid "theme '{value}' is not downloaded"
+msgstr "主题“{value}”未下载"
+
+#: bin/avola-colours:1215
+msgid "no theme with presets is active (avola-colours use <theme>)"
+msgstr "没有启用带预设的主题（avola-colours use <theme>）"
+
+#: bin/avola-colours:1217
+#, python-brace-format
+msgid "no preset '{value}' – see: avola-colours list"
+msgstr "没有预设“{value}” – 请看：avola-colours list"
+
+#: bin/avola-colours:1219 bin/avola-colours:1228 bin/avola-colours:1244
+#: bin/avola-colours:1266 bin/avola-colours:1277
+msgid "colours are unlocked – lock them first (save or discard)"
+msgstr "颜色已解锁 – 请先锁定（保存或放弃）"
+
+#: bin/avola-colours:1223
+msgid "mode must be dark or light"
+msgstr "模式必须是 dark 或 light"
+
+#: bin/avola-colours:1242 bin/avola-colours:1252
+#, python-brace-format
+msgid "accent must be one of: {list}"
+msgstr "强调色必须是以下之一：{list}"
+
+#: bin/avola-colours:1254
+msgid "the accent colours are Avola's – a downloaded theme brings its own"
+msgstr "强调色是 Avola 的 – 下载的主题会自带"
+
+#: bin/avola-colours:1258
+#, python-brace-format
+msgid "Accent: {name}."
+msgstr "强调色：{name}。"
+
+#: bin/avola-colours:1262
+msgid "the active theme has no colour lists"
+msgstr "当前主题没有颜色列表"
+
+#: bin/avola-colours:1264
+#, python-brace-format
+msgid "background must be one of: {list}"
+msgstr "背景必须是以下之一：{list}"
+
+#: bin/avola-colours:1275
+msgid "the active theme has no contrast accents"
+msgstr "当前主题没有对比强调色"
+
+#: bin/avola-colours:1286
+msgid "the active theme has no pointer template"
+msgstr "当前主题没有指针模板"
+
+#: bin/avola-colours:1289
+#, python-brace-format
+msgid "{setting} must be one of: {list}"
+msgstr "{setting} 必须是以下之一：{list}"
+
+#: bin/avola-colours:1302
+msgid "KDE original has no presets to unlock"
+msgstr "KDE 原始主题没有可解锁的预设"
+
+#: bin/avola-colours:1307
+msgid "unlocked"
+msgstr "已解锁"
+
+#: bin/avola-colours:1310
+msgid "unlock first"
+msgstr "请先解锁"
+
+#: bin/avola-colours:1318
+msgid "nothing unlocked"
+msgstr "没有解锁任何内容"
+
+#: bin/avola-colours:1322
+msgid "give the preset a name"
+msgstr "给预设起个名字"
+
+#: bin/avola-colours:1335
+#, python-brace-format
+msgid "no own preset '{value}'"
+msgstr "没有自定义预设“{value}”"
+
+#: bin/avola-colours:1341
+msgid "deleted"
+msgstr "已删除"
+
+#: bin/avola-colours:1357
+msgid "no theme active"
+msgstr "没有启用的主题"
+
+#: bin/avola-colours:1367
+msgid "added"
+msgstr "已添加"
+
+#: bin/avola-effects:269
+#, python-brace-format
+msgid "not a setting: {kv}"
+msgstr "不是设置项：{kv}"
+
+#: bin/avola-effects:275
+msgid "Effects: on"
+msgstr "效果：开"
+
+#: bin/avola-effects:275
+msgid "Effects: off (KDE's defaults)"
+msgstr "效果：关（KDE 默认）"
+
+#: bin/avola-glow:358
+#, python-brace-format
+msgid ""
+"{theme}: glow {glow}, intensity {intensity} %, see-through {transparency} %"
+msgstr "{theme}：光晕 {glow}，强度 {intensity} %，透明度 {transparency} %"
+
+#: bin/avola-glow:375
+#, python-brace-format
+msgid ""
+"Avola: glow {glow}, intensity {intensity} %, see-through {transparency} %"
+msgstr "Avola：光晕 {glow}，强度 {intensity} %，透明度 {transparency} %"
+
+#: bin/avola-glow:396
+#, python-brace-format
+msgid "{value} needs a number"
+msgstr "{value} 需要一个数字"
+
+#: bin/avola-glow:408
+msgid "popups needs a number or theme"
+msgstr "popups 需要一个数字或 theme"
+
+#: bin/avola-login:196
+#, python-brace-format
+msgid "cancelled – no password given ({reason})"
+msgstr "已取消 – 未输入密码（{reason}）"
+
+#: bin/avola-login:196
+msgid "cancelled – no password given"
+msgstr "已取消 – 未输入密码"
+
+#: bin/avola-login:214
+msgid ""
+"this image has no login helper yet (avola-login-sync) – the login stays "
+"Avola's"
+msgstr "此映像还没有登录助手（avola-login-sync）– 登录界面保持 Avola 的"
+
+#: bin/avola-login:217
+msgid "Login: Avola's own again"
+msgstr "登录：恢复为 Avola 自己的"
+
+#: bin/avola-login:221
+msgid "Login: the current wallpaper and colours"
+msgstr "登录：当前壁纸和颜色"
+
+#: bin/avola-login:221
+msgid "Login: the current colours (no picture found – colours only)"
+msgstr "登录：当前颜色（未找到图片 – 仅颜色）"
+
+#: bin/avola-look:179
+#, python-brace-format
+msgid "{part}: {level} ({tid}) is not installed – using KDE's own"
+msgstr "{part}：{level}（{tid}）未安装 – 使用 KDE 自己的"
+
+#: bin/avola-look:286
+msgid ""
+"a downloaded theme is active – its parts come from avola-colours (nothing "
+"changed)"
+msgstr "当前是下载的主题 – 其组件来自 avola-colours（未做更改）"
+
+#: bin/avola-look:299
+#, python-brace-format
+msgid "{part}: shown as {used}"
+msgstr "{part}：显示为 {used}"
+
+#: bin/avola-look:365
+msgid "a look is set already – left as it is"
+msgstr "已设置外观 – 保持不变"
+
+#: bin/avola-partner:136
+msgid "grey"
+msgstr "灰色"
+
+#: bin/avola-partner:138 bin/avola-partner:140 bin/avola-partner:143
+msgid "red"
+msgstr "红色"
+
+#: bin/avola-partner:138
+msgid "orange"
+msgstr "橙色"
+
+#: bin/avola-partner:138
+msgid "amber"
+msgstr "琥珀色"
+
+#: bin/avola-partner:138
+msgid "yellow"
+msgstr "黄色"
+
+#: bin/avola-partner:138
+msgid "lime"
+msgstr "青柠色"
+
+#: bin/avola-partner:139
+msgid "green"
+msgstr "绿色"
+
+#: bin/avola-partner:139
+msgid "teal"
+msgstr "蓝绿色"
+
+#: bin/avola-partner:139
+msgid "cyan"
+msgstr "青色"
+
+#: bin/avola-partner:139
+msgid "blue"
+msgstr "蓝色"
+
+#: bin/avola-partner:139
+msgid "violet"
+msgstr "紫罗兰色"
+
+#: bin/avola-partner:140
+msgid "purple"
+msgstr "紫色"
+
+#: bin/avola-partner:140
+msgid "pink"
+msgstr "粉色"
+
+#: bin/avola-partner:179
+#, python-brace-format
+msgid "From {theme} – {hue}"
+msgstr "来自 {theme} – {hue}"
+
+#: bin/avola-partner:181
+msgid "Opposite"
+msgstr "对比色"
+
+#: bin/avola-partner:182 bin/avola-partner:183
+msgid "Near opposite"
+msgstr "近对比色"
+
+#: bin/avola-partner:184
+msgid "Neighbour"
+msgstr "邻近色"
+
+#: bin/avola-partner:185
+msgid "Far neighbour"
+msgstr "远邻近色"
+
+#: bin/avola-partner:186
+msgid "Soft"
+msgstr "柔和"
+
+#: bin/avola-partner:186
+msgid "Deep"
+msgstr "深沉"
+
+#: bin/avola-partner:190
+#, python-brace-format
+msgid "light {hue}"
+msgstr "浅{hue}"
+
+#: bin/avola-partner:190
+#, python-brace-format
+msgid "dark {hue}"
+msgstr "深{hue}"
+
+#: bin/avola-partner:420
+#, python-brace-format
+msgid "bar icons: {value}"
+msgstr "栏图标：{value}"
+
+#: bin/avola-partner:436
+#, python-brace-format
+msgid "unknown partner colour: {name} ({list})"
+msgstr "未知的搭配色：{name}（{list}）"
+
+#: bin/avola-partner:447
+#, python-brace-format
+msgid "bar icons: {name} ({n}/{total})"
+msgstr "栏图标：{name}（{n}/{total}）"
+
+#: bin/avola-partner:447
+#, python-brace-format
+msgid "dock halo: {name} ({n}/{total})"
+msgstr "程序坞光环：{name}（{n}/{total}）"
+
+#: bin/avola-partner:461
+msgid "colour must be #rrggbb"
+msgstr "颜色必须是 #rrggbb"
+
+#: bin/avola-sidepanels:153
+#, python-brace-format
+msgid "Plasma could not change the side panels: {output}"
+msgstr "Plasma 无法更改侧边面板：{output}"
+
+#: bin/avola-sidepanels:283
+msgid "the panel number is 1–4"
+msgstr "面板编号为 1–4"
+
+#: bin/avola-sidepanels:338
+msgid "size must be 24–96 pixels or default"
+msgstr "大小必须是 24–96 像素或 default"
+
+#: bin/avola-sidepanels:347
+#, python-brace-format
+msgid "no such app in the menu: {app}"
+msgstr "菜单中没有这个应用：{app}"
+
+#: bin/avola-sidepanels:353
+#, python-brace-format
+msgid "{name} is not in {name2}."
+msgstr "{name} 不在 {name2} 中。"
+
+#: bin/avola-themes:201
+msgid ""
+"this system has no key to check theme signatures yet (allowed_signers) – a "
+"system update brings it"
+msgstr "此系统还没有用于验证主题签名的密钥（allowed_signers）– 系统更新会带来它"
+
+#: bin/avola-themes:209
+#, python-brace-format
+msgid "the signature of {value} is not valid – not installed"
+msgstr "{value} 的签名无效 – 未安装"
+
+#: bin/avola-themes:214
+msgid "only https downloads"
+msgstr "仅限 https 下载"
+
+#: bin/avola-themes:266
+msgid "the theme file must have exactly one top folder"
+msgstr "主题文件必须只有一个顶层文件夹"
+
+#: bin/avola-themes:269
+#, python-brace-format
+msgid "bad top folder '{top}'"
+msgstr "无效的顶层文件夹“{top}”"
+
+#: bin/avola-themes:272
+#, python-brace-format
+msgid "unsafe entry in the theme file: {name}"
+msgstr "主题文件中有不安全的条目：{name}"
+
+#: bin/avola-themes:274
+#, python-brace-format
+msgid "link leaves its folder: {name} → {linkname}"
+msgstr "链接超出了其文件夹：{name} → {linkname}"
+
+#: bin/avola-themes:280
+msgid "theme-package.json missing or broken"
+msgstr "theme-package.json 缺失或损坏"
+
+#: bin/avola-themes:282
+msgid "theme-package.json: id or version does not match"
+msgstr "theme-package.json：id 或版本不匹配"
+
+#: bin/avola-themes:292 libexec/avola-theme-system:194
+#, python-brace-format
+msgid "checksum wrong: {name}"
+msgstr "校验和错误：{name}"
+
+#: bin/avola-themes:297
+#, python-brace-format
+msgid "file not in FILES.sha256: {rel}"
+msgstr "文件不在 FILES.sha256 中：{rel}"
+
+#: bin/avola-themes:299
+#, python-brace-format
+msgid "program file in a theme file: {rel}"
+msgstr "主题文件中有程序文件：{rel}"
+
+#: bin/avola-themes:302 bin/avola-themes:511
+#, python-brace-format
+msgid "this theme needs a system update: {reason}"
+msgstr "此主题需要系统更新：{reason}"
+
+#: bin/avola-themes:330
+#, python-brace-format
+msgid "{folder}: {n} installed"
+msgstr "{folder}：已安装 {n} 个"
+
+#: bin/avola-themes:340
+#, python-brace-format
+msgid "{folder}: kpackagetool6 missing – skipped"
+msgstr "{folder}：缺少 kpackagetool6 – 已跳过"
+
+#: bin/avola-themes:348
+#, python-brace-format
+msgid "{folder} {name}: not installed ({value})"
+msgstr "{folder} {name}：未安装（{value}）"
+
+#: bin/avola-themes:350
+msgid ""
+"boot menu and login: Settings → Theme → \"Use <preset>\" (asks for the admin"
+" password)"
+msgstr "启动菜单和登录：设置 → 主题 → “使用 <预设>”（会询问管理员密码）"
+
+#: bin/avola-themes:369
+msgid "no themes folder yet – choose one first (avola-themes folder <dir>)"
+msgstr "还没有主题文件夹 – 请先选择一个（avola-themes folder <dir>）"
+
+#: bin/avola-themes:411
+msgid "not enough free space in the themes folder"
+msgstr "主题文件夹空间不足"
+
+#: bin/avola-themes:416
+msgid "installing the parts"
+msgstr "正在安装组件"
+
+#: bin/avola-themes:454
+msgid "applying the new version"
+msgstr "正在应用新版本"
+
+#: bin/avola-themes:456
+#, python-brace-format
+msgid "{name} {version} installed (unsigned test theme)"
+msgstr "已安装 {name} {version}（未签名的测试主题）"
+
+#: bin/avola-themes:456
+#, python-brace-format
+msgid "{name} {version} installed"
+msgstr "已安装 {name} {version}"
+
+#: bin/avola-themes:503 libexec/avola-theme-system:169
+msgid "bad theme id"
+msgstr "无效的主题 id"
+
+#: bin/avola-themes:515
+#, python-brace-format
+msgid "downloading {name} {version}"
+msgstr "正在下载 {name} {version}"
+
+#: bin/avola-themes:518 bin/avola-themes:540
+msgid "checking the signature"
+msgstr "正在验证签名"
+
+#: bin/avola-themes:521
+msgid "the file does not match the theme list (sha256) – not installed"
+msgstr "文件与主题列表不符（sha256）– 未安装"
+
+#: bin/avola-themes:522 bin/avola-themes:544
+msgid "checking the files"
+msgstr "正在检查文件"
+
+#: bin/avola-themes:525
+msgid "the file is not the theme the list names"
+msgstr "该文件不是列表所指的主题"
+
+#: bin/avola-themes:531
+msgid "installing a theme file needs the test switch (Settings → Themes)"
+msgstr "安装主题文件需要打开测试开关（设置 → 主题）"
+
+#: bin/avola-themes:534
+#, python-brace-format
+msgid "no file {f}"
+msgstr "没有文件 {f}"
+
+#: bin/avola-themes:536
+msgid "no themes folder yet – choose one first"
+msgstr "还没有主题文件夹 – 请先选择一个"
+
+#: bin/avola-themes:552
+#, python-brace-format
+msgid "'{tid}' comes with the system and can't be removed"
+msgstr "“{tid}”随系统提供，无法移除"
+
+#: bin/avola-themes:555
+#, python-brace-format
+msgid "'{theme}' comes with the system and can't be removed"
+msgstr "“{theme}”随系统提供，无法移除"
+
+#: bin/avola-themes:555
+#, python-brace-format
+msgid "'{theme}' is not installed"
+msgstr "“{theme}”未安装"
+
+#: bin/avola-themes:557
+msgid "the system's own version stays and takes over again"
+msgstr "系统自带的版本保留并重新生效"
+
+#: bin/avola-themes:563
+msgid "switching to KDE original first"
+msgstr "先切换到 KDE 原始主题"
+
+#: bin/avola-themes:587
+#, python-brace-format
+msgid "{theme} removed"
+msgstr "已移除 {theme}"
+
+#: bin/avola-themes:587
+#, python-brace-format
+msgid "{theme} removed (your own presets are kept)"
+msgstr "已移除 {theme}（你的自定义预设会保留）"
+
+#: bin/avola-themes:608
+#, python-brace-format
+msgid "test switch: {state}"
+msgstr "测试开关：{state}"
+
+#: bin/avola-wallpaper:135
+msgid "Plasma is not running"
+msgstr "Plasma 未运行"
+
+#: bin/avola-wallpaper:141
+#, python-brace-format
+msgid "Plasma refused the script: {out}"
+msgstr "Plasma 拒绝了脚本：{out}"
+
+#: bin/avola-wallpaper:143
+#, python-brace-format
+msgid "Plasma could not change the background: {value}"
+msgstr "Plasma 无法更改背景：{value}"
+
+#: bin/avola-wallpaper:531
+#, python-brace-format
+msgid "unknown setting: {kv}"
+msgstr "未知设置：{kv}"
+
+#: bin/avola-wallpaper:542
+#, python-brace-format
+msgid "Focus blur: {kind}, strength {strength} %, lock screen {value}."
+msgstr "焦点模糊：{kind}，强度 {strength} %，锁屏 {value}。"
+
+#: bin/avola-wallpaper:542
+msgid "blurred too"
+msgstr "也模糊"
+
+#: bin/avola-wallpaper:542
+msgid "sharp"
+msgstr "清晰"
+
+#: bin/avola-wallpaper:544
+msgid "Focus blur off."
+msgstr "焦点模糊已关闭。"
+
+#: bin/avola-wallpaper:565
+#, python-brace-format
+msgid "{value} needs a number 0…100"
+msgstr "{value} 需要 0…100 的数字"
+
+#: bin/avola-wallpaper:572
+msgid "no such accent wallpaper of this theme"
+msgstr "此主题没有这个强调色壁纸"
+
+#: bin/avola-wallpaper:614
+msgid "no folder chosen yet"
+msgstr "还没有选择文件夹"
+
+#: bin/avola-wallpaper:623
+#, python-brace-format
+msgid "no pictures in {folder}"
+msgstr "{folder} 中没有图片"
+
+#: bin/avola-wallpaper:635
+#, python-brace-format
+msgid "no pictures in {value}"
+msgstr "{value} 中没有图片"
+
+#: bin/avola-wallpaper:635
+msgid "the folder"
+msgstr "该文件夹"
+
+#: bin/avola-wallpaper:678
+#, python-brace-format
+msgid "Lock screen: as the desktop ({lock_sync})"
+msgstr "锁屏：与桌面相同（{lock_sync}）"
+
+#: bin/avola-wallpaper:683
+#, python-brace-format
+msgid "Background: the theme's ({n}/{total} {label})"
+msgstr "背景：主题自带（{n}/{total} {label}）"
+
+#: bin/avola-wallpaper:688
+msgid "KDE's Picture of the Day wallpaper (kdeplasma-addons) is not installed"
+msgstr "未安装 KDE 的“每日图片”壁纸（kdeplasma-addons）"
+
+#: bin/avola-wallpaper:691
+msgid "Background: Bing picture of the day"
+msgstr "背景：必应每日图片"
+
+#: bin/avola-wallpaper:699
+#, python-brace-format
+msgid "no such folder or picture: {p}"
+msgstr "没有这个文件夹或图片：{p}"
+
+#: bin/avola-wallpaper:710
+#, python-brace-format
+msgid "Background: {folder} (slideshow)"
+msgstr "背景：{folder}（幻灯片）"
+
+#: bin/avola-wallpaper:710
+#, python-brace-format
+msgid "Background: {folder} – {picture}"
+msgstr "背景：{folder} – {picture}"
+
+#: bin/avola-wallpaper:718
+msgid "the interval is 1–1440 minutes"
+msgstr "间隔为 1–1440 分钟"
+
+#: bin/avola-wallpaper:723
+#, python-brace-format
+msgid "Slideshow: {slideshow}, every {interval} min"
+msgstr "幻灯片：{slideshow}，每 {interval} 分钟"
+
+#: bin/avola-wallpaper:732
+#, python-brace-format
+msgid "Slideshow order: {value}"
+msgstr "幻灯片顺序：{value}"
+
+#: bin/avola-wallpaper:740
+msgid "Bing's picture of the day has no next or previous picture"
+msgstr "必应每日图片没有下一张或上一张"
+
+#: libexec/avola-folder-icons:287
+msgid "folder icons: on"
+msgstr "文件夹图标：开"
+
+#: libexec/avola-folder-icons:291
+msgid "folder icons: off (the icons it set are removed)"
+msgstr "文件夹图标：关（已设置的图标会被移除）"
+
+#: libexec/avola-theme-apps:142
+#, python-brace-format
+msgid "Firefox: {n} profile(s) coloured"
+msgstr "Firefox：已为 {n} 个配置文件着色"
+
+#: libexec/avola-theme-apps:142
+msgid "Firefox: no profile yet (gets the colours after its first start)"
+msgstr "Firefox：还没有配置文件（首次启动后获得颜色）"
+
+#: libexec/avola-theme-apps:215
+msgid "VS Code: not installed"
+msgstr "VS Code：未安装"
+
+#: libexec/avola-theme-apps:252
+msgid "VS Code: theme not installed:"
+msgstr "VS Code：主题未安装："
+
+#: libexec/avola-theme-apps:267
+msgid ""
+"VS Code: Avola colour theme updated (Ctrl+K Ctrl+T → \"Avola\"; open "
+"windows: reload)"
+msgstr "VS Code：Avola 配色主题已更新（Ctrl+K Ctrl+T → “Avola”；已打开的窗口：重新加载）"
+
+#: libexec/avola-theme-system:133
+msgid "note: the boot menu is updated at the next start"
+msgstr "注意：启动菜单会在下次启动时更新"
+
+#: libexec/avola-theme-system:138 libexec/avola-theme-system:234
+msgid "needs the admin password – run through pkexec"
+msgstr "需要管理员密码 – 请通过 pkexec 运行"
+
+#: libexec/avola-theme-system:140
+msgid "bad preset id"
+msgstr "无效的预设 id"
+
+#: libexec/avola-theme-system:142
+msgid ""
+"this system has no theme key – boot menu and login only from signed themes"
+msgstr "此系统没有主题密钥 – 启动菜单和登录界面只能来自已签名的主题"
+
+#: libexec/avola-theme-system:146
+msgid ""
+"no signed theme file there (needs <file> and <file>.sig – test themes can't "
+"change boot and login)"
+msgstr "那里没有已签名的主题文件（需要 <file> 和 <file>.sig – 测试主题不能更改启动和登录）"
+
+#: libexec/avola-theme-system:148
+msgid "theme file too big"
+msgstr "主题文件太大"
+
+#: libexec/avola-theme-system:161
+msgid "the theme file's signature is not valid"
+msgstr "主题文件的签名无效"
+
+#: libexec/avola-theme-system:166
+msgid "bad theme file"
+msgstr "无效的主题文件"
+
+#: libexec/avola-theme-system:172
+msgid "theme format not known here"
+msgstr "此处无法识别的主题格式"
+
+#: libexec/avola-theme-system:184
+#, python-brace-format
+msgid "the theme has no login screen for preset '{preset}'"
+msgstr "该主题没有预设“{preset}”的登录界面"
+
+#: libexec/avola-theme-system:191
+#, python-brace-format
+msgid "unsafe entry: {name}"
+msgstr "不安全的条目：{name}"
+
+#: libexec/avola-theme-system:201
+msgid "the login screen has no Main.qml"
+msgstr "登录界面没有 Main.qml"
+
+#: libexec/avola-theme-system:229
+#, python-brace-format
+msgid "Login: {name} – {preset} (at the next login)"
+msgstr "登录：{name} – {preset}（下次登录时）"
+
+#: libexec/avola-theme-system:242
+msgid "Login: the image's own again"
+msgstr "登录：恢复为映像自带的"
+
+#: bin/avola-boottable:34
+msgid "The Bootc Image Switcher is not installed."
+msgstr "未安装 Bootc Image Switcher。"
+
+#: bin/avola-buttons:30
+msgid "Window buttons: right"
+msgstr "窗口按钮：右侧"
+
+#: bin/avola-buttons:31
+msgid "Window buttons: left"
+msgstr "窗口按钮：左侧"
+
+#: bin/avola-dock:60
+msgid "Plasma refused the script: %s"
+msgstr "Plasma 拒绝了脚本：%s"
+
+#: bin/avola-dock:61
+msgid "Plasma could not change the panels: %s"
+msgstr "Plasma 无法更改面板：%s"
+
+#: bin/avola-dock:123
+msgid "behaviour must be always, covered or hidden"
+msgstr "行为必须是 always、covered 或 hidden"
+
+#: bin/avola-dock:216
+msgid "size must be 20–128 pixels or default"
+msgstr "大小必须是 20–128 像素或 default"
+
+#: bin/avola-dock:221
+msgid "%s: size %s"
+msgstr "%s：大小 %s"
+
+#: bin/avola-dock:235
+msgid "%s: bar %s"
+msgstr "%s：栏 %s"
+
+#: bin/avola-dock:240
+msgid "bar size must be 20–96 pixels or default"
+msgstr "栏大小必须是 20–96 像素或 default"
+
+#: bin/avola-dock:245
+msgid "%s: bar size %s"
+msgstr "%s：栏大小 %s"
+
+#: bin/avola-dock:251
+msgid "button size must be 50–100 (%)"
+msgstr "按钮大小必须是 50–100（%）"
+
+#: bin/avola-dock:252
+msgid "buttons: size %s %%"
+msgstr "按钮：大小 %s %%"
+
+#: bin/avola-dock:255
+msgid "button opacity must be 0–100 (%)"
+msgstr "按钮不透明度必须是 0–100（%）"
+
+#: bin/avola-dock:257
+msgid "KDE original keeps KDE's look – button strength is a theme setting"
+msgstr "KDE 原始主题保留 KDE 的外观 – 按钮强度是主题设置"
+
+#: bin/avola-dock:258
+msgid "buttons: opacity %s %% (%s)"
+msgstr "按钮：不透明度 %s %%（%s）"
+
+#: bin/avola-dock:261
+msgid "pill roundness must be 0–100 (%)"
+msgstr "药丸圆角必须是 0–100（%）"
+
+#: bin/avola-dock:262
+msgid "buttons: roundness %s %%"
+msgstr "按钮：圆角 %s %%"
+
+#: bin/avola-dock:281
+msgid "dock: %s (the top bar always sits on the edge)"
+msgstr "程序坞：%s（顶栏始终贴边）"
+
+#: bin/avola-layout:154
+msgid "layout file %s/%s.js missing"
+msgstr "缺少布局文件 %s/%s.js"
+
+#: bin/avola-layout:164
+msgid "Layout: %s"
+msgstr "布局：%s"
+
+#: bin/avola-power:41
+msgid "%s didn't work: %s"
+msgstr "%s 未成功：%s"
+
+#: bin/avola-power:55
+msgid ""
+"Logging out didn't work: KDE's logout service (org.kde.Shutdown) didn't "
+"answer"
+msgstr "注销未成功：KDE 的注销服务（org.kde.Shutdown）没有响应"
+
+#: bin/avola-remind:31
+msgid "time must look like 25, 25m, 1h or 90s"
+msgstr "时间格式应类似 25、25m、1h 或 90s"
+
+#: bin/avola-remind:84
+msgid "time must be more than 0"
+msgstr "时间必须大于 0"
+
+#: bin/avola-sounds:25
+msgid "system sounds: %s"
+msgstr "系统声音：%s"
+
+#: bin/avola-terminal:50
+msgid "Terminal"
+msgstr "终端"
+
+#: bin/avola-terminal:51
+msgid "Claude (local)"
+msgstr "Claude（本地）"
+
+#: bin/avola-terminal:51
+msgid "Local AI chat"
+msgstr "本地 AI 聊天"
+
+#: bin/avola-terminal:108
+msgid "Yakuake did not start"
+msgstr "Yakuake 未启动"
+
+#: bin/avola-theme:94
+msgid "note: avola-theme-apps not found"
+msgstr "注意：未找到 avola-theme-apps"
+
+#: bin/avola-theme:96
+msgid "note: Firefox colours not written"
+msgstr "注意：未写入 Firefox 颜色"
+
+#: bin/avola-theme:121
+msgid "no theme '%s' (%s) – see: avola-theme list"
+msgstr "没有主题“%s”（%s）– 请看：avola-theme list"
+
+#: bin/avola-theme:127 bin/avola-theme:186
+msgid "note: plasma-apply-colorscheme failed (not in a Plasma session?)"
+msgstr "注意：plasma-apply-colorscheme 失败（不在 Plasma 会话中？）"
+
+#: bin/avola-theme:172 bin/avola-theme:216
+msgid "note: avola-look apply failed"
+msgstr "注意：avola-look apply 失败"
+
+#: bin/avola-theme:178
+msgid "Applied %s. Apps that are already open pick it up after a restart."
+msgstr "已应用 %s。已打开的应用重启后才会采用。"
+
+#: bin/avola-theme:218
+msgid "Applied KDE's Breeze %s."
+msgstr "已应用 KDE 的 Breeze %s。"
+
+#: bin/avola-theme:265
+msgid "no theme '%s' (%s)"
+msgstr "没有主题“%s”（%s）"
+
+#: bin/avola-tiling:121
+msgid "Kröhnkite is not installed"
+msgstr "未安装 Kröhnkite"
+
+#: bin/avola-tiling:123
+msgid "KWin did not load Kröhnkite"
+msgstr "KWin 未加载 Kröhnkite"
+
+#: bin/avola-tiling:125
+msgid "Kröhnkite's BTree layout could not be switched on"
+msgstr "无法开启 Kröhnkite 的 BTree 布局"
+
+#: bin/avola-tiling:133
+msgid "Kröhnkite's Floating layout could not be switched on"
+msgstr "无法开启 Kröhnkite 的浮动布局"
+
+#: libexec/avola-claude-tab:20
+msgid ""
+"Claude Code is not installed yet – it is set up at the first login when "
+"there is a network."
+msgstr "Claude Code 尚未安装 – 首次登录且有网络时会自动设置。"
+
+#: libexec/avola-claude-tab:21
+msgid "Install it now with:  curl -fsSL https://claude.ai/install.sh | bash"
+msgstr "现在安装：  curl -fsSL https://claude.ai/install.sh | bash"
+
+#: libexec/avola-system-look:57
+msgid "not allowed: %s"
+msgstr "不允许：%s"
+
+#: libexec/avola-system-look:77
+msgid "Boot menu %s, login %s, background %s"
+msgstr "启动菜单 %s，登录 %s，背景 %s"

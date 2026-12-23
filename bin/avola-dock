@@ -35,6 +35,17 @@
 # Used by the Dock block in the Avola Center card.
 set -euo pipefail
 
+# translations (Markus 2026-12-23): gettext domain "avola-shell" – the desktop's language (KDE: System
+# Settings → Region & Language), English when there is no translation (or no gettext command)
+t() {
+    local s=""
+    if command -v gettext >/dev/null 2>&1; then
+        s=$(TEXTDOMAINDIR="${HOME}/.local/share/locale" gettext -d avola-shell -- "$1" 2>/dev/null || true)
+        [[ ${s} != "$1" ]] || s=$(gettext -d avola-shell -- "$1" 2>/dev/null || true)
+    fi
+    printf '%s' "${s:-$1}"
+}
+tf() { local f; f=$(t "$1"); shift; printf -- "${f}" "$@"; }   # with %s placeholders
 STATE=${XDG_STATE_HOME:-$HOME/.local/state}/avola
 
 die() { echo "avola-dock: $*" >&2; exit 1; }
@@ -46,8 +57,8 @@ evaluate() {
     local out
     out=$(busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s \
           "$1
-print(\"avola-ok\");" 2>&1) || die "Plasma refused the script: ${out}"
-    [[ ${out} == *avola-ok* ]] || die "Plasma could not change the panels: ${out#s }"
+print(\"avola-ok\");" 2>&1) || die "$(tf "Plasma refused the script: %s" "${out}")"
+    [[ ${out} == *avola-ok* ]] || die "$(tf "Plasma could not change the panels: %s" "${out#s }")"
 }
 
 BUTTONS=${STATE}/bar-buttons
@@ -109,7 +120,7 @@ hiding() {
         always)  echo none ;;
         covered) echo dodgewindows ;;
         hidden)  echo autohide ;;
-        *)       die "behaviour must be always, covered or hidden" ;;
+        *)       die "$(t "behaviour must be always, covered or hidden")" ;;
     esac
 }
 
@@ -202,12 +213,12 @@ case ${1:-} in
     size)
         v=${2:?usage: avola-dock size <pixels|default>}
         if [[ ${v} != default ]]; then
-            [[ ${v} =~ ^[0-9]+$ ]] && (( v >= 20 && v <= 128 )) || die "size must be 20–128 pixels or default"
+            [[ ${v} =~ ^[0-9]+$ ]] && (( v >= 20 && v <= 128 )) || die "$(t "size must be 20–128 pixels or default")"
         fi
         put size "${v}"
         apply
         reglow
-        echo "$(layout): size ${v}"
+        echo "$(tf "%s: size %s" "$(layout)" "${v}")"
         ;;
     behaviour|behavior)
         v=${2:?usage: avola-dock behaviour always|covered|hidden}
@@ -221,34 +232,34 @@ case ${1:-} in
         hiding "${v}" >/dev/null
         put bar "${v}"
         apply
-        echo "$(layout): bar ${v}"
+        echo "$(tf "%s: bar %s" "$(layout)" "${v}")"
         ;;
     barsize)
         v=${2:?usage: avola-dock barsize <pixels|default>}
         if [[ ${v} != default ]]; then
-            [[ ${v} =~ ^[0-9]+$ ]] && (( v >= 20 && v <= 96 )) || die "bar size must be 20–96 pixels or default"
+            [[ ${v} =~ ^[0-9]+$ ]] && (( v >= 20 && v <= 96 )) || die "$(t "bar size must be 20–96 pixels or default")"
         fi
         put barsize "${v}"
         apply
         reglow
-        echo "$(layout): bar size ${v}"
+        echo "$(tf "%s: bar size %s" "$(layout)" "${v}")"
         ;;
     buttons)
         case ${2:-} in
             size)
                 v=${3:?usage: avola-dock buttons size <50-100>}
-                [[ ${v} =~ ^[0-9]+$ ]] && (( v >= 50 && v <= 100 )) || die "button size must be 50–100 (%)"
-                bput size "${v}"; apply_buttons; echo "buttons: size ${v} %" ;;
+                [[ ${v} =~ ^[0-9]+$ ]] && (( v >= 50 && v <= 100 )) || die "$(t "button size must be 50–100 (%)")"
+                bput size "${v}"; apply_buttons; echo "$(tf "buttons: size %s %%" "${v}")" ;;
             opacity)
                 v=${3:?usage: avola-dock buttons opacity <0-100>}
-                [[ ${v} =~ ^[0-9]+$ ]] && (( v <= 100 )) || die "button opacity must be 0–100 (%)"
+                [[ ${v} =~ ^[0-9]+$ ]] && (( v <= 100 )) || die "$(t "button opacity must be 0–100 (%)")"
                 t=$(theme)
-                [[ ${t} != kde ]] || die "KDE original keeps KDE's look – button strength is a theme setting"
-                bput "opacity.${t}" "${v}"; apply_buttons; echo "buttons: opacity ${v} % (${t})" ;;
+                [[ ${t} != kde ]] || die "$(t "KDE original keeps KDE's look – button strength is a theme setting")"
+                bput "opacity.${t}" "${v}"; apply_buttons; echo "$(tf "buttons: opacity %s %% (%s)" "${v}" "${t}")" ;;
             radius)
                 v=${3:?usage: avola-dock buttons radius <0-100>}
-                [[ ${v} =~ ^[0-9]+$ ]] && (( v <= 100 )) || die "pill roundness must be 0–100 (%)"
-                bput radius "${v}"; apply_buttons; reglow; echo "buttons: roundness ${v} %" ;;
+                [[ ${v} =~ ^[0-9]+$ ]] && (( v <= 100 )) || die "$(t "pill roundness must be 0–100 (%)")"
+                bput radius "${v}"; apply_buttons; reglow; echo "$(tf "buttons: roundness %s %%" "${v}")" ;;
             apply)  apply_buttons ;;   # for avola-layout, after new panels
             status) echo "$(bget size 70) $(opacity_now) $(bget radius 100)" ;;
             *) die "usage: avola-dock buttons size <50-100>|opacity <0-100>|radius <0-100>|status" ;;
@@ -267,7 +278,7 @@ case ${1:-} in
         apply_edge
         reglow
         [[ ${v} == float ]] && { sleep 1; nudge; }   # after KDE's float animation
-        echo "dock: ${v} (the top bar always sits on the edge)"
+        echo "$(tf "dock: %s (the top bar always sits on the edge)" "${v}")"
         ;;
     nudge)      # with animations off: float the floating panels again with animations on (see nudge())
         nudge

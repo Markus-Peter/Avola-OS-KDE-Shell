@@ -26,6 +26,13 @@ import sys
 import time
 from pathlib import Path
 
+# translations (Markus 2026-12-23): gettext domain "avola-shell" – the desktop's language (KDE: System
+# Settings → Region & Language), English when there is no translation
+import gettext as _gettext
+_t = next((t.gettext for d in (os.path.expanduser("~/.local/share/locale"), None)
+           for t in [_gettext.translation("avola-shell", d, fallback=True)]
+           if type(t) is not _gettext.NullTranslations), lambda s: s)
+
 HOME = Path.home()
 STATE = Path(os.environ.get("XDG_STATE_HOME") or HOME / ".local/state") / "avola"
 CACHE = Path(os.environ.get("XDG_CACHE_HOME") or HOME / ".cache")
@@ -186,7 +193,7 @@ def run_helper(args):
         print(r.stdout.strip())
     msg = next((l.strip() for l in reversed(r.stderr.splitlines()) if l.strip()), "")
     if r.returncode in (126, 127):
-        die("cancelled – no password given" + (f" ({msg})" if msg else ""))
+        die(_t("cancelled – no password given ({reason})").format(reason=msg) if msg else _t("cancelled – no password given"))
     if r.returncode != 0:
         die(msg or f"the login helper refused (exit {r.returncode})")
     return r
@@ -204,14 +211,14 @@ def main(a):
     if a[0] not in ("apply", "reset") or len(a) != 1:
         sys.exit(__doc__)
     if not HELPER.is_file():
-        die("this image has no login helper yet (avola-login-sync) – the login stays Avola's")
+        die(_t("this image has no login helper yet (avola-login-sync) – the login stays Avola's"))
     if a[0] == "reset":
         run_helper(["reset"])
-        print("Login: Avola's own again")
+        print(_t("Login: Avola's own again"))
         return
     pic = own_copy(picture())
     run_helper(["apply"] + (["--picture", pic] if pic else []) + [f"{k}={v}" for k, v in colours().items()])
-    print("Login: the current wallpaper and colours" + ("" if pic else " (no picture found – colours only)"))
+    print(_t("Login: the current wallpaper and colours") if pic else _t("Login: the current colours (no picture found – colours only)"))
 
 
 if __name__ == "__main__":

@@ -34,6 +34,13 @@ import tarfile
 import tempfile
 from pathlib import Path
 
+# translations (Markus 2026-12-23): gettext domain "avola-shell" – the desktop's language (KDE: System
+# Settings → Region & Language), English when there is no translation
+import gettext as _gettext
+_t = next((t.gettext for d in (os.path.expanduser("~/.local/share/locale"), None)
+           for t in [_gettext.translation("avola-shell", d, fallback=True)]
+           if type(t) is not _gettext.NullTranslations), lambda s: s)
+
 # Avola rename (2026-12-19): the system folders belong to the image. It switches them to
 # /var/lib/avola + /etc/avola by creating /var/lib/avola (tmpfiles, with SELinux labels and the
 # move of the old folders); until then the old gladsheim folders are used. Key and signing names:
@@ -123,22 +130,22 @@ def grub_sync():
     if GRUB_SYNC:
         r = subprocess.run([GRUB_SYNC])
         if r.returncode != 0:
-            print("note: the boot menu is updated at the next start")
+            print(_t("note: the boot menu is updated at the next start"))
 
 
 def apply(pkg, preset):
     if os.geteuid() != 0:
-        die("needs the admin password – run through pkexec")
+        die(_t("needs the admin password – run through pkexec"))
     if not ID_RE.match(preset):
-        die("bad preset id")
+        die(_t("bad preset id"))
     if not SIGNERS.is_file():
-        die("this system has no theme key – boot menu and login only from signed themes")
+        die(_t("this system has no theme key – boot menu and login only from signed themes"))
     src = Path(pkg)
     sig = src.with_name(src.name + ".sig")
     if not src.name.endswith(".gtheme.tar.gz") or not src.is_file() or not sig.is_file():
-        die("no signed theme file there (needs <file> and <file>.sig – test themes can't change boot and login)")
+        die(_t("no signed theme file there (needs <file> and <file>.sig – test themes can't change boot and login)"))
     if src.stat().st_size > MAX_BYTES:
-        die("theme file too big")
+        die(_t("theme file too big"))
     with tempfile.TemporaryDirectory(prefix="avola-theme-system-") as tmp:
         tmp = Path(tmp)
         own, own_sig = tmp / "theme.gtheme.tar.gz", tmp / "theme.sig"
@@ -151,18 +158,18 @@ def apply(pkg, preset):
             if r.returncode == 0:
                 break
         else:
-            die("the theme file's signature is not valid")
+            die(_t("the theme file's signature is not valid"))
         with tarfile.open(own) as tar:
             members = {m.name: m for m in tar.getmembers()}
             tops = {n.split("/")[0] for n in members}
             if len(tops) != 1:
-                die("bad theme file")
+                die(_t("bad theme file"))
             tid = tops.pop()
             if not ID_RE.match(tid):
-                die("bad theme id")
+                die(_t("bad theme id"))
             info = json.loads(tar.extractfile(members[f"{tid}/theme-package.json"]).read())
             if info.get("format") != 2 or info.get("id") != tid or info.get("kind") != "style-kit":
-                die("theme format not known here")
+                die(_t("theme format not known here"))
             sums = {}
             for line in tar.extractfile(members[f"{tid}/FILES.sha256"]).read().decode().splitlines():
                 if "  " in line:
@@ -174,24 +181,24 @@ def apply(pkg, preset):
                 prefix = f"{tid}/parts/{part}/{pid}/"
                 files = [m for n, m in members.items() if n.startswith(prefix)]
                 if not any(m.isfile() for m in files):
-                    die(f"the theme has no login screen for preset '{preset}'")
+                    die(_t("the theme has no login screen for preset '{preset}'").format(preset=preset))
                 dst = tmp / part / pid
                 for m in files:
                     rel = m.name[len(prefix):]
                     if m.isdir():
                         continue
                     if not m.isfile() or not rel or rel.startswith("/") or ".." in rel.split("/"):
-                        die(f"unsafe entry: {m.name}")
+                        die(_t('unsafe entry: {name}').format(name=m.name))
                     data = tar.extractfile(m).read()
                     if sums.get(m.name) != sha256(data):
-                        die(f"checksum wrong: {m.name}")
+                        die(_t('checksum wrong: {name}').format(name=m.name))
                     out = dst / rel
                     out.parent.mkdir(parents=True, exist_ok=True)
                     out.write_bytes(data)
                     os.chmod(out, 0o644)
                 staged[part] = (pid, dst)
         if not (staged["sddm"][1] / "Main.qml").is_file():
-            die("the login screen has no Main.qml")
+            die(_t("the login screen has no Main.qml"))
         # into place: <VARLIB>/sddm-themes/<pid>
         targets = {"sddm": SDDM_DIR / staged["sddm"][0]}
         for part, t in targets.items():
@@ -219,12 +226,12 @@ def apply(pkg, preset):
     os.chmod(SDDM_CONF, 0o644)
     SDDM_CONF_OLD.unlink(missing_ok=True)
     sddm_main_aside(restore=False)
-    print(f"Login: {info.get('name', tid)} – {preset} (at the next login)")
+    print(_t('Login: {name} – {preset} (at the next login)').format(name=info.get('name', tid), preset=preset))
 
 
 def reset():
     if os.geteuid() != 0:
-        die("needs the admin password – run through pkexec")
+        die(_t("needs the admin password – run through pkexec"))
     had_boot = bool(read_value("boot-theme"))
     set_keys(boot_theme="", login_theme="")
     SDDM_CONF.unlink(missing_ok=True)
@@ -232,7 +239,7 @@ def reset():
     sddm_main_aside(restore=True)
     if had_boot:
         grub_sync()
-    print("Login: the image's own again")
+    print(_t("Login: the image's own again"))
 
 
 def status():

@@ -1,0 +1,994 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Avola OS KDE shell\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-23 10:48+0100\n"
+"PO-Revision-Date: 2026-12-23\n"
+"Last-Translator: Claude for Avola OS\n"
+"Language-Team: ru\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: bin/avola-applets:75
+#, python-brace-format
+msgid "Plasma is not reachable: {e}"
+msgstr "Plasma недоступна: {e}"
+
+#: bin/avola-applets:78
+#, python-brace-format
+msgid "Plasma could not change the panel: {output}"
+msgstr "Plasma не смогла изменить панель: {output}"
+
+#: bin/avola-colours:198 bin/avola-look:62
+#, python-brace-format
+msgid "note: {value} not found – skipped"
+msgstr "примечание: {value} не найден – пропущено"
+
+#: bin/avola-colours:202 bin/avola-look:66
+#, python-brace-format
+msgid "note: {command} failed: {output}"
+msgstr "примечание: {command} не удалось: {output}"
+
+#: bin/avola-colours:302 bin/avola-themes:126
+msgid "the themes folder must be inside your home folder"
+msgstr "папка тем должна быть внутри вашей домашней папки"
+
+#: bin/avola-colours:619
+msgid "the colour-maker is not installed (/usr/share/avola/colour-maker)"
+msgstr "создатель цветов не установлен (/usr/share/avola/colour-maker)"
+
+#: bin/avola-colours:677
+#, python-brace-format
+msgid "colour-maker failed: {output}"
+msgstr "создатель цветов не сработал: {output}"
+
+#: bin/avola-colours:681
+msgid "colour-maker gave no answer"
+msgstr "создатель цветов не ответил"
+
+#: bin/avola-colours:764
+#, python-brace-format
+msgid "note: colour scheme {scheme} not found – GTK colours unchanged"
+msgstr ""
+"примечание: цветовая схема {scheme} не найдена – цвета GTK не изменены"
+
+#: bin/avola-colours:861
+msgid "note: Kvantum is not installed – app controls stay Breeze"
+msgstr ""
+"примечание: Kvantum не установлен – элементы приложений остаются Breeze"
+
+#: bin/avola-colours:945
+#, python-brace-format
+msgid "theme '{theme}' has no presets (is it downloaded?)"
+msgstr "у темы «{theme}» нет предустановок (она загружена?)"
+
+#: bin/avola-colours:960
+#, python-brace-format
+msgid "Applied {name} ({mode}) – unlocked, not saved yet."
+msgstr "{name} ({mode}) применена – разблокировано, ещё не сохранено."
+
+#: bin/avola-colours:960
+#, python-brace-format
+msgid "Applied {name} ({mode})."
+msgstr "{name} ({mode}) применена."
+
+#: bin/avola-colours:1171
+#, python-brace-format
+msgid "theme '{value}' is not downloaded"
+msgstr "тема «{value}» не загружена"
+
+#: bin/avola-colours:1215
+msgid "no theme with presets is active (avola-colours use <theme>)"
+msgstr "нет активной темы с предустановками (avola-colours use <theme>)"
+
+#: bin/avola-colours:1217
+#, python-brace-format
+msgid "no preset '{value}' – see: avola-colours list"
+msgstr "нет предустановки «{value}» – см.: avola-colours list"
+
+#: bin/avola-colours:1219 bin/avola-colours:1228 bin/avola-colours:1244
+#: bin/avola-colours:1266 bin/avola-colours:1277
+msgid "colours are unlocked – lock them first (save or discard)"
+msgstr "цвета разблокированы – сначала заблокируйте (сохранить или отменить)"
+
+#: bin/avola-colours:1223
+msgid "mode must be dark or light"
+msgstr "режим должен быть dark или light"
+
+#: bin/avola-colours:1242 bin/avola-colours:1252
+#, python-brace-format
+msgid "accent must be one of: {list}"
+msgstr "акцент должен быть одним из: {list}"
+
+#: bin/avola-colours:1254
+msgid "the accent colours are Avola's – a downloaded theme brings its own"
+msgstr "акцентные цвета – от Avola, загруженная тема приносит свои"
+
+#: bin/avola-colours:1258
+#, python-brace-format
+msgid "Accent: {name}."
+msgstr "Акцент: {name}."
+
+#: bin/avola-colours:1262
+msgid "the active theme has no colour lists"
+msgstr "у активной темы нет списков цветов"
+
+#: bin/avola-colours:1264
+#, python-brace-format
+msgid "background must be one of: {list}"
+msgstr "фон должен быть одним из: {list}"
+
+#: bin/avola-colours:1275
+msgid "the active theme has no contrast accents"
+msgstr "у активной темы нет контрастных акцентов"
+
+#: bin/avola-colours:1286
+msgid "the active theme has no pointer template"
+msgstr "у активной темы нет шаблона указателя"
+
+#: bin/avola-colours:1289
+#, python-brace-format
+msgid "{setting} must be one of: {list}"
+msgstr "{setting} должно быть одним из: {list}"
+
+#: bin/avola-colours:1302
+msgid "KDE original has no presets to unlock"
+msgstr "у исходного KDE нет предустановок для разблокировки"
+
+#: bin/avola-colours:1307
+msgid "unlocked"
+msgstr "разблокировано"
+
+#: bin/avola-colours:1310
+msgid "unlock first"
+msgstr "сначала разблокируйте"
+
+#: bin/avola-colours:1318
+msgid "nothing unlocked"
+msgstr "ничего не разблокировано"
+
+#: bin/avola-colours:1322
+msgid "give the preset a name"
+msgstr "дайте предустановке имя"
+
+#: bin/avola-colours:1335
+#, python-brace-format
+msgid "no own preset '{value}'"
+msgstr "нет своей предустановки «{value}»"
+
+#: bin/avola-colours:1341
+msgid "deleted"
+msgstr "удалено"
+
+#: bin/avola-colours:1357
+msgid "no theme active"
+msgstr "нет активной темы"
+
+#: bin/avola-colours:1367
+msgid "added"
+msgstr "добавлено"
+
+#: bin/avola-effects:269
+#, python-brace-format
+msgid "not a setting: {kv}"
+msgstr "не настройка: {kv}"
+
+#: bin/avola-effects:275
+msgid "Effects: on"
+msgstr "Эффекты: вкл."
+
+#: bin/avola-effects:275
+msgid "Effects: off (KDE's defaults)"
+msgstr "Эффекты: выкл. (по умолчанию KDE)"
+
+#: bin/avola-glow:358
+#, python-brace-format
+msgid ""
+"{theme}: glow {glow}, intensity {intensity} %, see-through {transparency} %"
+msgstr ""
+"{theme}: свечение {glow}, интенсивность {intensity} %, прозрачность "
+"{transparency} %"
+
+#: bin/avola-glow:375
+#, python-brace-format
+msgid ""
+"Avola: glow {glow}, intensity {intensity} %, see-through {transparency} %"
+msgstr ""
+"Avola: свечение {glow}, интенсивность {intensity} %, прозрачность "
+"{transparency} %"
+
+#: bin/avola-glow:396
+#, python-brace-format
+msgid "{value} needs a number"
+msgstr "{value} нужно число"
+
+#: bin/avola-glow:408
+msgid "popups needs a number or theme"
+msgstr "popups нужно число или theme"
+
+#: bin/avola-login:196
+#, python-brace-format
+msgid "cancelled – no password given ({reason})"
+msgstr "отменено – пароль не введён ({reason})"
+
+#: bin/avola-login:196
+msgid "cancelled – no password given"
+msgstr "отменено – пароль не введён"
+
+#: bin/avola-login:214
+msgid ""
+"this image has no login helper yet (avola-login-sync) – the login stays "
+"Avola's"
+msgstr ""
+"в этом образе пока нет помощника входа (avola-login-sync) – вход остаётся от"
+" Avola"
+
+#: bin/avola-login:217
+msgid "Login: Avola's own again"
+msgstr "Вход: снова от Avola"
+
+#: bin/avola-login:221
+msgid "Login: the current wallpaper and colours"
+msgstr "Вход: текущие обои и цвета"
+
+#: bin/avola-login:221
+msgid "Login: the current colours (no picture found – colours only)"
+msgstr "Вход: текущие цвета (картинка не найдена – только цвета)"
+
+#: bin/avola-look:179
+#, python-brace-format
+msgid "{part}: {level} ({tid}) is not installed – using KDE's own"
+msgstr "{part}: {level} ({tid}) не установлен – используется KDE"
+
+#: bin/avola-look:286
+msgid ""
+"a downloaded theme is active – its parts come from avola-colours (nothing "
+"changed)"
+msgstr ""
+"активна загруженная тема – её части приходят из avola-colours (ничего не "
+"изменено)"
+
+#: bin/avola-look:299
+#, python-brace-format
+msgid "{part}: shown as {used}"
+msgstr "{part}: показано как {used}"
+
+#: bin/avola-look:365
+msgid "a look is set already – left as it is"
+msgstr "вид уже задан – оставлен как есть"
+
+#: bin/avola-partner:136
+msgid "grey"
+msgstr "серый"
+
+#: bin/avola-partner:138 bin/avola-partner:140 bin/avola-partner:143
+msgid "red"
+msgstr "красный"
+
+#: bin/avola-partner:138
+msgid "orange"
+msgstr "оранжевый"
+
+#: bin/avola-partner:138
+msgid "amber"
+msgstr "янтарный"
+
+#: bin/avola-partner:138
+msgid "yellow"
+msgstr "жёлтый"
+
+#: bin/avola-partner:138
+msgid "lime"
+msgstr "лаймовый"
+
+#: bin/avola-partner:139
+msgid "green"
+msgstr "зелёный"
+
+#: bin/avola-partner:139
+msgid "teal"
+msgstr "бирюзовый"
+
+#: bin/avola-partner:139
+msgid "cyan"
+msgstr "голубой"
+
+#: bin/avola-partner:139
+msgid "blue"
+msgstr "синий"
+
+#: bin/avola-partner:139
+msgid "violet"
+msgstr "фиолетовый"
+
+#: bin/avola-partner:140
+msgid "purple"
+msgstr "пурпурный"
+
+#: bin/avola-partner:140
+msgid "pink"
+msgstr "розовый"
+
+#: bin/avola-partner:179
+#, python-brace-format
+msgid "From {theme} – {hue}"
+msgstr "Из {theme} – {hue}"
+
+#: bin/avola-partner:181
+msgid "Opposite"
+msgstr "Противоположный"
+
+#: bin/avola-partner:182 bin/avola-partner:183
+msgid "Near opposite"
+msgstr "Почти противоположный"
+
+#: bin/avola-partner:184
+msgid "Neighbour"
+msgstr "Соседний"
+
+#: bin/avola-partner:185
+msgid "Far neighbour"
+msgstr "Дальний соседний"
+
+#: bin/avola-partner:186
+msgid "Soft"
+msgstr "Мягкий"
+
+#: bin/avola-partner:186
+msgid "Deep"
+msgstr "Глубокий"
+
+#: bin/avola-partner:190
+#, python-brace-format
+msgid "light {hue}"
+msgstr "светлый {hue}"
+
+#: bin/avola-partner:190
+#, python-brace-format
+msgid "dark {hue}"
+msgstr "тёмный {hue}"
+
+#: bin/avola-partner:420
+#, python-brace-format
+msgid "bar icons: {value}"
+msgstr "значки панели: {value}"
+
+#: bin/avola-partner:436
+#, python-brace-format
+msgid "unknown partner colour: {name} ({list})"
+msgstr "неизвестный цвет-партнёр: {name} ({list})"
+
+#: bin/avola-partner:447
+#, python-brace-format
+msgid "bar icons: {name} ({n}/{total})"
+msgstr "значки панели: {name} ({n}/{total})"
+
+#: bin/avola-partner:447
+#, python-brace-format
+msgid "dock halo: {name} ({n}/{total})"
+msgstr "ореол дока: {name} ({n}/{total})"
+
+#: bin/avola-partner:461
+msgid "colour must be #rrggbb"
+msgstr "цвет должен быть #rrggbb"
+
+#: bin/avola-sidepanels:153
+#, python-brace-format
+msgid "Plasma could not change the side panels: {output}"
+msgstr "Plasma не смогла изменить боковые панели: {output}"
+
+#: bin/avola-sidepanels:283
+msgid "the panel number is 1–4"
+msgstr "номер панели – 1–4"
+
+#: bin/avola-sidepanels:338
+msgid "size must be 24–96 pixels or default"
+msgstr "размер должен быть 24–96 пикселей или default"
+
+#: bin/avola-sidepanels:347
+#, python-brace-format
+msgid "no such app in the menu: {app}"
+msgstr "в меню нет такого приложения: {app}"
+
+#: bin/avola-sidepanels:353
+#, python-brace-format
+msgid "{name} is not in {name2}."
+msgstr "{name} нет в {name2}."
+
+#: bin/avola-themes:201
+msgid ""
+"this system has no key to check theme signatures yet (allowed_signers) – a "
+"system update brings it"
+msgstr ""
+"в этой системе пока нет ключа для проверки подписей тем (allowed_signers) – "
+"его принесёт обновление системы"
+
+#: bin/avola-themes:209
+#, python-brace-format
+msgid "the signature of {value} is not valid – not installed"
+msgstr "подпись {value} недействительна – не установлено"
+
+#: bin/avola-themes:214
+msgid "only https downloads"
+msgstr "только загрузки по https"
+
+#: bin/avola-themes:266
+msgid "the theme file must have exactly one top folder"
+msgstr "в файле темы должна быть ровно одна верхняя папка"
+
+#: bin/avola-themes:269
+#, python-brace-format
+msgid "bad top folder '{top}'"
+msgstr "неверная верхняя папка «{top}»"
+
+#: bin/avola-themes:272
+#, python-brace-format
+msgid "unsafe entry in the theme file: {name}"
+msgstr "небезопасная запись в файле темы: {name}"
+
+#: bin/avola-themes:274
+#, python-brace-format
+msgid "link leaves its folder: {name} → {linkname}"
+msgstr "ссылка выходит за свою папку: {name} → {linkname}"
+
+#: bin/avola-themes:280
+msgid "theme-package.json missing or broken"
+msgstr "theme-package.json отсутствует или повреждён"
+
+#: bin/avola-themes:282
+msgid "theme-package.json: id or version does not match"
+msgstr "theme-package.json: id или версия не совпадают"
+
+#: bin/avola-themes:292 libexec/avola-theme-system:194
+#, python-brace-format
+msgid "checksum wrong: {name}"
+msgstr "неверная контрольная сумма: {name}"
+
+#: bin/avola-themes:297
+#, python-brace-format
+msgid "file not in FILES.sha256: {rel}"
+msgstr "файла нет в FILES.sha256: {rel}"
+
+#: bin/avola-themes:299
+#, python-brace-format
+msgid "program file in a theme file: {rel}"
+msgstr "программный файл в файле темы: {rel}"
+
+#: bin/avola-themes:302 bin/avola-themes:511
+#, python-brace-format
+msgid "this theme needs a system update: {reason}"
+msgstr "этой теме нужно обновление системы: {reason}"
+
+#: bin/avola-themes:330
+#, python-brace-format
+msgid "{folder}: {n} installed"
+msgstr "{folder}: установлено {n}"
+
+#: bin/avola-themes:340
+#, python-brace-format
+msgid "{folder}: kpackagetool6 missing – skipped"
+msgstr "{folder}: нет kpackagetool6 – пропущено"
+
+#: bin/avola-themes:348
+#, python-brace-format
+msgid "{folder} {name}: not installed ({value})"
+msgstr "{folder} {name}: не установлено ({value})"
+
+#: bin/avola-themes:350
+msgid ""
+"boot menu and login: Settings → Theme → \"Use <preset>\" (asks for the admin"
+" password)"
+msgstr ""
+"меню загрузки и вход: Настройки → Тема → «Использовать <предустановку>» "
+"(запрашивает пароль администратора)"
+
+#: bin/avola-themes:369
+msgid "no themes folder yet – choose one first (avola-themes folder <dir>)"
+msgstr "папки тем пока нет – сначала выберите её (avola-themes folder <dir>)"
+
+#: bin/avola-themes:411
+msgid "not enough free space in the themes folder"
+msgstr "недостаточно свободного места в папке тем"
+
+#: bin/avola-themes:416
+msgid "installing the parts"
+msgstr "установка частей"
+
+#: bin/avola-themes:454
+msgid "applying the new version"
+msgstr "применение новой версии"
+
+#: bin/avola-themes:456
+#, python-brace-format
+msgid "{name} {version} installed (unsigned test theme)"
+msgstr "{name} {version} установлена (неподписанная тестовая тема)"
+
+#: bin/avola-themes:456
+#, python-brace-format
+msgid "{name} {version} installed"
+msgstr "{name} {version} установлена"
+
+#: bin/avola-themes:503 libexec/avola-theme-system:169
+msgid "bad theme id"
+msgstr "неверный id темы"
+
+#: bin/avola-themes:515
+#, python-brace-format
+msgid "downloading {name} {version}"
+msgstr "загрузка {name} {version}"
+
+#: bin/avola-themes:518 bin/avola-themes:540
+msgid "checking the signature"
+msgstr "проверка подписи"
+
+#: bin/avola-themes:521
+msgid "the file does not match the theme list (sha256) – not installed"
+msgstr "файл не совпадает со списком тем (sha256) – не установлено"
+
+#: bin/avola-themes:522 bin/avola-themes:544
+msgid "checking the files"
+msgstr "проверка файлов"
+
+#: bin/avola-themes:525
+msgid "the file is not the theme the list names"
+msgstr "файл – не та тема, которую называет список"
+
+#: bin/avola-themes:531
+msgid "installing a theme file needs the test switch (Settings → Themes)"
+msgstr ""
+"для установки файла темы нужен тестовый переключатель (Настройки → Темы)"
+
+#: bin/avola-themes:534
+#, python-brace-format
+msgid "no file {f}"
+msgstr "нет файла {f}"
+
+#: bin/avola-themes:536
+msgid "no themes folder yet – choose one first"
+msgstr "папки тем пока нет – сначала выберите её"
+
+#: bin/avola-themes:552
+#, python-brace-format
+msgid "'{tid}' comes with the system and can't be removed"
+msgstr "«{tid}» входит в систему и не может быть удалена"
+
+#: bin/avola-themes:555
+#, python-brace-format
+msgid "'{theme}' comes with the system and can't be removed"
+msgstr "«{theme}» входит в систему и не может быть удалена"
+
+#: bin/avola-themes:555
+#, python-brace-format
+msgid "'{theme}' is not installed"
+msgstr "«{theme}» не установлена"
+
+#: bin/avola-themes:557
+msgid "the system's own version stays and takes over again"
+msgstr "собственная версия системы остаётся и снова вступает в силу"
+
+#: bin/avola-themes:563
+msgid "switching to KDE original first"
+msgstr "сначала переключение на исходный KDE"
+
+#: bin/avola-themes:587
+#, python-brace-format
+msgid "{theme} removed"
+msgstr "{theme} удалена"
+
+#: bin/avola-themes:587
+#, python-brace-format
+msgid "{theme} removed (your own presets are kept)"
+msgstr "{theme} удалена (ваши предустановки сохранены)"
+
+#: bin/avola-themes:608
+#, python-brace-format
+msgid "test switch: {state}"
+msgstr "тестовый переключатель: {state}"
+
+#: bin/avola-wallpaper:135
+msgid "Plasma is not running"
+msgstr "Plasma не запущена"
+
+#: bin/avola-wallpaper:141
+#, python-brace-format
+msgid "Plasma refused the script: {out}"
+msgstr "Plasma отклонила скрипт: {out}"
+
+#: bin/avola-wallpaper:143
+#, python-brace-format
+msgid "Plasma could not change the background: {value}"
+msgstr "Plasma не смогла сменить фон: {value}"
+
+#: bin/avola-wallpaper:531
+#, python-brace-format
+msgid "unknown setting: {kv}"
+msgstr "неизвестная настройка: {kv}"
+
+#: bin/avola-wallpaper:542
+#, python-brace-format
+msgid "Focus blur: {kind}, strength {strength} %, lock screen {value}."
+msgstr "Размытие фокуса: {kind}, сила {strength} %, экран блокировки {value}."
+
+#: bin/avola-wallpaper:542
+msgid "blurred too"
+msgstr "тоже размыт"
+
+#: bin/avola-wallpaper:542
+msgid "sharp"
+msgstr "резкий"
+
+#: bin/avola-wallpaper:544
+msgid "Focus blur off."
+msgstr "Размытие фокуса выключено."
+
+#: bin/avola-wallpaper:565
+#, python-brace-format
+msgid "{value} needs a number 0…100"
+msgstr "{value} нужно число 0…100"
+
+#: bin/avola-wallpaper:572
+msgid "no such accent wallpaper of this theme"
+msgstr "в этой теме нет таких акцентных обоев"
+
+#: bin/avola-wallpaper:614
+msgid "no folder chosen yet"
+msgstr "папка ещё не выбрана"
+
+#: bin/avola-wallpaper:623
+#, python-brace-format
+msgid "no pictures in {folder}"
+msgstr "нет картинок в {folder}"
+
+#: bin/avola-wallpaper:635
+#, python-brace-format
+msgid "no pictures in {value}"
+msgstr "нет картинок в {value}"
+
+#: bin/avola-wallpaper:635
+msgid "the folder"
+msgstr "папке"
+
+#: bin/avola-wallpaper:678
+#, python-brace-format
+msgid "Lock screen: as the desktop ({lock_sync})"
+msgstr "Экран блокировки: как рабочий стол ({lock_sync})"
+
+#: bin/avola-wallpaper:683
+#, python-brace-format
+msgid "Background: the theme's ({n}/{total} {label})"
+msgstr "Фон: от темы ({n}/{total} {label})"
+
+#: bin/avola-wallpaper:688
+msgid "KDE's Picture of the Day wallpaper (kdeplasma-addons) is not installed"
+msgstr "обои «Картинка дня» от KDE (kdeplasma-addons) не установлены"
+
+#: bin/avola-wallpaper:691
+msgid "Background: Bing picture of the day"
+msgstr "Фон: картинка дня от Bing"
+
+#: bin/avola-wallpaper:699
+#, python-brace-format
+msgid "no such folder or picture: {p}"
+msgstr "нет такой папки или картинки: {p}"
+
+#: bin/avola-wallpaper:710
+#, python-brace-format
+msgid "Background: {folder} (slideshow)"
+msgstr "Фон: {folder} (слайд-шоу)"
+
+#: bin/avola-wallpaper:710
+#, python-brace-format
+msgid "Background: {folder} – {picture}"
+msgstr "Фон: {folder} – {picture}"
+
+#: bin/avola-wallpaper:718
+msgid "the interval is 1–1440 minutes"
+msgstr "интервал – 1–1440 минут"
+
+#: bin/avola-wallpaper:723
+#, python-brace-format
+msgid "Slideshow: {slideshow}, every {interval} min"
+msgstr "Слайд-шоу: {slideshow}, каждые {interval} мин"
+
+#: bin/avola-wallpaper:732
+#, python-brace-format
+msgid "Slideshow order: {value}"
+msgstr "Порядок слайд-шоу: {value}"
+
+#: bin/avola-wallpaper:740
+msgid "Bing's picture of the day has no next or previous picture"
+msgstr "у картинки дня от Bing нет следующей или предыдущей"
+
+#: libexec/avola-folder-icons:287
+msgid "folder icons: on"
+msgstr "значки папок: вкл."
+
+#: libexec/avola-folder-icons:291
+msgid "folder icons: off (the icons it set are removed)"
+msgstr "значки папок: выкл. (поставленные значки удаляются)"
+
+#: libexec/avola-theme-apps:142
+#, python-brace-format
+msgid "Firefox: {n} profile(s) coloured"
+msgstr "Firefox: профилей окрашено: {n}"
+
+#: libexec/avola-theme-apps:142
+msgid "Firefox: no profile yet (gets the colours after its first start)"
+msgstr "Firefox: профиля пока нет (получит цвета после первого запуска)"
+
+#: libexec/avola-theme-apps:215
+msgid "VS Code: not installed"
+msgstr "VS Code: не установлен"
+
+#: libexec/avola-theme-apps:252
+msgid "VS Code: theme not installed:"
+msgstr "VS Code: тема не установлена:"
+
+#: libexec/avola-theme-apps:267
+msgid ""
+"VS Code: Avola colour theme updated (Ctrl+K Ctrl+T → \"Avola\"; open "
+"windows: reload)"
+msgstr ""
+"VS Code: цветовая тема Avola обновлена (Ctrl+K Ctrl+T → «Avola»; открытые "
+"окна: перезагрузить)"
+
+#: libexec/avola-theme-system:133
+msgid "note: the boot menu is updated at the next start"
+msgstr "примечание: меню загрузки обновится при следующем запуске"
+
+#: libexec/avola-theme-system:138 libexec/avola-theme-system:234
+msgid "needs the admin password – run through pkexec"
+msgstr "нужен пароль администратора – запускать через pkexec"
+
+#: libexec/avola-theme-system:140
+msgid "bad preset id"
+msgstr "неверный id предустановки"
+
+#: libexec/avola-theme-system:142
+msgid ""
+"this system has no theme key – boot menu and login only from signed themes"
+msgstr ""
+"в этой системе нет ключа тем – меню загрузки и вход только из подписанных "
+"тем"
+
+#: libexec/avola-theme-system:146
+msgid ""
+"no signed theme file there (needs <file> and <file>.sig – test themes can't "
+"change boot and login)"
+msgstr ""
+"там нет подписанного файла темы (нужны <file> и <file>.sig – тестовые темы "
+"не могут менять загрузку и вход)"
+
+#: libexec/avola-theme-system:148
+msgid "theme file too big"
+msgstr "файл темы слишком большой"
+
+#: libexec/avola-theme-system:161
+msgid "the theme file's signature is not valid"
+msgstr "подпись файла темы недействительна"
+
+#: libexec/avola-theme-system:166
+msgid "bad theme file"
+msgstr "неверный файл темы"
+
+#: libexec/avola-theme-system:172
+msgid "theme format not known here"
+msgstr "формат темы здесь неизвестен"
+
+#: libexec/avola-theme-system:184
+#, python-brace-format
+msgid "the theme has no login screen for preset '{preset}'"
+msgstr "у темы нет экрана входа для предустановки «{preset}»"
+
+#: libexec/avola-theme-system:191
+#, python-brace-format
+msgid "unsafe entry: {name}"
+msgstr "небезопасная запись: {name}"
+
+#: libexec/avola-theme-system:201
+msgid "the login screen has no Main.qml"
+msgstr "у экрана входа нет Main.qml"
+
+#: libexec/avola-theme-system:229
+#, python-brace-format
+msgid "Login: {name} – {preset} (at the next login)"
+msgstr "Вход: {name} – {preset} (при следующем входе)"
+
+#: libexec/avola-theme-system:242
+msgid "Login: the image's own again"
+msgstr "Вход: снова от образа"
+
+#: bin/avola-boottable:34
+msgid "The Bootc Image Switcher is not installed."
+msgstr "Bootc Image Switcher не установлен."
+
+#: bin/avola-buttons:30
+msgid "Window buttons: right"
+msgstr "Кнопки окон: справа"
+
+#: bin/avola-buttons:31
+msgid "Window buttons: left"
+msgstr "Кнопки окон: слева"
+
+#: bin/avola-dock:60
+msgid "Plasma refused the script: %s"
+msgstr "Plasma отклонила скрипт: %s"
+
+#: bin/avola-dock:61
+msgid "Plasma could not change the panels: %s"
+msgstr "Plasma не смогла изменить панели: %s"
+
+#: bin/avola-dock:123
+msgid "behaviour must be always, covered or hidden"
+msgstr "поведение должно быть always, covered или hidden"
+
+#: bin/avola-dock:216
+msgid "size must be 20–128 pixels or default"
+msgstr "размер должен быть 20–128 пикселей или default"
+
+#: bin/avola-dock:221
+msgid "%s: size %s"
+msgstr "%s: размер %s"
+
+#: bin/avola-dock:235
+msgid "%s: bar %s"
+msgstr "%s: панель %s"
+
+#: bin/avola-dock:240
+msgid "bar size must be 20–96 pixels or default"
+msgstr "размер панели должен быть 20–96 пикселей или default"
+
+#: bin/avola-dock:245
+msgid "%s: bar size %s"
+msgstr "%s: размер панели %s"
+
+#: bin/avola-dock:251
+msgid "button size must be 50–100 (%)"
+msgstr "размер кнопок должен быть 50–100 (%)"
+
+#: bin/avola-dock:252
+msgid "buttons: size %s %%"
+msgstr "кнопки: размер %s %%"
+
+#: bin/avola-dock:255
+msgid "button opacity must be 0–100 (%)"
+msgstr "непрозрачность кнопок должна быть 0–100 (%)"
+
+#: bin/avola-dock:257
+msgid "KDE original keeps KDE's look – button strength is a theme setting"
+msgstr "исходный KDE сохраняет вид KDE – сила кнопок является настройкой темы"
+
+#: bin/avola-dock:258
+msgid "buttons: opacity %s %% (%s)"
+msgstr "кнопки: непрозрачность %s %% (%s)"
+
+#: bin/avola-dock:261
+msgid "pill roundness must be 0–100 (%)"
+msgstr "скругление таблеток должно быть 0–100 (%)"
+
+#: bin/avola-dock:262
+msgid "buttons: roundness %s %%"
+msgstr "кнопки: скругление %s %%"
+
+#: bin/avola-dock:281
+msgid "dock: %s (the top bar always sits on the edge)"
+msgstr "док: %s (верхняя панель всегда у края)"
+
+#: bin/avola-layout:154
+msgid "layout file %s/%s.js missing"
+msgstr "нет файла раскладки %s/%s.js"
+
+#: bin/avola-layout:164
+msgid "Layout: %s"
+msgstr "Раскладка: %s"
+
+#: bin/avola-power:41
+msgid "%s didn't work: %s"
+msgstr "%s не удалось: %s"
+
+#: bin/avola-power:55
+msgid ""
+"Logging out didn't work: KDE's logout service (org.kde.Shutdown) didn't "
+"answer"
+msgstr "Выход не удался: служба выхода KDE (org.kde.Shutdown) не ответила"
+
+#: bin/avola-remind:31
+msgid "time must look like 25, 25m, 1h or 90s"
+msgstr "время должно выглядеть как 25, 25m, 1h или 90s"
+
+#: bin/avola-remind:84
+msgid "time must be more than 0"
+msgstr "время должно быть больше 0"
+
+#: bin/avola-sounds:25
+msgid "system sounds: %s"
+msgstr "системные звуки: %s"
+
+#: bin/avola-terminal:50
+msgid "Terminal"
+msgstr "Терминал"
+
+#: bin/avola-terminal:51
+msgid "Claude (local)"
+msgstr "Claude (локально)"
+
+#: bin/avola-terminal:51
+msgid "Local AI chat"
+msgstr "Локальный ИИ-чат"
+
+#: bin/avola-terminal:108
+msgid "Yakuake did not start"
+msgstr "Yakuake не запустился"
+
+#: bin/avola-theme:94
+msgid "note: avola-theme-apps not found"
+msgstr "примечание: avola-theme-apps не найден"
+
+#: bin/avola-theme:96
+msgid "note: Firefox colours not written"
+msgstr "примечание: цвета Firefox не записаны"
+
+#: bin/avola-theme:121
+msgid "no theme '%s' (%s) – see: avola-theme list"
+msgstr "нет темы «%s» (%s) – см.: avola-theme list"
+
+#: bin/avola-theme:127 bin/avola-theme:186
+msgid "note: plasma-apply-colorscheme failed (not in a Plasma session?)"
+msgstr "примечание: plasma-apply-colorscheme не удалось (не в сеансе Plasma?)"
+
+#: bin/avola-theme:172 bin/avola-theme:216
+msgid "note: avola-look apply failed"
+msgstr "примечание: avola-look apply не удалось"
+
+#: bin/avola-theme:178
+msgid "Applied %s. Apps that are already open pick it up after a restart."
+msgstr "%s применена. Уже открытые приложения подхватят её после перезапуска."
+
+#: bin/avola-theme:218
+msgid "Applied KDE's Breeze %s."
+msgstr "Breeze %s от KDE применена."
+
+#: bin/avola-theme:265
+msgid "no theme '%s' (%s)"
+msgstr "нет темы «%s» (%s)"
+
+#: bin/avola-tiling:121
+msgid "Kröhnkite is not installed"
+msgstr "Kröhnkite не установлен"
+
+#: bin/avola-tiling:123
+msgid "KWin did not load Kröhnkite"
+msgstr "KWin не загрузил Kröhnkite"
+
+#: bin/avola-tiling:125
+msgid "Kröhnkite's BTree layout could not be switched on"
+msgstr "не удалось включить раскладку BTree в Kröhnkite"
+
+#: bin/avola-tiling:133
+msgid "Kröhnkite's Floating layout could not be switched on"
+msgstr "не удалось включить плавающую раскладку в Kröhnkite"
+
+#: libexec/avola-claude-tab:20
+msgid ""
+"Claude Code is not installed yet – it is set up at the first login when "
+"there is a network."
+msgstr ""
+"Claude Code ещё не установлен – он настраивается при первом входе, когда "
+"есть сеть."
+
+#: libexec/avola-claude-tab:21
+msgid "Install it now with:  curl -fsSL https://claude.ai/install.sh | bash"
+msgstr ""
+"Установите его сейчас:  curl -fsSL https://claude.ai/install.sh | bash"
+
+#: libexec/avola-system-look:57
+msgid "not allowed: %s"
+msgstr "не разрешено: %s"
+
+#: libexec/avola-system-look:77
+msgid "Boot menu %s, login %s, background %s"
+msgstr "Меню загрузки %s, вход %s, фон %s"

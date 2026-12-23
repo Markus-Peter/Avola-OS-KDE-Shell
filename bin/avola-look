@@ -25,6 +25,13 @@ import subprocess
 import sys
 from pathlib import Path
 
+# translations (Markus 2026-12-23): gettext domain "avola-shell" – the desktop's language (KDE: System
+# Settings → Region & Language), English when there is no translation
+import gettext as _gettext
+_t = next((t.gettext for d in (os.path.expanduser("~/.local/share/locale"), None)
+           for t in [_gettext.translation("avola-shell", d, fallback=True)]
+           if type(t) is not _gettext.NullTranslations), lambda s: s)
+
 HOME = Path.home()
 CFG = Path(os.environ.get("XDG_CONFIG_HOME") or HOME / ".config")
 DATA = Path(os.environ.get("XDG_DATA_HOME") or HOME / ".local/share")
@@ -52,11 +59,11 @@ def run(*cmd):
         print("RUN", " ".join(cmd))
         return True
     if not shutil.which(cmd[0]):
-        say(f"note: {cmd[0]} not found – skipped")
+        say(_t('note: {value} not found – skipped').format(value=cmd[0]))
         return False
     r = subprocess.run(cmd, capture_output=True, text=True)
     if r.returncode != 0:
-        say(f"note: {' '.join(cmd)} failed: {(r.stderr or r.stdout).strip()[:200]}")
+        say(_t('note: {command} failed: {output}').format(command=' '.join(cmd), output=(r.stderr or r.stdout).strip()[:200]))
         return False
     return True
 
@@ -169,7 +176,7 @@ def installed(part, tid):
 def apply_part(parts, part, level, scheme, mode):
     tid = theme_id(parts, part, level, scheme, mode) if level != "std1" or part in ("sounds", "splash") else None
     if tid and tid not in ("default", "breeze", "breeze-dark", "breeze_cursors") and not installed(part, tid):
-        say(f"{part}: {level} ({tid}) is not installed – using KDE's own")
+        say(_t("{part}: {level} ({tid}) is not installed – using KDE's own").format(part=part, level=level, tid=tid))
         tid, level = None, "std1"
 
     if part == "plasma-style":
@@ -276,7 +283,7 @@ def container_active():
 
 def apply_all(st, only=None):
     if container_active():
-        say("a downloaded theme is active – its parts come from avola-colours (nothing changed)")
+        say(_t("a downloaded theme is active – its parts come from avola-colours (nothing changed)"))
         return
     parts = pack()
     slug, mode = palette_mode()
@@ -289,7 +296,7 @@ def apply_all(st, only=None):
         level = st["levels"].get(part, "std1")
         used = apply_part(parts, part, level, scheme, mode)
         if used != level:
-            say(f"{part}: shown as {used}")
+            say(_t('{part}: shown as {used}').format(part=part, used=used))
 
 
 # --- commands --------------------------------------------------------------------------
@@ -355,7 +362,7 @@ def main(argv):
         return 0
     if cmd == "defaults":
         if st["levels"]:
-            say("a look is set already – left as it is")
+            say(_t("a look is set already – left as it is"))
             return 0
         # Without a theme installed (clean Breeze image) every part starts on std1
         st["levels"] = dict(DEFAULTS) if pack() else {p: "std1" for p in PARTS}

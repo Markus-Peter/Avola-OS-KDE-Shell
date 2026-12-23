@@ -17,6 +17,17 @@
 # whole system, Plasma included); "logout" uses KDE's own logout since 2026-12-23 (see below).
 set -euo pipefail
 
+# translations (Markus 2026-12-23): gettext domain "avola-shell" – the desktop's language (KDE: System
+# Settings → Region & Language), English when there is no translation (or no gettext command)
+t() {
+    local s=""
+    if command -v gettext >/dev/null 2>&1; then
+        s=$(TEXTDOMAINDIR="${HOME}/.local/share/locale" gettext -d avola-shell -- "$1" 2>/dev/null || true)
+        [[ ${s} != "$1" ]] || s=$(gettext -d avola-shell -- "$1" 2>/dev/null || true)
+    fi
+    printf '%s' "${s:-$1}"
+}
+tf() { local f; f=$(t "$1"); shift; printf -- "${f}" "$@"; }   # with %s placeholders
 fail() {
     echo "avola-power: $*" >&2
     command -v notify-send >/dev/null && notify-send -a "Avola OS" -i system-shutdown "Avola OS" "$*" || true
@@ -27,7 +38,7 @@ fail() {
 # installed, for example) – then say who, instead of failing silently.
 run() {
     local out
-    out=$(systemctl "$1" 2>&1) || fail "$2 didn't work: ${out##*$'\n'}"
+    out=$(systemctl "$1" 2>&1) || fail "$(tf "%s didn't work: %s" "$2" "${out##*$'\n'}")"
 }
 
 case ${1:-} in
@@ -41,7 +52,7 @@ case ${1:-} in
         # dialog) asks the apps to close, then stops Plasma's services properly. An app with unsaved
         # work may ask first; one that hangs gets KDE's "blocking logout" notice – correctness first.
         busctl --user call org.kde.Shutdown /Shutdown org.kde.Shutdown logout >/dev/null 2>&1 \
-            || fail "Logging out didn't work: KDE's logout service (org.kde.Shutdown) didn't answer"
+            || fail "$(t "Logging out didn't work: KDE's logout service (org.kde.Shutdown) didn't answer")"
         ;;
     *) sed -n '2,6p' "$0"; exit 1 ;;
 esac

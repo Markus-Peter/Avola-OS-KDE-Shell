@@ -17,6 +17,13 @@ import subprocess
 import sys
 from pathlib import Path
 
+# translations (Markus 2026-12-23): gettext domain "avola-shell" – the desktop's language (KDE: System
+# Settings → Region & Language), English when there is no translation
+import gettext as _gettext
+_t = next((t.gettext for d in (os.path.expanduser("~/.local/share/locale"), None)
+           for t in [_gettext.translation("avola-shell", d, fallback=True)]
+           if type(t) is not _gettext.NullTranslations), lambda s: s)
+
 STATE = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "avola"
 FILE = STATE / "applets.json"
 NAMES = ("weather", "terminals", "meters")
@@ -65,10 +72,10 @@ def evaluate(js):
                             "org.kde.PlasmaShell", "evaluateScript", "s", js + '\nprint("avola-ok");'],
                            capture_output=True, text=True, timeout=30)
     except Exception as e:
-        die(f"Plasma is not reachable: {e}")
+        die(_t('Plasma is not reachable: {e}').format(e=e))
     out = r.stdout + r.stderr
     if r.returncode != 0 or "avola-ok" not in out:
-        die("Plasma could not change the panel: " + out.strip()[:300])
+        die(_t("Plasma could not change the panel: {output}").format(output=out.strip()[:300]))
     # busctl prints: s "line\nline\n" – undo its escaping
     s = r.stdout.strip()
     if s.startswith("s "):

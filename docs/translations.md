@@ -14,8 +14,8 @@ English, so nothing breaks while a language is incomplete.
 |---|---|---|
 | Plasma widgets (QML) | `i18n("…")`, `i18nc("context", "…")`, `i18np("1 app", "%1 apps", n)` | `plasma_applet_<id>` |
 | Avola Desktop wallpaper | the same | `plasma_wallpaper_org.avola.desktop` |
-| Scripts (bin/, libexec/) | still to come: gettext, domain `avola-shell` | |
-| SLIDE, PTLA (Linux-Apps) | still to come: Qt's `qsTr` (already used) + `.ts`/`.qm` | |
+| Commands (bin/, libexec/) – what Settings shows after an action, notifications | Python `_t("… {name} …").format(name=…)`, bash `t "…"` / `tf "… %s …" "$x"` (printf: a literal % is `%%`) | `avola-shell` |
+| SLIDE, PTLA (Linux-Apps) | Qt's `qsTr()`/`tr()`, `i18n/<app>_<lang>.ts` + compiled `.qm` built in (`tools/i18n.sh` there) | – |
 
 Files: `po/<domain>.pot` = the template, made from the code; `po/<lang>/<domain>.po` = one language.
 
@@ -37,7 +37,11 @@ the word order is "[25] min-in") is a zero-width space, because an empty one fal
 
 **Done (all 9 languages):** Avola settings (278 texts), Avola Center (33), Pulse (25), Boot Table (7),
 Terminal Table (4), Avola Desktop wallpaper settings (27).
-**To do:** scripts' messages (bin/, libexec/), SLIDE and PTLA (Linux-Apps), PTLA's catalogue (~8,000
-words – its own format), menu entries (.desktop), widget names (metadata.json).
+Also done: widget names and descriptions (metadata.json `Name[xx]`), the .desktop entries, the commands'
+messages (`avola-shell`, 216 texts; machine output that Settings parses – status, json, lists – and usage
+lines stay English), SLIDE and PTLA (Linux-Apps).
+**To do:** PTLA's catalogue (~8,000 words – its own format) and PTLA's backend progress lines.
+Bash needs the language's locale installed (glibc ignores LANGUAGE in the C locale) – KDE's own
+translations need it too, so a system set to German has it.
 **VM check:** set KDE's language to Deutsch (or any of the others), log out/in → Avola settings, the Center,
 Pulse and the tooltips are in that language.

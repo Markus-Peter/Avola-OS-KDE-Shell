@@ -28,6 +28,13 @@ import subprocess
 import sys
 from pathlib import Path
 
+# translations (Markus 2026-12-23): gettext domain "avola-shell" – the desktop's language (KDE: System
+# Settings → Region & Language), English when there is no translation
+import gettext as _gettext
+_t = next((t.gettext for d in (os.path.expanduser("~/.local/share/locale"), None)
+           for t in [_gettext.translation("avola-shell", d, fallback=True)]
+           if type(t) is not _gettext.NullTranslations), lambda s: s)
+
 HOME = Path.home()
 STATE = Path(os.environ.get("XDG_STATE_HOME") or HOME / ".local/state") / "avola" / "effects.json"
 DATA = Path(os.environ.get("XDG_DATA_HOME") or HOME / ".local/share")
@@ -259,13 +266,13 @@ def main(a):
                 else:
                     kwrite("kdeglobals", "KDE", "AnimationDurationFactor", SPEED[int(v)], notify=True)
             else:
-                die(f"not a setting: {kv}")
+                die(_t('not a setting: {kv}').format(kv=kv))
         st["on"] = True
     else:
         sys.exit(__doc__)
     save(st)
     apply(st)
-    print("Effects: " + ("on" if st["on"] else "off (KDE's defaults)"))
+    print(_t("Effects: on") if st["on"] else _t("Effects: off (KDE's defaults)"))
 
 
 if __name__ == "__main__":

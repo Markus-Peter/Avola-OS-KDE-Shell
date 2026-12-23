@@ -38,6 +38,14 @@ import subprocess
 import sys
 from pathlib import Path
 
+# translations (Markus 2026-12-23): gettext domain "avola-shell" – the desktop's language (KDE: System
+# Settings → Region & Language), English when there is no translation
+import gettext as _gettext
+_t = next((t.gettext for d in (os.path.expanduser("~/.local/share/locale"), None)
+           for t in [_gettext.translation("avola-shell", d, fallback=True)]
+           if type(t) is not _gettext.NullTranslations), lambda s: s)
+N_ = lambda s: s           # marks a text for translation where it is only looked up later
+
 HOME = Path.home()
 STATE = Path(os.environ.get("XDG_STATE_HOME") or HOME / ".local/state") / "avola"
 DATA = Path(os.environ.get("XDG_DATA_HOME") or HOME / ".local/share")
@@ -125,14 +133,14 @@ def hsl(h, l, s):
 def hue_name(rgb):
     h, l, s = colorsys.rgb_to_hls(*(c / 255 for c in rgb))
     if s < 0.15:
-        return "grey"
+        return _t("grey")
     d = h * 360
-    for top, name in ((12, "red"), (38, "orange"), (52, "amber"), (66, "yellow"), (90, "lime"),
-                      (150, "green"), (178, "teal"), (198, "cyan"), (245, "blue"), (275, "violet"),
-                      (305, "purple"), (338, "pink"), (361, "red")):
+    for top, name in ((12, N_("red")), (38, N_("orange")), (52, N_("amber")), (66, N_("yellow")), (90, N_("lime")),
+                      (150, N_("green")), (178, N_("teal")), (198, N_("cyan")), (245, N_("blue")), (275, N_("violet")),
+                      (305, N_("purple")), (338, N_("pink")), (361, N_("red"))):
         if d < top:
-            return name
-    return "red"
+            return _t(name)
+    return _t("red")
 
 
 def theme_name():
@@ -168,18 +176,18 @@ def partners(acc=None, md=None):
     tp = theme_partner()
     if tp:
         t = theme_name()
-        out.append(("theme", f"From {t[:1].upper() + t[1:]} – {hue_name(tp)}", tp))
+        out.append(("theme", _t("From {theme} – {hue}").format(theme=t[:1].upper() + t[1:], hue=hue_name(tp)), tp))
     for key, label, rgb in (
-            ("opposite", "Opposite", turn(180)),
-            ("opposite-cool", "Near opposite", turn(210)),
-            ("opposite-warm", "Near opposite", turn(150)),
-            ("neighbour-1", "Neighbour", turn(-25, L - 0.02, min(0.85, S + 0.13))),
-            ("neighbour-2", "Far neighbour", turn(-45, L - 0.02, max(S, 0.75))),
-            ("soft", "Soft" if md == "dark" else "Deep",
+            ("opposite", _t("Opposite"), turn(180)),
+            ("opposite-cool", _t("Near opposite"), turn(210)),
+            ("opposite-warm", _t("Near opposite"), turn(150)),
+            ("neighbour-1", _t("Neighbour"), turn(-25, L - 0.02, min(0.85, S + 0.13))),
+            ("neighbour-2", _t("Far neighbour"), turn(-45, L - 0.02, max(S, 0.75))),
+            ("soft", _t("Soft") if md == "dark" else _t("Deep"),
              hsl(h, 0.80 if md == "dark" else 0.32, min(0.8, s + 0.1)))):
         n = hue_name(rgb)
         if key == "soft":
-            n = ("light " if md == "dark" else "dark ") + hue_name(acc)
+            n = (_t("light {hue}") if md == "dark" else _t("dark {hue}")).format(hue=hue_name(acc))
         out.append((key, f"{label} – {n}", rgb))
     return out
 
@@ -409,7 +417,7 @@ def main(a):
         save(st)
         notify_menu()
         retint_icons()
-        print(f"bar icons: {a[1]}")
+        print(_t('bar icons: {value}').format(value=a[1]))
     elif cmd == "halo" and len(a) == 2 and a[1] in ("accent", "partner"):
         st["halo"] = a[1]
         save(st)
@@ -425,7 +433,7 @@ def main(a):
             new = keys[(cur + (1 if a[2] == "next" else -1)) % len(keys)]
         else:
             if a[2] not in keys:
-                die("unknown partner colour: " + a[2] + " (" + ", ".join(keys) + ")")
+                die(_t("unknown partner colour: {name} ({list})").format(name=a[2], list=", ".join(keys)))
             new = a[2]
         st[a[1] + "Partner"] = new
         st[a[1]] = "partner"
@@ -436,7 +444,8 @@ def main(a):
         else:
             apply_halo(st)
         name = next(n for k, n, _ in plist if k == new)
-        print(f"{'bar icons' if a[1] == 'icons' else 'dock halo'}: {name} ({keys.index(new) + 1}/{len(keys)})")
+        tmpl = _t("bar icons: {name} ({n}/{total})") if a[1] == "icons" else _t("dock halo: {name} ({n}/{total})")
+        print(tmpl.format(name=name, n=keys.index(new) + 1, total=len(keys)))
     elif cmd == "refresh":
         if theme_name() == "kde" and not DRY:          # a downloaded theme's halo style is not needed
             for old in ("avola-halo-a", "avola-halo-b"):
@@ -449,7 +458,7 @@ def main(a):
     elif cmd == "halo-svg" and len(a) in (2, 3):
         col = a[2] if len(a) == 3 else None
         if col and not to_rgb(col):
-            die("colour must be #rrggbb")
+            die(_t("colour must be #rrggbb"))
         Path(a[1]).write_text(halo_svg(col))
     else:
         die("usage: avola-partner json | icons text|accent|partner | halo accent|partner | "

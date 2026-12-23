@@ -60,6 +60,13 @@ import tempfile
 import time
 from pathlib import Path
 
+# translations (Markus 2026-12-23): gettext domain "avola-shell" – the desktop's language (KDE: System
+# Settings → Region & Language), English when there is no translation
+import gettext as _gettext
+_t = next((t.gettext for d in (os.path.expanduser("~/.local/share/locale"), None)
+           for t in [_gettext.translation("avola-shell", d, fallback=True)]
+           if type(t) is not _gettext.NullTranslations), lambda s: s)
+
 HOME = Path.home()
 CFG = Path(os.environ.get("XDG_CONFIG_HOME") or HOME / ".config") / "avola"
 STATE_DIR = Path(os.environ.get("XDG_STATE_HOME") or HOME / ".local/state") / "avola"
@@ -188,11 +195,11 @@ def say(msg):
 def run(*cmd, quiet=False):
     if not shutil.which(cmd[0]):
         if not quiet:
-            say(f"note: {cmd[0]} not found – skipped")
+            say(_t('note: {value} not found – skipped').format(value=cmd[0]))
         return 127
     r = subprocess.run(cmd, capture_output=True, text=True)
     if r.returncode != 0 and not quiet:
-        say(f"note: {' '.join(cmd)} failed: {(r.stderr or r.stdout).strip()[:200]}")
+        say(_t('note: {command} failed: {output}').format(command=' '.join(cmd), output=(r.stderr or r.stdout).strip()[:200]))
     return r.returncode
 
 
@@ -292,7 +299,7 @@ def themes_dir():
 def set_themes_dir(p):
     p = Path(p).expanduser().resolve()
     if not str(p).startswith(str(HOME.resolve()) + os.sep):
-        die("the themes folder must be inside your home folder")
+        die(_t("the themes folder must be inside your home folder"))
     p.mkdir(parents=True, exist_ok=True)
     CFG.mkdir(parents=True, exist_ok=True)
     keep = []
@@ -609,7 +616,7 @@ def make(st, p):
     """Ask the colour-maker for every colour-dependent part. Returns its JSON answer."""
     m = maker()
     if not m:
-        die("the colour-maker is not installed (/usr/share/avola/colour-maker)")
+        die(_t("the colour-maker is not installed (/usr/share/avola/colour-maker)"))
     mode = st["mode"]
     colours = dict(p[mode])
     if st["draft"] and st["draft"].get("preset") == p["id"] and st["draft"].get("mode") == mode:
@@ -667,11 +674,11 @@ def make(st, p):
     finally:
         os.unlink(jf)
     if r.returncode != 0:
-        die("colour-maker failed: " + (r.stderr or r.stdout).strip()[-400:])
+        die(_t("colour-maker failed: {output}").format(output=(r.stderr or r.stdout).strip()[-400:]))
     try:
         res = json.loads(r.stdout.strip().splitlines()[-1])
     except (ValueError, IndexError):
-        die("colour-maker gave no answer")
+        die(_t("colour-maker gave no answer"))
     return job, res
 
 
@@ -754,7 +761,7 @@ def _on(colour):
 def gtk_colours(scheme, mode):
     c = _scheme_colours(scheme)
     if not c:
-        say(f"note: colour scheme {scheme} not found – GTK colours unchanged")
+        say(_t('note: colour scheme {scheme} not found – GTK colours unchanged').format(scheme=scheme))
         return
 
     def g(group, key, fallback=None):
@@ -851,7 +858,7 @@ def apply_parts(st, p, job, res):
             run("kvantummanager", "--set", res["kvantum"])
             kwrite("kdeglobals", "KDE", "widgetStyle", "kvantum")
         else:
-            say("note: Kvantum is not installed – app controls stay Breeze")
+            say(_t("note: Kvantum is not installed – app controls stay Breeze"))
     # pointer: colour-maker 4 paints it from the theme's template and names it ("cursor" – a new
     # id for every colour or choice, so KDE really switches); older releases: pre-made per preset
     cur = res.get("cursor") or ""
@@ -935,7 +942,7 @@ def apply(st):
     if not p:
         ps = presets(st["theme"])
         if not ps:
-            die(f"theme '{st['theme']}' has no presets (is it downloaded?)")
+            die(_t("theme '{theme}' has no presets (is it downloaded?)").format(theme=st['theme']))
         p = ps[0]
         st["preset"] = p["id"]
     job, res = make(st, p)
@@ -950,7 +957,7 @@ def apply(st):
     drop_unused(job.get("unused") or {})
     save(st)
     (STATE_DIR / "theme").write_text(f"{p['id']} {st['mode']}\n")
-    say(f"Applied {p['name']} ({st['mode']})" + (" – unlocked, not saved yet" if st["draft"] else "") + ".")
+    say((_t("Applied {name} ({mode}) – unlocked, not saved yet.") if st["draft"] else _t("Applied {name} ({mode}).")).format(name=p['name'], mode=st['mode']))
 
 
 def package_of(picture):
@@ -1161,7 +1168,7 @@ def main(argv):
         print(json.dumps(theme_style(st["theme"]) if st["theme"] != "kde" else {}))
     elif cmd == "use" and len(a) == 1:
         if a[0] != "kde" and a[0] not in installed_themes():
-            die(f"theme '{a[0]}' is not downloaded")
+            die(_t("theme '{value}' is not downloaded").format(value=a[0]))
         st.update(theme=a[0], draft=None)
         if a[0] == "kde":
             # "Use" on Avola = back to Avola's default look (Markus 2026-12-19): its colour scheme
@@ -1205,20 +1212,20 @@ def main(argv):
                 print(line)
     elif cmd == "set" and 1 <= len(a) <= 2:
         if st["theme"] in NATIVE:
-            die("no theme with presets is active (avola-colours use <theme>)")
+            die(_t("no theme with presets is active (avola-colours use <theme>)"))
         if not find(st["theme"], a[0]):
-            die(f"no preset '{a[0]}' – see: avola-colours list")
+            die(_t("no preset '{value}' – see: avola-colours list").format(value=a[0]))
         if st["draft"]:
-            die("colours are unlocked – lock them first (save or discard)")
+            die(_t("colours are unlocked – lock them first (save or discard)"))
         st["preset"] = a[0]
         if len(a) == 2:
             if a[1] not in ("dark", "light"):
-                die("mode must be dark or light")
+                die(_t("mode must be dark or light"))
             st["mode"] = a[1]
         apply(st)
     elif cmd == "mode" and len(a) == 1 and a[0] in ("dark", "light"):
         if st["draft"]:
-            die("colours are unlocked – lock them first (save or discard)")
+            die(_t("colours are unlocked – lock them first (save or discard)"))
         st["mode"] = a[0]
         apply(st)
     elif cmd in ("glow", "transparency") and len(a) == 1 and re.fullmatch(r"-?\d+", a[0]):
@@ -1232,9 +1239,9 @@ def main(argv):
         L = lists(st["theme"])
         if L:                                  # colour lists: this accent with the background in use
             if not any(x.get("id") == a[0] for x in L["accents"]):
-                die("accent must be one of: " + ", ".join(x["id"] for x in L["accents"]))
+                die(_t("accent must be one of: {list}").format(list=", ".join(x["id"] for x in L["accents"])))
             if st["draft"]:
-                die("colours are unlocked – lock them first (save or discard)")
+                die(_t("colours are unlocked – lock them first (save or discard)"))
             cur = find(st["theme"], st["preset"])
             base = pair_preset(st["theme"], (cur or {}).get("from") or "", L) or \
                 pair_preset(st["theme"], default_pair(L), L)
@@ -1242,21 +1249,21 @@ def main(argv):
             apply(st)
             return
         if not acc:
-            die("accent must be one of: " + ", ".join(x["id"] for x in AVOLA_ACCENTS))
+            die(_t("accent must be one of: {list}").format(list=", ".join(x["id"] for x in AVOLA_ACCENTS)))
         if st["theme"] != "kde":
-            die("the accent colours are Avola's – a downloaded theme brings its own")
+            die(_t("the accent colours are Avola's – a downloaded theme brings its own"))
         st["accent"] = acc["id"]
         save(st)
         apply_accent(st)
-        say(f"Accent: {acc['name']}.")
+        say(_t('Accent: {name}.').format(name=acc['name']))
     elif cmd == "surface" and len(a) == 1:
         L = lists(st["theme"])
         if not L:
-            die("the active theme has no colour lists")
+            die(_t("the active theme has no colour lists"))
         if not any(x.get("id") == a[0] for x in L["surfaces"]):
-            die("background must be one of: " + ", ".join(x["id"] for x in L["surfaces"]))
+            die(_t("background must be one of: {list}").format(list=", ".join(x["id"] for x in L["surfaces"])))
         if st["draft"]:
-            die("colours are unlocked – lock them first (save or discard)")
+            die(_t("colours are unlocked – lock them first (save or discard)"))
         st["preset"] = f"{a[0]}+{own_accent(L, a[0], contrast_on(st, L))}"   # its own accent
         apply(st)
     elif cmd == "contrast" and len(a) == 1 and a[0] in ("on", "off"):
@@ -1265,9 +1272,9 @@ def main(argv):
         # still wins
         L = lists(st["theme"])
         if not L or not any(x["id"] == "contrast" for x in switches(L)):
-            die("the active theme has no contrast accents")
+            die(_t("the active theme has no contrast accents"))
         if st["draft"]:
-            die("colours are unlocked – lock them first (save or discard)")
+            die(_t("colours are unlocked – lock them first (save or discard)"))
         st.setdefault("contrast", {})[st["theme"]] = a[0] == "on"
         cur = pair_preset(st["theme"], st["preset"], L) or pair_preset(st["theme"], default_pair(L), L)
         if cur:
@@ -1276,10 +1283,10 @@ def main(argv):
     elif cmd == "pointer" and len(a) == 2 and a[0] in ("shape", "busy"):
         spec = pointer_template(st["theme"])
         if not spec:
-            die("the active theme has no pointer template")
+            die(_t("the active theme has no pointer template"))
         ok = [k for k, _ in pointer_options(spec, a[0])]
         if a[1] not in ok:
-            die(f"{a[0]} must be one of: " + ", ".join(ok))
+            die(_t("{setting} must be one of: {list}").format(setting=a[0], list=", ".join(ok)))
         st.setdefault("pointer", {})[st["theme"]] = {**pointer_choice(st, spec), a[0]: a[1]}
         apply(st)
     elif cmd == "accent-apply":
@@ -1292,15 +1299,15 @@ def main(argv):
         apply(st)
     elif cmd == "unlock":
         if st["theme"] in NATIVE:
-            die("KDE original has no presets to unlock")
+            die(_t("KDE original has no presets to unlock"))
         if not st["draft"]:
             p = find(st["theme"], st["preset"]) or presets(st["theme"])[0]
             st["draft"] = {"preset": p["id"], "mode": st["mode"], "colours": dict(p[st["mode"]])}
             save(st)
-        say("unlocked")
+        say(_t("unlocked"))
     elif cmd == "pick" and len(a) == 2 and a[0] in ROLES and HEX.match(a[1]):
         if not st["draft"]:
-            die("unlock first")
+            die(_t("unlock first"))
         st["draft"]["colours"][a[0]] = a[1].upper()
         apply(st)
     elif cmd == "lock" and a and a[0] == "discard":
@@ -1308,11 +1315,11 @@ def main(argv):
         apply(st)
     elif cmd == "lock" and len(a) == 2 and a[0] == "save":
         if not st["draft"]:
-            die("nothing unlocked")
+            die(_t("nothing unlocked"))
         name = a[1].strip()[:40]
         slug = SLUG.sub("-", name.lower()).strip("-")
         if not slug:
-            die("give the preset a name")
+            die(_t("give the preset a name"))
         p = find(st["theme"], st["draft"]["preset"])
         d = theme_path(st["theme"]) / "presets"
         d.mkdir(parents=True, exist_ok=True)
@@ -1325,13 +1332,13 @@ def main(argv):
     elif cmd == "delete" and len(a) == 1 and a[0].startswith("own-"):
         f = theme_path(st["theme"]) / "presets" / (a[0][4:] + ".json") if st["theme"] not in NATIVE else None
         if not f or not f.is_file() or "/" in a[0]:
-            die(f"no own preset '{a[0]}'")
+            die(_t("no own preset '{value}'").format(value=a[0]))
         f.unlink()
         if st["preset"] == a[0]:                 # it was the active one: back to the first preset
             st.update(preset=presets(st["theme"])[0]["id"], draft=None)
             apply(st)
         else:
-            say("deleted")
+            say(_t("deleted"))
     elif cmd == "boot-login":
         helper = next((h for h in ("/usr/libexec/avola-theme-system",
                                    str(HOME / ".local/libexec/avola-theme-system")) if Path(h).exists()), None)
@@ -1347,7 +1354,7 @@ def main(argv):
         print(json.dumps(palette(st)))
     elif cmd == "palette-add" and len(a) == 2 and a[0] in ROLES and HEX.match(a[1]):
         if st["theme"] in NATIVE:
-            die("no theme active")
+            die(_t("no theme active"))
         f = theme_path(st["theme"]) / "palettes.json"
         try:
             extra = json.loads(f.read_text())
@@ -1357,7 +1364,7 @@ def main(argv):
         if a[1].upper() not in lst:
             lst.append(a[1].upper())
         f.write_text(json.dumps(extra, indent=2) + "\n")
-        say("added")
+        say(_t("added"))
     elif cmd == "themes-dir":
         if a:
             print(set_themes_dir(a[0]))
