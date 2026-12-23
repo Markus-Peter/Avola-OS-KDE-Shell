@@ -3,6 +3,7 @@
 Colours in the bar, Markus 2026-12-20).
 
   avola-partner json                     everything as JSON (for the Settings panel and the Avola menu)
+  avola-partner json --accent #rrggbb --mode dark|light   the same for colours KDE is about to get
   avola-partner icons text|accent|partner   the Avola menu's buttons in the text colour, the accent or
                                          a partner colour
   avola-partner halo accent|partner      the halo around running apps in the dock
@@ -378,11 +379,13 @@ def apply_halo(st, force=False):
     return ""
 
 
-def as_json(st):
-    plist = partners()
+def as_json(st, acc=None, md=None):
+    """acc / md given (json --accent #rrggbb --mode dark|light): the colours the desktop is about to
+    get – PTLA draws the tinted icons before avola-colours switches KDE's colours."""
+    plist = partners(acc, md)
     t = theme_name()
     return {
-        "accent": hx(accent()), "mode": mode(), "theme": t,
+        "accent": hx(acc or accent()), "mode": md or mode(), "theme": t,
         "icons": st["icons"], "halo": st["halo"],
         "iconsPartner": chosen(st, "icons", plist), "haloPartner": chosen(st, "halo", plist),
         "iconsColour": resolve(st, "icons", plist), "haloColour": resolve(st, "halo", plist),
@@ -398,7 +401,9 @@ def main(a):
     st = load()
     cmd = a[0]
     if cmd == "json":
-        print(json.dumps(as_json(st)))
+        acc = to_rgb(a[a.index("--accent") + 1]) if "--accent" in a[:-1] else None
+        md = a[a.index("--mode") + 1] if "--mode" in a[:-1] else None
+        print(json.dumps(as_json(st, acc, md if md in ("dark", "light") else None)))
     elif cmd == "icons" and len(a) == 2 and a[1] in ("text", "accent", "partner"):
         st["icons"] = a[1]
         save(st)

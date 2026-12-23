@@ -191,9 +191,16 @@ with them it sits under "From <theme>" as before.
 
 ## App icons in the theme's colours (2026-12-20)
 PTLA-portal → App icons (Linux-Apps `ptla/`) tints the user's own copies of the app icons and switches
-KDE's icon setting to its small theme (`Avola-Tinted-A|B`, Inherits= the user's theme). After every
-theme / accent change `avola-colours` starts `ptla --retint` in the background, which redraws them in
-the new colours (does nothing while the icons are "Original").
+KDE's icon setting to its small theme (`Avola-Tinted-A|B`, Inherits= the user's theme). **Icons first,
+then colours (Markus 2026-12-23, option A):** before every theme / accent change `avola-colours` runs
+`ptla --retint --accent … --window … --text …` with the colours KDE is about to get (`icons_first`,
+~1.5 s, waits for it), then switches KDE's colours – Plasma's icons reload on a colour change, not on
+an icon-theme change, so the tray and side panels kept the old icons until hovered when the icons came
+after the colours. The partner colour for those colours comes from `avola-partner json --accent …
+--mode …`. After the change `ptla --retint --if-changed` redraws only if KDE's colours differ from the
+expected ones. Does nothing while the icons are "Original". Still open: changing only the bar-icon
+colour (`avola-partner`) or applying in PTLA has no colour change after it – those tray icons update
+on hover.
 
 ## Effects without 3D acceleration (VM 2026-12-20)
 KWin turns its animation effects off on software graphics (llvmpipe, e.g. a VM): `isEffectSupported`
