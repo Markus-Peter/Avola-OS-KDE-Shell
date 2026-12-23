@@ -225,12 +225,24 @@ new bars. Settings: the switch in the part's title turns all four on or off (wor
 per panel (switch, name with ✎, place, fold arrow; Show, Position, Size, Apps with + picker, click an app to
 remove it); on the left a mini screen drawn from the state (on = lit, Hidden = faint, On the edge = flush;
 the apps' icons inside), click a panel there to unfold its card. State: `~/.local/state/avola/sidepanels.json`.
+Place (Markus 2026-12-23): upper panels start 80 px under the top bar's lower edge, lower ones 80 px under the
+middle of the screen (`GAP`, logical px, the same on every screen: at least 1 cm on 14, 27 and 32 inch; a VM
+reports a wrong size in mm, so no real centimetres). Set as KDE's custom length + offset (Plasma ignores the
+offset with "fit"), one square cell per app. Per edge only the
+thickest always-shown panel reserves space and is moved under the always-shown top bar by KWin; `apply` allows
+for it. `avola-dock` runs `apply` again when a bar changes (size, visibility, floating / on the edge). Quick launch
+needs `maxSectionCount=1` (0 = no icons). Show "Always" + Floating = KDE's **Windows go below** (Markus
+2026-12-23): KDE puts an always-shown floating panel back on the edge as soon as a window touches it, so it
+would never look floating; windows going below keep it floating (the panel covers their outer few px). On the
+edge, "Always" stays KDE's "Always visible". For the bars: Kröhnkite keeps 4 px between tiled windows and the
+screen edges (`screenGap*`, `avola-tiling`), so tiled windows don't touch the floating bars – after the next
+tiling on/off and a log-in (Kröhnkite reads its settings only at start).
 **To check in the VM:** two auto-hide panels on one edge – does KDE show only the one under the mouse?
 
 ## Position: On the edge (Markus 2026-12-21)
 Desktop → Bars and dock → Position = KDE's panel setting "Floating" (`avola-dock edge float|attach`). On the
-edge, the full-width bars keep their floating width (KDE's floating gap, 8 px, at the left and right screen
-sides) and only move up to the edge – KDE's own
+edge, the full-width bars keep a gap of 16 px at the left and right screen sides (twice KDE's floating gap,
+Markus 2026-12-23) and only move up to the edge – KDE's own
 custom panel length, centred – so their halo goes round the lower corners, flush only with the top edge. The dock ("fit") and the side panels keep their own lengths. `avola-layout` and every login
 (`avola-menu-login`) work the length out again for the screen in use. VM check 2026-12-21: on the edge, KDE
 already draws the halo straight into the screen edge with square corners there (no own code needed).

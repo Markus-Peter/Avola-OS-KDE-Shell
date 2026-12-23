@@ -15,6 +15,9 @@
   avola-sidepanels apps                     JSON: the menu's apps [{id, name, icon}] (for the picker)
   avola-sidepanels apply                    build them again (avola-layout runs this after new panels)
 
+Place (Markus 2026-12-23): the upper ones start 80 px under the top bar, the lower ones 80 px under the
+middle of the screen – the same on every screen, at least 1 cm on 14, 27 and 32 inch.
+
 KDE first: each side panel is a real KDE panel (Plasma's panel at the left or right edge, upper or
 lower half, as long as its apps need, up to 42 % of the screen height) with KDE's own Quick launch
 widget (app icons only, no running windows – the lightest one). Show = KDE's panel visibility
@@ -35,6 +38,7 @@ STATE = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") /
 FILE = STATE / "sidepanels.json"
 DRY = os.environ.get("AVOLA_DRY") == "1"
 PLACES = {1: ("left", "top"), 2: ("left", "bottom"), 3: ("right", "top"), 4: ("right", "bottom")}
+GAP = 80      # logical px under the top bar / the middle of the screen (Markus 2026-12-23: fixed, at least 1 cm)
 SHOWS = {"always": "none", "covered": "dodgewindows", "hidden": "autohide"}
 
 
@@ -143,6 +147,16 @@ def evaluate(js):
     return out
 
 
+def hiding_of(p):
+    """KDE's visibility. "Always" + floating = KDE's "Windows go below" (Markus 2026-12-23): KDE puts an
+    always-shown floating panel back on the edge as soon as a window touches it, so it would never look
+    floating; windows going below keep it visible and floating (they get the full width, the panel
+    covers their outer few pixels). On the edge, "Always" stays KDE's "Always visible" (reserves space)."""
+    if p["show"] == "always" and p["position"] != "attach":
+        return "windowsgobelow"
+    return SHOWS.get(p["show"], "dodgewindows")
+
+
 def apply(st):
     """Bring KDE's panels in line with the state: missing ones are made, switched-off ones removed,
     the others changed in place (no flicker, the apps stay where they are)."""
@@ -151,11 +165,11 @@ def apply(st):
         if not (st["on"] and p["on"]):
             continue
         edge, half = PLACES[n]
-        want.append({"n": n, "edge": edge, "align": "left" if half == "top" else "right",
-                     "hiding": SHOWS.get(p["show"], "dodgewindows"), "floating": p["position"] != "attach",
+        want.append({"n": n, "edge": edge, "upper": half == "top",
+                     "hiding": hiding_of(p), "floating": p["position"] != "attach",
                      "size": int(p["size"] or 0), "name": p["name"],
                      "urls": [app_url(a) for a in p["apps"]]})
-    js = """var want = %s;
+    js = """var want = %s, gap = %d;
 var byN = {};
 panels().forEach(function (p) {
     var n = parseInt(p.readConfig("avolaSide", "0"));
@@ -163,7 +177,7 @@ panels().forEach(function (p) {
     if (byN[n] || !want.some(function (w) { return w.n == n; })) { p.remove(); return; }
     byN[n] = p;
 });
-var types = knownWidgetTypes();
+var types = typeof knownWidgetTypes !== "undefined" ? knownWidgetTypes : [];   // a list, not a function
 var kind = types.indexOf("org.kde.plasma.quicklaunch") >= 0 ? "org.kde.plasma.quicklaunch" : "org.kde.plasma.icontasks";
 want.forEach(function (w) {
     var p = byN[w.n];
@@ -173,10 +187,7 @@ want.forEach(function (w) {
         p.addWidget(kind);
     }
     p.location = w.edge;
-    p.alignment = w.align;               // vertical panels: left = upper end, right = lower end
-    p.lengthMode = "fit";
-    var g = screenGeometry(p.screen);
-    p.maximumLength = Math.round(g.height * 0.42);
+    p.alignment = "left";                // vertical panels: left = measured from the upper end
     p.height = w.size > 0 ? w.size : Math.round(gridUnit * 2.4);
     p.hiding = w.hiding;
     p.floating = w.floating;
@@ -187,7 +198,7 @@ want.forEach(function (w) {
             x.writeConfig("launcherUrls", w.urls);
             x.writeConfig("showLauncherNames", false);
             x.writeConfig("enablePopup", false);
-            x.writeConfig("maxSectionCount", 0);
+            x.writeConfig("maxSectionCount", 1);     // one column; 0 = no column at all, no icons
             x.writeConfig("title", w.name);
         } else if (x.type == "org.kde.plasma.icontasks") {
             x.writeConfig("launchers", w.urls);
@@ -195,7 +206,49 @@ want.forEach(function (w) {
         }
         if (typeof x.reloadConfig === "function") x.reloadConfig();
     });
-});""" % json.dumps(want)
+    byN[w.n] = p;
+});
+// Per edge only the thickest always-shown panel reserves space (Plasma, shouldPanelReserveSpace), and
+// only that one is moved under an always-shown top bar by KWin; the others are placed on the whole
+// screen. Equally thick ones: Plasma's choice is random, so ours is made 1 px thicker.
+var reserving = {};
+["left", "right"].forEach(function (edge) {
+    var best = null, tie = false;
+    panels().forEach(function (p) {
+        if (p.location != edge || p.hiding != "none") return;
+        if (!best || p.height > best.height) { best = p; tie = false; }
+        else if (p.height == best.height) tie = true;
+    });
+    if (!best) return;
+    if (tie) best.height = best.height + 1;
+    reserving[best.id] = true;
+});
+// Place and length. A floating panel's window is 8 px larger on every side than what one sees, until a
+// window touches it: then the panel fills all of it. So the distance counts from the window's edge.
+want.forEach(function (w) {
+    var p = byN[w.n], g = screenGeometry(p.screen), pad = p.floating ? 8 : 0;
+    var barEnd = 0, moved = 0, bottom = g.height;
+    panels().forEach(function (b) {
+        if (b.screen != p.screen) return;
+        var seen = b.height + (b.floating ? 8 : 0);
+        if (b.location == "top") {
+            barEnd = Math.max(barEnd, seen);
+            if (b.hiding == "none" && reserving[p.id]) moved = Math.max(moved, b.height);
+        }
+        if (b.location == "bottom") bottom = Math.min(bottom, g.height - seen);
+    });
+    var middle = Math.round(g.height / 2);
+    var start = (w.upper ? barEnd : middle) + gap;
+    var room = Math.min((w.upper ? middle : bottom) - 8 - start - 2 * pad, Math.round(g.height * 0.42));
+    // one square cell per app, as wide as the panel inside its margins (8 px a side in Avola's panel style;
+    // with other margins the cells give way a little), + the ends. KDE's own "fit" length cannot be used: Plasma ignores the offset with it
+    var len = Math.min(Math.max(1, w.urls.length) * (p.height - 16) + 20, room) + 2 * pad;
+    p.lengthMode = "custom";
+    p.minimumLength = Math.min(len, p.minimumLength);     // never min > max on the way
+    p.maximumLength = len;
+    p.minimumLength = len;
+    p.offset = start - moved;
+});""" % (json.dumps(want), GAP)
     evaluate(js)
 
 

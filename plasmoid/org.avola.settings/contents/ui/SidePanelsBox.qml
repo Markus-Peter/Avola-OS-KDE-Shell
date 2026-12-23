@@ -71,8 +71,9 @@ RowLayout {
                 readonly property real gap: p.position === "attach" ? 0 : 3
                 width: thick; height: len
                 x: onRight ? mini.sw - thick - gap : gap
-                // upper panel starts under the top bar, lower one ends above the bottom
-                y: lower ? mini.sh * 0.92 - len : mini.sh * 0.11
+                // like avola-sidepanels (Markus 2026-12-23): upper ones start 80 px under the top bar,
+                // lower ones 80 px under the middle of the screen (80 px ≈ 5 % of a 1728 px screen)
+                y: lower ? mini.sh * 0.55 : 4 + Math.max(4, mini.sh * 0.05) + mini.sh * 0.05
                 Rectangle {
                     anchors.fill: parent
                     radius: mp.p.position === "attach" ? 2 : width / 2
