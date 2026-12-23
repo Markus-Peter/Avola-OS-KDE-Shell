@@ -41,6 +41,10 @@ for p in "${SRC}"/wallpaper/*/; do
     chmod -R u=rwX,go=rX "${ROOT}/usr/share/plasma/wallpapers/${id}"
 done
 
+# Translations (po/<lang>/<domain>.po → /usr/share/locale/<lang>/LC_MESSAGES/<domain>.mo, KDE's own
+# place; needs msgfmt from gettext in the build – without it Avola stays English)
+"${SRC}/tools/i18n.sh" install "${ROOT}/usr/share/locale"
+
 # Plasma style "avola": KDE's Breeze plus only the halo around the dock icons
 for p in "${SRC}"/desktoptheme/*/; do
     id=$(basename "${p}")

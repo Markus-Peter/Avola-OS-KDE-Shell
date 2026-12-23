@@ -71,6 +71,15 @@ for p in "${SRC}"/plasmoid/*/; do
     cp -r "${p%/}" "${DATA}/plasma/plasmoids/${id}"
     echo "${DATA}/plasma/plasmoids/${id}" >> "${LIST}"
 done
+# Translations → ~/.local/share/locale (KDE looks there too); each .mo listed for --remove
+T=$(mktemp -d)
+"${SRC}/tools/i18n.sh" install "${T}"
+while read -r mo; do
+    rel=${mo#"${T}"/}
+    install -Dm644 "${mo}" "${DATA}/locale/${rel}"
+    echo "${DATA}/locale/${rel}" >> "${LIST}"
+done < <(find "${T}" -name '*.mo')
+rm -rf "${T}"
 mkdir -p "${DATA}/plasma/wallpapers"
 for p in "${SRC}"/wallpaper/*/; do
     [[ -d ${p} ]] || continue

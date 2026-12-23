@@ -41,7 +41,7 @@ PlasmoidItem {
 
     // [{id, label, icon}] – starts with Terminal + Claude, then whatever the machine has
     property var types: [
-        { id: "terminal", label: "Terminal", icon: "utilities-terminal" },
+        { id: "terminal", label: i18n("Terminal"), icon: "utilities-terminal" },
         { id: "claude", label: "Claude", icon: "applications-development" }
     ]
     property string error: ""
@@ -50,8 +50,8 @@ PlasmoidItem {
     // With only a compactRepresentation, Plasma 6.8 creates no item at all (seen in the VM
     // 2026-12-16: the widget got a 24 px slot and stayed empty).
     preferredRepresentation: fullRepresentation
-    toolTipMainText: "Terminal table"
-    toolTipSubText: error || "Terminal shows or hides the terminal; the other buttons open a new tab."
+    toolTipMainText: i18n("Terminal table")
+    toolTipSubText: error || i18n("Terminal shows or hides the terminal; the other buttons open a new tab.")
 
     function load() {
         exec.run("avola-terminal types", function (code, out) {
@@ -65,7 +65,7 @@ PlasmoidItem {
     }
     function open(id) {
         exec.run("avola-terminal open " + id, function (code, out, err) {
-            root.error = code === 0 ? "" : (err.trim() || "Could not open the terminal");
+            root.error = code === 0 ? "" : (err.trim() || i18n("Could not open the terminal"));
         });
     }
     Component.onCompleted: { load(); refreshColours(); }
