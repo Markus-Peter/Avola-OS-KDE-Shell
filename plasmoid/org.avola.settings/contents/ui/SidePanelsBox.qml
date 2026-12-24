@@ -129,11 +129,14 @@ RowLayout {
     GridLayout {
         Layout.fillWidth: true
         Layout.alignment: Qt.AlignTop
-        columns: 2
+        id: cards
+        // the menu in one column (Markus 2026-12-24): the cards below each other, 1 to 4
+        readonly property bool wide: sp.width > Kirigami.Units.gridUnit * 38
+        columns: wide ? 2 : 1
         columnSpacing: Kirigami.Units.smallSpacing
         rowSpacing: Kirigami.Units.smallSpacing
         Repeater {
-            model: [1, 3, 2, 4]                    // rows: upper pair, lower pair
+            model: cards.wide ? [1, 3, 2, 4] : [1, 2, 3, 4]      // wide: upper pair, lower pair
             Rectangle {
                 id: card
                 required property int modelData

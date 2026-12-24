@@ -1,4 +1,4 @@
-// The opened panel (Markus 2026-12-19; rearranged 2026-12-21): two parts side by side – Look (theme
+// The opened panel (Markus 2026-12-19; rearranged 2026-12-21): one column, Desktop – Side panels – Look, or side by side when pulled wide (2026-12-24) – Look (theme
 // gallery; folds: Colours, Glow and glass, From <theme>, Login screen, Sounds and folders) and Desktop
 // (folds: Bars and dock, In the bar, Windows, Background). Runes adds its parts and boot/login looks below. Blocks reload their state when the panel
 // opens (app.changed). Every control runs an Avola command, which only sets
@@ -26,9 +26,11 @@ Item {
 
     // Half the screen wide, as high as the content needs (scrolls if more)
     // Compact (Markus 2026-12-15): narrower, small type, labels beside their buttons
+    // One column, Desktop on top (Markus 2026-12-24: "I actually like it that way"); pulled wider than 38, Look and
+    // Desktop stand side by side as before. KDE keeps the size the user pulls it to.
     Layout.minimumWidth: gu * 30
-    Layout.preferredWidth: gu * 40
-    Layout.minimumHeight: gu * 16
+    Layout.preferredWidth: gu * 32
+    Layout.minimumHeight: gu * 20
     Layout.preferredHeight: Math.min(grid.implicitHeight + gu * 1.5, gu * 40)
 
     // --- state, refreshed from the commands ---------------------------------------
@@ -226,11 +228,13 @@ Item {
         anchors.top: parent.top
         anchors.right: parent.right
         anchors.topMargin: Kirigami.Units.smallSpacing * 1.6
-        anchors.rightMargin: Kirigami.Units.smallSpacing * 2.5
+        // left of the scroll bar, not on it (Markus's screenshot, 2026-12-24)
+        anchors.rightMargin: Kirigami.Units.smallSpacing * 2.5 + (scroll.QQC2.ScrollBar.vertical.size < 1 ? scroll.QQC2.ScrollBar.vertical.width : 0)
         z: 10
     }
 
     QQC2.ScrollView {
+        id: scroll
         anchors.fill: parent
         anchors.margins: Kirigami.Units.smallSpacing
         contentWidth: availableWidth
@@ -240,7 +244,7 @@ Item {
         GridLayout {
             id: grid
             width: parent.width
-            columns: width > panel.gu * 30 ? 2 : 1
+            columns: width > panel.gu * 38 ? 2 : 1
             columnSpacing: Kirigami.Units.smallSpacing
             rowSpacing: Kirigami.Units.smallSpacing
 
@@ -248,6 +252,7 @@ Item {
             Box {
                 title: i18n("Look")
                 icon: "preferences-desktop-theme-global"
+                Layout.row: grid.columns > 1 ? 0 : 2; Layout.column: 0
                 Layout.alignment: Qt.AlignTop
                 Layout.preferredWidth: grid.columns > 1 ? (grid.width - grid.columnSpacing) * 0.55 : grid.width
 
@@ -679,6 +684,7 @@ Item {
             Box {
                 title: i18n("Desktop")
                 icon: "view-split-left-right"
+                Layout.row: 0; Layout.column: grid.columns > 1 ? 1 : 0
                 Layout.alignment: Qt.AlignTop
                 Layout.preferredWidth: grid.columns > 1 ? (grid.width - grid.columnSpacing) * 0.45 : grid.width
 
@@ -1168,6 +1174,7 @@ Item {
             Box {
                 title: i18n("Side panels")
                 icon: "view-split-left-right"
+                Layout.row: 1; Layout.column: 0
                 Layout.columnSpan: grid.columns
                 Layout.alignment: Qt.AlignTop
                 hasSwitch: true
@@ -1188,6 +1195,7 @@ Item {
                 // a downloaded theme brings its own parts)
                 visible: themeBox.has("look")
                 icon: "preferences-desktop-theme"
+                Layout.row: 3; Layout.column: 0
                 Layout.columnSpan: grid.columns
                 Layout.alignment: Qt.AlignTop
 
@@ -1249,6 +1257,7 @@ Item {
                 // the boot menu / login levels belong to a theme (Runes now; Supernova later)
                 visible: themeBox.has("bootLogin")
                 icon: "system-lock-screen"
+                Layout.row: 4; Layout.column: 0
                 Layout.columnSpan: grid.columns
                 Layout.alignment: Qt.AlignTop
 
@@ -1282,6 +1291,7 @@ Item {
 
             // ---- What happened ------------------------------------------------------------
             RowLayout {
+                Layout.row: 5; Layout.column: 0
                 Layout.columnSpan: grid.columns
                 Layout.fillWidth: true
                 visible: panel.busy || panel.message !== ""

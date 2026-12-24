@@ -9,7 +9,7 @@ palettes of the active theme (`avola-theme list`), applied 0.7 s after the last 
 (`avola-theme set <palette> <mode>`). "Settings" opens the panel (click, no hover).
 
 ## The panel since 2026-12-19 (Markus chose "version 1")
-Two parts side by side (one column when narrow), Runes' parts and boot/login looks below:
+One column, Desktop on top; side by side when pulled wide, Runes' parts and boot/login looks below:
 
 - **Look** – `ThemeGallery.qml`: theme cards you scroll sideways (◀ ▶ at the edges). **Avola**
   (id `kde`, KDE's own Breeze) is the first card: built in, no download, no delete. Then every
@@ -273,6 +273,14 @@ animations on (`--notify`), every floating panel attached and floated again, ani
 seconds after login (`avola-menu-login`), after `avola-layout`'s shell restart and after `avola-dock edge
 float`. Tested by hand in the VM: the halo stays. Not covered yet: side panels floated by `avola-sidepanels`
 while animations are off.
+**2026-12-24:** the same fault with animations on (dock and PLUG's side panel, after a restart). Plasma works out the
+halo's sides only when a panel moves or changes size (`updateEnabledBorders()`), not when the floating animation ends.
+The nudge now runs at every login, whatever the animations. VM check open.
+
+## One column, Desktop on top (Markus 2026-12-24)
+The menu once came up narrow and Markus kept it: "I actually like it that way, but the desktop settings should be on
+top". Default 32 grid units wide, one column: **Desktop, Side panels, Look**. Pulled wider than 38, Look and Desktop stand
+side by side as before. KDE saves the size of a pop-up when it closes.
 
 ## See-through (Markus 2026-12-22)
 
