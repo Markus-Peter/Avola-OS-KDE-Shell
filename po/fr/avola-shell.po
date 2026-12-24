@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Avola OS KDE shell\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 12:06+0100\n"
+"POT-Creation-Date: 2026-12-24 12:12+0100\n"
 "PO-Revision-Date: 2026-12-23\n"
 "Last-Translator: Claude for Avola OS\n"
 "Language-Team: fr\n"
@@ -1122,7 +1122,35 @@ msgstr ""
 msgid "Open PTLA"
 msgstr "Ouvrir PTLA"
 
-#: share/welcome/pages/04-SLIDE.qml:15
+#: share/welcome/pages/04-Software.qml:11
+msgid "Many ways to install apps"
+msgstr "Plusieurs façons d'installer des apps"
+
+#: share/welcome/pages/04-Software.qml:12
+msgid ""
+"PTLA is the easy way, but not the only one. KDE's Discover offers all the "
+"apps of Flathub as Flatpaks. Gear Lever puts AppImages into your app menu "
+"and updates them. And Homebrew, which you add in PTLA, brings tools for the "
+"terminal."
+msgstr ""
+"PTLA est la voie facile, mais pas la seule. Discover de KDE propose toutes "
+"les apps de Flathub en Flatpak. Gear Lever ajoute les AppImages à ton menu "
+"d'apps et les met à jour. Et Homebrew, que tu ajoutes dans PTLA, apporte des"
+" outils pour le terminal."
+
+#: share/welcome/pages/04-Software.qml:13
+msgid ""
+"All of them stay separate from the system part: an app can hardly break it, "
+"and a system update leaves your apps alone."
+msgstr ""
+"Toutes restent séparées de la partie système : une app peut difficilement "
+"l'abîmer, et une mise à jour du système ne touche pas à tes apps."
+
+#: share/welcome/pages/04-Software.qml:35
+msgid "Open Discover"
+msgstr "Ouvrir Discover"
+
+#: share/welcome/pages/05-SLIDE.qml:15
 msgid ""
 "Your whole system is one image. Update it, keep a version you like, or go "
 "back to the one before. Usually this takes commands in a terminal; SLIDE "
@@ -1132,11 +1160,36 @@ msgstr ""
 "te plaît ou reviens à la précédente. D'habitude, il faut des commandes dans "
 "un terminal ; SLIDE fait tout cela pour toi en quelques clics."
 
-#: share/welcome/pages/04-SLIDE.qml:37
+#: share/welcome/pages/05-SLIDE.qml:37
 msgid "Open SLIDE"
 msgstr "Ouvrir SLIDE"
 
-#: share/welcome/pages/05-PULSE.qml:15
+#: share/welcome/pages/06-DX.qml:11
+msgid "Avola DX: for developers and gamers"
+msgstr "Avola DX : pour les développeurs et les joueurs"
+
+#: share/welcome/pages/06-DX.qml:12
+msgid ""
+"The DX edition brings a complete development environment: Docker, Podman and"
+" Distrobox for containers, virtual machines with virt-manager, compilers, "
+"debuggers, Git tools and much more, ready to use."
+msgstr ""
+"L'édition DX apporte un environnement de développement complet : Docker, "
+"Podman et Distrobox pour les conteneurs, des machines virtuelles avec virt-"
+"manager, compilateurs, débogueurs, outils Git et bien plus, prêts à "
+"l'emploi."
+
+#: share/welcome/pages/06-DX.qml:13
+msgid ""
+"Games are covered too: Steam is included, with GameMode, MangoHud and "
+"Gamescope. If there is a DX image for your computer, you switch to it in "
+"SLIDE, and your own files stay where they are."
+msgstr ""
+"Les jeux ne sont pas oubliés : Steam est inclus, avec GameMode, MangoHud et "
+"Gamescope. S'il existe une image DX pour ton ordinateur, tu y passes dans "
+"SLIDE, et tes propres fichiers restent où ils sont."
+
+#: share/welcome/pages/07-PULSE.qml:15
 msgid ""
 "The bar shows how busy your computer is. Click PULSE there for graphs of the"
 " processor with all its cores, the graphics card, memory, disk, network and "
@@ -1146,7 +1199,7 @@ msgstr ""
 "pour voir les graphiques du processeur avec tous ses cœurs, de la carte "
 "graphique, de la mémoire, du disque, du réseau et de la batterie."
 
-#: share/welcome/pages/05-PULSE.qml:16
+#: share/welcome/pages/07-PULSE.qml:16
 msgid ""
 "Pin the panel, and it stays open while you work. As a developer you see at "
 "once how a build, a test or a local AI uses your computer, and which app "
@@ -1156,11 +1209,11 @@ msgstr ""
 "développant, tu vois tout de suite comment une compilation, un test ou une "
 "IA locale sollicite ton ordinateur, et quelle app consomme le plus."
 
-#: share/welcome/pages/06-Look.qml:11
+#: share/welcome/pages/08-Look.qml:11
 msgid "Make it yours"
 msgstr "À ton goût"
 
-#: share/welcome/pages/06-Look.qml:12
+#: share/welcome/pages/08-Look.qml:12
 msgid ""
 "From very simple to completely over the top: choose the theme, accent "
 "colours, wallpapers, bar and dock. Click Avola settings in the bar, and you "
@@ -1170,7 +1223,7 @@ msgstr ""
 "d'accent, les fonds d'écran, la barre et le dock. Clique sur « Avola "
 "settings » dans la barre, tout est là, et bien plus encore."
 
-#: share/welcome/pages/06-Look.qml:13
+#: share/welcome/pages/08-Look.qml:13
 msgid ""
 "With our themes Midgard and Supernova the desktop comes alive: moving "
 "northern lights, rain and snow, or an exploding star with a running clock. "
@@ -1180,11 +1233,11 @@ msgstr ""
 " en mouvement, pluie et neige, ou une étoile qui explose avec une horloge "
 "qui tourne. C'est trop ? Un clic dans l'Avola Menu, et tout redevient calme."
 
-#: share/welcome/pages/07-Dictation.qml:11
+#: share/welcome/pages/09-Dictation.qml:11
 msgid "Speak instead of typing"
 msgstr "Parler au lieu de taper"
 
-#: share/welcome/pages/07-Dictation.qml:12
+#: share/welcome/pages/09-Dictation.qml:12
 msgid ""
 "Press Meta (Windows) + A and talk. Press Meta+A again, and your words appear"
 " where the cursor is. That is ideal for brainstorming, notes and long "
@@ -1194,7 +1247,7 @@ msgstr ""
 "mots apparaissent là où se trouve le curseur. C'est idéal pour le "
 "brainstorming, les notes et les longs messages."
 
-#: share/welcome/pages/07-Dictation.qml:13
+#: share/welcome/pages/09-Dictation.qml:13
 msgid ""
 "It works fully offline: no account, no cloud, and your voice never leaves "
 "this computer. Dictation can hardly be more private. Only the first time, "

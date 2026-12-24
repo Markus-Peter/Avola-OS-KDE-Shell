@@ -238,7 +238,50 @@ def immutable(c, mode):      # the system: shielded and locked – your files: o
     return b + line('M349 214H501', c['line'], 2) + tick(425, 214, c)
 
 
-PAGES = {'avola': avola, 'immutable': immutable, 'ptla': ptla_page, 'slide': slide_page, 'pulse': pulse_page, 'look': look_page, 'dictation': dictation}
+def cube(x, y, s, col, c):   # a container
+    return (f'<path d="M{x} {y - s * .5:g}l{s * .5:g} {s * .25:g}v{s * .52:g}l{-s * .5:g} {s * .25:g}l{-s * .5:g} {-s * .25:g}v{-s * .52:g}Z" fill="{col}" fill-opacity=".92"/>'
+            + line(f'M{x - s * .5:g} {y - s * .25:g}l{s * .5:g} {s * .25:g}l{s * .5:g} {-s * .25:g}M{x} {y:g}v{s * .5:g}', '#FFFFFF', 1.8, 'stroke-opacity=".75"'))
+
+
+def software(c, mode):       # four sources flow into the one app menu
+    b = ''
+    icons = (lambda x, y: at(x - 50 * .32, y - 17, .32, door(c)),                                              # PTLA
+             lambda x, y: cube(x, y, 27, '#6366F1', c),                                                        # Flatpak: a sealed box
+             lambda x, y: rect(x - 11, y - 13, 22, 26, 4, '#14B8A6') + line(f'M{x} {y - 6}v11m-4.5-4.5l4.5 4.5 4.5-4.5', '#FFFFFF', 2.2),   # AppImage: one file
+             lambda x, y: rect(x - 14, y - 11, 28, 22, 4, '#F59E0B') + line(f'M{x - 8} {y - 4}l5 4-5 4M{x + 1} {y + 5}h6', '#FFFFFF', 2.2))   # terminal
+    for i, icon in enumerate(icons):
+        y = 46 + 63 * i
+        b += line(f'M126 {y}C210 {y} 214 140 300 140', c['gold'], 2.4, f'stroke-opacity="{.95 - .16 * i:.2f}"')
+        b += rect(58, y - 25, 68, 50, 12, c['win'], f'stroke="{c["gold"] if i == 0 else c["line"]}" stroke-width="{2 if i == 0 else 1.2}"') + icon(92, y)
+    b += line('M294 132l9 8-9 8', c['gold'], 3)
+    b += window(c, 318, 28, 208, 224) + rect(334, 50, 176, 16, 8, c['card'], f'stroke="{c["line"]}"') + f'<circle cx="345" cy="58" r="3.4" fill="none" stroke="{c["dim"]}" stroke-width="1.6"/>'
+    cols = TILES + ['#38BDF8', '#EF4444', '#A3A3A3', '#D9622B', '#0EA5A5', '#C084FC']
+    for i in range(12):
+        x, y = 337 + 45 * (i % 4), 80 + 56 * (i // 4)
+        b += tile(x, y, 32, cols[i]) + rect(x + 4, y + 38, 24, 4, 2, c['dim'], 'fill-opacity=".8"')
+    return b
+
+
+def dx(c, mode):             # code, containers, a virtual machine, games
+    b = window(c, 28, 34, 236, 158)
+    code = ((0, (34, 52)), (1, (26, 60, 30)), (1, (44, 24)), (2, (58, 38)), (2, (30, 46, 22)), (1, (20,)), (0, (40, 28)))
+    pal = (c['gold'], '#14B8A6', c['ink'], '#8B5CF6')
+    for i, (ind, ws) in enumerate(code):
+        x, y = 62 + 14 * ind, 62 + 17 * i
+        b += rect(41, y, 9, 5, 2.5, c['dim'], 'fill-opacity=".5"')
+        for j, w in enumerate(ws): b += rect(x, y, w, 5.5, 2.75, pal[(i + j) % 4], 'fill-opacity=".9"'); x += w + 7
+    b += ''.join(cube(x, y, 46, col, c) for x, y, col in ((336, 84, '#6366F1'), (311, 122, '#14B8A6'), (361, 122, c['gold'])))      # containers
+    b += rect(416, 48, 116, 82, 8, c['win'], f'stroke="{c["line"]}"') + rect(427, 59, 94, 54, 5, c['card'], f'stroke="{c["gold"]}" stroke-opacity=".7"')     # a computer in the computer
+    b += at(474 - 50 * .4, 66, .4, door(c)) + line('M456 146h36M474 130v16', c['line'], 4)
+    b += (f'<path d="M352 184H464C490 184 502 206 506 232C509 252 488 260 474 246L460 232H356L342 246C328 260 307 252 310 232C314 206 326 184 352 184Z" '
+          f'fill="{c["card"]}" stroke="{c["gold"]}" stroke-width="2.6" stroke-linejoin="round"/>')                                                             # a gamepad
+    b += line('M352 200v20M342 210h20', c['ink'], 5) + ''.join(f'<circle cx="{x}" cy="{y}" r="4.6" fill="{f}"/>' for x, y, f in ((462, 200, TILES[0]), (462, 220, TILES[3]), (452, 210, TILES[2]), (472, 210, TILES[5])))
+    b += line('M400 206h16', c['dim'], 3.4)
+    b += rect(28, 208, 236, 40, 9, c['win'], f'stroke="{c["line"]}"') + line('M44 221l7 7-7 7', c['gold'], 3) + rect(60, 225, 74, 6, 3, c['ink'], 'fill-opacity=".85"') + rect(141, 225, 42, 6, 3, c['dim'], 'fill-opacity=".8"') + rect(190, 220, 8, 16, 1.5, c['gold'])
+    return b
+
+
+PAGES = {'software': software, 'dx': dx, 'avola': avola, 'immutable': immutable, 'ptla': ptla_page, 'slide': slide_page, 'pulse': pulse_page, 'look': look_page, 'dictation': dictation}
 OUT.mkdir(parents=True, exist_ok=True)
 for name, draw in PAGES.items():
     for mode, c in PAL.items():

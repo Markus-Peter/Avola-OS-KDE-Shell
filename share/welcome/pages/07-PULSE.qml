@@ -1,4 +1,4 @@
-// "Welcome to Avola" tour (Markus 2026-12-24), page 6 – shown by KDE's Welcome Center: plasma-welcome --pages …
+// "Welcome to Avola" tour (Markus 2026-12-24), page 7 – shown by KDE's Welcome Center: plasma-welcome --pages …
 // Read docs/welcome-tour.md. Every page stands alone: any other file in KDE's extra-pages folder would become a page.
 import QtQuick
 import QtQuick.Controls as QQC2
@@ -8,9 +8,12 @@ import org.kde.plasma.welcome as Welcome
 
 Welcome.Page {
     id: page
-    heading: i18nd("avola-shell", "Make it yours")
-    description: i18nd("avola-shell", "From very simple to completely over the top: choose the theme, accent colours, wallpapers, bar and dock. Click Avola settings in the bar, and you find them all there, and much more.")
-        + "<br><br>" + i18nd("avola-shell", "With our themes Midgard and Supernova the desktop comes alive: moving northern lights, rain and snow, or an exploding star with a running clock. Too much? One click in the Avola Menu makes everything calm.")
+    heading: "PULSE"
+    // the tagline's initials in the accent colour, as in the apps; name and tagline are never translated
+    readonly property string tagline: "Peek Under the Lovely System Engine".split(" ").map(w => w[0] === w[0].toLowerCase() ? w
+        : "<font color='" + Kirigami.Theme.highlightColor + "'><b>" + w[0] + "</b></font>" + w.slice(1)).join(" ")
+    description: tagline + "<br><br>" + i18nd("avola-shell", "The bar shows how busy your computer is. Click PULSE there for graphs of the processor with all its cores, the graphics card, memory, disk, network and battery.")
+        + "<br><br>" + i18nd("avola-shell", "Pin the panel, and it stays open while you work. As a developer you see at once how a build, a test or a local AI uses your computer, and which app needs the most.")
 
     ColumnLayout {
         anchors.fill: parent
@@ -25,7 +28,7 @@ Welcome.Page {
                 height: Math.round(width / 2)
                 sourceSize: Qt.size(width, height)
                 fillMode: Image.PreserveAspectFit
-                source: "file:///usr/share/avola/welcome/images/look-"
+                source: "file:///usr/share/avola/welcome/images/pulse-"
                     + (Kirigami.ColorUtils.brightnessForColor(Kirigami.Theme.backgroundColor) === Kirigami.ColorUtils.Dark ? "dark" : "light") + ".svg"
             }
         }
