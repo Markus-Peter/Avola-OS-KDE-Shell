@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Avola OS KDE shell\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 23:21+0100\n"
+"POT-Creation-Date: 2026-12-25 00:15+0100\n"
 "PO-Revision-Date: 2026-12-23\n"
 "Last-Translator: Claude for Avola OS\n"
 "Language-Team: ru\n"
@@ -53,7 +53,8 @@ msgstr "создатель цветов не ответил"
 #: bin/avola-colours:764
 #, python-brace-format
 msgid "note: colour scheme {scheme} not found – GTK colours unchanged"
-msgstr "примечание: цветовая схема {scheme} не найдена – цвета GTK не изменены"
+msgstr ""
+"примечание: цветовая схема {scheme} не найдена – цвета GTK не изменены"
 
 #: bin/avola-colours:861
 msgid "note: Kvantum is not installed – app controls stay Breeze"
@@ -223,8 +224,8 @@ msgid ""
 "this image has no login helper yet (avola-login-sync) – the login stays "
 "Avola's"
 msgstr ""
-"в этом образе пока нет помощника входа (avola-login-sync) – вход остаётся от "
-"Avola"
+"в этом образе пока нет помощника входа (avola-login-sync) – вход остаётся от"
+" Avola"
 
 #: bin/avola-login:217
 msgid "Login: Avola's own again"
@@ -494,11 +495,11 @@ msgstr "{folder} {name}: не установлено ({value})"
 
 #: bin/avola-themes:350
 msgid ""
-"boot menu and login: Settings → Theme → \"Use <preset>\" (asks for the admin "
-"password)"
+"boot menu and login: Settings → Theme → \"Use <preset>\" (asks for the admin"
+" password)"
 msgstr ""
-"меню загрузки и вход: Настройки → Тема → «Использовать "
-"<предустановку>» (запрашивает пароль администратора)"
+"меню загрузки и вход: Настройки → Тема → «Использовать <предустановку>» "
+"(запрашивает пароль администратора)"
 
 #: bin/avola-themes:369
 msgid "no themes folder yet – choose one first (avola-themes folder <dir>)"
@@ -766,7 +767,8 @@ msgstr "неверный id предустановки"
 msgid ""
 "this system has no theme key – boot menu and login only from signed themes"
 msgstr ""
-"в этой системе нет ключа тем – меню загрузки и вход только из подписанных тем"
+"в этой системе нет ключа тем – меню загрузки и вход только из подписанных "
+"тем"
 
 #: libexec/avola-theme-system:146
 msgid ""
@@ -1015,7 +1017,8 @@ msgstr ""
 
 #: libexec/avola-claude-tab:21
 msgid "Install it now with:  curl -fsSL https://claude.ai/install.sh | bash"
-msgstr "Установите его сейчас:  curl -fsSL https://claude.ai/install.sh | bash"
+msgstr ""
+"Установите его сейчас:  curl -fsSL https://claude.ai/install.sh | bash"
 
 #: libexec/avola-system-look:57
 msgid "not allowed: %s"
@@ -1037,8 +1040,8 @@ msgid ""
 msgstr ""
 "Avola хочет быть системой, которой просто пользуются: спокойной, трудно "
 "ломающейся, с хорошими приложениями под рукой – для повседневных дел, для "
-"разработчиков и для локального ИИ. Этот короткий обзор покажет, что добавили "
-"мы."
+"разработчиков и для локального ИИ. Этот короткий обзор покажет, что добавили"
+" мы."
 
 #: share/welcome/pages/01-Avola.qml:16
 msgid ""
@@ -1071,18 +1074,18 @@ msgid ""
 "apps for that in PTLA."
 msgstr ""
 "Ваши собственные файлы не защищены от записи, и возврат к старой версии их "
-"не восстановит. Берегите их и делайте резервные копии – приложения для этого "
-"есть в PTLA."
+"не восстановит. Берегите их и делайте резервные копии – приложения для этого"
+" есть в PTLA."
 
 #: share/welcome/pages/03-PTLA.qml:15
 msgid ""
-"Pick apps from a hand-picked list that keeps growing – more than 150 so far. "
-"See everything installed on this computer, remove what you don't need, and "
+"Pick apps from a hand-picked list that keeps growing – more than 150 so far."
+" See everything installed on this computer, remove what you don't need, and "
 "give your app icons the colours of your theme."
 msgstr ""
 "Выбирайте приложения из отобранного вручную списка, который постоянно "
-"растёт: их уже больше 150. Смотрите всё, что установлено на этом компьютере, "
-"удаляйте ненужное и придавайте значкам приложений цвета вашей темы."
+"растёт: их уже больше 150. Смотрите всё, что установлено на этом компьютере,"
+" удаляйте ненужное и придавайте значкам приложений цвета вашей темы."
 
 #: share/welcome/pages/03-PTLA.qml:16
 msgid ""
@@ -1090,8 +1093,8 @@ msgid ""
 "else there are the great tools of KDE, Fedora and many others."
 msgstr ""
 "Некоторые приложения – наши собственные, они добавляют то, чего нам не "
-"хватало. Для всего остального есть отличные инструменты KDE, Fedora и многих "
-"других."
+"хватало. Для всего остального есть отличные инструменты KDE, Fedora и многих"
+" других."
 
 #: share/welcome/pages/03-PTLA.qml:38
 msgid "Open PTLA"
@@ -1145,12 +1148,12 @@ msgstr "Avola DX: для разработчиков и игроков"
 
 #: share/welcome/pages/06-DX.qml:12
 msgid ""
-"The DX edition brings a complete development environment: Docker, Podman and "
-"Distrobox for containers, virtual machines with virt-manager, compilers, "
+"The DX edition brings a complete development environment: Docker, Podman and"
+" Distrobox for containers, virtual machines with virt-manager, compilers, "
 "debuggers, Git tools and much more, ready to use."
 msgstr ""
-"Редакция DX содержит полную среду разработки: Docker, Podman и Distrobox для "
-"контейнеров, виртуальные машины с virt-manager, компиляторы, отладчики, "
+"Редакция DX содержит полную среду разработки: Docker, Podman и Distrobox для"
+" контейнеров, виртуальные машины с virt-manager, компиляторы, отладчики, "
 "инструменты Git и многое другое – всё сразу готово к работе."
 
 #: share/welcome/pages/06-DX.qml:13
@@ -1160,13 +1163,13 @@ msgid ""
 "SLIDE, and your own files stay where they are."
 msgstr ""
 "Есть всё и для игр: Steam уже включён, вместе с GameMode, MangoHud и "
-"Gamescope. Если для вашего компьютера есть образ DX, вы переходите на него в "
-"SLIDE, а ваши файлы остаются на месте."
+"Gamescope. Если для вашего компьютера есть образ DX, вы переходите на него в"
+" SLIDE, а ваши файлы остаются на месте."
 
 #: share/welcome/pages/07-PULSE.qml:15
 msgid ""
-"The bar shows how busy your computer is. Click PULSE there for graphs of the "
-"processor with all its cores, the graphics card, memory, disk, network and "
+"The bar shows how busy your computer is. Click PULSE there for graphs of the"
+" processor with all its cores, the graphics card, memory, disk, network and "
 "battery."
 msgstr ""
 "Панель показывает, насколько загружен компьютер. Щёлкните там PULSE, чтобы "
@@ -1194,8 +1197,8 @@ msgid ""
 "find them all there, and much more."
 msgstr ""
 "От самого простого до совершенно безудержного: выберите тему, акцентные "
-"цвета, обои, панель и док. Нажмите «Avola settings» на панели – всё это там, "
-"и ещё многое другое."
+"цвета, обои, панель и док. Нажмите «Avola settings» на панели – всё это там,"
+" и ещё многое другое."
 
 #: share/welcome/pages/08-Look.qml:13
 msgid ""
@@ -1213,8 +1216,8 @@ msgstr "Говорите, а не печатайте"
 
 #: share/welcome/pages/09-Dictation.qml:12
 msgid ""
-"Press Meta (Windows) + A and talk. Press Meta+A again, and your words appear "
-"where the cursor is. That is ideal for brainstorming, notes and long "
+"Press Meta (Windows) + A and talk. Press Meta+A again, and your words appear"
+" where the cursor is. That is ideal for brainstorming, notes and long "
 "messages."
 msgstr ""
 "Нажмите Meta (Windows) + A и говорите. Нажмите Meta+A ещё раз, и ваши слова "
@@ -1230,3 +1233,40 @@ msgstr ""
 "Всё работает полностью офлайн: без учётной записи, без облака, и ваш голос "
 "никогда не покидает этот компьютер. Диктовать ещё приватнее едва ли "
 "возможно. Только в первый раз загружается речевая модель (около 740 МБ)."
+
+#: share/welcome/plug/pages/08-PLUG.qml:16
+msgid "PLUG shows which apps go online, how much they send and where to."
+msgstr ""
+"PLUG показывает, какие приложения выходят в сеть, сколько они отправляют и "
+"куда."
+
+#: share/welcome/plug/pages/08-PLUG.qml:17
+msgid ""
+"Even rock stars go <b>unplugged</b> sometimes, and the music still plays. "
+"Your apps can do the same: one click and an app is <b>unplugged</b>. It "
+"stays open, but it can't go online. Two clicks plug it back in."
+msgstr ""
+"Даже рок-звёзды иногда играют <b>unplugged</b>, и музыка не смолкает. Твои "
+"приложения тоже так могут: один щелчок – и приложение <b>отключено</b>. Оно "
+"остаётся открытым, но не может выйти в сеть. Два щелчка подключают его "
+"снова."
+
+#: share/welcome/plug/pages/08-PLUG.qml:18
+msgid ""
+"A new app has to ask first, and only the admin password lets it in. PLUG is "
+"off until you switch it on, and what it counts stays on your computer. It is"
+" not protection against malware, and commands in a terminal count as the "
+"terminal."
+msgstr ""
+"Новое приложение сначала должно спросить, и пропустит его только пароль "
+"администратора. PLUG выключен, пока ты его не включишь, а то, что он "
+"считает, остаётся на твоём компьютере. Это не защита от вредоносных "
+"программ, а команды в терминале считаются самим терминалом."
+
+#: share/welcome/plug/pages/08-PLUG.qml:19
+msgid "To open it, press Meta (Windows) and type PLUG."
+msgstr "Чтобы открыть, нажми Meta (Windows) и набери PLUG."
+
+#: share/welcome/plug/pages/08-PLUG.qml:41
+msgid "Open PLUG"
+msgstr "Открыть PLUG"

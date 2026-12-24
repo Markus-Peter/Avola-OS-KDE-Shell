@@ -45,7 +45,7 @@ case ${1:-} in
         xgettext --from-code=UTF-8 -L Python --keyword= -k_t -kN_ --package-name="Avola OS KDE shell" -o "${PO}/avola-shell.py.pot" "${py[@]}" 2>/dev/null || true
         xgettext --from-code=UTF-8 -L Shell --keyword= -kt -ktf --package-name="Avola OS KDE shell" -o "${PO}/avola-shell.sh.pot" "${sh[@]}" 2>/dev/null || true
         # the "Welcome to Avola" tour (share/welcome/pages): i18nd("avola-shell", "…") – same domain
-        xgettext --from-code=UTF-8 -L JavaScript --keyword= -ki18nd:2 --package-name="Avola OS KDE shell" -o "${PO}/avola-shell.welcome.pot" share/welcome/pages/*.qml
+        xgettext --from-code=UTF-8 -L JavaScript --keyword= -ki18nd:2 --package-name="Avola OS KDE shell" -o "${PO}/avola-shell.welcome.pot" share/welcome/pages/*.qml share/welcome/plug/pages/*.qml
         msgcat --use-first "${PO}"/avola-shell.*.pot -o "${PO}/avola-shell.pot" 2>/dev/null
         rm -f "${PO}"/avola-shell.*.pot
         sed -i 's/\bjavascript-format\b/kde-format/' "${PO}/avola-shell.pot"

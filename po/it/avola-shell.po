@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Avola OS KDE shell\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 23:21+0100\n"
+"POT-Creation-Date: 2026-12-25 00:15+0100\n"
 "PO-Revision-Date: 2026-12-23\n"
 "Last-Translator: Claude for Avola OS\n"
 "Language-Team: it\n"
@@ -39,7 +39,8 @@ msgstr "la cartella dei temi deve stare nella tua cartella home"
 
 #: bin/avola-colours:619
 msgid "the colour-maker is not installed (/usr/share/avola/colour-maker)"
-msgstr "il creatore di colori non è installato (/usr/share/avola/colour-maker)"
+msgstr ""
+"il creatore di colori non è installato (/usr/share/avola/colour-maker)"
 
 #: bin/avola-colours:677
 #, python-brace-format
@@ -196,7 +197,8 @@ msgstr ""
 msgid ""
 "Avola: glow {glow}, intensity {intensity} %, see-through {transparency} %"
 msgstr ""
-"Avola: bagliore {glow}, intensità {intensity} %, trasparenza {transparency} %"
+"Avola: bagliore {glow}, intensità {intensity} %, trasparenza {transparency} "
+"%"
 
 #: bin/avola-glow:396
 #, python-brace-format
@@ -389,7 +391,8 @@ msgstr "la dimensione deve essere 24–96 pixel o default"
 #: bin/avola-sidepanels:368
 msgid "PLUG isn't installed yet – it comes with a later Avola update."
 msgstr ""
-"PLUG non è ancora installato – arriva con un prossimo aggiornamento di Avola."
+"PLUG non è ancora installato – arriva con un prossimo aggiornamento di "
+"Avola."
 
 #: bin/avola-sidepanels:370
 #, python-brace-format
@@ -492,11 +495,11 @@ msgstr "{folder} {name}: non installato ({value})"
 
 #: bin/avola-themes:350
 msgid ""
-"boot menu and login: Settings → Theme → \"Use <preset>\" (asks for the admin "
-"password)"
+"boot menu and login: Settings → Theme → \"Use <preset>\" (asks for the admin"
+" password)"
 msgstr ""
-"menu di avvio e accesso: Impostazioni → Tema → «Usa "
-"<preimpostazione>» (chiede la password di amministratore)"
+"menu di avvio e accesso: Impostazioni → Tema → «Usa <preimpostazione>» "
+"(chiede la password di amministratore)"
 
 #: bin/avola-themes:369
 msgid "no themes folder yet – choose one first (avola-themes folder <dir>)"
@@ -1071,8 +1074,8 @@ msgid ""
 "you go back to the version before."
 msgstr ""
 "Avola è una distro «immutable» (immutabile) basata su Fedora Atomic: la "
-"parte di sistema è in sola lettura. Così è più sicura e difficile da rompere "
-"per sbaglio, e a ogni aggiornamento viene verificata la firma di Avola. Se "
+"parte di sistema è in sola lettura. Così è più sicura e difficile da rompere"
+" per sbaglio, e a ogni aggiornamento viene verificata la firma di Avola. Se "
 "un aggiornamento crea problemi, torni alla versione precedente."
 
 #: share/welcome/pages/02-Immutable.qml:13
@@ -1087,8 +1090,8 @@ msgstr ""
 
 #: share/welcome/pages/03-PTLA.qml:15
 msgid ""
-"Pick apps from a hand-picked list that keeps growing – more than 150 so far. "
-"See everything installed on this computer, remove what you don't need, and "
+"Pick apps from a hand-picked list that keeps growing – more than 150 so far."
+" See everything installed on this computer, remove what you don't need, and "
 "give your app icons the colours of your theme."
 msgstr ""
 "Scegli le app da una lista selezionata a mano che continua a crescere: "
@@ -1121,7 +1124,8 @@ msgid ""
 msgstr ""
 "PTLA è la via facile, ma non l'unica. Discover di KDE offre tutte le app di "
 "Flathub come Flatpak. Gear Lever porta le AppImage nel menu delle app e le "
-"aggiorna. E Homebrew, che aggiungi in PTLA, porta strumenti per il terminale."
+"aggiorna. E Homebrew, che aggiungi in PTLA, porta strumenti per il "
+"terminale."
 
 #: share/welcome/pages/04-Software.qml:13
 msgid ""
@@ -1155,8 +1159,8 @@ msgstr "Avola DX: per chi sviluppa e per chi gioca"
 
 #: share/welcome/pages/06-DX.qml:12
 msgid ""
-"The DX edition brings a complete development environment: Docker, Podman and "
-"Distrobox for containers, virtual machines with virt-manager, compilers, "
+"The DX edition brings a complete development environment: Docker, Podman and"
+" Distrobox for containers, virtual machines with virt-manager, compilers, "
 "debuggers, Git tools and much more, ready to use."
 msgstr ""
 "L'edizione DX porta un ambiente di sviluppo completo: Docker, Podman e "
@@ -1169,14 +1173,14 @@ msgid ""
 "Gamescope. If there is a DX image for your computer, you switch to it in "
 "SLIDE, and your own files stay where they are."
 msgstr ""
-"C'è anche il necessario per giocare: Steam è incluso, con GameMode, MangoHud "
-"e Gamescope. Se esiste un'immagine DX per il tuo computer, passi a quella in "
-"SLIDE e i tuoi file restano dove sono."
+"C'è anche il necessario per giocare: Steam è incluso, con GameMode, MangoHud"
+" e Gamescope. Se esiste un'immagine DX per il tuo computer, passi a quella "
+"in SLIDE e i tuoi file restano dove sono."
 
 #: share/welcome/pages/07-PULSE.qml:15
 msgid ""
-"The bar shows how busy your computer is. Click PULSE there for graphs of the "
-"processor with all its cores, the graphics card, memory, disk, network and "
+"The bar shows how busy your computer is. Click PULSE there for graphs of the"
+" processor with all its cores, the graphics card, memory, disk, network and "
 "battery."
 msgstr ""
 "La barra mostra quanto è impegnato il tuo computer. Fai clic su PULSE per i "
@@ -1190,8 +1194,8 @@ msgid ""
 "needs the most."
 msgstr ""
 "Fissa il pannello e resta aperto mentre lavori. Quando sviluppi vedi subito "
-"quanto una compilazione, un test o un'IA locale impegna il computer, e quale "
-"app consuma di più."
+"quanto una compilazione, un test o un'IA locale impegna il computer, e quale"
+" app consuma di più."
 
 #: share/welcome/pages/08-Look.qml:11
 msgid "Make it yours"
@@ -1204,8 +1208,8 @@ msgid ""
 "find them all there, and much more."
 msgstr ""
 "Dal molto semplice al decisamente esagerato: scegli tema, colori d'accento, "
-"sfondi, barra e dock. Fai clic su «Avola settings» nella barra e trovi tutto "
-"lì, e molto altro."
+"sfondi, barra e dock. Fai clic su «Avola settings» nella barra e trovi tutto"
+" lì, e molto altro."
 
 #: share/welcome/pages/08-Look.qml:13
 msgid ""
@@ -1213,8 +1217,8 @@ msgid ""
 "northern lights, rain and snow, or an exploding star with a running clock. "
 "Too much? One click in the Avola Menu makes everything calm."
 msgstr ""
-"Con i nostri temi Midgard e Supernova il desktop prende vita: aurore boreali "
-"in movimento, pioggia e neve, o una stella che esplode con un orologio che "
+"Con i nostri temi Midgard e Supernova il desktop prende vita: aurore boreali"
+" in movimento, pioggia e neve, o una stella che esplode con un orologio che "
 "va. Troppo? Un clic nell'Avola Menu e tutto torna calmo."
 
 #: share/welcome/pages/09-Dictation.qml:11
@@ -1223,8 +1227,8 @@ msgstr "Parlare invece di scrivere"
 
 #: share/welcome/pages/09-Dictation.qml:12
 msgid ""
-"Press Meta (Windows) + A and talk. Press Meta+A again, and your words appear "
-"where the cursor is. That is ideal for brainstorming, notes and long "
+"Press Meta (Windows) + A and talk. Press Meta+A again, and your words appear"
+" where the cursor is. That is ideal for brainstorming, notes and long "
 "messages."
 msgstr ""
 "Premi Meta (Windows) + A e parla. Premi di nuovo Meta+A e le tue parole "
@@ -1241,3 +1245,37 @@ msgstr ""
 "non lascia mai questo computer. Dettare in modo più privato è quasi "
 "impossibile. Solo la prima volta viene scaricato il modello vocale (circa "
 "740 MB)."
+
+#: share/welcome/plug/pages/08-PLUG.qml:16
+msgid "PLUG shows which apps go online, how much they send and where to."
+msgstr "PLUG mostra quali app vanno online, quanto inviano e dove."
+
+#: share/welcome/plug/pages/08-PLUG.qml:17
+msgid ""
+"Even rock stars go <b>unplugged</b> sometimes, and the music still plays. "
+"Your apps can do the same: one click and an app is <b>unplugged</b>. It "
+"stays open, but it can't go online. Two clicks plug it back in."
+msgstr ""
+"Anche le rockstar a volte suonano <b>unplugged</b>, e la musica continua. Le"
+" tue app possono fare lo stesso: un clic e un'app è <b>scollegata</b>. Resta"
+" aperta, ma non può andare online. Due clic la ricollegano."
+
+#: share/welcome/plug/pages/08-PLUG.qml:18
+msgid ""
+"A new app has to ask first, and only the admin password lets it in. PLUG is "
+"off until you switch it on, and what it counts stays on your computer. It is"
+" not protection against malware, and commands in a terminal count as the "
+"terminal."
+msgstr ""
+"Una nuova app deve prima chiedere, e solo la password di amministratore la "
+"lascia passare. PLUG è spento finché non lo accendi, e ciò che conta resta "
+"sul tuo computer. Non è una protezione contro il malware, e i comandi in un "
+"terminale contano come il terminale."
+
+#: share/welcome/plug/pages/08-PLUG.qml:19
+msgid "To open it, press Meta (Windows) and type PLUG."
+msgstr "Per aprirlo, premi Meta (Windows) e scrivi PLUG."
+
+#: share/welcome/plug/pages/08-PLUG.qml:41
+msgid "Open PLUG"
+msgstr "Apri PLUG"

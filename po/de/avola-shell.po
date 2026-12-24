@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Avola OS KDE shell\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 23:21+0100\n"
+"POT-Creation-Date: 2026-12-25 00:15+0100\n"
 "PO-Revision-Date: 2026-12-23\n"
 "Last-Translator: Claude for Avola OS\n"
 "Language-Team: de\n"
@@ -192,7 +192,8 @@ msgstr "Effekte: aus (KDEs Standard)"
 msgid ""
 "{theme}: glow {glow}, intensity {intensity} %, see-through {transparency} %"
 msgstr ""
-"{theme}: Schein {glow}, Intensität {intensity} %, Durchsicht {transparency} %"
+"{theme}: Schein {glow}, Intensität {intensity} %, Durchsicht {transparency} "
+"%"
 
 #: bin/avola-glow:375
 #, python-brace-format
@@ -250,8 +251,8 @@ msgid ""
 "a downloaded theme is active – its parts come from avola-colours (nothing "
 "changed)"
 msgstr ""
-"Ein heruntergeladenes Thema ist aktiv – seine Teile kommen von avola-colours "
-"(nichts geändert)"
+"Ein heruntergeladenes Thema ist aktiv – seine Teile kommen von avola-colours"
+" (nichts geändert)"
 
 #: bin/avola-look:299
 #, python-brace-format
@@ -496,11 +497,11 @@ msgstr "{folder} {name}: nicht installiert ({value})"
 
 #: bin/avola-themes:350
 msgid ""
-"boot menu and login: Settings → Theme → \"Use <preset>\" (asks for the admin "
-"password)"
+"boot menu and login: Settings → Theme → \"Use <preset>\" (asks for the admin"
+" password)"
 msgstr ""
-"Bootmenü und Anmeldung: Einstellungen → Thema → „<Voreinstellung> "
-"nutzen“ (fragt nach dem Admin-Passwort)"
+"Bootmenü und Anmeldung: Einstellungen → Thema → „<Voreinstellung> nutzen“ "
+"(fragt nach dem Admin-Passwort)"
 
 #: bin/avola-themes:369
 msgid "no themes folder yet – choose one first (avola-themes folder <dir>)"
@@ -629,7 +630,8 @@ msgstr "Unbekannte Einstellung: {kv}"
 #: bin/avola-wallpaper:542
 #, python-brace-format
 msgid "Focus blur: {kind}, strength {strength} %, lock screen {value}."
-msgstr "Fokus-Unschärfe: {kind}, Stärke {strength} %, Sperrbildschirm {value}."
+msgstr ""
+"Fokus-Unschärfe: {kind}, Stärke {strength} %, Sperrbildschirm {value}."
 
 #: bin/avola-wallpaper:542
 msgid "blurred too"
@@ -917,8 +919,8 @@ msgid ""
 "Logging out didn't work: KDE's logout service (org.kde.Shutdown) didn't "
 "answer"
 msgstr ""
-"Abmelden hat nicht geklappt: KDEs Abmeldedienst (org.kde.Shutdown) hat nicht "
-"geantwortet"
+"Abmelden hat nicht geklappt: KDEs Abmeldedienst (org.kde.Shutdown) hat nicht"
+" geantwortet"
 
 #: bin/avola-remind:31
 msgid "time must look like 25, 25m, 1h or 90s"
@@ -1074,8 +1076,8 @@ msgid ""
 "you go back to the version before."
 msgstr ""
 "Avola ist eine „immutable“ (unveränderliche) Distro auf Basis von Fedora "
-"Atomic: Der Systemteil ist schreibgeschützt. Das macht ihn sicherer, er geht "
-"nicht so leicht aus Versehen kaputt, und jedes Update wird auf Avolas "
+"Atomic: Der Systemteil ist schreibgeschützt. Das macht ihn sicherer, er geht"
+" nicht so leicht aus Versehen kaputt, und jedes Update wird auf Avolas "
 "Signatur geprüft. Macht ein Update Ärger, gehst du zur vorherigen Version "
 "zurück."
 
@@ -1091,8 +1093,8 @@ msgstr ""
 
 #: share/welcome/pages/03-PTLA.qml:15
 msgid ""
-"Pick apps from a hand-picked list that keeps growing – more than 150 so far. "
-"See everything installed on this computer, remove what you don't need, and "
+"Pick apps from a hand-picked list that keeps growing – more than 150 so far."
+" See everything installed on this computer, remove what you don't need, and "
 "give your app icons the colours of your theme."
 msgstr ""
 "Such dir Apps aus einer handverlesenen Liste aus, die ständig wächst – "
@@ -1124,9 +1126,9 @@ msgid ""
 "terminal."
 msgstr ""
 "PTLA ist der einfache Weg, aber nicht der einzige. KDEs Discover bietet dir "
-"alle Apps von Flathub als Flatpaks an. Gear Lever holt AppImages in dein App-"
-"Menü und aktualisiert sie. Und Homebrew, das du in PTLA hinzufügst, bringt "
-"Werkzeuge fürs Terminal."
+"alle Apps von Flathub als Flatpaks an. Gear Lever holt AppImages in dein "
+"App-Menü und aktualisiert sie. Und Homebrew, das du in PTLA hinzufügst, "
+"bringt Werkzeuge fürs Terminal."
 
 #: share/welcome/pages/04-Software.qml:13
 msgid ""
@@ -1148,8 +1150,8 @@ msgid ""
 msgstr ""
 "Dein ganzes System ist ein einziges Abbild. Aktualisiere es, behalte eine "
 "Version, die dir gefällt, oder geh zur vorherigen zurück. Normalerweise "
-"braucht man dafür Befehle im Terminal; SLIDE erledigt das alles mit ein paar "
-"Klicks für dich."
+"braucht man dafür Befehle im Terminal; SLIDE erledigt das alles mit ein paar"
+" Klicks für dich."
 
 #: share/welcome/pages/05-SLIDE.qml:37
 msgid "Open SLIDE"
@@ -1161,8 +1163,8 @@ msgstr "Avola DX: für Entwickler und Spieler"
 
 #: share/welcome/pages/06-DX.qml:12
 msgid ""
-"The DX edition brings a complete development environment: Docker, Podman and "
-"Distrobox for containers, virtual machines with virt-manager, compilers, "
+"The DX edition brings a complete development environment: Docker, Podman and"
+" Distrobox for containers, virtual machines with virt-manager, compilers, "
 "debuggers, Git tools and much more, ready to use."
 msgstr ""
 "Die DX-Edition bringt eine komplette Entwicklungsumgebung mit: Docker, "
@@ -1181,8 +1183,8 @@ msgstr ""
 
 #: share/welcome/pages/07-PULSE.qml:15
 msgid ""
-"The bar shows how busy your computer is. Click PULSE there for graphs of the "
-"processor with all its cores, the graphics card, memory, disk, network and "
+"The bar shows how busy your computer is. Click PULSE there for graphs of the"
+" processor with all its cores, the graphics card, memory, disk, network and "
 "battery."
 msgstr ""
 "Die Leiste zeigt, wie beschäftigt dein Computer ist. Klick dort auf PULSE "
@@ -1230,13 +1232,13 @@ msgstr "Sprechen statt tippen"
 
 #: share/welcome/pages/09-Dictation.qml:12
 msgid ""
-"Press Meta (Windows) + A and talk. Press Meta+A again, and your words appear "
-"where the cursor is. That is ideal for brainstorming, notes and long "
+"Press Meta (Windows) + A and talk. Press Meta+A again, and your words appear"
+" where the cursor is. That is ideal for brainstorming, notes and long "
 "messages."
 msgstr ""
 "Drücke Meta (Windows) + A und sprich. Drücke noch einmal Meta+A, und deine "
-"Worte erscheinen dort, wo der Cursor steht. Das ist ideal für Brainstorming, "
-"Notizen und lange Nachrichten."
+"Worte erscheinen dort, wo der Cursor steht. Das ist ideal für Brainstorming,"
+" Notizen und lange Nachrichten."
 
 #: share/welcome/pages/09-Dictation.qml:13
 msgid ""
@@ -1247,3 +1249,38 @@ msgstr ""
 "Es funktioniert komplett offline: kein Konto, keine Cloud, und deine Stimme "
 "verlässt diesen Computer nie. Privater geht Diktieren kaum. Nur beim ersten "
 "Mal wird das Sprachmodell heruntergeladen (etwa 740 MB)."
+
+#: share/welcome/plug/pages/08-PLUG.qml:16
+msgid "PLUG shows which apps go online, how much they send and where to."
+msgstr "PLUG zeigt, welche Apps online gehen, wie viel sie senden und wohin."
+
+#: share/welcome/plug/pages/08-PLUG.qml:17
+msgid ""
+"Even rock stars go <b>unplugged</b> sometimes, and the music still plays. "
+"Your apps can do the same: one click and an app is <b>unplugged</b>. It "
+"stays open, but it can't go online. Two clicks plug it back in."
+msgstr ""
+"Auch Rockstars spielen manchmal <b>unplugged</b>, und die Musik spielt "
+"trotzdem. Deine Apps können das auch: Ein Klick, und eine App ist "
+"<b>ausgesteckt</b>. Sie bleibt offen, kann aber nicht online gehen. Zwei "
+"Klicks stecken sie wieder ein."
+
+#: share/welcome/plug/pages/08-PLUG.qml:18
+msgid ""
+"A new app has to ask first, and only the admin password lets it in. PLUG is "
+"off until you switch it on, and what it counts stays on your computer. It is"
+" not protection against malware, and commands in a terminal count as the "
+"terminal."
+msgstr ""
+"Eine neue App muss zuerst fragen, und nur das Administrator-Passwort lässt "
+"sie hinein. PLUG ist aus, bis du es einschaltest, und was es zählt, bleibt "
+"auf deinem Computer. Es ist kein Schutz vor Schadsoftware, und Befehle in "
+"einem Terminal zählen als das Terminal."
+
+#: share/welcome/plug/pages/08-PLUG.qml:19
+msgid "To open it, press Meta (Windows) and type PLUG."
+msgstr "Zum Öffnen drücke Meta (Windows) und tippe PLUG."
+
+#: share/welcome/plug/pages/08-PLUG.qml:41
+msgid "Open PLUG"
+msgstr "PLUG öffnen"

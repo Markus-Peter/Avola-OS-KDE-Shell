@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Avola OS KDE shell\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 23:21+0100\n"
+"POT-Creation-Date: 2026-12-25 00:15+0100\n"
 "PO-Revision-Date: 2026-12-23\n"
 "Last-Translator: Claude for Avola OS\n"
 "Language-Team: es\n"
@@ -110,7 +110,8 @@ msgstr "el acento debe ser uno de: {list}"
 
 #: bin/avola-colours:1254
 msgid "the accent colours are Avola's – a downloaded theme brings its own"
-msgstr "los colores de acento son de Avola – un tema descargado trae los suyos"
+msgstr ""
+"los colores de acento son de Avola – un tema descargado trae los suyos"
 
 #: bin/avola-colours:1258
 #, python-brace-format
@@ -202,8 +203,8 @@ msgstr ""
 msgid ""
 "Avola: glow {glow}, intensity {intensity} %, see-through {transparency} %"
 msgstr ""
-"Avola: brillo {glow}, intensidad {intensity} %, transparencia {transparency} "
-"%"
+"Avola: brillo {glow}, intensidad {intensity} %, transparencia {transparency}"
+" %"
 
 #: bin/avola-glow:396
 #, python-brace-format
@@ -242,7 +243,8 @@ msgstr "Inicio de sesión: el fondo y los colores actuales"
 #: bin/avola-login:221
 msgid "Login: the current colours (no picture found – colours only)"
 msgstr ""
-"Inicio de sesión: los colores actuales (no se encontró imagen – solo colores)"
+"Inicio de sesión: los colores actuales (no se encontró imagen – solo "
+"colores)"
 
 #: bin/avola-look:179
 #, python-brace-format
@@ -500,8 +502,8 @@ msgstr "{folder} {name}: no instalado ({value})"
 
 #: bin/avola-themes:350
 msgid ""
-"boot menu and login: Settings → Theme → \"Use <preset>\" (asks for the admin "
-"password)"
+"boot menu and login: Settings → Theme → \"Use <preset>\" (asks for the admin"
+" password)"
 msgstr ""
 "menú de arranque e inicio de sesión: Ajustes → Tema → «Usar <ajuste>» (pide "
 "la contraseña de administrador)"
@@ -886,8 +888,8 @@ msgstr "la opacidad de los botones debe ser 0–100 (%)"
 #: bin/avola-dock:263
 msgid "KDE original keeps KDE's look – button strength is a theme setting"
 msgstr ""
-"KDE original conserva el aspecto de KDE – la intensidad de los botones es un "
-"ajuste del tema"
+"KDE original conserva el aspecto de KDE – la intensidad de los botones es un"
+" ajuste del tema"
 
 #: bin/avola-dock:264
 msgid "buttons: opacity %s %% (%s)"
@@ -922,8 +924,8 @@ msgid ""
 "Logging out didn't work: KDE's logout service (org.kde.Shutdown) didn't "
 "answer"
 msgstr ""
-"Cerrar sesión no funcionó: el servicio de cierre de sesión de KDE (org.kde."
-"Shutdown) no respondió"
+"Cerrar sesión no funcionó: el servicio de cierre de sesión de KDE "
+"(org.kde.Shutdown) no respondió"
 
 #: bin/avola-remind:31
 msgid "time must look like 25, 25m, 1h or 90s"
@@ -1086,14 +1088,14 @@ msgid ""
 "not bring them back. So take good care of them and make backups – you find "
 "apps for that in PTLA."
 msgstr ""
-"Tus propios archivos no son de solo lectura, y volver a una versión anterior "
-"no los recupera. Cuídalos bien y haz copias de seguridad: en PTLA "
+"Tus propios archivos no son de solo lectura, y volver a una versión anterior"
+" no los recupera. Cuídalos bien y haz copias de seguridad: en PTLA "
 "encontrarás apps para ello."
 
 #: share/welcome/pages/03-PTLA.qml:15
 msgid ""
-"Pick apps from a hand-picked list that keeps growing – more than 150 so far. "
-"See everything installed on this computer, remove what you don't need, and "
+"Pick apps from a hand-picked list that keeps growing – more than 150 so far."
+" See everything installed on this computer, remove what you don't need, and "
 "give your app icons the colours of your theme."
 msgstr ""
 "Elige apps de una lista seleccionada a mano que no deja de crecer: ya son "
@@ -1147,8 +1149,8 @@ msgid ""
 "back to the one before. Usually this takes commands in a terminal; SLIDE "
 "does all of that for you with a few clicks."
 msgstr ""
-"Todo tu sistema es una sola imagen. Actualízala, conserva una versión que te "
-"guste o vuelve a la anterior. Normalmente hacen falta comandos en una "
+"Todo tu sistema es una sola imagen. Actualízala, conserva una versión que te"
+" guste o vuelve a la anterior. Normalmente hacen falta comandos en una "
 "terminal; SLIDE lo hace todo por ti con unos pocos clics."
 
 #: share/welcome/pages/05-SLIDE.qml:37
@@ -1161,8 +1163,8 @@ msgstr "Avola DX: para desarrolladores y jugadores"
 
 #: share/welcome/pages/06-DX.qml:12
 msgid ""
-"The DX edition brings a complete development environment: Docker, Podman and "
-"Distrobox for containers, virtual machines with virt-manager, compilers, "
+"The DX edition brings a complete development environment: Docker, Podman and"
+" Distrobox for containers, virtual machines with virt-manager, compilers, "
 "debuggers, Git tools and much more, ready to use."
 msgstr ""
 "La edición DX trae un entorno de desarrollo completo: Docker, Podman y "
@@ -1176,13 +1178,13 @@ msgid ""
 "SLIDE, and your own files stay where they are."
 msgstr ""
 "También hay para jugar: Steam viene incluido, con GameMode, MangoHud y "
-"Gamescope. Si hay una imagen DX para tu ordenador, cambias a ella en SLIDE y "
-"tus propios archivos se quedan donde están."
+"Gamescope. Si hay una imagen DX para tu ordenador, cambias a ella en SLIDE y"
+" tus propios archivos se quedan donde están."
 
 #: share/welcome/pages/07-PULSE.qml:15
 msgid ""
-"The bar shows how busy your computer is. Click PULSE there for graphs of the "
-"processor with all its cores, the graphics card, memory, disk, network and "
+"The bar shows how busy your computer is. Click PULSE there for graphs of the"
+" processor with all its cores, the graphics card, memory, disk, network and "
 "battery."
 msgstr ""
 "La barra muestra lo ocupado que está tu ordenador. Haz clic en PULSE para "
@@ -1229,8 +1231,8 @@ msgstr "Habla en lugar de escribir"
 
 #: share/welcome/pages/09-Dictation.qml:12
 msgid ""
-"Press Meta (Windows) + A and talk. Press Meta+A again, and your words appear "
-"where the cursor is. That is ideal for brainstorming, notes and long "
+"Press Meta (Windows) + A and talk. Press Meta+A again, and your words appear"
+" where the cursor is. That is ideal for brainstorming, notes and long "
 "messages."
 msgstr ""
 "Pulsa Meta (Windows) + A y habla. Pulsa Meta+A otra vez y tus palabras "
@@ -1244,5 +1246,42 @@ msgid ""
 "the speech model is downloaded (about 740 MB)."
 msgstr ""
 "Funciona totalmente sin conexión: sin cuenta, sin nube, y tu voz nunca sale "
-"de este ordenador. Es difícil dictar con más privacidad. Solo la primera vez "
-"se descarga el modelo de voz (unos 740 MB)."
+"de este ordenador. Es difícil dictar con más privacidad. Solo la primera vez"
+" se descarga el modelo de voz (unos 740 MB)."
+
+#: share/welcome/plug/pages/08-PLUG.qml:16
+msgid "PLUG shows which apps go online, how much they send and where to."
+msgstr ""
+"PLUG muestra qué aplicaciones se conectan a internet, cuánto envían y "
+"adónde."
+
+#: share/welcome/plug/pages/08-PLUG.qml:17
+msgid ""
+"Even rock stars go <b>unplugged</b> sometimes, and the music still plays. "
+"Your apps can do the same: one click and an app is <b>unplugged</b>. It "
+"stays open, but it can't go online. Two clicks plug it back in."
+msgstr ""
+"Hasta las estrellas de rock tocan a veces <b>unplugged</b>, y la música "
+"sigue sonando. Tus aplicaciones pueden hacer lo mismo: un clic y una "
+"aplicación queda <b>desconectada</b>. Sigue abierta, pero no puede salir a "
+"internet. Dos clics la vuelven a conectar."
+
+#: share/welcome/plug/pages/08-PLUG.qml:18
+msgid ""
+"A new app has to ask first, and only the admin password lets it in. PLUG is "
+"off until you switch it on, and what it counts stays on your computer. It is"
+" not protection against malware, and commands in a terminal count as the "
+"terminal."
+msgstr ""
+"Una aplicación nueva tiene que preguntar primero, y solo la contraseña de "
+"administrador la deja pasar. PLUG está apagado hasta que lo enciendas, y lo "
+"que cuenta se queda en tu equipo. No es una protección contra el malware, y "
+"las órdenes en un terminal cuentan como el terminal."
+
+#: share/welcome/plug/pages/08-PLUG.qml:19
+msgid "To open it, press Meta (Windows) and type PLUG."
+msgstr "Para abrirlo, pulsa Meta (Windows) y escribe PLUG."
+
+#: share/welcome/plug/pages/08-PLUG.qml:41
+msgid "Open PLUG"
+msgstr "Abrir PLUG"

@@ -14,15 +14,18 @@ have = sorted(p.stem for p in (W / 'pages').glob('*.qml'))
 if sorted(named) != have:
     bad.append(f'Exec names {named}, the folder has {have}')
 used, texts = set(), set()
-for p in (W / 'pages').glob('*.qml'):
+# PLUG's page lives apart: it goes into an image only together with PLUG (tools/welcome-plug.sh)
+if [p.name for p in (W / 'plug/pages').glob('*.qml')] != ['08-PLUG.qml'] or '08-PLUG' in named or '07-PULSE' not in named:
+    bad.append("PLUG's page: expected share/welcome/plug/pages/08-PLUG.qml, not named in Exec, and 07-PULSE to put it after")
+for p in [*(W / 'pages').glob('*.qml'), *(W / 'plug/pages').glob('*.qml')]:
     s = p.read_text()
     for n in re.findall(r'/usr/share/avola/welcome/images/(\w+)-"', s):
         used |= {f'{n}-dark.svg', f'{n}-light.svg'}
     texts |= set(re.findall(r'i18nd\("avola-shell", "((?:[^"\\]|\\.)*)"\)', s))
-pics = {p.name for p in (W / 'images').glob('*')}
+pics = {p.name for p in [*(W / 'images').glob('*'), *(W / 'plug/images').glob('*')]}
 if used != pics:
     bad.append(f'pictures used but missing: {sorted(used - pics)}; there but unused: {sorted(pics - used)}')
-for svg in (W / 'images').glob('*.svg'):
+for svg in [*(W / 'images').glob('*.svg'), *(W / 'plug/images').glob('*.svg')]:
     if re.search(r'<text|href="(?!data:image/jpeg)', svg.read_text()):
         bad.append(f'{svg.name}: text or outside link')
 for po in sorted((R / 'po').glob('*/avola-shell.po')):
@@ -32,5 +35,5 @@ for po in sorted((R / 'po').glob('*/avola-shell.po')):
     missing = [t for t in texts if f'msgid "{t}"' not in done]
     if missing:
         bad.append(f'{po.parent.name}: not translated: {missing}')
-print('\n'.join(bad) or f'ok: {len(have)} pages, {len(pics)} pictures, {len(texts)} texts')
+print('\n'.join(bad) or f'ok: {len(have)} pages + the one of PLUG, {len(pics)} pictures, {len(texts)} texts')
 sys.exit(bool(bad))

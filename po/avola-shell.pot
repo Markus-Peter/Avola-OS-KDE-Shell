@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Avola OS KDE shell\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 12:12+0100\n"
+"POT-Creation-Date: 2026-12-25 00:17+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -823,55 +823,55 @@ msgstr ""
 msgid "behaviour must be always, covered or hidden"
 msgstr ""
 
-#: bin/avola-dock:216
+#: bin/avola-dock:222
 msgid "size must be 20–128 pixels or default"
 msgstr ""
 
-#: bin/avola-dock:221
+#: bin/avola-dock:227
 msgid "%s: size %s"
 msgstr ""
 
-#: bin/avola-dock:235
+#: bin/avola-dock:241
 msgid "%s: bar %s"
 msgstr ""
 
-#: bin/avola-dock:240
+#: bin/avola-dock:246
 msgid "bar size must be 20–96 pixels or default"
 msgstr ""
 
-#: bin/avola-dock:245
+#: bin/avola-dock:251
 msgid "%s: bar size %s"
 msgstr ""
 
-#: bin/avola-dock:251
+#: bin/avola-dock:257
 msgid "button size must be 50–100 (%)"
 msgstr ""
 
-#: bin/avola-dock:252
+#: bin/avola-dock:258
 msgid "buttons: size %s %%"
 msgstr ""
 
-#: bin/avola-dock:255
+#: bin/avola-dock:261
 msgid "button opacity must be 0–100 (%)"
 msgstr ""
 
-#: bin/avola-dock:257
+#: bin/avola-dock:263
 msgid "KDE original keeps KDE's look – button strength is a theme setting"
 msgstr ""
 
-#: bin/avola-dock:258
+#: bin/avola-dock:264
 msgid "buttons: opacity %s %% (%s)"
 msgstr ""
 
-#: bin/avola-dock:261
+#: bin/avola-dock:267
 msgid "pill roundness must be 0–100 (%)"
 msgstr ""
 
-#: bin/avola-dock:262
+#: bin/avola-dock:268
 msgid "buttons: roundness %s %%"
 msgstr ""
 
-#: bin/avola-dock:281
+#: bin/avola-dock:287
 msgid "dock: %s (the top bar always sits on the edge)"
 msgstr ""
 
@@ -1159,4 +1159,31 @@ msgid ""
 "It works fully offline: no account, no cloud, and your voice never leaves "
 "this computer. Dictation can hardly be more private. Only the first time, "
 "the speech model is downloaded (about 740 MB)."
+msgstr ""
+
+#: share/welcome/plug/pages/08-PLUG.qml:16
+msgid "PLUG shows which apps go online, how much they send and where to."
+msgstr ""
+
+#: share/welcome/plug/pages/08-PLUG.qml:17
+msgid ""
+"Even rock stars go <b>unplugged</b> sometimes, and the music still plays. "
+"Your apps can do the same: one click and an app is <b>unplugged</b>. It "
+"stays open, but it can't go online. Two clicks plug it back in."
+msgstr ""
+
+#: share/welcome/plug/pages/08-PLUG.qml:18
+msgid ""
+"A new app has to ask first, and only the admin password lets it in. PLUG is "
+"off until you switch it on, and what it counts stays on your computer. It is "
+"not protection against malware, and commands in a terminal count as the "
+"terminal."
+msgstr ""
+
+#: share/welcome/plug/pages/08-PLUG.qml:19
+msgid "To open it, press Meta (Windows) and type PLUG."
+msgstr ""
+
+#: share/welcome/plug/pages/08-PLUG.qml:41
+msgid "Open PLUG"
 msgstr ""

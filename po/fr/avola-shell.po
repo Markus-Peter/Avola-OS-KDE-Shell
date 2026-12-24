@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Avola OS KDE shell\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 23:21+0100\n"
+"POT-Creation-Date: 2026-12-25 00:15+0100\n"
 "PO-Revision-Date: 2026-12-23\n"
 "Last-Translator: Claude for Avola OS\n"
 "Language-Team: fr\n"
@@ -194,8 +194,8 @@ msgstr "Effets : désactivés (réglages de KDE)"
 msgid ""
 "{theme}: glow {glow}, intensity {intensity} %, see-through {transparency} %"
 msgstr ""
-"{theme} : lueur {glow}, intensité {intensity} %, transparence {transparency} "
-"%"
+"{theme} : lueur {glow}, intensité {intensity} %, transparence {transparency}"
+" %"
 
 #: bin/avola-glow:375
 #, python-brace-format
@@ -247,7 +247,8 @@ msgstr ""
 #: bin/avola-look:179
 #, python-brace-format
 msgid "{part}: {level} ({tid}) is not installed – using KDE's own"
-msgstr "{part} : {level} ({tid}) n'est pas installé – celui de KDE est utilisé"
+msgstr ""
+"{part} : {level} ({tid}) n'est pas installé – celui de KDE est utilisé"
 
 #: bin/avola-look:286
 msgid ""
@@ -501,8 +502,8 @@ msgstr "{folder} {name} : non installé ({value})"
 
 #: bin/avola-themes:350
 msgid ""
-"boot menu and login: Settings → Theme → \"Use <preset>\" (asks for the admin "
-"password)"
+"boot menu and login: Settings → Theme → \"Use <preset>\" (asks for the admin"
+" password)"
 msgstr ""
 "menu de démarrage et connexion : Réglages → Thème → « Utiliser <préréglage> "
 "» (demande le mot de passe admin)"
@@ -789,8 +790,8 @@ msgid ""
 "no signed theme file there (needs <file> and <file>.sig – test themes can't "
 "change boot and login)"
 msgstr ""
-"pas de fichier de thème signé ici (il faut <file> et <file>.sig – les thèmes "
-"de test ne peuvent pas changer le démarrage et la connexion)"
+"pas de fichier de thème signé ici (il faut <file> et <file>.sig – les thèmes"
+" de test ne peuvent pas changer le démarrage et la connexion)"
 
 #: libexec/avola-theme-system:148
 msgid "theme file too big"
@@ -890,8 +891,8 @@ msgstr "l'opacité des boutons doit être 0–100 (%)"
 #: bin/avola-dock:263
 msgid "KDE original keeps KDE's look – button strength is a theme setting"
 msgstr ""
-"KDE d'origine garde l'apparence de KDE – la force des boutons est un réglage "
-"du thème"
+"KDE d'origine garde l'apparence de KDE – la force des boutons est un réglage"
+" du thème"
 
 #: bin/avola-dock:264
 msgid "buttons: opacity %s %% (%s)"
@@ -926,8 +927,8 @@ msgid ""
 "Logging out didn't work: KDE's logout service (org.kde.Shutdown) didn't "
 "answer"
 msgstr ""
-"La déconnexion n'a pas marché : le service de déconnexion de KDE (org.kde."
-"Shutdown) n'a pas répondu"
+"La déconnexion n'a pas marché : le service de déconnexion de KDE "
+"(org.kde.Shutdown) n'a pas répondu"
 
 #: bin/avola-remind:31
 msgid "time must look like 25, 25m, 1h or 90s"
@@ -1083,8 +1084,8 @@ msgid ""
 "you go back to the version before."
 msgstr ""
 "Avola est une distro « immutable » (immuable), basée sur Fedora Atomic : la "
-"partie système est en lecture seule. Elle est ainsi plus sûre et difficile à "
-"casser par accident, et la signature d'Avola est vérifiée à chaque mise à "
+"partie système est en lecture seule. Elle est ainsi plus sûre et difficile à"
+" casser par accident, et la signature d'Avola est vérifiée à chaque mise à "
 "jour. Si une mise à jour pose problème, tu reviens à la version précédente."
 
 #: share/welcome/pages/02-Immutable.qml:13
@@ -1093,14 +1094,14 @@ msgid ""
 "not bring them back. So take good care of them and make backups – you find "
 "apps for that in PTLA."
 msgstr ""
-"Tes propres fichiers ne sont pas en lecture seule, et revenir à une ancienne "
-"version ne les ramène pas. Prends-en donc bien soin et fais des sauvegardes "
-"– tu trouves des apps pour cela dans PTLA."
+"Tes propres fichiers ne sont pas en lecture seule, et revenir à une ancienne"
+" version ne les ramène pas. Prends-en donc bien soin et fais des sauvegardes"
+" – tu trouves des apps pour cela dans PTLA."
 
 #: share/welcome/pages/03-PTLA.qml:15
 msgid ""
-"Pick apps from a hand-picked list that keeps growing – more than 150 so far. "
-"See everything installed on this computer, remove what you don't need, and "
+"Pick apps from a hand-picked list that keeps growing – more than 150 so far."
+" See everything installed on this computer, remove what you don't need, and "
 "give your app icons the colours of your theme."
 msgstr ""
 "Choisis des apps dans une liste sélectionnée à la main qui ne cesse de "
@@ -1134,8 +1135,8 @@ msgid ""
 msgstr ""
 "PTLA est la voie facile, mais pas la seule. Discover de KDE propose toutes "
 "les apps de Flathub en Flatpak. Gear Lever ajoute les AppImages à ton menu "
-"d'apps et les met à jour. Et Homebrew, que tu ajoutes dans PTLA, apporte des "
-"outils pour le terminal."
+"d'apps et les met à jour. Et Homebrew, que tu ajoutes dans PTLA, apporte des"
+" outils pour le terminal."
 
 #: share/welcome/pages/04-Software.qml:13
 msgid ""
@@ -1169,13 +1170,14 @@ msgstr "Avola DX : pour les développeurs et les joueurs"
 
 #: share/welcome/pages/06-DX.qml:12
 msgid ""
-"The DX edition brings a complete development environment: Docker, Podman and "
-"Distrobox for containers, virtual machines with virt-manager, compilers, "
+"The DX edition brings a complete development environment: Docker, Podman and"
+" Distrobox for containers, virtual machines with virt-manager, compilers, "
 "debuggers, Git tools and much more, ready to use."
 msgstr ""
 "L'édition DX apporte un environnement de développement complet : Docker, "
 "Podman et Distrobox pour les conteneurs, des machines virtuelles avec virt-"
-"manager, compilateurs, débogueurs, outils Git et bien plus, prêts à l'emploi."
+"manager, compilateurs, débogueurs, outils Git et bien plus, prêts à "
+"l'emploi."
 
 #: share/welcome/pages/06-DX.qml:13
 msgid ""
@@ -1189,8 +1191,8 @@ msgstr ""
 
 #: share/welcome/pages/07-PULSE.qml:15
 msgid ""
-"The bar shows how busy your computer is. Click PULSE there for graphs of the "
-"processor with all its cores, the graphics card, memory, disk, network and "
+"The bar shows how busy your computer is. Click PULSE there for graphs of the"
+" processor with all its cores, the graphics card, memory, disk, network and "
 "battery."
 msgstr ""
 "La barre montre à quel point ton ordinateur est occupé. Clique sur PULSE "
@@ -1227,9 +1229,9 @@ msgid ""
 "northern lights, rain and snow, or an exploding star with a running clock. "
 "Too much? One click in the Avola Menu makes everything calm."
 msgstr ""
-"Avec nos thèmes Midgard et Supernova, le bureau prend vie : aurores boréales "
-"en mouvement, pluie et neige, ou une étoile qui explose avec une horloge qui "
-"tourne. C'est trop ? Un clic dans l'Avola Menu, et tout redevient calme."
+"Avec nos thèmes Midgard et Supernova, le bureau prend vie : aurores boréales"
+" en mouvement, pluie et neige, ou une étoile qui explose avec une horloge "
+"qui tourne. C'est trop ? Un clic dans l'Avola Menu, et tout redevient calme."
 
 #: share/welcome/pages/09-Dictation.qml:11
 msgid "Speak instead of typing"
@@ -1237,8 +1239,8 @@ msgstr "Parler au lieu de taper"
 
 #: share/welcome/pages/09-Dictation.qml:12
 msgid ""
-"Press Meta (Windows) + A and talk. Press Meta+A again, and your words appear "
-"where the cursor is. That is ideal for brainstorming, notes and long "
+"Press Meta (Windows) + A and talk. Press Meta+A again, and your words appear"
+" where the cursor is. That is ideal for brainstorming, notes and long "
 "messages."
 msgstr ""
 "Appuie sur Meta (Windows) + A et parle. Appuie encore sur Meta+A, et tes "
@@ -1254,3 +1256,41 @@ msgstr ""
 "Tout fonctionne hors ligne : pas de compte, pas de cloud, et ta voix ne "
 "quitte jamais cet ordinateur. Difficile de dicter de façon plus privée. La "
 "première fois seulement, le modèle vocal est téléchargé (environ 740 Mo)."
+
+#: share/welcome/plug/pages/08-PLUG.qml:16
+msgid "PLUG shows which apps go online, how much they send and where to."
+msgstr ""
+"PLUG montre quelles applications vont en ligne, combien elles envoient et "
+"où."
+
+#: share/welcome/plug/pages/08-PLUG.qml:17
+msgid ""
+"Even rock stars go <b>unplugged</b> sometimes, and the music still plays. "
+"Your apps can do the same: one click and an app is <b>unplugged</b>. It "
+"stays open, but it can't go online. Two clicks plug it back in."
+msgstr ""
+"Même les rock stars jouent parfois <b>unplugged</b>, et la musique continue."
+" Tes applications peuvent en faire autant : un clic, et une application est "
+"<b>débranchée</b>. Elle reste ouverte, mais ne peut plus aller en ligne. "
+"Deux clics la rebranchent."
+
+#: share/welcome/plug/pages/08-PLUG.qml:18
+msgid ""
+"A new app has to ask first, and only the admin password lets it in. PLUG is "
+"off until you switch it on, and what it counts stays on your computer. It is"
+" not protection against malware, and commands in a terminal count as the "
+"terminal."
+msgstr ""
+"Une nouvelle application doit d'abord demander, et seul le mot de passe "
+"administrateur la laisse passer. PLUG est désactivé jusqu'à ce que tu "
+"l'actives, et ce qu'il compte reste sur ton ordinateur. Ce n'est pas une "
+"protection contre les logiciels malveillants, et les commandes dans un "
+"terminal comptent comme le terminal."
+
+#: share/welcome/plug/pages/08-PLUG.qml:19
+msgid "To open it, press Meta (Windows) and type PLUG."
+msgstr "Pour l'ouvrir, appuie sur Meta (Windows) et tape PLUG."
+
+#: share/welcome/plug/pages/08-PLUG.qml:41
+msgid "Open PLUG"
+msgstr "Ouvrir PLUG"

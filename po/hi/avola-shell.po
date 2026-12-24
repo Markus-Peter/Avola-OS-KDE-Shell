@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Avola OS KDE shell\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 23:21+0100\n"
+"POT-Creation-Date: 2026-12-25 00:15+0100\n"
 "PO-Revision-Date: 2026-12-23\n"
 "Last-Translator: Claude for Avola OS\n"
 "Language-Team: hi\n"
@@ -187,7 +187,8 @@ msgstr "इफ़ेक्ट: बंद (KDE के डिफ़ॉल्ट)"
 #, python-brace-format
 msgid ""
 "{theme}: glow {glow}, intensity {intensity} %, see-through {transparency} %"
-msgstr "{theme}: चमक {glow}, तीव्रता {intensity} %, पारदर्शिता {transparency} %"
+msgstr ""
+"{theme}: चमक {glow}, तीव्रता {intensity} %, पारदर्शिता {transparency} %"
 
 #: bin/avola-glow:375
 #, python-brace-format
@@ -218,7 +219,8 @@ msgid ""
 "this image has no login helper yet (avola-login-sync) – the login stays "
 "Avola's"
 msgstr ""
-"इस इमेज में अभी लॉगिन हेल्पर नहीं है (avola-login-sync) – लॉगिन Avola का ही रहेगा"
+"इस इमेज में अभी लॉगिन हेल्पर नहीं है (avola-login-sync) – लॉगिन Avola का ही "
+"रहेगा"
 
 #: bin/avola-login:217
 msgid "Login: Avola's own again"
@@ -235,14 +237,16 @@ msgstr "लॉगिन: मौजूदा रंग (कोई तस्वी
 #: bin/avola-look:179
 #, python-brace-format
 msgid "{part}: {level} ({tid}) is not installed – using KDE's own"
-msgstr "{part}: {level} ({tid}) इंस्टॉल नहीं है – KDE का अपना इस्तेमाल हो रहा है"
+msgstr ""
+"{part}: {level} ({tid}) इंस्टॉल नहीं है – KDE का अपना इस्तेमाल हो रहा है"
 
 #: bin/avola-look:286
 msgid ""
 "a downloaded theme is active – its parts come from avola-colours (nothing "
 "changed)"
 msgstr ""
-"एक डाउनलोड की गई थीम सक्रिय है – इसके हिस्से avola-colours से आते हैं (कुछ नहीं बदला)"
+"एक डाउनलोड की गई थीम सक्रिय है – इसके हिस्से avola-colours से आते हैं (कुछ "
+"नहीं बदला)"
 
 #: bin/avola-look:299
 #, python-brace-format
@@ -410,8 +414,8 @@ msgid ""
 "this system has no key to check theme signatures yet (allowed_signers) – a "
 "system update brings it"
 msgstr ""
-"इस सिस्टम में अभी थीम हस्ताक्षर जाँचने की कुंजी नहीं है (allowed_signers) – सिस्टम अपडेट "
-"इसे लाएगा"
+"इस सिस्टम में अभी थीम हस्ताक्षर जाँचने की कुंजी नहीं है (allowed_signers) – "
+"सिस्टम अपडेट इसे लाएगा"
 
 #: bin/avola-themes:209
 #, python-brace-format
@@ -486,10 +490,11 @@ msgstr "{folder} {name}: इंस्टॉल नहीं हुआ ({value})"
 
 #: bin/avola-themes:350
 msgid ""
-"boot menu and login: Settings → Theme → \"Use <preset>\" (asks for the admin "
-"password)"
+"boot menu and login: Settings → Theme → \"Use <preset>\" (asks for the admin"
+" password)"
 msgstr ""
-"बूट मेनू और लॉगिन: सेटिंग → थीम → \"<प्रीसेट> इस्तेमाल करें\" (एडमिन पासवर्ड माँगता है)"
+"बूट मेनू और लॉगिन: सेटिंग → थीम → \"<प्रीसेट> इस्तेमाल करें\" (एडमिन पासवर्ड"
+" माँगता है)"
 
 #: bin/avola-themes:369
 msgid "no themes folder yet – choose one first (avola-themes folder <dir>)"
@@ -722,7 +727,8 @@ msgstr "Firefox: {n} प्रोफ़ाइल रंगी गई"
 
 #: libexec/avola-theme-apps:142
 msgid "Firefox: no profile yet (gets the colours after its first start)"
-msgstr "Firefox: अभी कोई प्रोफ़ाइल नहीं (पहली बार शुरू होने के बाद रंग मिलेंगे)"
+msgstr ""
+"Firefox: अभी कोई प्रोफ़ाइल नहीं (पहली बार शुरू होने के बाद रंग मिलेंगे)"
 
 #: libexec/avola-theme-apps:215
 msgid "VS Code: not installed"
@@ -737,7 +743,8 @@ msgid ""
 "VS Code: Avola colour theme updated (Ctrl+K Ctrl+T → \"Avola\"; open "
 "windows: reload)"
 msgstr ""
-"VS Code: Avola रंग थीम अपडेट हुई (Ctrl+K Ctrl+T → \"Avola\"; खुली विंडो: रीलोड करें)"
+"VS Code: Avola रंग थीम अपडेट हुई (Ctrl+K Ctrl+T → \"Avola\"; खुली विंडो: "
+"रीलोड करें)"
 
 #: libexec/avola-theme-system:133
 msgid "note: the boot menu is updated at the next start"
@@ -754,15 +761,17 @@ msgstr "गलत प्रीसेट id"
 #: libexec/avola-theme-system:142
 msgid ""
 "this system has no theme key – boot menu and login only from signed themes"
-msgstr "इस सिस्टम में कोई थीम कुंजी नहीं है – बूट मेनू और लॉगिन सिर्फ़ हस्ताक्षरित थीम से"
+msgstr ""
+"इस सिस्टम में कोई थीम कुंजी नहीं है – बूट मेनू और लॉगिन सिर्फ़ हस्ताक्षरित "
+"थीम से"
 
 #: libexec/avola-theme-system:146
 msgid ""
 "no signed theme file there (needs <file> and <file>.sig – test themes can't "
 "change boot and login)"
 msgstr ""
-"वहाँ कोई हस्ताक्षरित थीम फ़ाइल नहीं (चाहिए <file> और <file>.sig – टेस्ट थीम बूट और "
-"लॉगिन नहीं बदल सकतीं)"
+"वहाँ कोई हस्ताक्षरित थीम फ़ाइल नहीं (चाहिए <file> और <file>.sig – टेस्ट थीम "
+"बूट और लॉगिन नहीं बदल सकतीं)"
 
 #: libexec/avola-theme-system:148
 msgid "theme file too big"
@@ -895,7 +904,8 @@ msgstr "%s नहीं हुआ: %s"
 msgid ""
 "Logging out didn't work: KDE's logout service (org.kde.Shutdown) didn't "
 "answer"
-msgstr "लॉग आउट नहीं हुआ: KDE की लॉग आउट सेवा (org.kde.Shutdown) ने जवाब नहीं दिया"
+msgstr ""
+"लॉग आउट नहीं हुआ: KDE की लॉग आउट सेवा (org.kde.Shutdown) ने जवाब नहीं दिया"
 
 #: bin/avola-remind:31
 msgid "time must look like 25, 25m, 1h or 90s"
@@ -997,7 +1007,9 @@ msgstr "Kröhnkite का फ़्लोटिंग लेआउट चाल�
 msgid ""
 "Claude Code is not installed yet – it is set up at the first login when "
 "there is a network."
-msgstr "Claude Code अभी इंस्टॉल नहीं है – नेटवर्क होने पर पहले लॉगिन पर यह सेट होता है।"
+msgstr ""
+"Claude Code अभी इंस्टॉल नहीं है – नेटवर्क होने पर पहले लॉगिन पर यह सेट होता "
+"है।"
 
 #: libexec/avola-claude-tab:21
 msgid "Install it now with:  curl -fsSL https://claude.ai/install.sh | bash"
@@ -1021,17 +1033,17 @@ msgid ""
 "good apps close at hand – for everyday work, for developers and for local "
 "AI. This short tour shows what we add."
 msgstr ""
-"Avola ऐसा सिस्टम बनना चाहता है जिसे आप बस इस्तेमाल करें: शांत, आसानी से न बिगड़ने वाला, "
-"और अच्छे ऐप हमेशा पास – रोज़मर्रा के काम, डेवलपर और लोकल AI के लिए। यह छोटा टूर "
-"दिखाता है कि हम क्या जोड़ते हैं।"
+"Avola ऐसा सिस्टम बनना चाहता है जिसे आप बस इस्तेमाल करें: शांत, आसानी से न "
+"बिगड़ने वाला, और अच्छे ऐप हमेशा पास – रोज़मर्रा के काम, डेवलपर और लोकल AI के"
+" लिए। यह छोटा टूर दिखाता है कि हम क्या जोड़ते हैं।"
 
 #: share/welcome/pages/01-Avola.qml:16
 msgid ""
 "Avola is built on Fedora and KDE. Their own tools and settings are all here "
 "and work the way you know them. Thank you to both communities!"
 msgstr ""
-"Avola, Fedora और KDE पर बना है। उनके अपने सभी टूल और सेटिंग यहाँ हैं और वैसे ही काम करते "
-"हैं जैसे आप जानते हैं। दोनों समुदायों को धन्यवाद!"
+"Avola, Fedora और KDE पर बना है। उनके अपने सभी टूल और सेटिंग यहाँ हैं और वैसे"
+" ही काम करते हैं जैसे आप जानते हैं। दोनों समुदायों को धन्यवाद!"
 
 #: share/welcome/pages/02-Immutable.qml:11
 msgid "An immutable system"
@@ -1044,10 +1056,10 @@ msgid ""
 "every update is checked for Avola's signature. If an update causes trouble, "
 "you go back to the version before."
 msgstr ""
-"Avola एक \"immutable\" (अपरिवर्तनीय) डिस्ट्रो है, जो Fedora Atomic पर बना है: "
-"सिस्टम वाला हिस्सा केवल पढ़ने योग्य है। इससे वह ज़्यादा सुरक्षित है और गलती से आसानी से नहीं "
-"बिगड़ता, और हर अपडेट में Avola के हस्ताक्षर की जाँच होती है। अगर किसी अपडेट से परेशानी "
-"हो, तो आप पिछले संस्करण पर लौट जाते हैं।"
+"Avola एक \"immutable\" (अपरिवर्तनीय) डिस्ट्रो है, जो Fedora Atomic पर बना "
+"है: सिस्टम वाला हिस्सा केवल पढ़ने योग्य है। इससे वह ज़्यादा सुरक्षित है और "
+"गलती से आसानी से नहीं बिगड़ता, और हर अपडेट में Avola के हस्ताक्षर की जाँच "
+"होती है। अगर किसी अपडेट से परेशानी हो, तो आप पिछले संस्करण पर लौट जाते हैं।"
 
 #: share/welcome/pages/02-Immutable.qml:13
 msgid ""
@@ -1055,25 +1067,27 @@ msgid ""
 "not bring them back. So take good care of them and make backups – you find "
 "apps for that in PTLA."
 msgstr ""
-"आपकी अपनी फ़ाइलें केवल पढ़ने योग्य नहीं हैं, और पुराने संस्करण पर लौटने से वे वापस नहीं आतीं। "
-"इसलिए उनका अच्छा ध्यान रखें और बैकअप बनाएँ – इसके लिए ऐप PTLA में मिलते हैं।"
+"आपकी अपनी फ़ाइलें केवल पढ़ने योग्य नहीं हैं, और पुराने संस्करण पर लौटने से "
+"वे वापस नहीं आतीं। इसलिए उनका अच्छा ध्यान रखें और बैकअप बनाएँ – इसके लिए ऐप "
+"PTLA में मिलते हैं।"
 
 #: share/welcome/pages/03-PTLA.qml:15
 msgid ""
-"Pick apps from a hand-picked list that keeps growing – more than 150 so far. "
-"See everything installed on this computer, remove what you don't need, and "
+"Pick apps from a hand-picked list that keeps growing – more than 150 so far."
+" See everything installed on this computer, remove what you don't need, and "
 "give your app icons the colours of your theme."
 msgstr ""
-"चुनी हुई सूची से ऐप लें, जो लगातार बढ़ रही है – अब तक 150 से ज़्यादा। इस कंप्यूटर पर इंस्टॉल "
-"सब कुछ देखें, जिसकी ज़रूरत नहीं उसे हटाएँ, और अपने ऐप आइकनों को अपनी थीम के रंग दें।"
+"चुनी हुई सूची से ऐप लें, जो लगातार बढ़ रही है – अब तक 150 से ज़्यादा। इस "
+"कंप्यूटर पर इंस्टॉल सब कुछ देखें, जिसकी ज़रूरत नहीं उसे हटाएँ, और अपने ऐप "
+"आइकनों को अपनी थीम के रंग दें।"
 
 #: share/welcome/pages/03-PTLA.qml:16
 msgid ""
 "A few of the apps are our own and add what we were missing. For everything "
 "else there are the great tools of KDE, Fedora and many others."
 msgstr ""
-"कुछ ऐप हमारे अपने हैं और वह जोड़ते हैं जिसकी हमें कमी थी। बाकी सब के लिए KDE, Fedora और "
-"कई दूसरों के बेहतरीन टूल हैं।"
+"कुछ ऐप हमारे अपने हैं और वह जोड़ते हैं जिसकी हमें कमी थी। बाकी सब के लिए "
+"KDE, Fedora और कई दूसरों के बेहतरीन टूल हैं।"
 
 #: share/welcome/pages/03-PTLA.qml:38
 msgid "Open PTLA"
@@ -1090,17 +1104,18 @@ msgid ""
 "and updates them. And Homebrew, which you add in PTLA, brings tools for the "
 "terminal."
 msgstr ""
-"PTLA आसान रास्ता है, पर अकेला नहीं। KDE का Discover, Flathub के सभी ऐप Flatpak के "
-"रूप में देता है। Gear Lever, AppImage को आपके ऐप मेनू में रखता है और अपडेट करता है। और "
-"Homebrew, जिसे आप PTLA में जोड़ते हैं, टर्मिनल के टूल लाता है।"
+"PTLA आसान रास्ता है, पर अकेला नहीं। KDE का Discover, Flathub के सभी ऐप "
+"Flatpak के रूप में देता है। Gear Lever, AppImage को आपके ऐप मेनू में रखता है"
+" और अपडेट करता है। और Homebrew, जिसे आप PTLA में जोड़ते हैं, टर्मिनल के टूल "
+"लाता है।"
 
 #: share/welcome/pages/04-Software.qml:13
 msgid ""
 "All of them stay separate from the system part: an app can hardly break it, "
 "and a system update leaves your apps alone."
 msgstr ""
-"ये सब सिस्टम वाले हिस्से से अलग रहते हैं: कोई ऐप उसे मुश्किल से ही बिगाड़ सकता है, और सिस्टम "
-"अपडेट आपके ऐप्स को नहीं छूता।"
+"ये सब सिस्टम वाले हिस्से से अलग रहते हैं: कोई ऐप उसे मुश्किल से ही बिगाड़ "
+"सकता है, और सिस्टम अपडेट आपके ऐप्स को नहीं छूता।"
 
 #: share/welcome/pages/04-Software.qml:35
 msgid "Open Discover"
@@ -1112,9 +1127,9 @@ msgid ""
 "back to the one before. Usually this takes commands in a terminal; SLIDE "
 "does all of that for you with a few clicks."
 msgstr ""
-"आपका पूरा सिस्टम एक ही इमेज है। उसे अपडेट करें, पसंद का संस्करण रखें, या पिछले वाले पर लौटें। "
-"आम तौर पर इसके लिए टर्मिनल में कमांड चाहिए; SLIDE यह सब कुछ क्लिक में आपके लिए कर देता "
-"है।"
+"आपका पूरा सिस्टम एक ही इमेज है। उसे अपडेट करें, पसंद का संस्करण रखें, या "
+"पिछले वाले पर लौटें। आम तौर पर इसके लिए टर्मिनल में कमांड चाहिए; SLIDE यह सब"
+" कुछ क्लिक में आपके लिए कर देता है।"
 
 #: share/welcome/pages/05-SLIDE.qml:37
 msgid "Open SLIDE"
@@ -1126,13 +1141,13 @@ msgstr "Avola DX: डेवलपर और गेमर के लिए"
 
 #: share/welcome/pages/06-DX.qml:12
 msgid ""
-"The DX edition brings a complete development environment: Docker, Podman and "
-"Distrobox for containers, virtual machines with virt-manager, compilers, "
+"The DX edition brings a complete development environment: Docker, Podman and"
+" Distrobox for containers, virtual machines with virt-manager, compilers, "
 "debuggers, Git tools and much more, ready to use."
 msgstr ""
-"DX संस्करण पूरा डेवलपमेंट माहौल लाता है: कंटेनर के लिए Docker, Podman और Distrobox, "
-"virt-manager के साथ वर्चुअल मशीनें, कंपाइलर, डिबगर, Git टूल और बहुत कुछ, तुरंत इस्तेमाल के "
-"लिए तैयार।"
+"DX संस्करण पूरा डेवलपमेंट माहौल लाता है: कंटेनर के लिए Docker, Podman और "
+"Distrobox, virt-manager के साथ वर्चुअल मशीनें, कंपाइलर, डिबगर, Git टूल और "
+"बहुत कुछ, तुरंत इस्तेमाल के लिए तैयार।"
 
 #: share/welcome/pages/06-DX.qml:13
 msgid ""
@@ -1140,18 +1155,19 @@ msgid ""
 "Gamescope. If there is a DX image for your computer, you switch to it in "
 "SLIDE, and your own files stay where they are."
 msgstr ""
-"गेम का भी ध्यान रखा गया है: Steam शामिल है, GameMode, MangoHud और Gamescope के "
-"साथ। अगर आपके कंप्यूटर के लिए DX इमेज है, तो आप SLIDE में उस पर जाते हैं, और आपकी अपनी "
-"फ़ाइलें वहीं रहती हैं।"
+"गेम का भी ध्यान रखा गया है: Steam शामिल है, GameMode, MangoHud और Gamescope "
+"के साथ। अगर आपके कंप्यूटर के लिए DX इमेज है, तो आप SLIDE में उस पर जाते हैं,"
+" और आपकी अपनी फ़ाइलें वहीं रहती हैं।"
 
 #: share/welcome/pages/07-PULSE.qml:15
 msgid ""
-"The bar shows how busy your computer is. Click PULSE there for graphs of the "
-"processor with all its cores, the graphics card, memory, disk, network and "
+"The bar shows how busy your computer is. Click PULSE there for graphs of the"
+" processor with all its cores, the graphics card, memory, disk, network and "
 "battery."
 msgstr ""
-"बार दिखाता है कि आपका कंप्यूटर कितना व्यस्त है। सभी कोर वाले प्रोसेसर, ग्राफ़िक्स कार्ड, "
-"मेमोरी, डिस्क, नेटवर्क और बैटरी के ग्राफ़ के लिए वहाँ PULSE पर क्लिक करें।"
+"बार दिखाता है कि आपका कंप्यूटर कितना व्यस्त है। सभी कोर वाले प्रोसेसर, "
+"ग्राफ़िक्स कार्ड, मेमोरी, डिस्क, नेटवर्क और बैटरी के ग्राफ़ के लिए वहाँ "
+"PULSE पर क्लिक करें।"
 
 #: share/welcome/pages/07-PULSE.qml:16
 msgid ""
@@ -1159,9 +1175,9 @@ msgid ""
 "once how a build, a test or a local AI uses your computer, and which app "
 "needs the most."
 msgstr ""
-"पैनल को पिन करें, और वह काम करते समय खुला रहता है। डेवलपर के तौर पर आप तुरंत देखते हैं कि "
-"कोई बिल्ड, टेस्ट या लोकल AI कंप्यूटर का कितना इस्तेमाल करता है और किस ऐप को सबसे ज़्यादा "
-"चाहिए।"
+"पैनल को पिन करें, और वह काम करते समय खुला रहता है। डेवलपर के तौर पर आप तुरंत"
+" देखते हैं कि कोई बिल्ड, टेस्ट या लोकल AI कंप्यूटर का कितना इस्तेमाल करता है"
+" और किस ऐप को सबसे ज़्यादा चाहिए।"
 
 #: share/welcome/pages/08-Look.qml:11
 msgid "Make it yours"
@@ -1173,8 +1189,9 @@ msgid ""
 "colours, wallpapers, bar and dock. Click Avola settings in the bar, and you "
 "find them all there, and much more."
 msgstr ""
-"एकदम सादे से लेकर पूरी तरह भड़कीले तक: थीम, एक्सेंट रंग, वॉलपेपर, बार और डॉक चुनें। बार में "
-"\"Avola settings\" पर क्लिक करें, सब कुछ वहीं मिलता है, और भी बहुत कुछ।"
+"एकदम सादे से लेकर पूरी तरह भड़कीले तक: थीम, एक्सेंट रंग, वॉलपेपर, बार और डॉक"
+" चुनें। बार में \"Avola settings\" पर क्लिक करें, सब कुछ वहीं मिलता है, और "
+"भी बहुत कुछ।"
 
 #: share/welcome/pages/08-Look.qml:13
 msgid ""
@@ -1182,9 +1199,9 @@ msgid ""
 "northern lights, rain and snow, or an exploding star with a running clock. "
 "Too much? One click in the Avola Menu makes everything calm."
 msgstr ""
-"हमारी थीम Midgard और Supernova से डेस्कटॉप जीवंत हो जाता है: चलती हुई उत्तरी रोशनी, "
-"बारिश और बर्फ़, या चलती घड़ी के साथ फटता हुआ तारा। ज़्यादा लगा? Avola Menu में एक "
-"क्लिक, और सब शांत।"
+"हमारी थीम Midgard और Supernova से डेस्कटॉप जीवंत हो जाता है: चलती हुई उत्तरी"
+" रोशनी, बारिश और बर्फ़, या चलती घड़ी के साथ फटता हुआ तारा। ज़्यादा लगा? "
+"Avola Menu में एक क्लिक, और सब शांत।"
 
 #: share/welcome/pages/09-Dictation.qml:11
 msgid "Speak instead of typing"
@@ -1192,12 +1209,13 @@ msgstr "टाइप करने के बजाय बोलें"
 
 #: share/welcome/pages/09-Dictation.qml:12
 msgid ""
-"Press Meta (Windows) + A and talk. Press Meta+A again, and your words appear "
-"where the cursor is. That is ideal for brainstorming, notes and long "
+"Press Meta (Windows) + A and talk. Press Meta+A again, and your words appear"
+" where the cursor is. That is ideal for brainstorming, notes and long "
 "messages."
 msgstr ""
-"Meta (Windows) + A दबाएँ और बोलें। फिर से Meta+A दबाएँ, और आपके शब्द वहाँ आ जाते हैं "
-"जहाँ कर्सर है। यह ब्रेनस्टॉर्मिंग, नोट्स और लंबे संदेशों के लिए बढ़िया है।"
+"Meta (Windows) + A दबाएँ और बोलें। फिर से Meta+A दबाएँ, और आपके शब्द वहाँ आ "
+"जाते हैं जहाँ कर्सर है। यह ब्रेनस्टॉर्मिंग, नोट्स और लंबे संदेशों के लिए "
+"बढ़िया है।"
 
 #: share/welcome/pages/09-Dictation.qml:13
 msgid ""
@@ -1205,6 +1223,40 @@ msgid ""
 "this computer. Dictation can hardly be more private. Only the first time, "
 "the speech model is downloaded (about 740 MB)."
 msgstr ""
-"यह पूरी तरह ऑफ़लाइन चलता है: न खाता, न क्लाउड, और आपकी आवाज़ इस कंप्यूटर से कभी बाहर "
-"नहीं जाती। इससे ज़्यादा निजी डिक्टेशन मुश्किल है। केवल पहली बार स्पीच मॉडल डाउनलोड होता "
-"है (लगभग 740 MB)।"
+"यह पूरी तरह ऑफ़लाइन चलता है: न खाता, न क्लाउड, और आपकी आवाज़ इस कंप्यूटर से "
+"कभी बाहर नहीं जाती। इससे ज़्यादा निजी डिक्टेशन मुश्किल है। केवल पहली बार "
+"स्पीच मॉडल डाउनलोड होता है (लगभग 740 MB)।"
+
+#: share/welcome/plug/pages/08-PLUG.qml:16
+msgid "PLUG shows which apps go online, how much they send and where to."
+msgstr "PLUG दिखाता है कि कौन-से ऐप ऑनलाइन जाते हैं, कितना भेजते हैं और कहाँ।"
+
+#: share/welcome/plug/pages/08-PLUG.qml:17
+msgid ""
+"Even rock stars go <b>unplugged</b> sometimes, and the music still plays. "
+"Your apps can do the same: one click and an app is <b>unplugged</b>. It "
+"stays open, but it can't go online. Two clicks plug it back in."
+msgstr ""
+"रॉक स्टार भी कभी-कभी <b>unplugged</b> बजाते हैं, और संगीत फिर भी चलता रहता "
+"है। आपके ऐप भी ऐसा कर सकते हैं: एक क्लिक और ऐप <b>अलग</b> हो जाता है। वह "
+"खुला रहता है, पर ऑनलाइन नहीं जा सकता। दो क्लिक उसे फिर से जोड़ देते हैं।"
+
+#: share/welcome/plug/pages/08-PLUG.qml:18
+msgid ""
+"A new app has to ask first, and only the admin password lets it in. PLUG is "
+"off until you switch it on, and what it counts stays on your computer. It is"
+" not protection against malware, and commands in a terminal count as the "
+"terminal."
+msgstr ""
+"नए ऐप को पहले पूछना पड़ता है, और केवल व्यवस्थापक पासवर्ड उसे अनुमति देता है।"
+" PLUG तब तक बंद रहता है जब तक आप उसे चालू न करें, और जो वह गिनता है वह आपके "
+"कंप्यूटर पर ही रहता है। यह मैलवेयर से सुरक्षा नहीं है, और टर्मिनल में दिए गए"
+" कमांड टर्मिनल ही माने जाते हैं।"
+
+#: share/welcome/plug/pages/08-PLUG.qml:19
+msgid "To open it, press Meta (Windows) and type PLUG."
+msgstr "इसे खोलने के लिए Meta (Windows) दबाएँ और PLUG लिखें।"
+
+#: share/welcome/plug/pages/08-PLUG.qml:41
+msgid "Open PLUG"
+msgstr "PLUG खोलें"

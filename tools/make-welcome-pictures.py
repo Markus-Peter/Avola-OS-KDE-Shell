@@ -8,6 +8,7 @@ PTLA (from Linux-Apps, its own dark and light files), SLIDE and PULSE, and made-
 as paths), no links, no words that would need a translation. Don't edit the SVGs by hand.
 """
 import base64
+import json
 import math
 import os
 import sys
@@ -281,11 +282,51 @@ def dx(c, mode):             # code, containers, a virtual machine, games
     return b
 
 
-PAGES = {'software': software, 'dx': dx, 'avola': avola, 'immutable': immutable, 'ptla': ptla_page, 'slide': slide_page, 'pulse': pulse_page, 'look': look_page, 'dictation': dictation}
+
+def guitar(c, electric):     # PLUG's guitars, from Linux-Apps app-plug/tools/plug-mark-paths.json (coloured as in its plug-mark.py)
+    P = json.loads((APPS / 'app-plug/tools/plug-mark-paths.json').read_text())
+    f = lambda k, col: f'<path d="{P[k]}" fill="{col}"/>'
+    b = f('head', c['ink']) + line(P['tunerLines'], c['ink'], .48) + f('tunerBtns', c['ink']) + f('posts', c['bg']) + f('nut', c['gold'])
+    if electric:
+        return (b + f('body', c['gold']) + f('neck', c['ink']) + f('pickups', c['on']) + f('covers', c['card'] if c['on'] == '#FFFFFF' else c['ink'])
+                + f('bridge', c['on']) + f('knobs', c['on']) + f('jackPlate', c['on']) + f('plugPlugged', c['ink']))
+    return b + f('acBody', c['gold']) + f('neck', c['ink']) + f('acHole', c['on']) + line(P['acBridge'], c['on'], 1.23)
+
+
+def note(x, y, s, col, o=1):
+    return at(x, y, s, f'<g opacity="{o}"><ellipse cx="0" cy="0" rx="5" ry="3.8" transform="rotate(-18)" fill="{col}"/>' + line('M4.6 -1V-19C6 -14 12 -14 11 -7', col, 2.2) + '</g>')
+
+
+def plug_page(c, mode):      # plugged: the electric guitar on its amplifier, online – unplugged: the acoustic one, and the music still plays
+    b = '<defs><radialGradient id="u" cx=".5" cy=".5" r=".5">' + ''.join(
+        f'<stop offset="{o}" stop-color="{c["gold"]}" stop-opacity="{a}"/>' for o, a in ((0, .34), (.55, .12), (1, 0))) + '</radialGradient></defs>'
+    b += line('M285 34V246', c['line'], 2, 'stroke-dasharray="2 9"')
+    # left: guitar, cable, amplifier, and out into the net
+    b += line('M78 224C84 262 150 262 172 246C190 232 186 214 206 214', c['ink'], 5)
+    b += at(-38, -20, 5.1, guitar(c, True))
+    b += rect(196, 150, 72, 86, 9, c['win'], f'stroke="{c["gold"]}" stroke-width="2.4"') + rect(204, 158, 56, 12, 4, c['card'])
+    b += ''.join(f'<circle cx="{211 + 10 * i}" cy="164" r="2.6" fill="{c["gold"] if i == 0 else c["dim"]}"/>' for i in range(4))
+    b += f'<circle cx="238" cy="204" r="22" fill="{c["card"]}" stroke="{c["line"]}" stroke-width="2"/><circle cx="238" cy="204" r="8" fill="{c["dim"]}"/>'
+    b += rect(200, 208, 12, 12, 3, c['ink'])
+    b += line('M232 138V108M224 116l8-8 8 8', c['gold'], 3.4)
+    b += f'<circle cx="232" cy="72" r="23" fill="{c["win"]}" stroke="{c["gold"]}" stroke-width="2.8"/><ellipse cx="232" cy="72" rx="10" ry="23" fill="none" stroke="{c["gold"]}" stroke-width="2"/>'
+    b += line('M209 72H255M213 60H251M213 84H251', c['gold'], 2)
+    # right: a spotlight, the acoustic guitar, notes, the cable left on the floor
+    b += '<ellipse cx="412" cy="138" rx="124" ry="132" fill="url(#u)"/>' + f'<ellipse cx="404" cy="234" rx="92" ry="11" fill="{c["gold"]}" fill-opacity=".16"/>'
+    b += at(270, -12, 5.35, guitar(c, False).replace('fill="none"', 'fill="none"'))
+    b += note(356, 84, 1.5, c['ink']) + note(326, 128, 1.15, c['ink'], .6) + note(498, 146, 1.35, c['ink'], .85) + note(524, 100, 1.0, c['ink'], .5)
+    b += line('M540 226C520 212 500 226 508 238C516 250 486 254 474 244', c['dim'], 4)
+    return b + at(474, 244, 1, f'<g transform="rotate(200)"><rect x="-1" y="-5.5" width="15" height="11" rx="3" fill="{c["dim"]}"/><rect x="14" y="-2" width="12" height="4" rx="2" fill="{c["dim"]}"/></g>')
+
+
+PAGES = {'software': software, 'dx': dx, 'avola': avola, 'immutable': immutable, 'ptla': ptla_page, 'slide': slide_page, 'pulse': pulse_page, 'look': look_page, 'dictation': dictation, 'plug': plug_page}
 OUT.mkdir(parents=True, exist_ok=True)
 for name, draw in PAGES.items():
     for mode, c in PAL.items():
         # a quiet card behind it, so the picture sits well on any theme's window colour
         body = rect(.5, .5, 559, 279, 14, c['bg'], f'stroke="{c["line"]}" stroke-opacity=".6"') + draw(c, mode)
-        (OUT / f'{name}-{mode}.svg').write_text(f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 560 280" width="560" height="280">{body}</svg>\n')
+        # PLUG's page goes into an image only together with PLUG (tools/welcome-plug.sh)
+        folder = OUT.parent / 'plug/images' if name == 'plug' else OUT
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / f'{name}-{mode}.svg').write_text(f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 560 280" width="560" height="280">{body}</svg>\n')
 print(f'wrote {2 * len(PAGES)} pictures to {OUT}')

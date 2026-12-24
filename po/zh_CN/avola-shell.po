@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Avola OS KDE shell\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 23:21+0100\n"
+"POT-Creation-Date: 2026-12-25 00:15+0100\n"
 "PO-Revision-Date: 2026-12-23\n"
 "Last-Translator: Claude for Avola OS\n"
 "Language-Team: zh_CN\n"
@@ -407,8 +407,7 @@ msgstr "{name} 不在 {name2} 中。"
 msgid ""
 "this system has no key to check theme signatures yet (allowed_signers) – a "
 "system update brings it"
-msgstr ""
-"此系统还没有用于验证主题签名的密钥（allowed_signers）– 系统更新会带来它"
+msgstr "此系统还没有用于验证主题签名的密钥（allowed_signers）– 系统更新会带来它"
 
 #: bin/avola-themes:209
 #, python-brace-format
@@ -483,8 +482,8 @@ msgstr "{folder} {name}：未安装（{value}）"
 
 #: bin/avola-themes:350
 msgid ""
-"boot menu and login: Settings → Theme → \"Use <preset>\" (asks for the admin "
-"password)"
+"boot menu and login: Settings → Theme → \"Use <preset>\" (asks for the admin"
+" password)"
 msgstr "启动菜单和登录：设置 → 主题 → “使用 <预设>”（会询问管理员密码）"
 
 #: bin/avola-themes:369
@@ -732,9 +731,7 @@ msgstr "VS Code：主题未安装："
 msgid ""
 "VS Code: Avola colour theme updated (Ctrl+K Ctrl+T → \"Avola\"; open "
 "windows: reload)"
-msgstr ""
-"VS Code：Avola 配色主题已更新（Ctrl+K Ctrl+T → “Avola”；已打开的窗口：重新加"
-"载）"
+msgstr "VS Code：Avola 配色主题已更新（Ctrl+K Ctrl+T → “Avola”；已打开的窗口：重新加载）"
 
 #: libexec/avola-theme-system:133
 msgid "note: the boot menu is updated at the next start"
@@ -757,9 +754,7 @@ msgstr "此系统没有主题密钥 – 启动菜单和登录界面只能来自�
 msgid ""
 "no signed theme file there (needs <file> and <file>.sig – test themes can't "
 "change boot and login)"
-msgstr ""
-"那里没有已签名的主题文件（需要 <file> 和 <file>.sig – 测试主题不能更改启动和"
-"登录）"
+msgstr "那里没有已签名的主题文件（需要 <file> 和 <file>.sig – 测试主题不能更改启动和登录）"
 
 #: libexec/avola-theme-system:148
 msgid "theme file too big"
@@ -1018,16 +1013,13 @@ msgid ""
 "good apps close at hand – for everyday work, for developers and for local "
 "AI. This short tour shows what we add."
 msgstr ""
-"Avola 想成为一个让您安心使用的系统：宁静、不易损坏，好用的应用触手可及——适合"
-"日常使用、开发者和本地 AI。这个简短的导览会展示我们添加了什么。"
+"Avola 想成为一个让您安心使用的系统：宁静、不易损坏，好用的应用触手可及——适合日常使用、开发者和本地 AI。这个简短的导览会展示我们添加了什么。"
 
 #: share/welcome/pages/01-Avola.qml:16
 msgid ""
 "Avola is built on Fedora and KDE. Their own tools and settings are all here "
 "and work the way you know them. Thank you to both communities!"
-msgstr ""
-"Avola 建立在 Fedora 和 KDE 之上。它们自己的工具和设置全都在这里，用法和您熟悉"
-"的一样。感谢这两个社区！"
+msgstr "Avola 建立在 Fedora 和 KDE 之上。它们自己的工具和设置全都在这里，用法和您熟悉的一样。感谢这两个社区！"
 
 #: share/welcome/pages/02-Immutable.qml:11
 msgid "An immutable system"
@@ -1040,35 +1032,29 @@ msgid ""
 "every update is checked for Avola's signature. If an update causes trouble, "
 "you go back to the version before."
 msgstr ""
-"Avola 是基于 Fedora Atomic 的“immutable”（不可变）发行版：系统部分是只读的。"
-"因此它更安全，也不容易被意外损坏，而且每次更新都会检查 Avola 的签名。如果更新"
-"出了问题，您可以回到之前的版本。"
+"Avola 是基于 Fedora Atomic "
+"的“immutable”（不可变）发行版：系统部分是只读的。因此它更安全，也不容易被意外损坏，而且每次更新都会检查 Avola "
+"的签名。如果更新出了问题，您可以回到之前的版本。"
 
 #: share/welcome/pages/02-Immutable.qml:13
 msgid ""
 "Your own files are not read-only, and going back to an older version does "
 "not bring them back. So take good care of them and make backups – you find "
 "apps for that in PTLA."
-msgstr ""
-"您自己的文件不是只读的，回到旧版本也无法找回它们。所以请好好保管并做好备份——"
-"您可以在 PTLA 中找到相关应用。"
+msgstr "您自己的文件不是只读的，回到旧版本也无法找回它们。所以请好好保管并做好备份——您可以在 PTLA 中找到相关应用。"
 
 #: share/welcome/pages/03-PTLA.qml:15
 msgid ""
-"Pick apps from a hand-picked list that keeps growing – more than 150 so far. "
-"See everything installed on this computer, remove what you don't need, and "
+"Pick apps from a hand-picked list that keeps growing – more than 150 so far."
+" See everything installed on this computer, remove what you don't need, and "
 "give your app icons the colours of your theme."
-msgstr ""
-"从不断增长的精选列表中挑选应用——目前已超过 150 款。查看这台电脑上安装的所有内"
-"容，移除不需要的，并让应用图标换上您主题的颜色。"
+msgstr "从不断增长的精选列表中挑选应用——目前已超过 150 款。查看这台电脑上安装的所有内容，移除不需要的，并让应用图标换上您主题的颜色。"
 
 #: share/welcome/pages/03-PTLA.qml:16
 msgid ""
 "A few of the apps are our own and add what we were missing. For everything "
 "else there are the great tools of KDE, Fedora and many others."
-msgstr ""
-"其中有几款是我们自己的应用，补上了我们觉得缺少的功能。其他需求则有 KDE、"
-"Fedora 和许多其他项目的优秀工具。"
+msgstr "其中有几款是我们自己的应用，补上了我们觉得缺少的功能。其他需求则有 KDE、Fedora 和许多其他项目的优秀工具。"
 
 #: share/welcome/pages/03-PTLA.qml:38
 msgid "Open PTLA"
@@ -1085,9 +1071,8 @@ msgid ""
 "and updates them. And Homebrew, which you add in PTLA, brings tools for the "
 "terminal."
 msgstr ""
-"PTLA 是最简单的方式，但不是唯一的。KDE 的 Discover 以 Flatpak 形式提供 "
-"Flathub 上的所有应用。Gear Lever 会把 AppImage 放进应用菜单并更新它们。而在 "
-"PTLA 中添加的 Homebrew 则带来终端工具。"
+"PTLA 是最简单的方式，但不是唯一的。KDE 的 Discover 以 Flatpak 形式提供 Flathub 上的所有应用。Gear Lever "
+"会把 AppImage 放进应用菜单并更新它们。而在 PTLA 中添加的 Homebrew 则带来终端工具。"
 
 #: share/welcome/pages/04-Software.qml:13
 msgid ""
@@ -1105,8 +1090,7 @@ msgid ""
 "back to the one before. Usually this takes commands in a terminal; SLIDE "
 "does all of that for you with a few clicks."
 msgstr ""
-"您的整个系统就是一个镜像。您可以更新它、保留喜欢的版本，或回到之前的版本。通"
-"常这需要在终端中输入命令；SLIDE 只需点击几下就能为您全部完成。"
+"您的整个系统就是一个镜像。您可以更新它、保留喜欢的版本，或回到之前的版本。通常这需要在终端中输入命令；SLIDE 只需点击几下就能为您全部完成。"
 
 #: share/welcome/pages/05-SLIDE.qml:37
 msgid "Open SLIDE"
@@ -1118,12 +1102,12 @@ msgstr "Avola DX：面向开发者和玩家"
 
 #: share/welcome/pages/06-DX.qml:12
 msgid ""
-"The DX edition brings a complete development environment: Docker, Podman and "
-"Distrobox for containers, virtual machines with virt-manager, compilers, "
+"The DX edition brings a complete development environment: Docker, Podman and"
+" Distrobox for containers, virtual machines with virt-manager, compilers, "
 "debuggers, Git tools and much more, ready to use."
 msgstr ""
-"DX 版带来完整的开发环境：用于容器的 Docker、Podman 和 Distrobox，使用 virt-"
-"manager 的虚拟机，编译器、调试器、Git 工具等等，开箱即用。"
+"DX 版带来完整的开发环境：用于容器的 Docker、Podman 和 Distrobox，使用 virt-manager "
+"的虚拟机，编译器、调试器、Git 工具等等，开箱即用。"
 
 #: share/welcome/pages/06-DX.qml:13
 msgid ""
@@ -1131,26 +1115,22 @@ msgid ""
 "Gamescope. If there is a DX image for your computer, you switch to it in "
 "SLIDE, and your own files stay where they are."
 msgstr ""
-"游戏也没落下：内置 Steam，以及 GameMode、MangoHud 和 Gamescope。如果有适合您"
-"电脑的 DX 镜像，您可以在 SLIDE 中切换过去，自己的文件会保留在原处。"
+"游戏也没落下：内置 Steam，以及 GameMode、MangoHud 和 Gamescope。如果有适合您电脑的 DX 镜像，您可以在 SLIDE "
+"中切换过去，自己的文件会保留在原处。"
 
 #: share/welcome/pages/07-PULSE.qml:15
 msgid ""
-"The bar shows how busy your computer is. Click PULSE there for graphs of the "
-"processor with all its cores, the graphics card, memory, disk, network and "
+"The bar shows how busy your computer is. Click PULSE there for graphs of the"
+" processor with all its cores, the graphics card, memory, disk, network and "
 "battery."
-msgstr ""
-"面板栏会显示电脑的繁忙程度。点击其中的 PULSE，即可查看处理器（含所有核心）、"
-"显卡、内存、磁盘、网络和电池的图表。"
+msgstr "面板栏会显示电脑的繁忙程度。点击其中的 PULSE，即可查看处理器（含所有核心）、显卡、内存、磁盘、网络和电池的图表。"
 
 #: share/welcome/pages/07-PULSE.qml:16
 msgid ""
 "Pin the panel, and it stays open while you work. As a developer you see at "
 "once how a build, a test or a local AI uses your computer, and which app "
 "needs the most."
-msgstr ""
-"固定面板后，它会在您工作时一直打开。作为开发者，您可以立刻看到构建、测试或本"
-"地 AI 占用了多少资源，以及哪个应用用得最多。"
+msgstr "固定面板后，它会在您工作时一直打开。作为开发者，您可以立刻看到构建、测试或本地 AI 占用了多少资源，以及哪个应用用得最多。"
 
 #: share/welcome/pages/08-Look.qml:11
 msgid "Make it yours"
@@ -1161,9 +1141,7 @@ msgid ""
 "From very simple to completely over the top: choose the theme, accent "
 "colours, wallpapers, bar and dock. Click Avola settings in the bar, and you "
 "find them all there, and much more."
-msgstr ""
-"从极简到极度华丽：选择主题、强调色、壁纸、面板栏和程序坞。点击面板栏中"
-"的“Avola settings”，全都在那里，还有更多。"
+msgstr "从极简到极度华丽：选择主题、强调色、壁纸、面板栏和程序坞。点击面板栏中的“Avola settings”，全都在那里，还有更多。"
 
 #: share/welcome/pages/08-Look.qml:13
 msgid ""
@@ -1171,8 +1149,8 @@ msgid ""
 "northern lights, rain and snow, or an exploding star with a running clock. "
 "Too much? One click in the Avola Menu makes everything calm."
 msgstr ""
-"我们的主题 Midgard 和 Supernova 让桌面活起来：流动的北极光、雨和雪，或是一颗"
-"带有走动时钟的爆炸恒星。太花哨？在 Avola Menu 中点一下，一切就会平静下来。"
+"我们的主题 Midgard 和 Supernova 让桌面活起来：流动的北极光、雨和雪，或是一颗带有走动时钟的爆炸恒星。太花哨？在 Avola Menu"
+" 中点一下，一切就会平静下来。"
 
 #: share/welcome/pages/09-Dictation.qml:11
 msgid "Speak instead of typing"
@@ -1180,18 +1158,43 @@ msgstr "用说话代替打字"
 
 #: share/welcome/pages/09-Dictation.qml:12
 msgid ""
-"Press Meta (Windows) + A and talk. Press Meta+A again, and your words appear "
-"where the cursor is. That is ideal for brainstorming, notes and long "
+"Press Meta (Windows) + A and talk. Press Meta+A again, and your words appear"
+" where the cursor is. That is ideal for brainstorming, notes and long "
 "messages."
-msgstr ""
-"按 Meta（Windows）+ A 然后说话。再按一次 Meta+A，您说的话就会出现在光标处。非"
-"常适合头脑风暴、笔记和长消息。"
+msgstr "按 Meta（Windows）+ A 然后说话。再按一次 Meta+A，您说的话就会出现在光标处。非常适合头脑风暴、笔记和长消息。"
 
 #: share/welcome/pages/09-Dictation.qml:13
 msgid ""
 "It works fully offline: no account, no cloud, and your voice never leaves "
 "this computer. Dictation can hardly be more private. Only the first time, "
 "the speech model is downloaded (about 740 MB)."
+msgstr "它完全离线工作：无需账户，没有云端，您的声音永远不会离开这台电脑。听写很难比这更私密了。只有首次使用时会下载语音模型（约 740 MB）。"
+
+#: share/welcome/plug/pages/08-PLUG.qml:16
+msgid "PLUG shows which apps go online, how much they send and where to."
+msgstr "PLUG 显示哪些应用会联网、发送了多少数据以及发往何处。"
+
+#: share/welcome/plug/pages/08-PLUG.qml:17
+msgid ""
+"Even rock stars go <b>unplugged</b> sometimes, and the music still plays. "
+"Your apps can do the same: one click and an app is <b>unplugged</b>. It "
+"stays open, but it can't go online. Two clicks plug it back in."
 msgstr ""
-"它完全离线工作：无需账户，没有云端，您的声音永远不会离开这台电脑。听写很难比"
-"这更私密了。只有首次使用时会下载语音模型（约 740 MB）。"
+"摇滚明星有时也会<b>不插电(unplugged)</b>演出,音乐依然响起。你的应用也可以这样:点击一下,应用就<b>已拔下</b>。它仍然开着,但无法联网。点击两下即可重新接上。"
+
+#: share/welcome/plug/pages/08-PLUG.qml:18
+msgid ""
+"A new app has to ask first, and only the admin password lets it in. PLUG is "
+"off until you switch it on, and what it counts stays on your computer. It is"
+" not protection against malware, and commands in a terminal count as the "
+"terminal."
+msgstr ""
+"新应用必须先询问,只有管理员密码才能放行。PLUG 在你打开之前是关闭的,它统计的内容只留在你的电脑上。它不能防御恶意软件,终端中的命令都算作终端本身。"
+
+#: share/welcome/plug/pages/08-PLUG.qml:19
+msgid "To open it, press Meta (Windows) and type PLUG."
+msgstr "要打开它,请按 Meta (Windows) 并输入 PLUG。"
+
+#: share/welcome/plug/pages/08-PLUG.qml:41
+msgid "Open PLUG"
+msgstr "打开 PLUG"

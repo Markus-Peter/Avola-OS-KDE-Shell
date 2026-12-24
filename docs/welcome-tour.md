@@ -25,7 +25,10 @@ It opens from the app menu ("Welcome to Avola"), never by itself. Request: proje
   `tools/make-welcome-pictures.py` (a function + an entry in `PAGES`), add `pages/NN-NAME.qml` and its name in `Exec`,
   translate the texts, run the check. It goes into the image together with the app, not before.
 - **The Meta key** is written "Meta (Windows)" the first time on a page – many people don't know the name (Markus).
-- **PLUG** gets its page with its first real build.
+- **PLUG's page lives apart** (`share/welcome/plug/`), because the image build copies every file of `pages/`: it belongs in an image only
+  together with PLUG. `tools/welcome-plug.sh <root>` puts it in after PULSE when `/usr/bin/app-plug` is there, and does nothing otherwise.
+  Text approved by Markus (Linux-Apps `app-plug/docs/welcome-text.md`); "unplugged" stays English in the rock-star sentence. The guitars come from
+  PLUG's own paths (`app-plug/tools/plug-mark-paths.json`).
 - **Check:** `python3 tests/welcome-tour-test.py` – every page of `Exec` exists, every picture too, every text is translated.
 - **Try in the VM:** `sudo bootc usr-overlay` (gone after a restart), copy the three folders as above, then start
   "Welcome to Avola".
