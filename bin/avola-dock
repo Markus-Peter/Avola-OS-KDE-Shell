@@ -192,16 +192,22 @@ panels().forEach(function (p) {
 # updateEnabledBorders() leaves out the halo's side at the screen edge – no halo above a floating top
 # bar. A KDE bug. Workaround, only while animations are off: animations on for a moment, every
 # floating panel attached and floated again, animations back to off. Tested in the VM: the halo stays.
+# Since 2026-12-24 with animations on as well (dock and side panel had their halo "flat" after a login):
+# Plasma works out the halo's sides only when a panel moves or changes size, not when its floating
+# animation ends – so it can also stay wrong after a normal start.
 nudge() {
     busctl --user status org.kde.plasmashell >/dev/null 2>&1 || return 0
     local f
     f=$(kreadconfig6 --file kdeglobals --group KDE --key AnimationDurationFactor 2>/dev/null || true)
-    [[ ${f} == 0 || ${f} == 0.0 ]] || return 0
-    kwriteconfig6 --notify --file kdeglobals --group KDE --key AnimationDurationFactor 1
-    sleep 1
+    local off=; [[ ${f} == 0 || ${f} == 0.0 ]] && off=1
+    if [[ -n ${off} ]]; then
+        kwriteconfig6 --notify --file kdeglobals --group KDE --key AnimationDurationFactor 1
+        sleep 1
+    fi
     evaluate "panels().forEach(function (p) { if (p.floating) { p.writeConfig(\"avolaRefloat\", \"1\"); p.floating = false; } });"
     sleep 0.3
     evaluate "panels().forEach(function (p) { if (p.readConfig(\"avolaRefloat\", \"\") == \"1\") { p.floating = true; p.writeConfig(\"avolaRefloat\", \"\"); } });"
+    [[ -n ${off} ]] || return 0
     sleep 2
     kwriteconfig6 --notify --file kdeglobals --group KDE --key AnimationDurationFactor "${f}"
 }
@@ -280,7 +286,7 @@ case ${1:-} in
         [[ ${v} == float ]] && { sleep 1; nudge; }   # after KDE's float animation
         echo "$(tf "dock: %s (the top bar always sits on the edge)" "${v}")"
         ;;
-    nudge)      # with animations off: float the floating panels again with animations on (see nudge())
+    nudge)      # float the floating panels again, so their halo is drawn right (see nudge())
         nudge
         ;;
     js-floating) # internal, for avola-layout: KDE's floating value (both layouts)

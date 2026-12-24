@@ -14,7 +14,7 @@ command -v avola-caffeine >/dev/null && avola-caffeine off >/dev/null 2>&1
 # worked out again for the screen of this session (another resolution, another monitor); the dock
 # floats or not as chosen
 command -v avola-dock >/dev/null && avola-dock edge apply >/dev/null 2>&1
-# The halo (avola-dock nudge, only with animations off): as soon as Plasma's shell answers and has its
+# The halo (avola-dock nudge, with animations on too since 2026-12-24): as soon as Plasma's shell answers and has its
 # panels (checked every 0.5 s, at most 20 s), then 1 s for the bars to settle – no fixed 6 s wait any more
 # (Markus 2026-12-23: "it took a while until the bar floated and had its halo")
 if command -v avola-dock >/dev/null; then
