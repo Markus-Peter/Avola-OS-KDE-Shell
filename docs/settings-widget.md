@@ -302,3 +302,10 @@ grab and the pointer small on a 4K screen.
 Desktop → "Caffeine" (folds, key `caffeine`), under Pointer and window borders: Off | three times | No limit,
 and a slider for each time (15 minutes to 12 hours, 15-minute steps). The same times as in the cup's right-click menu – see
 `docs/avola-menu.md` → "Caffeine's timer".
+
+## GTK apps' own title bars: line and square (Markus 2026-12-24)
+Nautilus and other GTK apps draw their own title bar and take the symbols from the icon theme; Breeze's are links to its
+arrows. `tools/title-buttons.sh <root>` (called by `install.sh`, so in the image build) replaces Breeze's three
+`window-minimize|maximize|restore-symbolic.svg` with a line, a square and two squares, in Breeze and Breeze Dark – themes
+built on Breeze get them too. The close X stays Breeze's. Not `dev-install.sh`: GTK 4 ignores the same files in the home folder.
+KDE's own windows (KWin's frame) are not touched.

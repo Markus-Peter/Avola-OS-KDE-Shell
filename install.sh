@@ -56,6 +56,9 @@ done
 # ...as the default Plasma style for every user
 install -Dm644 "${SRC}/share/plasmarc" "${ROOT}/etc/xdg/plasmarc"
 
+# GTK apps' own title bars: line and square instead of Breeze's arrows (Markus 2026-12-24)
+"${SRC}/tools/title-buttons.sh" "${ROOT}"
+
 # fastfetch: Avola's Doorway mark in the theme's colours (avola-fastfetch-logo) for everyone
 # without an own ~/.config/fastfetch/config.jsonc – Markus 2026-12-21
 install -Dm644 "${SRC}/share/fastfetch/config.jsonc" "${ROOT}/etc/xdg/fastfetch/config.jsonc"
