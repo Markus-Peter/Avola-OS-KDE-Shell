@@ -6,6 +6,7 @@
 import QtQuick
 import QtQuick.Layouts
 import org.kde.plasma.components as PlasmaComponents
+import org.kde.plasma.extras as PlasmaExtras
 import org.kde.kirigami as Kirigami
 
 Item {
@@ -24,6 +25,16 @@ Item {
         implicitHeight: Math.round(bar.height * 0.5)
         color: Kirigami.Theme.textColor
         opacity: 0.25
+    }
+
+    // one of the three times in the cup's menu
+    component Time: PlasmaExtras.MenuItem {
+        property int nr
+        readonly property int m: bar.app ? bar.app.caffeineTimes[nr] : 0
+        text: !bar.app ? "" : m < 60 ? i18np("%1 minute", "%1 minutes", m)
+            : m % 60 ? bar.app.timeText(m) : i18np("%1 hour", "%1 hours", m / 60)
+        icon: bar.app && bar.app.caffeine && bar.app.caffeineUntil > 0 && bar.app.caffeineChoice === m ? "checkmark" : ""
+        onClicked: bar.app.startCaffeine(m)
     }
 
     RowLayout {
@@ -128,11 +139,25 @@ Item {
             onClicked: bar.app.exec.run("avola-lock")
         }
         MenuButton {
+            id: cup
             app: bar.app
             glyph: bar.app && bar.app.caffeine ? "cup-full" : "cup-empty"
             on: !!bar.app && bar.app.caffeine
-            tip: bar.app && bar.app.caffeine ? i18n("Caffeine on – the screen stays on") : i18n("Caffeine – keep the screen on")
+            tip: !bar.app || !bar.app.caffeine ? i18n("Caffeine – keep the screen on")
+                 : bar.app.caffeineEnds ? i18n("Caffeine on until %1", bar.app.caffeineEnds) : i18n("Caffeine on – the screen stays on")
+            sub: i18n("Right click: choose how long")
             onClicked: bar.app.toggleCaffeine()
+            // right click: the three times from Avola settings → Desktop → Caffeine (Markus 2026-12-24)
+            hasMenu: true
+            onMenuAsked: cupMenu.openRelative()
+            PlasmaExtras.Menu {
+                id: cupMenu
+                visualParent: cup
+                placement: PlasmaExtras.Menu.BottomPosedLeftAlignedPopup
+                Time { nr: 0 }
+                Time { nr: 1 }
+                Time { nr: 2 }
+            }
         }
         // calm: every animation off at once (avola-animations – KDE's animation speed 0.2 (not Instant – the halo),
         // living wallpapers still); Markus 2026-12-21, for the VM

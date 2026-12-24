@@ -112,6 +112,19 @@ off`, then `avola-animations restore`. Lock is a one-off action, nothing to keep
 - **Tiling on**: four tiles (`tile`); off keeps the two overlapping windows (`float`).
 - All menu buttons take the bar-icon colour (Desktop → Colours in the bar: Text / Accent / Partner).
 
+## Caffeine's timer (Markus 2026-12-24)
+- **Left click** on the cup: on without an end / off, as before. **Right click**: a menu with just the
+  three times (2, 4, 8 hours unless changed); a tick marks what runs. The tooltip
+  says until when.
+- The three times: Avola settings → Desktop → **Caffeine** (fold key `caffeine`), a slider each, 15 minutes to 12 hours in
+  15-minute steps, ↶ = 2/4/8;
+  kept in the widget's config `caffeineMinutes`. The row above starts and stops it from there too.
+- `avola-caffeine on [minutes]`, `on until <seconds since 1970>`, `until` (when it ends; 0 = no end). The user
+  service ends by itself (`avola-caffeine wait`, by the clock – time asleep counts). `status` still prints on/off.
+- **Lock** pauses it as before; a timer keeps its end, and stays off if that passed while locked.
+- Off at every login, timer or not. The menu is Plasma's own (`PlasmaExtras.Menu`).
+- VM check: right click on the cup opens our menu, not Plasma's panel menu; Caffeine ends on time.
+
 ## Log out (2026-12-23)
 `avola-power logout` uses KDE's own logout (`org.kde.Shutdown.logout`, what the Log Out button uses after
 its dialog). Before, it only ended the login session (`loginctl terminate-session`); Plasma runs as systemd

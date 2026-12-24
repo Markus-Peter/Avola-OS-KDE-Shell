@@ -995,6 +995,59 @@ Item {
                 }
                 }
 
+                // Caffeine's three times (Markus 2026-12-24) – the same ones as in the cup's right-click menu
+                Sub { text: i18n("Caffeine"); fold: "caffeine"; panel: panel }
+                ColumnLayout {      // folds with its heading
+                    Layout.fillWidth: true
+                    spacing: Math.round(Kirigami.Units.smallSpacing * 0.75)
+                    visible: !panel.isFolded("caffeine")
+                    Field { label: i18n("Keep on")
+                        Seg {
+                            Layout.fillWidth: true
+                            options: [["off", i18nc("caffeine", "Off")]]
+                                .concat(app.caffeineTimes.map((m, i) => ["" + i, app.timeText(m)]), [["on", i18nc("caffeine without an end", "No limit")]])
+                            value: !app.caffeine ? "off" : app.caffeineUntil === 0 ? "on" : "" + app.caffeineTimes.indexOf(app.caffeineChoice)
+                            onPicked: (v) => {
+                                if (v === "off") { if (app.caffeine) app.toggleCaffeine(); }
+                                else app.startCaffeine(v === "on" ? 0 : app.caffeineTimes[parseInt(v)]);
+                            }
+                        }
+                    }
+                    Repeater {
+                        model: 3
+                        Field {
+                            id: timeRow
+                            required property int index
+                            label: i18n("Time %1", index + 1)
+                            Sleek {
+                                id: timeSlider
+                                Layout.fillWidth: true
+                                from: 15; to: 720; step: 15
+                                value: app.caffeineTimes[timeRow.index]
+                                onPressedChanged: if (!pressed) app.setCaffeineTime(timeRow.index, v)
+                            }
+                            PlasmaComponents.Label { text: app.timeText(timeSlider.v); font: Kirigami.Theme.smallFont
+                                                     Layout.preferredWidth: Kirigami.Units.gridUnit * 3.6 }
+                            PlasmaComponents.ToolButton {
+                                readonly property int std: [120, 240, 480][timeRow.index]
+                                icon.name: "edit-undo"
+                                enabled: timeSlider.v !== std
+                                onClicked: { timeSlider.value = std; app.setCaffeineTime(timeRow.index, std); }
+                                PlasmaComponents.ToolTip { text: i18n("Avola's default (%1)", app.timeText(parent.std)) }
+                            }
+                        }
+                    }
+                    PlasmaComponents.Label {
+                        Layout.fillWidth: true
+                        Layout.leftMargin: Kirigami.Units.gridUnit * 4.2 + Kirigami.Units.smallSpacing
+                        wrapMode: Text.WordWrap
+                        text: app.caffeineEnds ? i18n("On until %1, then the screen may dim, lock and sleep again.", app.caffeineEnds)
+                             : i18n("Keeps the screen on: no dimming, no lock, no sleep. A right click on the cup in the bar offers the same times.")
+                        font: Kirigami.Theme.smallFont
+                        opacity: 0.6
+                    }
+                }
+
                 // Background: three sources (claude/wallpaper-switcher-handover.md) – the theme's
                 // wallpapers with ◀ ▶, Bing's picture of the day, an own folder (KDE's slideshow)
                 Sub { text: i18n("Background"); fold: "background"; panel: panel }

@@ -297,3 +297,8 @@ grab and the pointer small on a 4K screen.
   (build chat): pointer **32**, borders **Large** (`/etc/xdg/kcminputrc`, `/etc/xdg/kwinrc` with
   `BorderSizeAuto=false`). Without them in the image, "default" = KDE's own (24 px, theme's own borders).
 - VM check: does the pointer resize at once in KWin and running apps (X11 apps may need a restart)?
+
+## Caffeine (Markus 2026-12-24)
+Desktop → "Caffeine" (folds, key `caffeine`), under Pointer and window borders: Off | three times | No limit,
+and a slider for each time (15 minutes to 12 hours, 15-minute steps). The same times as in the cup's right-click menu – see
+`docs/avola-menu.md` → "Caffeine's timer".

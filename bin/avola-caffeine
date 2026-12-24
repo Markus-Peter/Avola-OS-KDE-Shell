@@ -1,10 +1,13 @@
 #!/usr/bin/bash
 # avola-caffeine – keep the screen on: no dimming, no screen lock, no sleep.
 #
-#   avola-caffeine on       until you turn it off or log out
+#   avola-caffeine on              until you turn it off or log out
+#   avola-caffeine on <minutes>    for that long (1-720 = 12 hours), then it turns itself off
+#   avola-caffeine on until <time> until that moment (seconds since 1970; avola-lock uses it)
 #   avola-caffeine off
 #   avola-caffeine toggle
 #   avola-caffeine status   prints on or off
+#   avola-caffeine until    when it ends: seconds since 1970, 0 = no end, empty = off
 #
 # Runs as a small user service (avola-caffeine.service) that holds the
 # inhibition, so it keeps working when the panel restarts. Used by the
@@ -13,26 +16,44 @@ set -euo pipefail
 
 UNIT=avola-caffeine.service
 
+# When it ends (0 = no end). Gone after a restart, like the service itself.
+UNTIL_FILE=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/avola-caffeine.until
+
 is_on() { systemctl --user is-active --quiet "${UNIT}"; }
 
-turn_on() {
-    is_on && return 0
-    local cmd
+turn_on() { # <end: seconds since 1970, 0 = no end>
+    local end=$1 cmd
+    # already on: a second "on" changes the time (switching to a new end needs a new service)
+    is_on && systemctl --user stop "${UNIT}" 2>/dev/null || true
+    # waits by the clock, so a time asleep (lid closed) counts too
+    local wait=(sleep infinity)
+    (( end )) && wait=("$(readlink -f "$0")" wait "${end}")
     if command -v kde-inhibit >/dev/null; then
         # Plasma's own tool: blocks sleep and the screen locker / dimming
-        cmd=(kde-inhibit --power --screenSaver sleep infinity)
+        cmd=(kde-inhibit --power --screenSaver "${wait[@]}")
     else
-        cmd=(systemd-inhibit --what=idle:sleep --who="Avola OS" --why="Caffeine is on" sleep infinity)
+        cmd=(systemd-inhibit --what=idle:sleep --who="Avola OS" --why="Caffeine is on" "${wait[@]}")
     fi
     systemctl --user reset-failed "${UNIT}" 2>/dev/null || true
     systemd-run --user --quiet --unit="${UNIT%.service}" \
         --description="Avola caffeine: keep the screen on" "${cmd[@]}"
+    echo "${end}" > "${UNTIL_FILE}"
 }
 
 case ${1:-} in
-    on)     turn_on; echo on ;;
-    off)    systemctl --user stop "${UNIT}" 2>/dev/null || true; echo off ;;
+    on)
+        case ${2:-} in
+            '')    end=0 ;;
+            until) end=${3:-}; [[ ${end} =~ ^[0-9]{1,12}$ ]] || { echo "usage: avola-caffeine on until <seconds since 1970>" >&2; exit 1; }
+                   if (( end && end <= $(date +%s) )); then "$0" off; exit 0; fi ;;
+            *)     [[ $2 =~ ^[0-9]{1,3}$ ]] && (( 10#$2 >= 1 && 10#$2 <= 720 )) || { echo "usage: avola-caffeine on [minutes 1-720]" >&2; exit 1; }
+                   end=$(( $(date +%s) + 10#$2 * 60 )) ;;
+        esac
+        turn_on "${end}"; echo on ;;
+    off)    systemctl --user stop "${UNIT}" 2>/dev/null || true; rm -f "${UNTIL_FILE}"; echo off ;;
     toggle) if is_on; then "$0" off; else "$0" on; fi ;;
     status) if is_on; then echo on; else echo off; fi ;;
-    *)      sed -n '2,10p' "$0"; exit 1 ;;
+    wait)   while (( $(date +%s) < ${2:-0} )); do sleep 15; done ;;      # (internal) what the timer runs
+    until)  if is_on; then cat "${UNTIL_FILE}" 2>/dev/null || echo 0; fi ;;
+    *)      sed -n '2,14p' "$0"; exit 1 ;;
 esac

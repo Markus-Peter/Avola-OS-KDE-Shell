@@ -18,6 +18,8 @@ Item {
     property bool available: true
     property bool dot: false
     signal clicked()
+    property bool hasMenu: false           // a right click emits menuAsked() instead of opening Plasma's own menu
+    signal menuAsked()
 
     Layout.fillHeight: true
     Layout.preferredWidth: height
@@ -64,7 +66,8 @@ Item {
             id: mouse
             anchors.fill: parent
             hoverEnabled: true
-            onClicked: mb.clicked()
+            acceptedButtons: mb.hasMenu ? Qt.LeftButton | Qt.RightButton : Qt.LeftButton
+            onClicked: (e) => { if (e.button === Qt.RightButton) mb.menuAsked(); else mb.clicked(); }
         }
     }
 }

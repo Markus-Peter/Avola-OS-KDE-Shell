@@ -209,6 +209,29 @@ PlasmoidItem {
 
     // --- Caffeine and tiling (Do not disturb is KDE's own switch, in DndButton.qml) ------------
     property bool caffeine: false
+    // Caffeine's timer (Markus 2026-12-24): three times in minutes (15 min – 12 h, in quarter hours), and when it ends (0 = no end)
+    readonly property var caffeineTimes: {
+        const c = Plasmoid.configuration.caffeineMinutes || [], d = [120, 240, 480];
+        return d.map((x, i) => { const m = parseInt(c[i]); return m >= 15 && m <= 720 ? m : x; });
+    }
+    function timeText(m) {                 // 15 min · 2 h · 1 h 30 min
+        const h = Math.floor(m / 60), r = m % 60;
+        return !h ? i18nc("minutes, short", "%1 min", r) : !r ? i18nc("hours, short", "%1 h", h)
+             : i18nc("hours and minutes, short", "%1 h %2 min", h, r);
+    }
+    property real caffeineUntil: 0
+    property int caffeineChoice: 0         // the minutes chosen last, for the tick in the menu
+    readonly property string caffeineEnds: caffeine && caffeineUntil > 0
+        ? new Date(caffeineUntil * 1000).toLocaleTimeString(Qt.locale(), Locale.ShortFormat) : ""
+    function setCaffeineTime(i, m) {
+        const c = caffeineTimes.slice(); c[i] = m;
+        Plasmoid.configuration.caffeineMinutes = c.map(String);
+    }
+    function startCaffeine(minutes) {      // 0 = until switched off
+        caffeine = true; caffeineChoice = minutes;
+        caffeineUntil = minutes ? Math.floor(Date.now() / 1000) + minutes * 60 : 0;
+        exec.run("avola-caffeine on" + (minutes ? " " + minutes : ""), () => refreshToggles());
+    }
     property string tiling: "off"          // on | off | missing
     property bool calm: false              // animations off (avola-animations)
     function toggleCalm() {
@@ -217,6 +240,7 @@ PlasmoidItem {
     }
     function refreshToggles() {
         exec.run("avola-caffeine status", (code, out) => root.caffeine = out.trim() === "on");
+        exec.run("avola-caffeine until", (code, out) => root.caffeineUntil = parseInt(out) || 0);
         exec.run("avola-animations status", (code, out) => root.calm = out.trim() === "off");
         exec.run("avola-tiling status", (code, out) => {
             const v = out.trim();
@@ -224,8 +248,9 @@ PlasmoidItem {
         });
     }
     function toggleCaffeine() {
-        caffeine = !caffeine;
-        exec.run("avola-caffeine " + (caffeine ? "on" : "off"), () => refreshToggles());
+        if (!caffeine) { startCaffeine(0); return; }
+        caffeine = false; caffeineUntil = 0;
+        exec.run("avola-caffeine off", () => refreshToggles());
     }
     function toggleTiling() {
         if (tiling === "missing") return;

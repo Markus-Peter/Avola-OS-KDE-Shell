@@ -24,6 +24,10 @@
     <entry name="colourStamp" type="Int">
       <default>0</default>
     </entry>
+    <!-- Caffeine's three timers in minutes (right click on the cup; Avola settings → Desktop → Caffeine; Markus 2026-12-24) -->
+    <entry name="caffeineMinutes" type="StringList">
+      <default>120,240,480</default>
+    </entry>
     <!-- The pin (Markus 2026-12-22): the panel stays open until clicked again (Pin.qml) -->
     <entry name="pin" type="Bool">
       <default>false</default>

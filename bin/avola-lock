@@ -26,10 +26,10 @@ def locked():
     return busctl("GetActive").stdout.strip() == "b true"
 
 
-def caffeine(arg):
+def caffeine(*arg):
     if not shutil.which("avola-caffeine"):
         return "off"
-    return subprocess.run(["avola-caffeine", arg], capture_output=True, text=True).stdout.strip()
+    return subprocess.run(["avola-caffeine", *arg], capture_output=True, text=True).stdout.strip()
 
 
 def main(a):
@@ -43,6 +43,7 @@ def main(a):
         if r.returncode == 0:
             return
     was_on = caffeine("status") == "on"
+    until = caffeine("until") if was_on else ""      # a timer keeps its end (Markus 2026-12-24)
     if was_on:
         caffeine("off")
     busctl("Lock")
@@ -55,7 +56,10 @@ def main(a):
         time.sleep(0.5)
     while locked():
         time.sleep(2)
-    caffeine("on")
+    if until.isdigit() and until != "0":
+        caffeine("on", "until", until)               # over in the meantime: stays off
+    else:
+        caffeine("on")
 
 
 if __name__ == "__main__":

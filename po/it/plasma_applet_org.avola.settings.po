@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Avola OS KDE shell\n"
 "Report-Msgid-Bugs-To: https://github.com/Markus-Peter/Avola-OS-KDE-Shell\n"
-"POT-Creation-Date: 2026-12-23 22:41+0100\n"
+"POT-Creation-Date: 2026-12-24 12:48+0100\n"
 "PO-Revision-Date: 2026-12-23\n"
 "Last-Translator: Claude for Avola OS\n"
 "Language-Team: it\n"
@@ -13,75 +13,95 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: plasmoid/org.avola.settings/contents/ui/Bar.qml:40
+#: plasmoid/org.avola.settings/contents/ui/Bar.qml:34
+msgid "%1 minute"
+msgid_plural "%1 minutes"
+msgstr[0] "%1 minuto"
+msgstr[1] "%1 minuti"
+
+#: plasmoid/org.avola.settings/contents/ui/Bar.qml:35
+msgid "%1 hour"
+msgid_plural "%1 hours"
+msgstr[0] "%1 ora"
+msgstr[1] "%1 ore"
+
+#: plasmoid/org.avola.settings/contents/ui/Bar.qml:51
 msgid "SLIDE – system images"
 msgstr "SLIDE – immagini di sistema"
 
-#: plasmoid/org.avola.settings/contents/ui/Bar.qml:41
+#: plasmoid/org.avola.settings/contents/ui/Bar.qml:52
 msgid "The Bootc Image Switcher is not installed."
 msgstr "Il Bootc Image Switcher non è installato."
 
-#: plasmoid/org.avola.settings/contents/ui/Bar.qml:42
+#: plasmoid/org.avola.settings/contents/ui/Bar.qml:53
 msgid "Could not check for updates: %1."
 msgstr "Impossibile cercare aggiornamenti: %1."
 
-#: plasmoid/org.avola.settings/contents/ui/Bar.qml:43
+#: plasmoid/org.avola.settings/contents/ui/Bar.qml:54
 msgid "A newer image starts with the next boot."
 msgstr "Un'immagine più recente parte al prossimo avvio."
 
-#: plasmoid/org.avola.settings/contents/ui/Bar.qml:44
+#: plasmoid/org.avola.settings/contents/ui/Bar.qml:55
 msgid "A newer image is ready."
 msgstr "Un'immagine più recente è pronta."
 
-#: plasmoid/org.avola.settings/contents/ui/Bar.qml:45
+#: plasmoid/org.avola.settings/contents/ui/Bar.qml:56
 msgid "Keep, lock, update or switch the system image."
 msgstr "Mantieni, blocca, aggiorna o cambia l'immagine di sistema."
 
-#: plasmoid/org.avola.settings/contents/ui/Bar.qml:59
+#: plasmoid/org.avola.settings/contents/ui/Bar.qml:70
 msgid "Click again to log out"
 msgstr "Clicca di nuovo per uscire"
 
-#: plasmoid/org.avola.settings/contents/ui/Bar.qml:59
+#: plasmoid/org.avola.settings/contents/ui/Bar.qml:70
 msgid "Click again to restart"
 msgstr "Clicca di nuovo per riavviare"
 
-#: plasmoid/org.avola.settings/contents/ui/Bar.qml:60
+#: plasmoid/org.avola.settings/contents/ui/Bar.qml:71
 msgid "Click again to shut down"
 msgstr "Clicca di nuovo per spegnere"
 
-#: plasmoid/org.avola.settings/contents/ui/Bar.qml:97
+#: plasmoid/org.avola.settings/contents/ui/Bar.qml:108
 msgid "Avola"
 msgstr ""
 
-#: plasmoid/org.avola.settings/contents/ui/Bar.qml:127
+#: plasmoid/org.avola.settings/contents/ui/Bar.qml:138
 msgid "Lock the screen"
 msgstr "Blocca lo schermo"
 
-#: plasmoid/org.avola.settings/contents/ui/Bar.qml:134
-msgid "Caffeine on – the screen stays on"
-msgstr "Caffeina attiva – lo schermo resta acceso"
-
-#: plasmoid/org.avola.settings/contents/ui/Bar.qml:134
+#: plasmoid/org.avola.settings/contents/ui/Bar.qml:146
 msgid "Caffeine – keep the screen on"
 msgstr "Caffeina – tieni lo schermo acceso"
 
-#: plasmoid/org.avola.settings/contents/ui/Bar.qml:143
+#: plasmoid/org.avola.settings/contents/ui/Bar.qml:147
+msgid "Caffeine on until %1"
+msgstr "Caffeina attiva fino alle %1"
+
+#: plasmoid/org.avola.settings/contents/ui/Bar.qml:147
+msgid "Caffeine on – the screen stays on"
+msgstr "Caffeina attiva – lo schermo resta acceso"
+
+#: plasmoid/org.avola.settings/contents/ui/Bar.qml:148
+msgid "Right click: choose how long"
+msgstr "Clic destro: scegli la durata"
+
+#: plasmoid/org.avola.settings/contents/ui/Bar.qml:168
 msgid "Animations off – click to turn them back on"
 msgstr "Animazioni disattivate – clicca per riattivarle"
 
-#: plasmoid/org.avola.settings/contents/ui/Bar.qml:144
+#: plasmoid/org.avola.settings/contents/ui/Bar.qml:169
 msgid "Animations on – click to turn them all off (saves CPU)"
 msgstr "Animazioni attive – clicca per disattivarle tutte (risparmia CPU)"
 
-#: plasmoid/org.avola.settings/contents/ui/Bar.qml:152
+#: plasmoid/org.avola.settings/contents/ui/Bar.qml:177
 msgid "Tiling is not installed"
 msgstr "La disposizione a tasselli non è installata"
 
-#: plasmoid/org.avola.settings/contents/ui/Bar.qml:153
+#: plasmoid/org.avola.settings/contents/ui/Bar.qml:178
 msgid "Tiling on – windows are arranged side by side"
 msgstr "Tasselli attivi – le finestre sono affiancate"
 
-#: plasmoid/org.avola.settings/contents/ui/Bar.qml:153
+#: plasmoid/org.avola.settings/contents/ui/Bar.qml:178
 msgid "Tiling off – windows float freely"
 msgstr "Tasselli disattivati – le finestre fluttuano libere"
 
@@ -98,7 +118,7 @@ msgid "Bar icons"
 msgstr "Icone della barra"
 
 #: plasmoid/org.avola.settings/contents/ui/BarColoursBox.qml:67
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1180
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1233
 msgid "Text colour"
 msgstr "Colore del testo"
 
@@ -451,7 +471,7 @@ msgstr "Colori"
 
 #: plasmoid/org.avola.settings/contents/ui/Panel.qml:269
 #: plasmoid/org.avola.settings/contents/ui/Panel.qml:869
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1187
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1240
 msgid "Theme colour"
 msgstr "Colore del tema"
 
@@ -575,7 +595,7 @@ msgid "Busy pointer"
 msgstr "Puntatore occupato"
 
 #: plasmoid/org.avola.settings/contents/ui/Panel.qml:624
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1207
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1260
 #: plasmoid/org.avola.settings/contents/ui/ThemeBox.qml:86
 msgid "Login screen"
 msgstr "Schermata di accesso"
@@ -818,6 +838,7 @@ msgid "Back to the theme's own"
 msgstr "Torna a quello del tema"
 
 #: plasmoid/org.avola.settings/contents/ui/Panel.qml:985
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1036
 msgid "Avola's default (%1)"
 msgstr "Predefinito di Avola (%1)"
 
@@ -829,72 +850,108 @@ msgstr ""
 "I bordi più larghi sono più facili da afferrare. Meta + tasto destro del "
 "mouse ridimensiona una finestra da qualsiasi punto al suo interno."
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1000
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1209
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:999
+msgid "Caffeine"
+msgstr "Caffeina"
+
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1004
+msgid "Keep on"
+msgstr "Tieni attivo"
+
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1007
+msgctxt "caffeine"
+msgid "Off"
+msgstr "No"
+
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1008
+msgctxt "caffeine without an end"
+msgid "No limit"
+msgstr "Senza limite"
+
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1021
+msgid "Time %1"
+msgstr "Durata %1"
+
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1044
+msgid "On until %1, then the screen may dim, lock and sleep again."
+msgstr ""
+"Attiva fino alle %1, poi lo schermo può di nuovo attenuarsi, bloccarsi e "
+"sospendersi."
+
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1045
+msgid ""
+"Keeps the screen on: no dimming, no lock, no sleep. A right click on the cup"
+" in the bar offers the same times."
+msgstr ""
+"Tiene acceso lo schermo: niente attenuazione, blocco o sospensione. Un clic "
+"destro sulla tazza nella barra offre le stesse durate."
+
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1053
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1262
 msgid "Background"
 msgstr "Sfondo"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1007
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1060
 msgid "Theme"
 msgstr "Tema"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1007
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1060
 msgid "Bing of the day"
 msgstr "Bing del giorno"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1007
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1060
 msgid "Own folder"
 msgstr "Cartella propria"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1022
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1075
 msgid "Previous wallpaper"
 msgstr "Sfondo precedente"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1032
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1085
 msgid "Slideshow"
 msgstr "Presentazione"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1040
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1093
 msgid "Next wallpaper"
 msgstr "Sfondo successivo"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1044
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1097
 msgid "Folder"
 msgstr "Cartella"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1098
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1151
 msgid "Bing and your own folder stay when you change the theme."
 msgstr "Bing e la tua cartella restano quando cambi tema."
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1116
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1169
 msgid "Side panels"
 msgstr "Pannelli laterali"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1133
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1186
 msgid "Theme parts"
 msgstr "Parti del tema"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1187
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1240
 msgid "White / black"
 msgstr "Bianco / nero"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1195
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1248
 msgid "Boot and login (for every user)"
 msgstr "Avvio e accesso (per tutti gli utenti)"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1205
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1258
 msgid "Boot menu"
 msgstr "Menu di avvio"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1210
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1263
 msgid "Granite"
 msgstr "Granito"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1210
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1263
 msgid "Standing stones"
 msgstr "Pietre erette"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1216
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1269
 msgid ""
 "Asks for the admin password. Boot menu at the next start, login at the next "
 "login. The boot splash stays as it is for now."
@@ -902,7 +959,7 @@ msgstr ""
 "Chiede la password di amministratore. Menu di avvio al prossimo avvio, "
 "accesso al prossimo accesso. La schermata di avvio per ora resta com'è."
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1222
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1275
 msgid "Apply"
 msgstr "Applica"
 
@@ -1267,3 +1324,18 @@ msgstr "Riavvia"
 #: plasmoid/org.avola.settings/contents/ui/main.qml:194
 msgid "Shut down"
 msgstr "Spegni"
+
+#: plasmoid/org.avola.settings/contents/ui/main.qml:219
+msgctxt "minutes, short"
+msgid "%1 min"
+msgstr "%1 min"
+
+#: plasmoid/org.avola.settings/contents/ui/main.qml:219
+msgctxt "hours, short"
+msgid "%1 h"
+msgstr "%1 h"
+
+#: plasmoid/org.avola.settings/contents/ui/main.qml:220
+msgctxt "hours and minutes, short"
+msgid "%1 h %2 min"
+msgstr "%1 h %2 min"
