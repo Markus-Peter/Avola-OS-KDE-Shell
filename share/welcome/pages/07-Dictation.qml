@@ -9,7 +9,8 @@ import org.kde.plasma.welcome as Welcome
 Welcome.Page {
     id: page
     heading: i18nd("avola-shell", "Speak instead of typing")
-    description: i18nd("avola-shell", "Press Meta (Windows) + A and talk. Press Meta+A again, and your words appear where the cursor is. Your voice stays on this computer. The first time, the speech model is downloaded (about 740 MB).")
+    description: i18nd("avola-shell", "Press Meta (Windows) + A and talk. Press Meta+A again, and your words appear where the cursor is. That is ideal for brainstorming, notes and long messages.")
+        + "<br><br>" + i18nd("avola-shell", "It works fully offline: no account, no cloud, and your voice never leaves this computer. Dictation can hardly be more private. Only the first time, the speech model is downloaded (about 740 MB).")
 
     ColumnLayout {
         anchors.fill: parent

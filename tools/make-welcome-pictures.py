@@ -7,6 +7,7 @@ Writes share/welcome/images/<name>-{dark,light}.svg, 560 x 280 units. All our ow
 PTLA (from Linux-Apps, its own dark and light files), SLIDE and PULSE, and made-up windows. Plain SVG – no fonts (text
 as paths), no links, no words that would need a translation. Don't edit the SVGs by hand.
 """
+import base64
 import math
 import os
 import sys
@@ -16,6 +17,7 @@ os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 from PySide6.QtGui import QFont, QGuiApplication, QPainterPath
 
 OUT = Path(__file__).resolve().parent.parent / 'share/welcome/images'
+SRC = Path(__file__).resolve().parent / 'welcome'
 APPS = Path(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).resolve().parents[2] / 'linux-apps')
 QGuiApplication([])
 
@@ -181,18 +183,17 @@ def look_page(c, mode):
 
     def desk(kind, bg, acc, win):
         s = rect(0, 0, 240, 150, 10, bg, f'stroke="{c["line"]}" stroke-width="1.5"')
-        if kind == 0:      # hills and a moon
-            s += f'<circle cx="186" cy="48" r="15" fill="{acc}" fill-opacity=".8"/><path d="M1 118Q52 66 104 104T239 88V140a9 9 0 0 1-9 9H10a9 9 0 0 1-9-9Z" fill="{acc}" fill-opacity=".28"/>'
-        elif kind == 1:    # Avola's arches
+        if kind != 1:      # the real wallpapers: Midgard's aurora, Supernova's shockwave (tools/welcome/, made from the themes' own files)
+            pic = SRC / f'{"midgard-aurora" if kind == 0 else "supernova-shockwave"}-{mode}.jpg'
+            s += f'<image x="0" y="0" width="240" height="150" xlink:href="data:image/jpeg;base64,{base64.b64encode(pic.read_bytes()).decode()}"/>'
+            s += ''.join(f'<path d="M0 0H10A10 10 0 0 0 0 10Z" fill="{c["bg"]}" transform="translate({x} {y}) scale({i} {j})"/>'
+                         for x, y, i, j in ((0, 0, 1, 1), (240, 0, -1, 1), (0, 150, 1, -1), (240, 150, -1, -1)))
+            s += f'<rect x="0" y="0" width="240" height="150" rx="10" fill="none" stroke="{c["line"]}" stroke-width="1.5"/>'
+        else:    # Avola's arches
             for r in range(24, 132, 18): s += line(f'M{120 - r * .85:g} 148V{112 - r * .1:g}a{r * .85:g} {r * .62:g} 0 0 1 {r * 1.7:g} 0V148', acc, 1.6, f'stroke-opacity="{.75 - r / 210:.2f}"')
-        else:              # a nova
-            for i in range(12):
-                a = math.pi * i / 6; q = 52 if i % 2 else 78
-                s += line(f'M{152 + 14 * math.cos(a):.1f} {74 + 11 * math.sin(a):.1f}L{152 + q * math.cos(a):.1f} {74 + q * .72 * math.sin(a):.1f}', acc, 1.6, 'stroke-opacity=".5"')
-            s += f'<circle cx="152" cy="74" r="11" fill="{acc}"/>'
         s += rect(8, 7, 224, 12, 5, win) + rect(13, 10, 14, 6, 3, acc) + rect(105, 11, 30, 4, 2, ink, 'fill-opacity=".8"') + rect(206, 11, 20, 4, 2, acc, 'fill-opacity=".8"')
-        s += rect(26, 34, 92, 62, 6, win, f'stroke="{acc}" stroke-opacity=".7"')
-        s += ''.join(rect(35, 46 + 11 * i, (44, 66, 54, 32)[i], 4, 2, acc if i == 0 else ink, 'fill-opacity=".75"') for i in range(4))
+        if kind == 1: s += rect(26, 34, 92, 62, 6, win, f'stroke="{acc}" stroke-opacity=".7"')
+        if kind == 1: s += ''.join(rect(35, 46 + 11 * i, (44, 66, 54, 32)[i], 4, 2, acc if i == 0 else ink, 'fill-opacity=".75"') for i in range(4))
         s += rect(74, 130, 92, 14, 7, win, f'stroke="{acc}" stroke-opacity=".6"') + ''.join(rect(83 + 15.5 * i, 133, 8, 8, 2.5, acc if i == 1 else ink, 'fill-opacity=".85"') for i in range(5))
         return s
     b = at(14, 34, .9, desk(0, *looks[0])) + at(330, 34, .9, desk(2, *looks[2])) + at(146, 48, 1.12, desk(1, *looks[1]))
@@ -243,5 +244,5 @@ for name, draw in PAGES.items():
     for mode, c in PAL.items():
         # a quiet card behind it, so the picture sits well on any theme's window colour
         body = rect(.5, .5, 559, 279, 14, c['bg'], f'stroke="{c["line"]}" stroke-opacity=".6"') + draw(c, mode)
-        (OUT / f'{name}-{mode}.svg').write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 280" width="560" height="280">{body}</svg>\n')
+        (OUT / f'{name}-{mode}.svg').write_text(f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 560 280" width="560" height="280">{body}</svg>\n')
 print(f'wrote {2 * len(PAGES)} pictures to {OUT}')

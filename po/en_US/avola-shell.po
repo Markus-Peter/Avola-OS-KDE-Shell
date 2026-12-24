@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Avola OS KDE shell\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 11:59+0100\n"
+"POT-Creation-Date: 2026-12-24 12:06+0100\n"
 "PO-Revision-Date: 2026-12-23\n"
 "Last-Translator: Claude for Avola OS\n"
 "Language-Team: en_US\n"
@@ -1013,7 +1013,15 @@ msgstr ""
 
 #: share/welcome/pages/01-Avola.qml:15
 msgid ""
-"A calm KDE desktop with a few apps of our own. This short tour shows them."
+"Avola wants to be a system you simply use: calm, hard to break, and with "
+"good apps close at hand – for everyday work, for developers and for local "
+"AI. This short tour shows what we add."
+msgstr ""
+
+#: share/welcome/pages/01-Avola.qml:16
+msgid ""
+"Avola is built on Fedora and KDE. Their own tools and settings are all here "
+"and work the way you know them. Thank you to both communities!"
 msgstr ""
 
 #: share/welcome/pages/02-Immutable.qml:11
@@ -1037,11 +1045,21 @@ msgstr ""
 
 #: share/welcome/pages/03-PTLA.qml:15
 msgid ""
-"Pick apps from a hand-picked list, see everything installed on this "
-"computer, and remove what you don't need."
+"Pick apps from a hand-picked list that keeps growing – more than 150 so far."
+" See everything installed on this computer, remove what you don't need, and "
+"give your app icons the colours of your theme."
+msgstr ""
+"Pick apps from a hand-picked list that keeps growing – more than 150 so far."
+" See everything installed on this computer, remove what you don't need, and "
+"give your app icons the colors of your theme."
+
+#: share/welcome/pages/03-PTLA.qml:16
+msgid ""
+"A few of the apps are our own and add what we were missing. For everything "
+"else there are the great tools of KDE, Fedora and many others."
 msgstr ""
 
-#: share/welcome/pages/03-PTLA.qml:37
+#: share/welcome/pages/03-PTLA.qml:38
 msgid "Open PTLA"
 msgstr ""
 
@@ -1059,7 +1077,15 @@ msgstr ""
 #: share/welcome/pages/05-PULSE.qml:15
 msgid ""
 "The bar shows how busy your computer is. Click PULSE there for graphs of the"
-" processor, memory, disk and network."
+" processor with all its cores, the graphics card, memory, disk, network and "
+"battery."
+msgstr ""
+
+#: share/welcome/pages/05-PULSE.qml:16
+msgid ""
+"Pin the panel, and it stays open while you work. As a developer you see at "
+"once how a build, a test or a local AI uses your computer, and which app "
+"needs the most."
 msgstr ""
 
 #: share/welcome/pages/06-Look.qml:11
@@ -1068,11 +1094,20 @@ msgstr ""
 
 #: share/welcome/pages/06-Look.qml:12
 msgid ""
-"Themes, accent colours, wallpapers, bar and dock: click Avola settings in "
-"the bar, and you find them all there, and much more."
+"From very simple to completely over the top: choose the theme, accent "
+"colours, wallpapers, bar and dock. Click Avola settings in the bar, and you "
+"find them all there, and much more."
 msgstr ""
-"Themes, accent colors, wallpapers, bar and dock: click Avola settings in the"
-" bar, and you find them all there, and much more."
+"From very simple to completely over the top: choose the theme, accent "
+"colors, wallpapers, bar and dock. Click Avola settings in the bar, and you "
+"find them all there, and much more."
+
+#: share/welcome/pages/06-Look.qml:13
+msgid ""
+"With our themes Midgard and Supernova the desktop comes alive: moving "
+"northern lights, rain and snow, or an exploding star with a running clock. "
+"Too much? One click in the Avola Menu makes everything calm."
+msgstr ""
 
 #: share/welcome/pages/07-Dictation.qml:11
 msgid "Speak instead of typing"
@@ -1081,6 +1116,13 @@ msgstr ""
 #: share/welcome/pages/07-Dictation.qml:12
 msgid ""
 "Press Meta (Windows) + A and talk. Press Meta+A again, and your words appear"
-" where the cursor is. Your voice stays on this computer. The first time, the"
-" speech model is downloaded (about 740 MB)."
+" where the cursor is. That is ideal for brainstorming, notes and long "
+"messages."
+msgstr ""
+
+#: share/welcome/pages/07-Dictation.qml:13
+msgid ""
+"It works fully offline: no account, no cloud, and your voice never leaves "
+"this computer. Dictation can hardly be more private. Only the first time, "
+"the speech model is downloaded (about 740 MB)."
 msgstr ""

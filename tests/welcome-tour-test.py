@@ -23,8 +23,8 @@ pics = {p.name for p in (W / 'images').glob('*')}
 if used != pics:
     bad.append(f'pictures used but missing: {sorted(used - pics)}; there but unused: {sorted(pics - used)}')
 for svg in (W / 'images').glob('*.svg'):
-    if re.search(r'<text|<image|href=', svg.read_text()):
-        bad.append(f'{svg.name}: text, picture or link inside')
+    if re.search(r'<text|href="(?!data:image/jpeg)', svg.read_text()):
+        bad.append(f'{svg.name}: text or outside link')
 for po in sorted((R / 'po').glob('*/avola-shell.po')):
     if po.parent.name == 'en_US':
         continue

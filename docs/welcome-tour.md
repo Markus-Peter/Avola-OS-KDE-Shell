@@ -16,6 +16,9 @@ It opens from the app menu ("Welcome to Avola"), never by itself. Request: proje
   Welcome Center runs without `--pages`.
 - **Pictures:** `tools/make-welcome-pictures.py <Linux-Apps>`, 560 × 280, one for dark and one for light windows (the page
   picks by the window colour). Our own drawings, no words in them except the key caps Meta and A. Don't edit by hand.
+  "Make it yours" shows the real wallpapers behind Avola's desktop: Midgard's aurora and Supernova's shockwave, small copies
+  in `tools/welcome/` (made from the released themes: base + accent × layer), put into the SVG as data.
+- **Length:** at most about 8 lines per page (Markus), in every language – the picture shrinks when the text grows.
 - **Texts:** `i18nd("avola-shell", …)`, in the commands' translation file. Names and taglines stay English; the initials
   are drawn in the desktop's accent colour.
 - **New app of our own → new page here right away** (Markus 2026-12-24): draw its picture in

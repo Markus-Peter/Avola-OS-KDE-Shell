@@ -12,7 +12,8 @@ Welcome.Page {
     // the tagline's initials in the accent colour, as in the apps; name and tagline are never translated
     readonly property string tagline: "Peek Under the Lovely System Engine".split(" ").map(w => w[0] === w[0].toLowerCase() ? w
         : "<font color='" + Kirigami.Theme.highlightColor + "'><b>" + w[0] + "</b></font>" + w.slice(1)).join(" ")
-    description: tagline + "<br><br>" + i18nd("avola-shell", "The bar shows how busy your computer is. Click PULSE there for graphs of the processor, memory, disk and network.")
+    description: tagline + "<br><br>" + i18nd("avola-shell", "The bar shows how busy your computer is. Click PULSE there for graphs of the processor with all its cores, the graphics card, memory, disk, network and battery.")
+        + "<br><br>" + i18nd("avola-shell", "Pin the panel, and it stays open while you work. As a developer you see at once how a build, a test or a local AI uses your computer, and which app needs the most.")
 
     ColumnLayout {
         anchors.fill: parent

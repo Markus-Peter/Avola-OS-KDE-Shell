@@ -12,7 +12,8 @@ Welcome.Page {
     // the tagline's initials in the accent colour, as in the apps; name and tagline are never translated
     readonly property string tagline: "A Vault Of Lovely Apps".split(" ").map(w => w[0] === w[0].toLowerCase() ? w
         : "<font color='" + Kirigami.Theme.highlightColor + "'><b>" + w[0] + "</b></font>" + w.slice(1)).join(" ")
-    description: tagline + "<br><br>" + i18nd("avola-shell", "A calm KDE desktop with a few apps of our own. This short tour shows them.")
+    description: tagline + "<br><br>" + i18nd("avola-shell", "Avola wants to be a system you simply use: calm, hard to break, and with good apps close at hand – for everyday work, for developers and for local AI. This short tour shows what we add.")
+        + "<br><br>" + i18nd("avola-shell", "Avola is built on Fedora and KDE. Their own tools and settings are all here and work the way you know them. Thank you to both communities!")
 
     ColumnLayout {
         anchors.fill: parent

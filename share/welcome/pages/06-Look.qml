@@ -9,7 +9,8 @@ import org.kde.plasma.welcome as Welcome
 Welcome.Page {
     id: page
     heading: i18nd("avola-shell", "Make it yours")
-    description: i18nd("avola-shell", "Themes, accent colours, wallpapers, bar and dock: click Avola settings in the bar, and you find them all there, and much more.")
+    description: i18nd("avola-shell", "From very simple to completely over the top: choose the theme, accent colours, wallpapers, bar and dock. Click Avola settings in the bar, and you find them all there, and much more.")
+        + "<br><br>" + i18nd("avola-shell", "With our themes Midgard and Supernova the desktop comes alive: moving northern lights, rain and snow, or an exploding star with a running clock. Too much? One click in the Avola Menu makes everything calm.")
 
     ColumnLayout {
         anchors.fill: parent

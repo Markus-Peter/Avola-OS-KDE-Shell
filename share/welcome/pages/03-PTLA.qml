@@ -12,7 +12,8 @@ Welcome.Page {
     // the tagline's initials in the accent colour, as in the apps; name and tagline are never translated
     readonly property string tagline: "Portal To Lovely Apps".split(" ").map(w => w[0] === w[0].toLowerCase() ? w
         : "<font color='" + Kirigami.Theme.highlightColor + "'><b>" + w[0] + "</b></font>" + w.slice(1)).join(" ")
-    description: tagline + "<br><br>" + i18nd("avola-shell", "Pick apps from a hand-picked list, see everything installed on this computer, and remove what you don't need.")
+    description: tagline + "<br><br>" + i18nd("avola-shell", "Pick apps from a hand-picked list that keeps growing – more than 150 so far. See everything installed on this computer, remove what you don't need, and give your app icons the colours of your theme.")
+        + "<br><br>" + i18nd("avola-shell", "A few of the apps are our own and add what we were missing. For everything else there are the great tools of KDE, Fedora and many others.")
 
     ColumnLayout {
         anchors.fill: parent
