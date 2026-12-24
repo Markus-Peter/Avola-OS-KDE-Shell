@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Avola OS KDE shell\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 11:42+0100\n"
+"POT-Creation-Date: 2026-12-24 11:59+0100\n"
 "PO-Revision-Date: 2026-12-23\n"
 "Last-Translator: Claude for Avola OS\n"
 "Language-Team: fr\n"
@@ -1060,7 +1060,33 @@ msgstr ""
 "Un bureau KDE paisible avec quelques apps à nous. Cette courte visite te les"
 " montre."
 
-#: share/welcome/pages/02-PTLA.qml:15
+#: share/welcome/pages/02-Immutable.qml:11
+msgid "An immutable system"
+msgstr "Un système immuable"
+
+#: share/welcome/pages/02-Immutable.qml:12
+msgid ""
+"Avola is an immutable distro, built on Fedora Atomic: the system part is "
+"read-only. That makes it more secure and hard to break by accident, and "
+"every update is checked for Avola's signature. If an update causes trouble, "
+"you go back to the version before."
+msgstr ""
+"Avola est une distro « immutable » (immuable), basée sur Fedora Atomic : la "
+"partie système est en lecture seule. Elle est ainsi plus sûre et difficile à"
+" casser par accident, et la signature d'Avola est vérifiée à chaque mise à "
+"jour. Si une mise à jour pose problème, tu reviens à la version précédente."
+
+#: share/welcome/pages/02-Immutable.qml:13
+msgid ""
+"Your own files are not read-only, and going back to an older version does "
+"not bring them back. So take good care of them and make backups – you find "
+"apps for that in PTLA."
+msgstr ""
+"Tes propres fichiers ne sont pas en lecture seule, et revenir à une ancienne"
+" version ne les ramène pas. Prends-en donc bien soin et fais des sauvegardes"
+" – tu trouves des apps pour cela dans PTLA."
+
+#: share/welcome/pages/03-PTLA.qml:15
 msgid ""
 "Pick apps from a hand-picked list, see everything installed on this "
 "computer, and remove what you don't need."
@@ -1068,23 +1094,25 @@ msgstr ""
 "Choisis des apps dans une liste sélectionnée à la main, vois tout ce qui est"
 " installé sur cet ordinateur et supprime ce dont tu n'as pas besoin."
 
-#: share/welcome/pages/02-PTLA.qml:37
+#: share/welcome/pages/03-PTLA.qml:37
 msgid "Open PTLA"
 msgstr "Ouvrir PTLA"
 
-#: share/welcome/pages/03-SLIDE.qml:15
+#: share/welcome/pages/04-SLIDE.qml:15
 msgid ""
 "Your whole system is one image. Update it, keep a version you like, or go "
-"back to the one before."
+"back to the one before. Usually this takes commands in a terminal; SLIDE "
+"does all of that for you with a few clicks."
 msgstr ""
 "Tout ton système est une seule image. Mets-la à jour, garde une version qui "
-"te plaît ou reviens à la précédente."
+"te plaît ou reviens à la précédente. D'habitude, il faut des commandes dans "
+"un terminal ; SLIDE fait tout cela pour toi en quelques clics."
 
-#: share/welcome/pages/03-SLIDE.qml:37
+#: share/welcome/pages/04-SLIDE.qml:37
 msgid "Open SLIDE"
 msgstr "Ouvrir SLIDE"
 
-#: share/welcome/pages/04-PULSE.qml:15
+#: share/welcome/pages/05-PULSE.qml:15
 msgid ""
 "The bar shows how busy your computer is. Click PULSE there for graphs of the"
 " processor, memory, disk and network."
@@ -1093,11 +1121,11 @@ msgstr ""
 "pour voir les graphiques du processeur, de la mémoire, du disque et du "
 "réseau."
 
-#: share/welcome/pages/05-Look.qml:11
+#: share/welcome/pages/06-Look.qml:11
 msgid "Make it yours"
 msgstr "À ton goût"
 
-#: share/welcome/pages/05-Look.qml:12
+#: share/welcome/pages/06-Look.qml:12
 msgid ""
 "Themes, accent colours, wallpapers, bar and dock: click Avola settings in "
 "the bar, and you find them all there, and much more."
@@ -1105,11 +1133,11 @@ msgstr ""
 "Thèmes, couleurs d'accent, fonds d'écran, barre et dock : clique sur « Avola"
 " settings » dans la barre, tout est là, et bien plus encore."
 
-#: share/welcome/pages/06-Dictation.qml:11
+#: share/welcome/pages/07-Dictation.qml:11
 msgid "Speak instead of typing"
 msgstr "Parler au lieu de taper"
 
-#: share/welcome/pages/06-Dictation.qml:12
+#: share/welcome/pages/07-Dictation.qml:12
 msgid ""
 "Press Meta (Windows) + A and talk. Press Meta+A again, and your words appear"
 " where the cursor is. Your voice stays on this computer. The first time, the"
@@ -1119,3 +1147,10 @@ msgstr ""
 "mots apparaissent là où se trouve le curseur. Ta voix reste sur cet "
 "ordinateur. La première fois, le modèle vocal est téléchargé (environ 740 "
 "Mo)."
+
+#~ msgid ""
+#~ "Your whole system is one image. Update it, keep a version you like, or go "
+#~ "back to the one before."
+#~ msgstr ""
+#~ "Tout ton système est une seule image. Mets-la à jour, garde une version qui "
+#~ "te plaît ou reviens à la précédente."

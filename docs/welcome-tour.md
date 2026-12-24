@@ -1,7 +1,7 @@
 # "Welcome to Avola" – the tour of Avola's own apps (Markus 2026-12-24)
 
 KDE's app, our pages: KDE's **Welcome Center** shows the QML files of `/usr/share/plasma/plasma-welcome/extra-pages/`;
-`plasma-welcome --pages 01-Avola,02-PTLA,…` shows only the named ones, in that order. Nothing of KDE's app is changed.
+`plasma-welcome --pages 01-Avola,02-Immutable,…` shows only the named ones, in that order. Nothing of KDE's app is changed.
 It opens from the app menu ("Welcome to Avola"), never by itself. Request: project doc `claude/avola-welcome-tour-handover.md`.
 
 | Here | Goes to (the image build copies it, not `install.sh`) |

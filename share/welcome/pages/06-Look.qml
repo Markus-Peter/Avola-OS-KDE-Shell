@@ -8,8 +8,8 @@ import org.kde.plasma.welcome as Welcome
 
 Welcome.Page {
     id: page
-    heading: i18nd("avola-shell", "Speak instead of typing")
-    description: i18nd("avola-shell", "Press Meta (Windows) + A and talk. Press Meta+A again, and your words appear where the cursor is. Your voice stays on this computer. The first time, the speech model is downloaded (about 740 MB).")
+    heading: i18nd("avola-shell", "Make it yours")
+    description: i18nd("avola-shell", "Themes, accent colours, wallpapers, bar and dock: click Avola settings in the bar, and you find them all there, and much more.")
 
     ColumnLayout {
         anchors.fill: parent
@@ -24,7 +24,7 @@ Welcome.Page {
                 height: Math.round(width / 2)
                 sourceSize: Qt.size(width, height)
                 fillMode: Image.PreserveAspectFit
-                source: "file:///usr/share/avola/welcome/images/dictation-"
+                source: "file:///usr/share/avola/welcome/images/look-"
                     + (Kirigami.ColorUtils.brightnessForColor(Kirigami.Theme.backgroundColor) === Kirigami.ColorUtils.Dark ? "dark" : "light") + ".svg"
             }
         }

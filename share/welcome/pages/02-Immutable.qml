@@ -1,4 +1,4 @@
-// "Welcome to Avola" tour (Markus 2026-12-24), page 4 – shown by KDE's Welcome Center: plasma-welcome --pages …
+// "Welcome to Avola" tour (Markus 2026-12-24), page 2 – shown by KDE's Welcome Center: plasma-welcome --pages …
 // Read docs/welcome-tour.md. Every page stands alone: any other file in KDE's extra-pages folder would become a page.
 import QtQuick
 import QtQuick.Controls as QQC2
@@ -8,11 +8,9 @@ import org.kde.plasma.welcome as Welcome
 
 Welcome.Page {
     id: page
-    heading: "PULSE"
-    // the tagline's initials in the accent colour, as in the apps; name and tagline are never translated
-    readonly property string tagline: "Peek Under the Lovely System Engine".split(" ").map(w => w[0] === w[0].toLowerCase() ? w
-        : "<font color='" + Kirigami.Theme.highlightColor + "'><b>" + w[0] + "</b></font>" + w.slice(1)).join(" ")
-    description: tagline + "<br><br>" + i18nd("avola-shell", "The bar shows how busy your computer is. Click PULSE there for graphs of the processor, memory, disk and network.")
+    heading: i18nd("avola-shell", "An immutable system")
+    description: i18nd("avola-shell", "Avola is an immutable distro, built on Fedora Atomic: the system part is read-only. That makes it more secure and hard to break by accident, and every update is checked for Avola's signature. If an update causes trouble, you go back to the version before.")
+        + "<br><br>" + i18nd("avola-shell", "Your own files are not read-only, and going back to an older version does not bring them back. So take good care of them and make backups – you find apps for that in PTLA.")
 
     ColumnLayout {
         anchors.fill: parent
@@ -27,7 +25,7 @@ Welcome.Page {
                 height: Math.round(width / 2)
                 sourceSize: Qt.size(width, height)
                 fillMode: Image.PreserveAspectFit
-                source: "file:///usr/share/avola/welcome/images/pulse-"
+                source: "file:///usr/share/avola/welcome/images/immutable-"
                     + (Kirigami.ColorUtils.brightnessForColor(Kirigami.Theme.backgroundColor) === Kirigami.ColorUtils.Dark ? "dark" : "light") + ".svg"
             }
         }

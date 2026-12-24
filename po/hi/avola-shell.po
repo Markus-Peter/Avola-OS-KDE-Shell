@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Avola OS KDE shell\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 11:42+0100\n"
+"POT-Creation-Date: 2026-12-24 11:59+0100\n"
 "PO-Revision-Date: 2026-12-23\n"
 "Last-Translator: Claude for Avola OS\n"
 "Language-Team: hi\n"
@@ -1033,7 +1033,33 @@ msgid ""
 msgstr ""
 "हमारे अपने कुछ ऐप्स वाला एक शांत KDE डेस्कटॉप। यह छोटा टूर उन्हें दिखाता है।"
 
-#: share/welcome/pages/02-PTLA.qml:15
+#: share/welcome/pages/02-Immutable.qml:11
+msgid "An immutable system"
+msgstr "एक अपरिवर्तनीय सिस्टम"
+
+#: share/welcome/pages/02-Immutable.qml:12
+msgid ""
+"Avola is an immutable distro, built on Fedora Atomic: the system part is "
+"read-only. That makes it more secure and hard to break by accident, and "
+"every update is checked for Avola's signature. If an update causes trouble, "
+"you go back to the version before."
+msgstr ""
+"Avola एक \"immutable\" (अपरिवर्तनीय) डिस्ट्रो है, जो Fedora Atomic पर बना "
+"है: सिस्टम वाला हिस्सा केवल पढ़ने योग्य है। इससे वह ज़्यादा सुरक्षित है और "
+"गलती से आसानी से नहीं बिगड़ता, और हर अपडेट में Avola के हस्ताक्षर की जाँच "
+"होती है। अगर किसी अपडेट से परेशानी हो, तो आप पिछले संस्करण पर लौट जाते हैं।"
+
+#: share/welcome/pages/02-Immutable.qml:13
+msgid ""
+"Your own files are not read-only, and going back to an older version does "
+"not bring them back. So take good care of them and make backups – you find "
+"apps for that in PTLA."
+msgstr ""
+"आपकी अपनी फ़ाइलें केवल पढ़ने योग्य नहीं हैं, और पुराने संस्करण पर लौटने से "
+"वे वापस नहीं आतीं। इसलिए उनका अच्छा ध्यान रखें और बैकअप बनाएँ – इसके लिए ऐप "
+"PTLA में मिलते हैं।"
+
+#: share/welcome/pages/03-PTLA.qml:15
 msgid ""
 "Pick apps from a hand-picked list, see everything installed on this "
 "computer, and remove what you don't need."
@@ -1041,23 +1067,25 @@ msgstr ""
 "चुनी हुई सूची से ऐप लें, इस कंप्यूटर पर इंस्टॉल सब कुछ देखें, और जिसकी "
 "ज़रूरत नहीं उसे हटाएँ।"
 
-#: share/welcome/pages/02-PTLA.qml:37
+#: share/welcome/pages/03-PTLA.qml:37
 msgid "Open PTLA"
 msgstr "PTLA खोलें"
 
-#: share/welcome/pages/03-SLIDE.qml:15
+#: share/welcome/pages/04-SLIDE.qml:15
 msgid ""
 "Your whole system is one image. Update it, keep a version you like, or go "
-"back to the one before."
+"back to the one before. Usually this takes commands in a terminal; SLIDE "
+"does all of that for you with a few clicks."
 msgstr ""
 "आपका पूरा सिस्टम एक ही इमेज है। उसे अपडेट करें, पसंद का संस्करण रखें, या "
-"पिछले वाले पर लौटें।"
+"पिछले वाले पर लौटें। आम तौर पर इसके लिए टर्मिनल में कमांड चाहिए; SLIDE यह सब"
+" कुछ क्लिक में आपके लिए कर देता है।"
 
-#: share/welcome/pages/03-SLIDE.qml:37
+#: share/welcome/pages/04-SLIDE.qml:37
 msgid "Open SLIDE"
 msgstr "SLIDE खोलें"
 
-#: share/welcome/pages/04-PULSE.qml:15
+#: share/welcome/pages/05-PULSE.qml:15
 msgid ""
 "The bar shows how busy your computer is. Click PULSE there for graphs of the"
 " processor, memory, disk and network."
@@ -1065,11 +1093,11 @@ msgstr ""
 "बार दिखाता है कि आपका कंप्यूटर कितना व्यस्त है। प्रोसेसर, मेमोरी, डिस्क और "
 "नेटवर्क के ग्राफ़ के लिए वहाँ PULSE पर क्लिक करें।"
 
-#: share/welcome/pages/05-Look.qml:11
+#: share/welcome/pages/06-Look.qml:11
 msgid "Make it yours"
 msgstr "इसे अपना बनाएँ"
 
-#: share/welcome/pages/05-Look.qml:12
+#: share/welcome/pages/06-Look.qml:12
 msgid ""
 "Themes, accent colours, wallpapers, bar and dock: click Avola settings in "
 "the bar, and you find them all there, and much more."
@@ -1077,11 +1105,11 @@ msgstr ""
 "थीम, एक्सेंट रंग, वॉलपेपर, बार और डॉक: बार में \"Avola settings\" पर क्लिक "
 "करें, सब कुछ वहीं मिलता है, और भी बहुत कुछ।"
 
-#: share/welcome/pages/06-Dictation.qml:11
+#: share/welcome/pages/07-Dictation.qml:11
 msgid "Speak instead of typing"
 msgstr "टाइप करने के बजाय बोलें"
 
-#: share/welcome/pages/06-Dictation.qml:12
+#: share/welcome/pages/07-Dictation.qml:12
 msgid ""
 "Press Meta (Windows) + A and talk. Press Meta+A again, and your words appear"
 " where the cursor is. Your voice stays on this computer. The first time, the"
@@ -1090,3 +1118,10 @@ msgstr ""
 "Meta (Windows) + A दबाएँ और बोलें। फिर से Meta+A दबाएँ, और आपके शब्द वहाँ आ "
 "जाते हैं जहाँ कर्सर है। आपकी आवाज़ इसी कंप्यूटर पर रहती है। पहली बार स्पीच "
 "मॉडल डाउनलोड होता है (लगभग 740 MB)।"
+
+#~ msgid ""
+#~ "Your whole system is one image. Update it, keep a version you like, or go "
+#~ "back to the one before."
+#~ msgstr ""
+#~ "आपका पूरा सिस्टम एक ही इमेज है। उसे अपडेट करें, पसंद का संस्करण रखें, या "
+#~ "पिछले वाले पर लौटें।"

@@ -1,4 +1,4 @@
-// "Welcome to Avola" tour (Markus 2026-12-24), page 5 – shown by KDE's Welcome Center: plasma-welcome --pages …
+// "Welcome to Avola" tour (Markus 2026-12-24), page 3 – shown by KDE's Welcome Center: plasma-welcome --pages …
 // Read docs/welcome-tour.md. Every page stands alone: any other file in KDE's extra-pages folder would become a page.
 import QtQuick
 import QtQuick.Controls as QQC2
@@ -8,8 +8,11 @@ import org.kde.plasma.welcome as Welcome
 
 Welcome.Page {
     id: page
-    heading: i18nd("avola-shell", "Make it yours")
-    description: i18nd("avola-shell", "Themes, accent colours, wallpapers, bar and dock: click Avola settings in the bar, and you find them all there, and much more.")
+    heading: "PTLA"
+    // the tagline's initials in the accent colour, as in the apps; name and tagline are never translated
+    readonly property string tagline: "Portal To Lovely Apps".split(" ").map(w => w[0] === w[0].toLowerCase() ? w
+        : "<font color='" + Kirigami.Theme.highlightColor + "'><b>" + w[0] + "</b></font>" + w.slice(1)).join(" ")
+    description: tagline + "<br><br>" + i18nd("avola-shell", "Pick apps from a hand-picked list, see everything installed on this computer, and remove what you don't need.")
 
     ColumnLayout {
         anchors.fill: parent
@@ -24,9 +27,16 @@ Welcome.Page {
                 height: Math.round(width / 2)
                 sourceSize: Qt.size(width, height)
                 fillMode: Image.PreserveAspectFit
-                source: "file:///usr/share/avola/welcome/images/look-"
+                source: "file:///usr/share/avola/welcome/images/ptla-"
                     + (Kirigami.ColorUtils.brightnessForColor(Kirigami.Theme.backgroundColor) === Kirigami.ColorUtils.Dark ? "dark" : "light") + ".svg"
             }
+        }
+
+        QQC2.Button {
+            Layout.alignment: Qt.AlignHCenter
+            text: i18nd("avola-shell", "Open PTLA")
+            icon.name: "io.github.markuspeter.PTLA"
+            onClicked: Welcome.Utils.launchApp("io.github.markuspeter.PTLA")
         }
     }
 }

@@ -216,7 +216,28 @@ def dictation(c, mode):
     return b + line('M126 232v10M121 237h10', c['dim'], 2.2)
 
 
-PAGES = {'avola': avola, 'ptla': ptla_page, 'slide': slide_page, 'pulse': pulse_page, 'look': look_page, 'dictation': dictation}
+def lock(c, x, y, s):
+    return at(x, y, s, f'<circle r="15" fill="{c["bg"]}"/><circle r="12.5" fill="{c["gold"]}"/>' + line('M-3.6 -1.5v-2.4a3.6 3.6 0 0 1 7.2 0v2.4', c['on'], 1.9)
+              + rect(-5.6, -1.5, 11.2, 8, 2, c['on']))
+
+
+def immutable(c, mode):      # the system: shielded and locked – your files: open, with a copy on a backup drive
+    b = f'<circle cx="142" cy="138" r="122" fill="{c["gold"]}" fill-opacity=".07"/>'
+    b += f'<path d="M142 34C170 54 200 61 224 61V136C224 188 188 222 142 242C96 222 60 188 60 136V61C84 61 114 54 142 34Z" fill="{c["win"]}" stroke="{c["gold"]}" stroke-width="4" stroke-linejoin="round"/>'
+    b += at(142 - 50 * 1.22, 62, 1.22, door(c)) + lock(c, 204, 204, 1.55)
+    b += line('M282 46V234', c['line'], 2, 'stroke-dasharray="2 9"')
+    b += f'<path d="M318 92a8 8 0 0 1 8-8h28l11 12h43a8 8 0 0 1 8 8v66a8 8 0 0 1-8 8H326a8 8 0 0 1-8-8Z" fill="{c["card"]}" stroke="{c["dim"]}" stroke-width="2.2"/>'
+    for i, col in enumerate((TILES[0], TILES[2], TILES[3])):                                    # letters, pictures, music
+        b += rect(329 + 27 * i, 62 + (i % 2) * 6, 22, 52, 4, c['win'], f'stroke="{c["line"]}"') + rect(333 + 27 * i, 67 + (i % 2) * 6, 14, 10, 2, col)
+    b += f'<path d="M318 112H416V170a8 8 0 0 1-8 8H326a8 8 0 0 1-8-8Z" fill="{c["card"]}" stroke="{c["dim"]}" stroke-width="2.2" stroke-linejoin="round"/>'
+    b += line('M426 136H452M444 127l9 9-9 9', c['gold'], 4)
+    b += rect(466, 84, 66, 94, 10, c['win'], f'stroke="{c["gold"]}" stroke-width="2.6"') + line('M480 162H500', c['dim'], 3)
+    b += f'<circle cx="517" cy="162" r="3.6" fill="{c["gold"]}"/>'
+    for i, col in enumerate((TILES[0], TILES[2], TILES[3])): b += rect(480, 98 + 17 * i, 9, 9, 2.5, col) + rect(495, 100.5 + 17 * i, (24, 18, 22)[i], 4, 2, c['ink'], 'fill-opacity=".8"')
+    return b + line('M349 214H501', c['line'], 2) + tick(425, 214, c)
+
+
+PAGES = {'avola': avola, 'immutable': immutable, 'ptla': ptla_page, 'slide': slide_page, 'pulse': pulse_page, 'look': look_page, 'dictation': dictation}
 OUT.mkdir(parents=True, exist_ok=True)
 for name, draw in PAGES.items():
     for mode, c in PAL.items():

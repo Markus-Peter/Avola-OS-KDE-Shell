@@ -1,4 +1,4 @@
-// "Welcome to Avola" tour (Markus 2026-12-24), page 3 – shown by KDE's Welcome Center: plasma-welcome --pages …
+// "Welcome to Avola" tour (Markus 2026-12-24), page 4 – shown by KDE's Welcome Center: plasma-welcome --pages …
 // Read docs/welcome-tour.md. Every page stands alone: any other file in KDE's extra-pages folder would become a page.
 import QtQuick
 import QtQuick.Controls as QQC2
@@ -12,7 +12,7 @@ Welcome.Page {
     // the tagline's initials in the accent colour, as in the apps; name and tagline are never translated
     readonly property string tagline: "Switch Lovely Images Directly and Easily".split(" ").map(w => w[0] === w[0].toLowerCase() ? w
         : "<font color='" + Kirigami.Theme.highlightColor + "'><b>" + w[0] + "</b></font>" + w.slice(1)).join(" ")
-    description: tagline + "<br><br>" + i18nd("avola-shell", "Your whole system is one image. Update it, keep a version you like, or go back to the one before.")
+    description: tagline + "<br><br>" + i18nd("avola-shell", "Your whole system is one image. Update it, keep a version you like, or go back to the one before. Usually this takes commands in a terminal; SLIDE does all of that for you with a few clicks.")
 
     ColumnLayout {
         anchors.fill: parent

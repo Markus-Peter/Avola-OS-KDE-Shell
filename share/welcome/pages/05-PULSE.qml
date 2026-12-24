@@ -1,4 +1,4 @@
-// "Welcome to Avola" tour (Markus 2026-12-24), page 2 – shown by KDE's Welcome Center: plasma-welcome --pages …
+// "Welcome to Avola" tour (Markus 2026-12-24), page 5 – shown by KDE's Welcome Center: plasma-welcome --pages …
 // Read docs/welcome-tour.md. Every page stands alone: any other file in KDE's extra-pages folder would become a page.
 import QtQuick
 import QtQuick.Controls as QQC2
@@ -8,11 +8,11 @@ import org.kde.plasma.welcome as Welcome
 
 Welcome.Page {
     id: page
-    heading: "PTLA"
+    heading: "PULSE"
     // the tagline's initials in the accent colour, as in the apps; name and tagline are never translated
-    readonly property string tagline: "Portal To Lovely Apps".split(" ").map(w => w[0] === w[0].toLowerCase() ? w
+    readonly property string tagline: "Peek Under the Lovely System Engine".split(" ").map(w => w[0] === w[0].toLowerCase() ? w
         : "<font color='" + Kirigami.Theme.highlightColor + "'><b>" + w[0] + "</b></font>" + w.slice(1)).join(" ")
-    description: tagline + "<br><br>" + i18nd("avola-shell", "Pick apps from a hand-picked list, see everything installed on this computer, and remove what you don't need.")
+    description: tagline + "<br><br>" + i18nd("avola-shell", "The bar shows how busy your computer is. Click PULSE there for graphs of the processor, memory, disk and network.")
 
     ColumnLayout {
         anchors.fill: parent
@@ -27,16 +27,9 @@ Welcome.Page {
                 height: Math.round(width / 2)
                 sourceSize: Qt.size(width, height)
                 fillMode: Image.PreserveAspectFit
-                source: "file:///usr/share/avola/welcome/images/ptla-"
+                source: "file:///usr/share/avola/welcome/images/pulse-"
                     + (Kirigami.ColorUtils.brightnessForColor(Kirigami.Theme.backgroundColor) === Kirigami.ColorUtils.Dark ? "dark" : "light") + ".svg"
             }
-        }
-
-        QQC2.Button {
-            Layout.alignment: Qt.AlignHCenter
-            text: i18nd("avola-shell", "Open PTLA")
-            icon.name: "io.github.markuspeter.PTLA"
-            onClicked: Welcome.Utils.launchApp("io.github.markuspeter.PTLA")
         }
     }
 }
