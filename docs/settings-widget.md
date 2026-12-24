@@ -250,7 +250,8 @@ while PLUG's widget (`org.avola.plug`, Linux-Apps `app-plug/`) is installed – 
 apps|plug`, state key `content`. With PLUG the panel holds that widget instead of Quick launch (the other widget is
 removed, the apps list stays in the state for switching back), is 3.4 grid units thick by default and as long as
 its room allows (up to 42 %) – the strip scrolls itself. If the widget is gone again, the panel shows its apps.
-The mini screen draws a PLUG panel full length with "PLUG" along it. Not in an image yet: PLUG has no engine.
+The mini screen draws a PLUG panel full length with "PLUG" along it. PLUG has its own engine since 25 Dec 2026 (Linux-Apps `app-plug/`);
+the panel with PLUG was tested in the VM. It comes with the image that brings PLUG.
 
 ## Top bar always on the edge, Dock position (Markus 2026-12-21 / 2026-12-23)
 The full-width bars – the top bar, and in the bottom layout the panel and the slim top bar – **always** sit on
@@ -324,3 +325,9 @@ arrows. `tools/title-buttons.sh <root>` (called by `install.sh`, so in the image
 `window-minimize|maximize|restore-symbolic.svg` with a line, a square and two squares, in Breeze and Breeze Dark – themes
 built on Breeze get them too. The close X stays Breeze's. Not `dev-install.sh`: GTK 4 ignores the same files in the home folder.
 KDE's own windows (KWin's frame) are not touched.
+
+## Margins of the pills (2026-12-25)
+Plasma's button takes its margins from its own background; `PillButton.qml` puts a round one in its place, so they were 0 and
+the text touched the border ("Reset", "Unlock colours", the watch's preview chips). `PillButton` now sets its own: 0.7 grid units at the
+sides when round (0.4 when square), 1.25 × small spacing above and below; `tight: true` for the theme cards; icon-only pills are square.
+PLUG has a copy of this file (Linux-Apps `app-plug/`).

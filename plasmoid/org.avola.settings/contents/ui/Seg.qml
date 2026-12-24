@@ -30,7 +30,7 @@ RowLayout {
             checked: seg.value === modelData[0]
             enabled: seg.enabledAll
             onClicked: seg.picked(modelData[0])
-            topPadding: 3; bottomPadding: 3; leftPadding: 4; rightPadding: 4
+            topPadding: 3; bottomPadding: 3; leftPadding: 7; rightPadding: 7
             contentItem: PlasmaComponents.Label {
                 id: lbl
                 text: b.text

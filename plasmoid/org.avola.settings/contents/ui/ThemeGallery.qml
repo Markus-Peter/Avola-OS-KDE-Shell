@@ -194,6 +194,7 @@ ColumnLayout {
                         // Avola in use: back to its default look (scheme, Avola gold, soft glow) –
                         // the same as "Use" (Markus 2026-12-19); the wallpaper stays
                         PillButton {
+                            tight: true
                             visible: !!card.t.builtin && card.isActive
                             enabled: !g.locked && !panel.busy
                             text: i18n("Reset")
@@ -203,6 +204,7 @@ ColumnLayout {
                             PlasmaComponents.ToolTip.visible: hovered
                         }
                         PillButton {
+                            tight: true
                             visible: !card.isActive && card.installed
                             Layout.fillWidth: true
                             accent: true
@@ -212,15 +214,17 @@ ColumnLayout {
                             onClicked: panel.act("avola-colours use " + panel.app.q(card.t.id))
                         }
                         PillButton {
+                            tight: true
                             visible: card.t.state === "download" || card.t.state === "update"
                             Layout.fillWidth: true
                             enabled: !panel.busy
                             text: card.t.state === "update" ? i18n("Update") : i18n("Download")
-                            icon.name: "download"
+                            icon.name: card.t.state === "update" ? "" : "download"      // beside "Use" there is no room for it
                             font: Kirigami.Theme.smallFont
                             onClicked: g.install(card.t.id)
                         }
                         PillButton {
+                            tight: true
                             visible: !card.t.builtin && !!card.installed && card.t.removable !== false
                             icon.name: "edit-delete"
                             display: PlasmaComponents.AbstractButton.IconOnly
@@ -243,6 +247,7 @@ ColumnLayout {
                         Layout.fillWidth: true
                         spacing: 2
                         PillButton {
+                            tight: true
                             Layout.fillWidth: true
                             text: i18n("Remove"); font: Kirigami.Theme.smallFont
                             onClicked: { g.confirm = ""; panel.act("avola-themes remove " + panel.app.q(card.t.id)); }
@@ -253,11 +258,12 @@ ColumnLayout {
                             Layout.fillWidth: true
                             spacing: 2
                             PillButton {
+                                tight: true
                                 Layout.fillWidth: true
                                 text: i18n("Also my presets"); font: Kirigami.Theme.smallFont
                                 onClicked: { g.confirm = ""; panel.act("avola-themes remove " + panel.app.q(card.t.id) + " --drop-presets"); }
                             }
-                            PillButton { icon.name: "dialog-cancel"; display: PlasmaComponents.AbstractButton.IconOnly; text: i18n("Cancel"); onClicked: g.confirm = "" }
+                            PillButton { tight: true; icon.name: "dialog-cancel"; display: PlasmaComponents.AbstractButton.IconOnly; text: i18n("Cancel"); onClicked: g.confirm = "" }
                         }
                     }
                 }

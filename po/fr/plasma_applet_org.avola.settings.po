@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Avola OS KDE shell\n"
 "Report-Msgid-Bugs-To: https://github.com/Markus-Peter/Avola-OS-KDE-Shell\n"
-"POT-Creation-Date: 2026-12-24 23:46+0100\n"
+"POT-Creation-Date: 2026-12-25 00:17+0100\n"
 "PO-Revision-Date: 2026-12-23\n"
 "Last-Translator: Claude for Avola OS\n"
 "Language-Team: fr\n"
@@ -380,7 +380,7 @@ msgid "%1 · scroll = blur %2 %"
 msgstr "%1 · molette = flou %2 %"
 
 #: plasmoid/org.avola.settings/contents/ui/FocusPlacer.qml:155
-#: plasmoid/org.avola.settings/contents/ui/ThemeGallery.qml:260
+#: plasmoid/org.avola.settings/contents/ui/ThemeGallery.qml:266
 msgid "Cancel"
 msgstr "Annuler"
 
@@ -607,7 +607,7 @@ msgid "Login screen"
 msgstr "Écran de connexion"
 
 #: plasmoid/org.avola.settings/contents/ui/Panel.qml:671
-#: plasmoid/org.avola.settings/contents/ui/ThemeGallery.qml:210
+#: plasmoid/org.avola.settings/contents/ui/ThemeGallery.qml:212
 msgid "Use"
 msgstr "Utiliser"
 
@@ -1184,11 +1184,11 @@ msgstr "intégré"
 msgid "In use"
 msgstr "Utilisé"
 
-#: plasmoid/org.avola.settings/contents/ui/ThemeGallery.qml:199
+#: plasmoid/org.avola.settings/contents/ui/ThemeGallery.qml:200
 msgid "Reset"
 msgstr "Réinitialiser"
 
-#: plasmoid/org.avola.settings/contents/ui/ThemeGallery.qml:202
+#: plasmoid/org.avola.settings/contents/ui/ThemeGallery.qml:203
 msgid ""
 "Back to Avola's look: its colours, Avola gold, soft glow. The wallpaper "
 "stays."
@@ -1196,47 +1196,47 @@ msgstr ""
 "Retour à l'apparence d'Avola : ses couleurs, l'or d'Avola, une lueur douce. "
 "Le fond d'écran reste."
 
-#: plasmoid/org.avola.settings/contents/ui/ThemeGallery.qml:218
+#: plasmoid/org.avola.settings/contents/ui/ThemeGallery.qml:221
 msgid "Update"
 msgstr "Mettre à jour"
 
-#: plasmoid/org.avola.settings/contents/ui/ThemeGallery.qml:218
+#: plasmoid/org.avola.settings/contents/ui/ThemeGallery.qml:221
 msgid "Download"
 msgstr "Télécharger"
 
-#: plasmoid/org.avola.settings/contents/ui/ThemeGallery.qml:227
+#: plasmoid/org.avola.settings/contents/ui/ThemeGallery.qml:231
 msgid "Remove %1"
 msgstr "Supprimer %1"
 
-#: plasmoid/org.avola.settings/contents/ui/ThemeGallery.qml:237
+#: plasmoid/org.avola.settings/contents/ui/ThemeGallery.qml:241
 msgid "comes with Avola OS"
 msgstr "fourni avec Avola OS"
 
-#: plasmoid/org.avola.settings/contents/ui/ThemeGallery.qml:247
+#: plasmoid/org.avola.settings/contents/ui/ThemeGallery.qml:252
 msgid "Remove"
 msgstr "Supprimer"
 
-#: plasmoid/org.avola.settings/contents/ui/ThemeGallery.qml:249
+#: plasmoid/org.avola.settings/contents/ui/ThemeGallery.qml:254
 msgid "Your own presets are kept"
 msgstr "Vos préréglages sont conservés"
 
-#: plasmoid/org.avola.settings/contents/ui/ThemeGallery.qml:257
+#: plasmoid/org.avola.settings/contents/ui/ThemeGallery.qml:263
 msgid "Also my presets"
 msgstr "Aussi mes préréglages"
 
-#: plasmoid/org.avola.settings/contents/ui/ThemeGallery.qml:273
+#: plasmoid/org.avola.settings/contents/ui/ThemeGallery.qml:279
 msgid "Previous themes"
 msgstr "Thèmes précédents"
 
-#: plasmoid/org.avola.settings/contents/ui/ThemeGallery.qml:282
+#: plasmoid/org.avola.settings/contents/ui/ThemeGallery.qml:288
 msgid "More themes"
 msgstr "Plus de thèmes"
 
-#: plasmoid/org.avola.settings/contents/ui/ThemeGallery.qml:291
+#: plasmoid/org.avola.settings/contents/ui/ThemeGallery.qml:297
 msgid "Test themes"
 msgstr "Thèmes de test"
 
-#: plasmoid/org.avola.settings/contents/ui/ThemeGallery.qml:295
+#: plasmoid/org.avola.settings/contents/ui/ThemeGallery.qml:301
 msgid ""
 "Install a theme file that isn't signed – for trying themes before they are "
 "published"
@@ -1244,19 +1244,19 @@ msgstr ""
 "Installer un fichier de thème non signé – pour essayer des thèmes avant leur "
 "publication"
 
-#: plasmoid/org.avola.settings/contents/ui/ThemeGallery.qml:300
+#: plasmoid/org.avola.settings/contents/ui/ThemeGallery.qml:306
 msgid "Install a theme file…"
 msgstr "Installer un fichier de thème…"
 
-#: plasmoid/org.avola.settings/contents/ui/ThemeGallery.qml:309
+#: plasmoid/org.avola.settings/contents/ui/ThemeGallery.qml:315
 msgid "Themes folder: %1 – choose another"
 msgstr "Dossier des thèmes : %1 – en choisir un autre"
 
-#: plasmoid/org.avola.settings/contents/ui/ThemeGallery.qml:310
+#: plasmoid/org.avola.settings/contents/ui/ThemeGallery.qml:316
 msgid "Choose the themes folder (asked for at the first download)"
 msgstr "Choisir le dossier des thèmes (demandé au premier téléchargement)"
 
-#: plasmoid/org.avola.settings/contents/ui/ThemeGallery.qml:318
+#: plasmoid/org.avola.settings/contents/ui/ThemeGallery.qml:324
 msgid "Check the theme list again"
 msgstr "Vérifier à nouveau la liste des thèmes"
 
