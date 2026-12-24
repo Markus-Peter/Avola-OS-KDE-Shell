@@ -9,7 +9,7 @@ import org.kde.plasma.welcome as Welcome
 Welcome.Page {
     id: page
     heading: i18nd("avola-shell", "Speak instead of typing")
-    description: i18nd("avola-shell", "Press Meta+A and talk. Press Meta+A again, and your words appear where the cursor is. Your voice stays on this computer. The first time, the speech model is downloaded (about 740 MB).")
+    description: i18nd("avola-shell", "Press Meta (Windows) + A and talk. Press Meta+A again, and your words appear where the cursor is. Your voice stays on this computer. The first time, the speech model is downloaded (about 740 MB).")
 
     ColumnLayout {
         anchors.fill: parent

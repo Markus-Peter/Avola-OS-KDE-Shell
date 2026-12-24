@@ -18,6 +18,10 @@ It opens from the app menu ("Welcome to Avola"), never by itself. Request: proje
   picks by the window colour). Our own drawings, no words in them except the key caps Meta and A. Don't edit by hand.
 - **Texts:** `i18nd("avola-shell", …)`, in the commands' translation file. Names and taglines stay English; the initials
   are drawn in the desktop's accent colour.
+- **New app of our own → new page here right away** (Markus 2026-12-24): draw its picture in
+  `tools/make-welcome-pictures.py` (a function + an entry in `PAGES`), add `pages/NN-NAME.qml` and its name in `Exec`,
+  translate the texts, run the check. It goes into the image together with the app, not before.
+- **The Meta key** is written "Meta (Windows)" the first time on a page – many people don't know the name (Markus).
 - **PLUG** gets its page with its first real build.
 - **Check:** `python3 tests/welcome-tour-test.py` – every page of `Exec` exists, every picture too, every text is translated.
 - **Try in the VM:** `sudo bootc usr-overlay` (gone after a restart), copy the three folders as above, then start

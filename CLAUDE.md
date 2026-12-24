@@ -112,6 +112,8 @@ specified in `docs/desktop-layout.md` – read it before building any of it.
   `docs/theme-downloads.md`; the contract is the project doc `claude/theme-downloads-handover.md`.
 - **"Welcome to Avola" tour** (Markus 2026-12-24): our pages in KDE's Welcome Center, `share/welcome/` (the image build
   copies them). Read `docs/welcome-tour.md`; `python3 tests/welcome-tour-test.py` checks it.
+- **Every new app of our own gets its page in the "Welcome to Avola" tour right away** (Markus 2026-12-24): a page
+  and a picture like the others (dark and light), translated, added to `Exec`'s page list. See `docs/welcome-tour.md`.
 - Commands talk to Plasma over D-Bus with `busctl --user` (always installed),
   write settings with `kwriteconfig6`, never edit files under `/usr`.
 - Layouts are Plasma desktop scripts (`share/layouts/*.js`), run through
