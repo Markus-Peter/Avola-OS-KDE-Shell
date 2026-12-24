@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Avola OS KDE shell\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 22:41+0100\n"
+"POT-Creation-Date: 2026-12-24 11:32+0100\n"
 "PO-Revision-Date: 2026-12-23\n"
 "Last-Translator: Claude for Avola OS\n"
 "Language-Team: it\n"
@@ -1039,3 +1039,72 @@ msgstr "non consentito: %s"
 #: libexec/avola-system-look:77
 msgid "Boot menu %s, login %s, background %s"
 msgstr "Menu di avvio %s, accesso %s, sfondo %s"
+
+#: share/welcome/pages/01-Avola.qml:11
+msgid "Welcome to Avola OS"
+msgstr "Ti diamo il benvenuto in Avola OS"
+
+#: share/welcome/pages/01-Avola.qml:15
+msgid ""
+"A calm KDE desktop with a few apps of our own. This short tour shows them."
+msgstr ""
+"Un desktop KDE tranquillo con alcune app nostre. Questo breve tour te le "
+"mostra."
+
+#: share/welcome/pages/02-PTLA.qml:15
+msgid ""
+"Pick apps from a hand-picked list, see everything installed on this "
+"computer, and remove what you don't need."
+msgstr ""
+"Scegli le app da una lista selezionata a mano, guarda tutto ciò che è "
+"installato su questo computer e rimuovi quello che non ti serve."
+
+#: share/welcome/pages/02-PTLA.qml:37
+msgid "Open PTLA"
+msgstr "Apri PTLA"
+
+#: share/welcome/pages/03-SLIDE.qml:15
+msgid ""
+"Your whole system is one image. Update it, keep a version you like, or go "
+"back to the one before."
+msgstr ""
+"Tutto il tuo sistema è un'unica immagine. Aggiornala, conserva una versione "
+"che ti piace o torna alla precedente."
+
+#: share/welcome/pages/03-SLIDE.qml:37
+msgid "Open SLIDE"
+msgstr "Apri SLIDE"
+
+#: share/welcome/pages/04-PULSE.qml:15
+msgid ""
+"The bar shows how busy your computer is. Click PULSE there for graphs of the"
+" processor, memory, disk and network."
+msgstr ""
+"La barra mostra quanto è impegnato il tuo computer. Fai clic su PULSE per i "
+"grafici di processore, memoria, disco e rete."
+
+#: share/welcome/pages/05-Look.qml:11
+msgid "Make it yours"
+msgstr "Rendilo tuo"
+
+#: share/welcome/pages/05-Look.qml:12
+msgid ""
+"Themes, accent colours, wallpapers, bar and dock: click Avola settings in "
+"the bar, and you find them all there."
+msgstr ""
+"Temi, colori d'accento, sfondi, barra e dock: fai clic su «Avola settings» "
+"nella barra e trovi tutto lì."
+
+#: share/welcome/pages/06-Dictation.qml:11
+msgid "Speak instead of typing"
+msgstr "Parlare invece di scrivere"
+
+#: share/welcome/pages/06-Dictation.qml:12
+msgid ""
+"Press Meta+A and talk. Press Meta+A again, and your words appear where the "
+"cursor is. Your voice stays on this computer. The first time, the speech "
+"model is downloaded (about 740 MB)."
+msgstr ""
+"Premi Meta+A e parla. Premi di nuovo Meta+A e le tue parole appaiono dove si"
+" trova il cursore. La tua voce resta su questo computer. La prima volta "
+"viene scaricato il modello vocale (circa 740 MB)."

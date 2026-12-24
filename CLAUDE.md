@@ -110,6 +110,8 @@ specified in `docs/desktop-layout.md` – read it before building any of it.
 - **Theme downloads** (`bin/avola-themes`, Settings → "Get themes"): signed list + theme files
   (format 2), checks, install/update/remove, test switch for unsigned files. Read
   `docs/theme-downloads.md`; the contract is the project doc `claude/theme-downloads-handover.md`.
+- **"Welcome to Avola" tour** (Markus 2026-12-24): our pages in KDE's Welcome Center, `share/welcome/` (the image build
+  copies them). Read `docs/welcome-tour.md`; `python3 tests/welcome-tour-test.py` checks it.
 - Commands talk to Plasma over D-Bus with `busctl --user` (always installed),
   write settings with `kwriteconfig6`, never edit files under `/usr`.
 - Layouts are Plasma desktop scripts (`share/layouts/*.js`), run through

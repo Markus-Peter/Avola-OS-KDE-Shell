@@ -1,0 +1,25 @@
+[Desktop Entry]
+Type=Application
+Name=Welcome to Avola
+Name[de]=Willkommen bei Avola
+Name[fr]=Bienvenue dans Avola
+Name[es]=Bienvenida a Avola
+Name[it]=Benvenuto in Avola
+Name[pt_BR]=Boas-vindas ao Avola
+Name[ru]=Добро пожаловать в Avola
+Name[hi]=Avola में आपका स्वागत है
+Name[zh_CN]=欢迎使用 Avola
+Comment=A short tour of Avola and its own apps
+Comment[de]=Eine kurze Tour durch Avola und seine eigenen Apps
+Comment[fr]=Une courte visite d'Avola et de ses propres apps
+Comment[es]=Un breve recorrido por Avola y sus propias apps
+Comment[it]=Un breve tour di Avola e delle sue app
+Comment[pt_BR]=Um breve tour pelo Avola e seus próprios apps
+Comment[ru]=Краткий обзор Avola и её собственных приложений
+Comment[hi]=Avola और उसके अपने ऐप्स का छोटा टूर
+Comment[zh_CN]=Avola 及其自带应用的简短导览
+Exec=plasma-welcome --pages 01-Avola,02-PTLA,03-SLIDE,04-PULSE,05-Look,06-Dictation
+Icon=avola-os
+Terminal=false
+Categories=System;Utility;
+Keywords=welcome;tour;help;introduction;avola;

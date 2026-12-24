@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Avola OS KDE shell\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 22:41+0100\n"
+"POT-Creation-Date: 2026-12-24 11:32+0100\n"
 "PO-Revision-Date: 2026-12-23\n"
 "Last-Translator: Claude for Avola OS\n"
 "Language-Team: zh_CN\n"
@@ -1002,3 +1002,60 @@ msgstr "不允许：%s"
 #: libexec/avola-system-look:77
 msgid "Boot menu %s, login %s, background %s"
 msgstr "启动菜单 %s，登录 %s，背景 %s"
+
+#: share/welcome/pages/01-Avola.qml:11
+msgid "Welcome to Avola OS"
+msgstr "欢迎使用 Avola OS"
+
+#: share/welcome/pages/01-Avola.qml:15
+msgid ""
+"A calm KDE desktop with a few apps of our own. This short tour shows them."
+msgstr "一个宁静的 KDE 桌面，带有几款我们自己的应用。这个简短的导览会为您介绍它们。"
+
+#: share/welcome/pages/02-PTLA.qml:15
+msgid ""
+"Pick apps from a hand-picked list, see everything installed on this "
+"computer, and remove what you don't need."
+msgstr "从精选列表中挑选应用，查看这台电脑上安装的所有内容，并移除不需要的。"
+
+#: share/welcome/pages/02-PTLA.qml:37
+msgid "Open PTLA"
+msgstr "打开 PTLA"
+
+#: share/welcome/pages/03-SLIDE.qml:15
+msgid ""
+"Your whole system is one image. Update it, keep a version you like, or go "
+"back to the one before."
+msgstr "您的整个系统就是一个镜像。您可以更新它、保留喜欢的版本，或回到之前的版本。"
+
+#: share/welcome/pages/03-SLIDE.qml:37
+msgid "Open SLIDE"
+msgstr "打开 SLIDE"
+
+#: share/welcome/pages/04-PULSE.qml:15
+msgid ""
+"The bar shows how busy your computer is. Click PULSE there for graphs of the"
+" processor, memory, disk and network."
+msgstr "面板栏会显示电脑的繁忙程度。点击其中的 PULSE，即可查看处理器、内存、磁盘和网络的图表。"
+
+#: share/welcome/pages/05-Look.qml:11
+msgid "Make it yours"
+msgstr "打造您的专属风格"
+
+#: share/welcome/pages/05-Look.qml:12
+msgid ""
+"Themes, accent colours, wallpapers, bar and dock: click Avola settings in "
+"the bar, and you find them all there."
+msgstr "主题、强调色、壁纸、面板栏和程序坞：点击面板栏中的“Avola settings”，全都在那里。"
+
+#: share/welcome/pages/06-Dictation.qml:11
+msgid "Speak instead of typing"
+msgstr "用说话代替打字"
+
+#: share/welcome/pages/06-Dictation.qml:12
+msgid ""
+"Press Meta+A and talk. Press Meta+A again, and your words appear where the "
+"cursor is. Your voice stays on this computer. The first time, the speech "
+"model is downloaded (about 740 MB)."
+msgstr ""
+"按 Meta+A 然后说话。再按一次 Meta+A，您说的话就会出现在光标处。您的声音只留在这台电脑上。首次使用时会下载语音模型（约 740 MB）。"

@@ -1,0 +1,24 @@
+# "Welcome to Avola" – the tour of Avola's own apps (Markus 2026-12-24)
+
+KDE's app, our pages: KDE's **Welcome Center** shows the QML files of `/usr/share/plasma/plasma-welcome/extra-pages/`;
+`plasma-welcome --pages 01-Avola,02-PTLA,…` shows only the named ones, in that order. Nothing of KDE's app is changed.
+It opens from the app menu ("Welcome to Avola"), never by itself. Request: project doc `claude/avola-welcome-tour-handover.md`.
+
+| Here | Goes to (the image build copies it, not `install.sh`) |
+|---|---|
+| `share/welcome/pages/*.qml` | `/usr/share/plasma/plasma-welcome/extra-pages/` |
+| `share/welcome/images/*.svg` | `/usr/share/avola/welcome/images/` |
+| `share/welcome/org.avola.welcome.desktop` | `/usr/share/applications/` |
+
+- **Page type `Welcome.Page`** and `Welcome.Utils.launchApp(<desktop id>)`: in Plasma since 6.4 (source read at v6.8.4).
+  The older `GenericPage` / `Controller.runCommand` still work but write a warning.
+- **Every page stands alone** – a shared QML file in the extra-pages folder would show up as a page of its own when the
+  Welcome Center runs without `--pages`.
+- **Pictures:** `tools/make-welcome-pictures.py <Linux-Apps>`, 560 × 280, one for dark and one for light windows (the page
+  picks by the window colour). Our own drawings, no words in them except the key caps Meta and A. Don't edit by hand.
+- **Texts:** `i18nd("avola-shell", …)`, in the commands' translation file. Names and taglines stay English; the initials
+  are drawn in the desktop's accent colour.
+- **PLUG** gets its page with its first real build.
+- **Check:** `python3 tests/welcome-tour-test.py` – every page of `Exec` exists, every picture too, every text is translated.
+- **Try in the VM:** `sudo bootc usr-overlay` (gone after a restart), copy the three folders as above, then start
+  "Welcome to Avola".
