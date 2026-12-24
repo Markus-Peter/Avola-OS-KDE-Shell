@@ -143,7 +143,50 @@ PlasmoidItem {
 
     // Blocks reload their state when the panel opens or something was applied
     signal refreshed()
-    onExpandedChanged: () => { if (root.expanded) root.refreshed(); }
+    onExpandedChanged: () => {
+        if (!root.expanded) return;
+        if (root.detachedOpen) {             // already open as a window: bring that to the front instead
+            root.expanded = false;
+            windowLoader.item.raise();
+            windowLoader.item.requestActivate();
+            return;
+        }
+        root.refreshed();
+    }
+
+    // Avola settings as its own window (Markus 2026-12-24): the same panel, in a normal window KWin moves, resizes
+    // and tiles. Closing it puts it back into the menu; its size is kept in the widget's config.
+    property bool detachedOpen: false
+    function detach() {
+        expanded = false;
+        detachedOpen = true;
+    }
+    Loader {
+        id: windowLoader
+        active: root.detachedOpen
+        sourceComponent: Window {
+            id: win
+            title: "Avola settings"
+            readonly property real gu: Kirigami.Units.gridUnit
+            width: Math.min(Plasmoid.configuration.windowWidth || gu * 74, Screen.desktopAvailableWidth)
+            height: Math.min(Plasmoid.configuration.windowHeight || gu * 46, Screen.desktopAvailableHeight)
+            minimumWidth: gu * 30
+            minimumHeight: gu * 20
+            visible: true
+            onClosing: {
+                if (visibility === Window.Windowed) {
+                    Plasmoid.configuration.windowWidth = width;
+                    Plasmoid.configuration.windowHeight = height;
+                }
+                Qt.callLater(() => root.detachedOpen = false);
+            }
+            Rectangle {                      // the desktop's own window colour
+                anchors.fill: parent
+                color: Kirigami.Theme.backgroundColor
+                Panel { anchors.fill: parent; app: root; detached: true }
+            }
+        }
+    }
 
     // No widget-wide tooltip: it covered the whole bar. Each button in Bar.qml has its own
     // short one; the Settings button shows the current colour (Markus 2026-12-17).

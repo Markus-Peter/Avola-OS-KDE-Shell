@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Avola OS KDE shell\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 12:12+0100\n"
+"POT-Creation-Date: 2026-12-24 23:21+0100\n"
 "PO-Revision-Date: 2026-12-23\n"
 "Last-Translator: Claude for Avola OS\n"
 "Language-Team: fr\n"
@@ -194,8 +194,8 @@ msgstr "Effets : désactivés (réglages de KDE)"
 msgid ""
 "{theme}: glow {glow}, intensity {intensity} %, see-through {transparency} %"
 msgstr ""
-"{theme} : lueur {glow}, intensité {intensity} %, transparence {transparency}"
-" %"
+"{theme} : lueur {glow}, intensité {intensity} %, transparence {transparency} "
+"%"
 
 #: bin/avola-glow:375
 #, python-brace-format
@@ -247,8 +247,7 @@ msgstr ""
 #: bin/avola-look:179
 #, python-brace-format
 msgid "{part}: {level} ({tid}) is not installed – using KDE's own"
-msgstr ""
-"{part} : {level} ({tid}) n'est pas installé – celui de KDE est utilisé"
+msgstr "{part} : {level} ({tid}) n'est pas installé – celui de KDE est utilisé"
 
 #: bin/avola-look:286
 msgid ""
@@ -502,8 +501,8 @@ msgstr "{folder} {name} : non installé ({value})"
 
 #: bin/avola-themes:350
 msgid ""
-"boot menu and login: Settings → Theme → \"Use <preset>\" (asks for the admin"
-" password)"
+"boot menu and login: Settings → Theme → \"Use <preset>\" (asks for the admin "
+"password)"
 msgstr ""
 "menu de démarrage et connexion : Réglages → Thème → « Utiliser <préréglage> "
 "» (demande le mot de passe admin)"
@@ -790,8 +789,8 @@ msgid ""
 "no signed theme file there (needs <file> and <file>.sig – test themes can't "
 "change boot and login)"
 msgstr ""
-"pas de fichier de thème signé ici (il faut <file> et <file>.sig – les thèmes"
-" de test ne peuvent pas changer le démarrage et la connexion)"
+"pas de fichier de thème signé ici (il faut <file> et <file>.sig – les thèmes "
+"de test ne peuvent pas changer le démarrage et la connexion)"
 
 #: libexec/avola-theme-system:148
 msgid "theme file too big"
@@ -856,57 +855,57 @@ msgstr "Plasma n'a pas pu changer les panneaux : %s"
 msgid "behaviour must be always, covered or hidden"
 msgstr "le comportement doit être always, covered ou hidden"
 
-#: bin/avola-dock:216
+#: bin/avola-dock:222
 msgid "size must be 20–128 pixels or default"
 msgstr "la taille doit être 20–128 pixels ou default"
 
-#: bin/avola-dock:221
+#: bin/avola-dock:227
 msgid "%s: size %s"
 msgstr "%s : taille %s"
 
-#: bin/avola-dock:235
+#: bin/avola-dock:241
 msgid "%s: bar %s"
 msgstr "%s : barre %s"
 
-#: bin/avola-dock:240
+#: bin/avola-dock:246
 msgid "bar size must be 20–96 pixels or default"
 msgstr "la taille de la barre doit être 20–96 pixels ou default"
 
-#: bin/avola-dock:245
+#: bin/avola-dock:251
 msgid "%s: bar size %s"
 msgstr "%s : taille de la barre %s"
 
-#: bin/avola-dock:251
+#: bin/avola-dock:257
 msgid "button size must be 50–100 (%)"
 msgstr "la taille des boutons doit être 50–100 (%)"
 
-#: bin/avola-dock:252
+#: bin/avola-dock:258
 msgid "buttons: size %s %%"
 msgstr "boutons : taille %s %%"
 
-#: bin/avola-dock:255
+#: bin/avola-dock:261
 msgid "button opacity must be 0–100 (%)"
 msgstr "l'opacité des boutons doit être 0–100 (%)"
 
-#: bin/avola-dock:257
+#: bin/avola-dock:263
 msgid "KDE original keeps KDE's look – button strength is a theme setting"
 msgstr ""
-"KDE d'origine garde l'apparence de KDE – la force des boutons est un réglage"
-" du thème"
+"KDE d'origine garde l'apparence de KDE – la force des boutons est un réglage "
+"du thème"
 
-#: bin/avola-dock:258
+#: bin/avola-dock:264
 msgid "buttons: opacity %s %% (%s)"
 msgstr "boutons : opacité %s %% (%s)"
 
-#: bin/avola-dock:261
+#: bin/avola-dock:267
 msgid "pill roundness must be 0–100 (%)"
 msgstr "l'arrondi des pilules doit être 0–100 (%)"
 
-#: bin/avola-dock:262
+#: bin/avola-dock:268
 msgid "buttons: roundness %s %%"
 msgstr "boutons : arrondi %s %%"
 
-#: bin/avola-dock:281
+#: bin/avola-dock:287
 msgid "dock: %s (the top bar always sits on the edge)"
 msgstr "dock : %s (la barre du haut reste toujours au bord)"
 
@@ -927,8 +926,8 @@ msgid ""
 "Logging out didn't work: KDE's logout service (org.kde.Shutdown) didn't "
 "answer"
 msgstr ""
-"La déconnexion n'a pas marché : le service de déconnexion de KDE "
-"(org.kde.Shutdown) n'a pas répondu"
+"La déconnexion n'a pas marché : le service de déconnexion de KDE (org.kde."
+"Shutdown) n'a pas répondu"
 
 #: bin/avola-remind:31
 msgid "time must look like 25, 25m, 1h or 90s"
@@ -1084,8 +1083,8 @@ msgid ""
 "you go back to the version before."
 msgstr ""
 "Avola est une distro « immutable » (immuable), basée sur Fedora Atomic : la "
-"partie système est en lecture seule. Elle est ainsi plus sûre et difficile à"
-" casser par accident, et la signature d'Avola est vérifiée à chaque mise à "
+"partie système est en lecture seule. Elle est ainsi plus sûre et difficile à "
+"casser par accident, et la signature d'Avola est vérifiée à chaque mise à "
 "jour. Si une mise à jour pose problème, tu reviens à la version précédente."
 
 #: share/welcome/pages/02-Immutable.qml:13
@@ -1094,14 +1093,14 @@ msgid ""
 "not bring them back. So take good care of them and make backups – you find "
 "apps for that in PTLA."
 msgstr ""
-"Tes propres fichiers ne sont pas en lecture seule, et revenir à une ancienne"
-" version ne les ramène pas. Prends-en donc bien soin et fais des sauvegardes"
-" – tu trouves des apps pour cela dans PTLA."
+"Tes propres fichiers ne sont pas en lecture seule, et revenir à une ancienne "
+"version ne les ramène pas. Prends-en donc bien soin et fais des sauvegardes "
+"– tu trouves des apps pour cela dans PTLA."
 
 #: share/welcome/pages/03-PTLA.qml:15
 msgid ""
-"Pick apps from a hand-picked list that keeps growing – more than 150 so far."
-" See everything installed on this computer, remove what you don't need, and "
+"Pick apps from a hand-picked list that keeps growing – more than 150 so far. "
+"See everything installed on this computer, remove what you don't need, and "
 "give your app icons the colours of your theme."
 msgstr ""
 "Choisis des apps dans une liste sélectionnée à la main qui ne cesse de "
@@ -1135,8 +1134,8 @@ msgid ""
 msgstr ""
 "PTLA est la voie facile, mais pas la seule. Discover de KDE propose toutes "
 "les apps de Flathub en Flatpak. Gear Lever ajoute les AppImages à ton menu "
-"d'apps et les met à jour. Et Homebrew, que tu ajoutes dans PTLA, apporte des"
-" outils pour le terminal."
+"d'apps et les met à jour. Et Homebrew, que tu ajoutes dans PTLA, apporte des "
+"outils pour le terminal."
 
 #: share/welcome/pages/04-Software.qml:13
 msgid ""
@@ -1170,14 +1169,13 @@ msgstr "Avola DX : pour les développeurs et les joueurs"
 
 #: share/welcome/pages/06-DX.qml:12
 msgid ""
-"The DX edition brings a complete development environment: Docker, Podman and"
-" Distrobox for containers, virtual machines with virt-manager, compilers, "
+"The DX edition brings a complete development environment: Docker, Podman and "
+"Distrobox for containers, virtual machines with virt-manager, compilers, "
 "debuggers, Git tools and much more, ready to use."
 msgstr ""
 "L'édition DX apporte un environnement de développement complet : Docker, "
 "Podman et Distrobox pour les conteneurs, des machines virtuelles avec virt-"
-"manager, compilateurs, débogueurs, outils Git et bien plus, prêts à "
-"l'emploi."
+"manager, compilateurs, débogueurs, outils Git et bien plus, prêts à l'emploi."
 
 #: share/welcome/pages/06-DX.qml:13
 msgid ""
@@ -1191,8 +1189,8 @@ msgstr ""
 
 #: share/welcome/pages/07-PULSE.qml:15
 msgid ""
-"The bar shows how busy your computer is. Click PULSE there for graphs of the"
-" processor with all its cores, the graphics card, memory, disk, network and "
+"The bar shows how busy your computer is. Click PULSE there for graphs of the "
+"processor with all its cores, the graphics card, memory, disk, network and "
 "battery."
 msgstr ""
 "La barre montre à quel point ton ordinateur est occupé. Clique sur PULSE "
@@ -1229,9 +1227,9 @@ msgid ""
 "northern lights, rain and snow, or an exploding star with a running clock. "
 "Too much? One click in the Avola Menu makes everything calm."
 msgstr ""
-"Avec nos thèmes Midgard et Supernova, le bureau prend vie : aurores boréales"
-" en mouvement, pluie et neige, ou une étoile qui explose avec une horloge "
-"qui tourne. C'est trop ? Un clic dans l'Avola Menu, et tout redevient calme."
+"Avec nos thèmes Midgard et Supernova, le bureau prend vie : aurores boréales "
+"en mouvement, pluie et neige, ou une étoile qui explose avec une horloge qui "
+"tourne. C'est trop ? Un clic dans l'Avola Menu, et tout redevient calme."
 
 #: share/welcome/pages/09-Dictation.qml:11
 msgid "Speak instead of typing"
@@ -1239,8 +1237,8 @@ msgstr "Parler au lieu de taper"
 
 #: share/welcome/pages/09-Dictation.qml:12
 msgid ""
-"Press Meta (Windows) + A and talk. Press Meta+A again, and your words appear"
-" where the cursor is. That is ideal for brainstorming, notes and long "
+"Press Meta (Windows) + A and talk. Press Meta+A again, and your words appear "
+"where the cursor is. That is ideal for brainstorming, notes and long "
 "messages."
 msgstr ""
 "Appuie sur Meta (Windows) + A et parle. Appuie encore sur Meta+A, et tes "

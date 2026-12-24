@@ -1,6 +1,6 @@
-// The opened panel (Markus 2026-12-19; rearranged 2026-12-21): one column, Desktop – Side panels – Look, or side by side when pulled wide (2026-12-24) – Look (theme
-// gallery; folds: Colours, Glow and glass, From <theme>, Login screen, Sounds and folders) and Desktop
-// (folds: Bars and dock, In the bar, Windows, Background). Runes adds its parts and boot/login looks below. Blocks reload their state when the panel
+// The opened panel (Markus 2026-12-19; order of 2026-12-24): Desktop, Side panels, Look (theme gallery, colours, glow …),
+// Background (with the watch), Animations – in one to three columns by width. The same panel is shown in the pop-up and,
+// detached, in its own window (main.qml). Blocks reload their state when the panel
 // opens (app.changed). Every control runs an Avola command, which only sets
 // KDE's own settings.
 import QtQuick
@@ -26,8 +26,8 @@ Item {
 
     // Half the screen wide, as high as the content needs (scrolls if more)
     // Compact (Markus 2026-12-15): narrower, small type, labels beside their buttons
-    // One column, Desktop on top (Markus 2026-12-24: "I actually like it that way"); pulled wider than 38, Look and
-    // Desktop stand side by side as before. KDE keeps the size the user pulls it to.
+    // One column, Desktop on top (Markus 2026-12-24: "I actually like it that way"); wider, or as its own
+    // window, the boxes stand in two or three columns. KDE keeps the size the user pulls it to.
     Layout.minimumWidth: gu * 30
     Layout.preferredWidth: gu * 32
     Layout.minimumHeight: gu * 20
@@ -222,8 +222,11 @@ Item {
         });
     }
 
-    // The pin (Pin.qml, Markus 2026-12-22) – in the Desktop part's title row
+    // The pin (Pin.qml, Markus 2026-12-22) – in the title row; not in the detached window
+    property bool detached: false
     Pin {
+        id: pin
+        visible: !panel.detached
         app: panel.app
         anchors.top: parent.top
         anchors.right: parent.right
@@ -231,6 +234,28 @@ Item {
         // left of the scroll bar, not on it (Markus's screenshot, 2026-12-24)
         anchors.rightMargin: Kirigami.Units.smallSpacing * 2.5 + (scroll.QQC2.ScrollBar.vertical.size < 1 ? scroll.QQC2.ScrollBar.vertical.width : 0)
         z: 10
+    }
+    // Detach (Markus 2026-12-24): the whole menu as its own window; closing the window puts it back
+    PlasmaComponents.ToolButton {
+        visible: !panel.detached
+        anchors.top: pin.top
+        anchors.right: pin.left
+        anchors.rightMargin: Kirigami.Units.smallSpacing
+        width: pin.width; height: pin.height
+        padding: 0
+        z: 10
+        onClicked: panel.app.detach()
+        PlasmaComponents.ToolTip.text: i18n("Open as a window")
+        PlasmaComponents.ToolTip.visible: hovered
+        background: Rectangle {
+            radius: width / 2
+            color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, parent.hovered ? 0.1 : 0)
+            border.width: 1
+            border.color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.3)
+        }
+        contentItem: Item {
+            Glyph { anchors.centerIn: parent; width: pin.width * 0.58; height: width; name: "detach" }
+        }
     }
 
     QQC2.ScrollView {
@@ -241,20 +266,30 @@ Item {
         // always visible while there is more to scroll (Markus 2026-12-23)
         QQC2.ScrollBar.vertical.policy: QQC2.ScrollBar.vertical.size < 1 ? QQC2.ScrollBar.AlwaysOn : QQC2.ScrollBar.AlwaysOff
 
-        GridLayout {
+        // The boxes in one, two or three columns, by width (Markus 2026-12-24) – each box says what is above it:
+        //   1: Desktop, Side panels, Look, Background, Animations
+        //   2: Desktop, Side panels | Look, Background, Animations
+        //   3 (only in the window): Desktop, Animations | Look, Background | Side panels
+        // An Item and not a GridLayout: there one tall box leaves a hole beside it.
+        Item {
             id: grid
             width: parent.width
-            columns: width > panel.gu * 38 ? 2 : 1
-            columnSpacing: Kirigami.Units.smallSpacing
-            rowSpacing: Kirigami.Units.smallSpacing
+            readonly property real gap: Kirigami.Units.smallSpacing
+            readonly property int columns: panel.detached && width > panel.gu * 66 ? 3 : width > panel.gu * 44 ? 2 : 1
+            readonly property real cw: (width - (columns - 1) * gap) / columns
+            function under(box) { return box.y + box.height + gap; }
+            readonly property real colsEnd: Math.max(under(boxDesk), under(boxSide), under(boxLook), under(boxBack), under(boxAnim))
+            readonly property real partsEnd: boxParts.visible ? under(boxParts) : colsEnd
+            readonly property real bootEnd: boxBoot.visible ? under(boxBoot) : partsEnd
+            implicitHeight: message.visible ? under(message) : bootEnd
+            height: implicitHeight
 
             // ==== Look: the theme gallery and everything the theme changes =================
             Box {
+                id: boxLook
+                x: grid.columns > 1 ? grid.cw + grid.gap : 0; y: grid.columns > 1 ? 0 : grid.under(boxSide); width: grid.cw; height: implicitHeight
                 title: i18n("Look")
                 icon: "preferences-desktop-theme-global"
-                Layout.row: grid.columns > 1 ? 0 : 2; Layout.column: 0
-                Layout.alignment: Qt.AlignTop
-                Layout.preferredWidth: grid.columns > 1 ? (grid.width - grid.columnSpacing) * 0.55 : grid.width
 
                 ThemeGallery {
                     id: gallery
@@ -682,11 +717,10 @@ Item {
 
             // ==== Desktop: bars, dock, sizes, what is in the bar, background ================
             Box {
+                id: boxDesk
+                x: 0; y: 0; width: grid.cw; height: implicitHeight
                 title: i18n("Desktop")
                 icon: "view-split-left-right"
-                Layout.row: 0; Layout.column: grid.columns > 1 ? 1 : 0
-                Layout.alignment: Qt.AlignTop
-                Layout.preferredWidth: grid.columns > 1 ? (grid.width - grid.columnSpacing) * 0.45 : grid.width
 
 
                 Sub { text: i18n("Bars and dock"); fold: "bars"; panel: panel }
@@ -927,12 +961,6 @@ Item {
                     font: Kirigami.Theme.smallFont
                     opacity: 0.6
                 }
-
-                // Window effects – KDE's own + Burn My Windows (EffectsBox.qml, Markus 2026-12-20)
-                EffectsBox {
-                    id: effectsBox
-                    panel: panel
-                }
                 }
 
                 // Pointer size and window borders (Markus 2026-12-23: thin window edges are hard to
@@ -1053,14 +1081,37 @@ Item {
                         opacity: 0.6
                     }
                 }
+            }
 
+            // ==== Side panels (Markus 2026-12-21): four small KDE panels at the screen sides =======
+            // Full width under Look and Desktop; the switch in the title works while it's folded.
+            Box {
+                id: boxSide
+                x: grid.columns === 3 ? 2 * (grid.cw + grid.gap) : 0; y: grid.columns === 3 ? 0 : grid.under(boxDesk); width: grid.cw; height: implicitHeight
+                title: i18n("Side panels")
+                icon: "view-split-left-right"
+                hasSwitch: true
+                checked: !!sidePanels.st.on
+                onToggled: (on) => panel.act("avola-sidepanels all " + (on ? "on" : "off"))
+                fold: "sidepanels"
+                panel: panel
+                SidePanelsBox {
+                    id: sidePanels
+                    panel: panel
+                }
+            }
+
+
+            // ==== Background, right under the themes (Markus 2026-12-24): picture, focus blur, the watch, moving ====
+            Box {
+                x: boxLook.x; y: grid.under(boxLook); width: grid.cw; height: implicitHeight
+                id: boxBack
+                title: i18n("Background")
+                icon: "preferences-desktop-wallpaper"
+                fold: "background"
+                panel: panel
                 // Background: three sources (claude/wallpaper-switcher-handover.md) – the theme's
                 // wallpapers with ◀ ▶, Bing's picture of the day, an own folder (KDE's slideshow)
-                Sub { text: i18n("Background"); fold: "background"; panel: panel }
-                ColumnLayout {      // folds with its heading
-                    Layout.fillWidth: true
-                    spacing: Math.round(Kirigami.Units.smallSpacing * 0.75)
-                    visible: !panel.isFolded("background")
                 Seg {
                     Layout.fillWidth: true
                     options: [["theme", i18n("Theme")], ["bing", i18n("Bing of the day")], ["own", i18n("Own folder")]]
@@ -1160,7 +1211,6 @@ Item {
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }
-                }
                 Loader {
                     id: folderPicker
                     function open() { if (item) item.open(); else source = "WallpaperFolderPicker.qml"; }
@@ -1169,35 +1219,29 @@ Item {
                 }
             }
 
-            // ==== Side panels (Markus 2026-12-21): four small KDE panels at the screen sides =======
-            // Full width under Look and Desktop; the switch in the title works while it's folded.
+            // ==== Animations, last (Markus 2026-12-24): KDE's window effects + Burn My Windows (EffectsBox.qml) ====
             Box {
-                title: i18n("Side panels")
-                icon: "view-split-left-right"
-                Layout.row: 1; Layout.column: 0
-                Layout.columnSpan: grid.columns
-                Layout.alignment: Qt.AlignTop
-                hasSwitch: true
-                checked: !!sidePanels.st.on
-                onToggled: (on) => panel.act("avola-sidepanels all " + (on ? "on" : "off"))
-                fold: "sidepanels"
+                x: grid.columns === 3 ? 0 : boxLook.x; y: grid.columns === 3 ? grid.under(boxDesk) : grid.under(boxBack); width: grid.cw; height: implicitHeight
+                id: boxAnim
+                title: i18n("Animations")
+                icon: "preferences-desktop-effects"
+                fold: "animations"
                 panel: panel
-                SidePanelsBox {
-                    id: sidePanels
+                EffectsBox {
+                    id: effectsBox
                     panel: panel
                 }
             }
 
             // ---- Look: every part at once, then one by one -----------------------
             Box {
+                id: boxParts
+                x: 0; y: grid.colsEnd; width: grid.width; height: implicitHeight
                 title: i18n("Theme parts")
                 // Runes only: its parts at three levels (KDE original is all Breeze,
                 // a downloaded theme brings its own parts)
                 visible: themeBox.has("look")
                 icon: "preferences-desktop-theme"
-                Layout.row: 3; Layout.column: 0
-                Layout.columnSpan: grid.columns
-                Layout.alignment: Qt.AlignTop
 
                 Seg {
                     Layout.fillWidth: true
@@ -1253,13 +1297,12 @@ Item {
 
             // ---- System looks (admin password) ---------------------------------------------
             Box {
+                id: boxBoot
+                x: 0; y: grid.partsEnd; width: grid.width; height: implicitHeight
                 title: i18n("Boot and login (for every user)")
                 // the boot menu / login levels belong to a theme (Runes now; Supernova later)
                 visible: themeBox.has("bootLogin")
                 icon: "system-lock-screen"
-                Layout.row: 4; Layout.column: 0
-                Layout.columnSpan: grid.columns
-                Layout.alignment: Qt.AlignTop
 
                 GridLayout {
                     Layout.fillWidth: true
@@ -1291,8 +1334,8 @@ Item {
 
             // ---- What happened ------------------------------------------------------------
             RowLayout {
-                Layout.row: 5; Layout.column: 0
-                Layout.columnSpan: grid.columns
+                id: message
+                y: grid.bootEnd; width: grid.width
                 Layout.fillWidth: true
                 visible: panel.busy || panel.message !== ""
                 PlasmaComponents.BusyIndicator {

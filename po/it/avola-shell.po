@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Avola OS KDE shell\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 12:12+0100\n"
+"POT-Creation-Date: 2026-12-24 23:21+0100\n"
 "PO-Revision-Date: 2026-12-23\n"
 "Last-Translator: Claude for Avola OS\n"
 "Language-Team: it\n"
@@ -39,8 +39,7 @@ msgstr "la cartella dei temi deve stare nella tua cartella home"
 
 #: bin/avola-colours:619
 msgid "the colour-maker is not installed (/usr/share/avola/colour-maker)"
-msgstr ""
-"il creatore di colori non è installato (/usr/share/avola/colour-maker)"
+msgstr "il creatore di colori non è installato (/usr/share/avola/colour-maker)"
 
 #: bin/avola-colours:677
 #, python-brace-format
@@ -197,8 +196,7 @@ msgstr ""
 msgid ""
 "Avola: glow {glow}, intensity {intensity} %, see-through {transparency} %"
 msgstr ""
-"Avola: bagliore {glow}, intensità {intensity} %, trasparenza {transparency} "
-"%"
+"Avola: bagliore {glow}, intensità {intensity} %, trasparenza {transparency} %"
 
 #: bin/avola-glow:396
 #, python-brace-format
@@ -391,8 +389,7 @@ msgstr "la dimensione deve essere 24–96 pixel o default"
 #: bin/avola-sidepanels:368
 msgid "PLUG isn't installed yet – it comes with a later Avola update."
 msgstr ""
-"PLUG non è ancora installato – arriva con un prossimo aggiornamento di "
-"Avola."
+"PLUG non è ancora installato – arriva con un prossimo aggiornamento di Avola."
 
 #: bin/avola-sidepanels:370
 #, python-brace-format
@@ -495,11 +492,11 @@ msgstr "{folder} {name}: non installato ({value})"
 
 #: bin/avola-themes:350
 msgid ""
-"boot menu and login: Settings → Theme → \"Use <preset>\" (asks for the admin"
-" password)"
+"boot menu and login: Settings → Theme → \"Use <preset>\" (asks for the admin "
+"password)"
 msgstr ""
-"menu di avvio e accesso: Impostazioni → Tema → «Usa <preimpostazione>» "
-"(chiede la password di amministratore)"
+"menu di avvio e accesso: Impostazioni → Tema → «Usa "
+"<preimpostazione>» (chiede la password di amministratore)"
 
 #: bin/avola-themes:369
 msgid "no themes folder yet – choose one first (avola-themes folder <dir>)"
@@ -849,57 +846,57 @@ msgstr "Plasma non ha potuto cambiare i pannelli: %s"
 msgid "behaviour must be always, covered or hidden"
 msgstr "il comportamento deve essere always, covered o hidden"
 
-#: bin/avola-dock:216
+#: bin/avola-dock:222
 msgid "size must be 20–128 pixels or default"
 msgstr "la dimensione deve essere 20–128 pixel o default"
 
-#: bin/avola-dock:221
+#: bin/avola-dock:227
 msgid "%s: size %s"
 msgstr "%s: dimensione %s"
 
-#: bin/avola-dock:235
+#: bin/avola-dock:241
 msgid "%s: bar %s"
 msgstr "%s: barra %s"
 
-#: bin/avola-dock:240
+#: bin/avola-dock:246
 msgid "bar size must be 20–96 pixels or default"
 msgstr "la dimensione della barra deve essere 20–96 pixel o default"
 
-#: bin/avola-dock:245
+#: bin/avola-dock:251
 msgid "%s: bar size %s"
 msgstr "%s: dimensione della barra %s"
 
-#: bin/avola-dock:251
+#: bin/avola-dock:257
 msgid "button size must be 50–100 (%)"
 msgstr "la dimensione dei pulsanti deve essere 50–100 (%)"
 
-#: bin/avola-dock:252
+#: bin/avola-dock:258
 msgid "buttons: size %s %%"
 msgstr "pulsanti: dimensione %s %%"
 
-#: bin/avola-dock:255
+#: bin/avola-dock:261
 msgid "button opacity must be 0–100 (%)"
 msgstr "l'opacità dei pulsanti deve essere 0–100 (%)"
 
-#: bin/avola-dock:257
+#: bin/avola-dock:263
 msgid "KDE original keeps KDE's look – button strength is a theme setting"
 msgstr ""
 "KDE originale mantiene l'aspetto di KDE – l'intensità dei pulsanti è "
 "un'impostazione del tema"
 
-#: bin/avola-dock:258
+#: bin/avola-dock:264
 msgid "buttons: opacity %s %% (%s)"
 msgstr "pulsanti: opacità %s %% (%s)"
 
-#: bin/avola-dock:261
+#: bin/avola-dock:267
 msgid "pill roundness must be 0–100 (%)"
 msgstr "l'arrotondamento delle pillole deve essere 0–100 (%)"
 
-#: bin/avola-dock:262
+#: bin/avola-dock:268
 msgid "buttons: roundness %s %%"
 msgstr "pulsanti: arrotondamento %s %%"
 
-#: bin/avola-dock:281
+#: bin/avola-dock:287
 msgid "dock: %s (the top bar always sits on the edge)"
 msgstr "dock: %s (la barra in alto sta sempre sul bordo)"
 
@@ -1074,8 +1071,8 @@ msgid ""
 "you go back to the version before."
 msgstr ""
 "Avola è una distro «immutable» (immutabile) basata su Fedora Atomic: la "
-"parte di sistema è in sola lettura. Così è più sicura e difficile da rompere"
-" per sbaglio, e a ogni aggiornamento viene verificata la firma di Avola. Se "
+"parte di sistema è in sola lettura. Così è più sicura e difficile da rompere "
+"per sbaglio, e a ogni aggiornamento viene verificata la firma di Avola. Se "
 "un aggiornamento crea problemi, torni alla versione precedente."
 
 #: share/welcome/pages/02-Immutable.qml:13
@@ -1090,8 +1087,8 @@ msgstr ""
 
 #: share/welcome/pages/03-PTLA.qml:15
 msgid ""
-"Pick apps from a hand-picked list that keeps growing – more than 150 so far."
-" See everything installed on this computer, remove what you don't need, and "
+"Pick apps from a hand-picked list that keeps growing – more than 150 so far. "
+"See everything installed on this computer, remove what you don't need, and "
 "give your app icons the colours of your theme."
 msgstr ""
 "Scegli le app da una lista selezionata a mano che continua a crescere: "
@@ -1124,8 +1121,7 @@ msgid ""
 msgstr ""
 "PTLA è la via facile, ma non l'unica. Discover di KDE offre tutte le app di "
 "Flathub come Flatpak. Gear Lever porta le AppImage nel menu delle app e le "
-"aggiorna. E Homebrew, che aggiungi in PTLA, porta strumenti per il "
-"terminale."
+"aggiorna. E Homebrew, che aggiungi in PTLA, porta strumenti per il terminale."
 
 #: share/welcome/pages/04-Software.qml:13
 msgid ""
@@ -1159,8 +1155,8 @@ msgstr "Avola DX: per chi sviluppa e per chi gioca"
 
 #: share/welcome/pages/06-DX.qml:12
 msgid ""
-"The DX edition brings a complete development environment: Docker, Podman and"
-" Distrobox for containers, virtual machines with virt-manager, compilers, "
+"The DX edition brings a complete development environment: Docker, Podman and "
+"Distrobox for containers, virtual machines with virt-manager, compilers, "
 "debuggers, Git tools and much more, ready to use."
 msgstr ""
 "L'edizione DX porta un ambiente di sviluppo completo: Docker, Podman e "
@@ -1173,14 +1169,14 @@ msgid ""
 "Gamescope. If there is a DX image for your computer, you switch to it in "
 "SLIDE, and your own files stay where they are."
 msgstr ""
-"C'è anche il necessario per giocare: Steam è incluso, con GameMode, MangoHud"
-" e Gamescope. Se esiste un'immagine DX per il tuo computer, passi a quella "
-"in SLIDE e i tuoi file restano dove sono."
+"C'è anche il necessario per giocare: Steam è incluso, con GameMode, MangoHud "
+"e Gamescope. Se esiste un'immagine DX per il tuo computer, passi a quella in "
+"SLIDE e i tuoi file restano dove sono."
 
 #: share/welcome/pages/07-PULSE.qml:15
 msgid ""
-"The bar shows how busy your computer is. Click PULSE there for graphs of the"
-" processor with all its cores, the graphics card, memory, disk, network and "
+"The bar shows how busy your computer is. Click PULSE there for graphs of the "
+"processor with all its cores, the graphics card, memory, disk, network and "
 "battery."
 msgstr ""
 "La barra mostra quanto è impegnato il tuo computer. Fai clic su PULSE per i "
@@ -1194,8 +1190,8 @@ msgid ""
 "needs the most."
 msgstr ""
 "Fissa il pannello e resta aperto mentre lavori. Quando sviluppi vedi subito "
-"quanto una compilazione, un test o un'IA locale impegna il computer, e quale"
-" app consuma di più."
+"quanto una compilazione, un test o un'IA locale impegna il computer, e quale "
+"app consuma di più."
 
 #: share/welcome/pages/08-Look.qml:11
 msgid "Make it yours"
@@ -1208,8 +1204,8 @@ msgid ""
 "find them all there, and much more."
 msgstr ""
 "Dal molto semplice al decisamente esagerato: scegli tema, colori d'accento, "
-"sfondi, barra e dock. Fai clic su «Avola settings» nella barra e trovi tutto"
-" lì, e molto altro."
+"sfondi, barra e dock. Fai clic su «Avola settings» nella barra e trovi tutto "
+"lì, e molto altro."
 
 #: share/welcome/pages/08-Look.qml:13
 msgid ""
@@ -1217,8 +1213,8 @@ msgid ""
 "northern lights, rain and snow, or an exploding star with a running clock. "
 "Too much? One click in the Avola Menu makes everything calm."
 msgstr ""
-"Con i nostri temi Midgard e Supernova il desktop prende vita: aurore boreali"
-" in movimento, pioggia e neve, o una stella che esplode con un orologio che "
+"Con i nostri temi Midgard e Supernova il desktop prende vita: aurore boreali "
+"in movimento, pioggia e neve, o una stella che esplode con un orologio che "
 "va. Troppo? Un clic nell'Avola Menu e tutto torna calmo."
 
 #: share/welcome/pages/09-Dictation.qml:11
@@ -1227,8 +1223,8 @@ msgstr "Parlare invece di scrivere"
 
 #: share/welcome/pages/09-Dictation.qml:12
 msgid ""
-"Press Meta (Windows) + A and talk. Press Meta+A again, and your words appear"
-" where the cursor is. That is ideal for brainstorming, notes and long "
+"Press Meta (Windows) + A and talk. Press Meta+A again, and your words appear "
+"where the cursor is. That is ideal for brainstorming, notes and long "
 "messages."
 msgstr ""
 "Premi Meta (Windows) + A e parla. Premi di nuovo Meta+A e le tue parole "

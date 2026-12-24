@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Avola OS KDE shell\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 12:12+0100\n"
+"POT-Creation-Date: 2026-12-24 23:21+0100\n"
 "PO-Revision-Date: 2026-12-23\n"
 "Last-Translator: Claude for Avola OS\n"
 "Language-Team: es\n"
@@ -110,8 +110,7 @@ msgstr "el acento debe ser uno de: {list}"
 
 #: bin/avola-colours:1254
 msgid "the accent colours are Avola's – a downloaded theme brings its own"
-msgstr ""
-"los colores de acento son de Avola – un tema descargado trae los suyos"
+msgstr "los colores de acento son de Avola – un tema descargado trae los suyos"
 
 #: bin/avola-colours:1258
 #, python-brace-format
@@ -203,8 +202,8 @@ msgstr ""
 msgid ""
 "Avola: glow {glow}, intensity {intensity} %, see-through {transparency} %"
 msgstr ""
-"Avola: brillo {glow}, intensidad {intensity} %, transparencia {transparency}"
-" %"
+"Avola: brillo {glow}, intensidad {intensity} %, transparencia {transparency} "
+"%"
 
 #: bin/avola-glow:396
 #, python-brace-format
@@ -243,8 +242,7 @@ msgstr "Inicio de sesión: el fondo y los colores actuales"
 #: bin/avola-login:221
 msgid "Login: the current colours (no picture found – colours only)"
 msgstr ""
-"Inicio de sesión: los colores actuales (no se encontró imagen – solo "
-"colores)"
+"Inicio de sesión: los colores actuales (no se encontró imagen – solo colores)"
 
 #: bin/avola-look:179
 #, python-brace-format
@@ -502,8 +500,8 @@ msgstr "{folder} {name}: no instalado ({value})"
 
 #: bin/avola-themes:350
 msgid ""
-"boot menu and login: Settings → Theme → \"Use <preset>\" (asks for the admin"
-" password)"
+"boot menu and login: Settings → Theme → \"Use <preset>\" (asks for the admin "
+"password)"
 msgstr ""
 "menú de arranque e inicio de sesión: Ajustes → Tema → «Usar <ajuste>» (pide "
 "la contraseña de administrador)"
@@ -853,57 +851,57 @@ msgstr "Plasma no pudo cambiar los paneles: %s"
 msgid "behaviour must be always, covered or hidden"
 msgstr "el comportamiento debe ser always, covered o hidden"
 
-#: bin/avola-dock:216
+#: bin/avola-dock:222
 msgid "size must be 20–128 pixels or default"
 msgstr "el tamaño debe ser 20–128 píxeles o default"
 
-#: bin/avola-dock:221
+#: bin/avola-dock:227
 msgid "%s: size %s"
 msgstr "%s: tamaño %s"
 
-#: bin/avola-dock:235
+#: bin/avola-dock:241
 msgid "%s: bar %s"
 msgstr "%s: barra %s"
 
-#: bin/avola-dock:240
+#: bin/avola-dock:246
 msgid "bar size must be 20–96 pixels or default"
 msgstr "el tamaño de la barra debe ser 20–96 píxeles o default"
 
-#: bin/avola-dock:245
+#: bin/avola-dock:251
 msgid "%s: bar size %s"
 msgstr "%s: tamaño de la barra %s"
 
-#: bin/avola-dock:251
+#: bin/avola-dock:257
 msgid "button size must be 50–100 (%)"
 msgstr "el tamaño de los botones debe ser 50–100 (%)"
 
-#: bin/avola-dock:252
+#: bin/avola-dock:258
 msgid "buttons: size %s %%"
 msgstr "botones: tamaño %s %%"
 
-#: bin/avola-dock:255
+#: bin/avola-dock:261
 msgid "button opacity must be 0–100 (%)"
 msgstr "la opacidad de los botones debe ser 0–100 (%)"
 
-#: bin/avola-dock:257
+#: bin/avola-dock:263
 msgid "KDE original keeps KDE's look – button strength is a theme setting"
 msgstr ""
-"KDE original conserva el aspecto de KDE – la intensidad de los botones es un"
-" ajuste del tema"
+"KDE original conserva el aspecto de KDE – la intensidad de los botones es un "
+"ajuste del tema"
 
-#: bin/avola-dock:258
+#: bin/avola-dock:264
 msgid "buttons: opacity %s %% (%s)"
 msgstr "botones: opacidad %s %% (%s)"
 
-#: bin/avola-dock:261
+#: bin/avola-dock:267
 msgid "pill roundness must be 0–100 (%)"
 msgstr "el redondeo de las píldoras debe ser 0–100 (%)"
 
-#: bin/avola-dock:262
+#: bin/avola-dock:268
 msgid "buttons: roundness %s %%"
 msgstr "botones: redondeo %s %%"
 
-#: bin/avola-dock:281
+#: bin/avola-dock:287
 msgid "dock: %s (the top bar always sits on the edge)"
 msgstr "dock: %s (la barra superior siempre queda en el borde)"
 
@@ -924,8 +922,8 @@ msgid ""
 "Logging out didn't work: KDE's logout service (org.kde.Shutdown) didn't "
 "answer"
 msgstr ""
-"Cerrar sesión no funcionó: el servicio de cierre de sesión de KDE "
-"(org.kde.Shutdown) no respondió"
+"Cerrar sesión no funcionó: el servicio de cierre de sesión de KDE (org.kde."
+"Shutdown) no respondió"
 
 #: bin/avola-remind:31
 msgid "time must look like 25, 25m, 1h or 90s"
@@ -1088,14 +1086,14 @@ msgid ""
 "not bring them back. So take good care of them and make backups – you find "
 "apps for that in PTLA."
 msgstr ""
-"Tus propios archivos no son de solo lectura, y volver a una versión anterior"
-" no los recupera. Cuídalos bien y haz copias de seguridad: en PTLA "
+"Tus propios archivos no son de solo lectura, y volver a una versión anterior "
+"no los recupera. Cuídalos bien y haz copias de seguridad: en PTLA "
 "encontrarás apps para ello."
 
 #: share/welcome/pages/03-PTLA.qml:15
 msgid ""
-"Pick apps from a hand-picked list that keeps growing – more than 150 so far."
-" See everything installed on this computer, remove what you don't need, and "
+"Pick apps from a hand-picked list that keeps growing – more than 150 so far. "
+"See everything installed on this computer, remove what you don't need, and "
 "give your app icons the colours of your theme."
 msgstr ""
 "Elige apps de una lista seleccionada a mano que no deja de crecer: ya son "
@@ -1149,8 +1147,8 @@ msgid ""
 "back to the one before. Usually this takes commands in a terminal; SLIDE "
 "does all of that for you with a few clicks."
 msgstr ""
-"Todo tu sistema es una sola imagen. Actualízala, conserva una versión que te"
-" guste o vuelve a la anterior. Normalmente hacen falta comandos en una "
+"Todo tu sistema es una sola imagen. Actualízala, conserva una versión que te "
+"guste o vuelve a la anterior. Normalmente hacen falta comandos en una "
 "terminal; SLIDE lo hace todo por ti con unos pocos clics."
 
 #: share/welcome/pages/05-SLIDE.qml:37
@@ -1163,8 +1161,8 @@ msgstr "Avola DX: para desarrolladores y jugadores"
 
 #: share/welcome/pages/06-DX.qml:12
 msgid ""
-"The DX edition brings a complete development environment: Docker, Podman and"
-" Distrobox for containers, virtual machines with virt-manager, compilers, "
+"The DX edition brings a complete development environment: Docker, Podman and "
+"Distrobox for containers, virtual machines with virt-manager, compilers, "
 "debuggers, Git tools and much more, ready to use."
 msgstr ""
 "La edición DX trae un entorno de desarrollo completo: Docker, Podman y "
@@ -1178,13 +1176,13 @@ msgid ""
 "SLIDE, and your own files stay where they are."
 msgstr ""
 "También hay para jugar: Steam viene incluido, con GameMode, MangoHud y "
-"Gamescope. Si hay una imagen DX para tu ordenador, cambias a ella en SLIDE y"
-" tus propios archivos se quedan donde están."
+"Gamescope. Si hay una imagen DX para tu ordenador, cambias a ella en SLIDE y "
+"tus propios archivos se quedan donde están."
 
 #: share/welcome/pages/07-PULSE.qml:15
 msgid ""
-"The bar shows how busy your computer is. Click PULSE there for graphs of the"
-" processor with all its cores, the graphics card, memory, disk, network and "
+"The bar shows how busy your computer is. Click PULSE there for graphs of the "
+"processor with all its cores, the graphics card, memory, disk, network and "
 "battery."
 msgstr ""
 "La barra muestra lo ocupado que está tu ordenador. Haz clic en PULSE para "
@@ -1231,8 +1229,8 @@ msgstr "Habla en lugar de escribir"
 
 #: share/welcome/pages/09-Dictation.qml:12
 msgid ""
-"Press Meta (Windows) + A and talk. Press Meta+A again, and your words appear"
-" where the cursor is. That is ideal for brainstorming, notes and long "
+"Press Meta (Windows) + A and talk. Press Meta+A again, and your words appear "
+"where the cursor is. That is ideal for brainstorming, notes and long "
 "messages."
 msgstr ""
 "Pulsa Meta (Windows) + A y habla. Pulsa Meta+A otra vez y tus palabras "
@@ -1246,5 +1244,5 @@ msgid ""
 "the speech model is downloaded (about 740 MB)."
 msgstr ""
 "Funciona totalmente sin conexión: sin cuenta, sin nube, y tu voz nunca sale "
-"de este ordenador. Es difícil dictar con más privacidad. Solo la primera vez"
-" se descarga el modelo de voz (unos 740 MB)."
+"de este ordenador. Es difícil dictar con más privacidad. Solo la primera vez "
+"se descarga el modelo de voz (unos 740 MB)."

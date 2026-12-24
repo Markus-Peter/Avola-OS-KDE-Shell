@@ -9,7 +9,7 @@ palettes of the active theme (`avola-theme list`), applied 0.7 s after the last 
 (`avola-theme set <palette> <mode>`). "Settings" opens the panel (click, no hover).
 
 ## The panel since 2026-12-19 (Markus chose "version 1")
-One column, Desktop on top; side by side when pulled wide, Runes' parts and boot/login looks below:
+One column, Desktop on top; two or three columns when wide, Runes' parts and boot/login looks below:
 
 - **Look** – `ThemeGallery.qml`: theme cards you scroll sideways (◀ ▶ at the edges). **Avola**
   (id `kde`, KDE's own Breeze) is the first card: built in, no download, no delete. Then every
@@ -277,10 +277,17 @@ while animations are off.
 halo's sides only when a panel moves or changes size (`updateEnabledBorders()`), not when the floating animation ends.
 The nudge now runs at every login, whatever the animations. VM check open.
 
-## One column, Desktop on top (Markus 2026-12-24)
-The menu once came up narrow and Markus kept it: "I actually like it that way, but the desktop settings should be on
-top". Default 32 grid units wide, one column: **Desktop, Side panels, Look**. Pulled wider than 38, Look and Desktop stand
-side by side as before. KDE saves the size of a pop-up when it closes.
+## Order of the boxes, and as its own window (Markus 2026-12-24)
+- **Order:** Desktop · Side panels · Look (themes) · **Background** right under the themes (picture, focus blur, watch, moving) ·
+  **Animations** last (KDE's window effects + Burn My Windows, `EffectsBox`; was under Windows). Fold keys `background`, `animations`.
+- **Columns by width:** one (default, 32 grid units wide), two from 44 (Desktop, Side panels | Look, Background, Animations), three
+  from 66, only in the window (Desktop, Animations | Look, Background | Side panels). Positions are worked out in `Panel.qml` (`grid`), not by a
+  GridLayout – that leaves holes beside a tall box. KDE saves the pop-up's size when it closes.
+- **As a window:** the button beside the pin ("Open as a window"). `main.qml` shows a second `Panel` in a normal window of
+  plasmashell; same settings, same folds. Closing it puts it back into the menu; while it is open, the bar's button brings it to the
+  front. Its size is kept (`windowWidth`, `windowHeight`). It closes when Plasma restarts (e.g. after switching the layout).
+- Looked at and not taken: KDE's `plasmawindowed` – it runs a second copy of the widget with its own, separate configuration.
+- VM check: colours of the window, title bar, icon in the dock (may be Plasma's), the bar's button bringing it to the front.
 
 ## See-through (Markus 2026-12-22)
 

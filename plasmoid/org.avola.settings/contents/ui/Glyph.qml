@@ -31,6 +31,8 @@ Item {
         // animations (Markus 2026-12-21): a person running (on) / standing (off)
         "run":           { stroke: "M17 4.5a2 2 0 1 1-4 0a2 2 0 1 1 4 0Z M13.5 8L11 14 M13 9.5L17 11.5 M13 9.5L9 9 M11 14L15 16L14 20.5 M11 14L8 17L5 16", fill: "" },
         "stand":         { stroke: "M14 4.5a2 2 0 1 1-4 0a2 2 0 1 1 4 0Z M12 8V14 M12 9L9.5 13.5 M12 9L14.5 13.5 M12 14L10.5 20.5 M12 14L13.5 20.5", fill: "" },
+        // Avola settings as its own window: a window with an arrow leaving it
+        "detach":        { stroke: "M11 5H5v14h14v-6 M14 4h6v6 M20 4l-8.5 8.5", fill: "" },
         // the lock button: a padlock
         "lock":          { stroke: "M7 11h10v9H7Z M9 11V8a3 3 0 0 1 6 0v3", fill: "" },
         "bell-off":      { stroke: bell + " M3.5 3.5l17 17", fill: "" },

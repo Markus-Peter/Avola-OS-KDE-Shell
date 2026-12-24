@@ -48,49 +48,6 @@ ColumnLayout {
             onToggled: wb.set(checked ? "on" : "off")
         }
     }
-    // Living wallpapers (motion-1, Midgard 2026.12.4): Moving on/off, Speed and Strength (0…100,
-    // default 50) – `avola-wallpaper watch motion|speed|strength`, kept per theme like the watch
-    Field { label: i18n("Moving")
-        visible: wb.ready && !!wb.info.living
-        PlasmaComponents.Label {
-            Layout.fillWidth: true
-            text: wb.info.calm ? i18n("Still – animations are off (the calm button in the Avola menu)")
-                               : i18n("Living wallpapers – mist, water, stars, rain and snow move")
-            font: Kirigami.Theme.smallFont
-            wrapMode: Text.WordWrap
-        }
-        PlasmaComponents.Switch {
-            enabled: !wb.info.calm
-            checked: wb.info.motion !== false
-            onToggled: wb.set("motion " + (checked ? "on" : "off"))
-        }
-    }
-    Field { label: i18n("Speed")
-        visible: wb.ready && !!wb.info.living
-        enabled: wb.info.motion !== false && !wb.info.calm
-        opacity: enabled ? 1 : 0.45
-        Sleek {
-            id: speedSlider
-            Layout.fillWidth: true
-            from: 0; to: 100; step: 5
-            value: Math.round((wb.info.speed !== undefined ? wb.info.speed : 0.5) * 100)
-            onPressedChanged: if (!pressed) wb.set("speed " + v)
-        }
-        PlasmaComponents.Label { text: speedSlider.v + " %"; font: Kirigami.Theme.smallFont }
-    }
-    Field { label: i18n("Strength")
-        visible: wb.ready && !!wb.info.living
-        enabled: wb.info.motion !== false && !wb.info.calm
-        opacity: enabled ? 1 : 0.45
-        Sleek {
-            id: strengthSlider
-            Layout.fillWidth: true
-            from: 0; to: 100; step: 5
-            value: Math.round((wb.info.strength !== undefined ? wb.info.strength : 0.5) * 100)
-            onPressedChanged: if (!pressed) wb.set("strength " + v)
-        }
-        PlasmaComponents.Label { text: strengthSlider.v + " %"; font: Kirigami.Theme.smallFont }
-    }
     Field { label: i18n("Hands")
         visible: wb.ready
         enabled: !!wb.info.watch
@@ -241,5 +198,48 @@ ColumnLayout {
                 border.color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.2)
             }
         }
+    }
+    // Living wallpapers (motion-1, Midgard 2026.12.4): Moving on/off, Speed and Strength (0…100,
+    // default 50) – `avola-wallpaper watch motion|speed|strength`, kept per theme like the watch
+    Field { label: i18n("Moving")
+        visible: wb.ready && !!wb.info.living
+        PlasmaComponents.Label {
+            Layout.fillWidth: true
+            text: wb.info.calm ? i18n("Still – animations are off (the calm button in the Avola menu)")
+                               : i18n("Living wallpapers – mist, water, stars, rain and snow move")
+            font: Kirigami.Theme.smallFont
+            wrapMode: Text.WordWrap
+        }
+        PlasmaComponents.Switch {
+            enabled: !wb.info.calm
+            checked: wb.info.motion !== false
+            onToggled: wb.set("motion " + (checked ? "on" : "off"))
+        }
+    }
+    Field { label: i18n("Speed")
+        visible: wb.ready && !!wb.info.living
+        enabled: wb.info.motion !== false && !wb.info.calm
+        opacity: enabled ? 1 : 0.45
+        Sleek {
+            id: speedSlider
+            Layout.fillWidth: true
+            from: 0; to: 100; step: 5
+            value: Math.round((wb.info.speed !== undefined ? wb.info.speed : 0.5) * 100)
+            onPressedChanged: if (!pressed) wb.set("speed " + v)
+        }
+        PlasmaComponents.Label { text: speedSlider.v + " %"; font: Kirigami.Theme.smallFont }
+    }
+    Field { label: i18n("Strength")
+        visible: wb.ready && !!wb.info.living
+        enabled: wb.info.motion !== false && !wb.info.calm
+        opacity: enabled ? 1 : 0.45
+        Sleek {
+            id: strengthSlider
+            Layout.fillWidth: true
+            from: 0; to: 100; step: 5
+            value: Math.round((wb.info.strength !== undefined ? wb.info.strength : 0.5) * 100)
+            onPressedChanged: if (!pressed) wb.set("strength " + v)
+        }
+        PlasmaComponents.Label { text: strengthSlider.v + " %"; font: Kirigami.Theme.smallFont }
     }
 }

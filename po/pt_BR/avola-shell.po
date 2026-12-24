@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Avola OS KDE shell\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 12:12+0100\n"
+"POT-Creation-Date: 2026-12-24 23:21+0100\n"
 "PO-Revision-Date: 2026-12-23\n"
 "Last-Translator: Claude for Avola OS\n"
 "Language-Team: pt_BR\n"
@@ -494,11 +494,11 @@ msgstr "{folder} {name}: não instalado ({value})"
 
 #: bin/avola-themes:350
 msgid ""
-"boot menu and login: Settings → Theme → \"Use <preset>\" (asks for the admin"
-" password)"
+"boot menu and login: Settings → Theme → \"Use <preset>\" (asks for the admin "
+"password)"
 msgstr ""
-"menu de boot e login: Configurações → Tema → \"Usar <predefinição>\" (pede a"
-" senha de administrador)"
+"menu de boot e login: Configurações → Tema → \"Usar <predefinição>\" (pede a "
+"senha de administrador)"
 
 #: bin/avola-themes:369
 msgid "no themes folder yet – choose one first (avola-themes folder <dir>)"
@@ -556,8 +556,8 @@ msgstr "o arquivo não é o tema que a lista indica"
 #: bin/avola-themes:531
 msgid "installing a theme file needs the test switch (Settings → Themes)"
 msgstr ""
-"instalar um arquivo de tema precisa do interruptor de teste (Configurações →"
-" Temas)"
+"instalar um arquivo de tema precisa do interruptor de teste (Configurações → "
+"Temas)"
 
 #: bin/avola-themes:534
 #, python-brace-format
@@ -629,8 +629,7 @@ msgstr "configuração desconhecida: {kv}"
 #, python-brace-format
 msgid "Focus blur: {kind}, strength {strength} %, lock screen {value}."
 msgstr ""
-"Desfoque de foco: {kind}, intensidade {strength} %, tela de bloqueio "
-"{value}."
+"Desfoque de foco: {kind}, intensidade {strength} %, tela de bloqueio {value}."
 
 #: bin/avola-wallpaper:542
 msgid "blurred too"
@@ -846,57 +845,57 @@ msgstr "o Plasma não conseguiu mudar os painéis: %s"
 msgid "behaviour must be always, covered or hidden"
 msgstr "o comportamento deve ser always, covered ou hidden"
 
-#: bin/avola-dock:216
+#: bin/avola-dock:222
 msgid "size must be 20–128 pixels or default"
 msgstr "o tamanho deve ser 20–128 pixels ou default"
 
-#: bin/avola-dock:221
+#: bin/avola-dock:227
 msgid "%s: size %s"
 msgstr "%s: tamanho %s"
 
-#: bin/avola-dock:235
+#: bin/avola-dock:241
 msgid "%s: bar %s"
 msgstr "%s: barra %s"
 
-#: bin/avola-dock:240
+#: bin/avola-dock:246
 msgid "bar size must be 20–96 pixels or default"
 msgstr "o tamanho da barra deve ser 20–96 pixels ou default"
 
-#: bin/avola-dock:245
+#: bin/avola-dock:251
 msgid "%s: bar size %s"
 msgstr "%s: tamanho da barra %s"
 
-#: bin/avola-dock:251
+#: bin/avola-dock:257
 msgid "button size must be 50–100 (%)"
 msgstr "o tamanho dos botões deve ser 50–100 (%)"
 
-#: bin/avola-dock:252
+#: bin/avola-dock:258
 msgid "buttons: size %s %%"
 msgstr "botões: tamanho %s %%"
 
-#: bin/avola-dock:255
+#: bin/avola-dock:261
 msgid "button opacity must be 0–100 (%)"
 msgstr "a opacidade dos botões deve ser 0–100 (%)"
 
-#: bin/avola-dock:257
+#: bin/avola-dock:263
 msgid "KDE original keeps KDE's look – button strength is a theme setting"
 msgstr ""
 "o KDE original mantém a aparência do KDE – a intensidade dos botões é uma "
 "configuração do tema"
 
-#: bin/avola-dock:258
+#: bin/avola-dock:264
 msgid "buttons: opacity %s %% (%s)"
 msgstr "botões: opacidade %s %% (%s)"
 
-#: bin/avola-dock:261
+#: bin/avola-dock:267
 msgid "pill roundness must be 0–100 (%)"
 msgstr "o arredondamento das pílulas deve ser 0–100 (%)"
 
-#: bin/avola-dock:262
+#: bin/avola-dock:268
 msgid "buttons: roundness %s %%"
 msgstr "botões: arredondamento %s %%"
 
-#: bin/avola-dock:281
+#: bin/avola-dock:287
 msgid "dock: %s (the top bar always sits on the edge)"
 msgstr "dock: %s (a barra superior fica sempre na borda)"
 
@@ -1021,8 +1020,8 @@ msgid ""
 "Claude Code is not installed yet – it is set up at the first login when "
 "there is a network."
 msgstr ""
-"O Claude Code ainda não está instalado – ele é configurado no primeiro login"
-" quando há rede."
+"O Claude Code ainda não está instalado – ele é configurado no primeiro login "
+"quando há rede."
 
 #: libexec/avola-claude-tab:21
 msgid "Install it now with:  curl -fsSL https://claude.ai/install.sh | bash"
@@ -1046,8 +1045,8 @@ msgid ""
 "good apps close at hand – for everyday work, for developers and for local "
 "AI. This short tour shows what we add."
 msgstr ""
-"O Avola quer ser um sistema que você simplesmente usa: tranquilo, difícil de"
-" quebrar e com bons apps à mão – para o dia a dia, para quem desenvolve e "
+"O Avola quer ser um sistema que você simplesmente usa: tranquilo, difícil de "
+"quebrar e com bons apps à mão – para o dia a dia, para quem desenvolve e "
 "para IA local. Este breve tour mostra o que nós acrescentamos."
 
 #: share/welcome/pages/01-Avola.qml:16
@@ -1088,8 +1087,8 @@ msgstr ""
 
 #: share/welcome/pages/03-PTLA.qml:15
 msgid ""
-"Pick apps from a hand-picked list that keeps growing – more than 150 so far."
-" See everything installed on this computer, remove what you don't need, and "
+"Pick apps from a hand-picked list that keeps growing – more than 150 so far. "
+"See everything installed on this computer, remove what you don't need, and "
 "give your app icons the colours of your theme."
 msgstr ""
 "Escolha apps de uma lista selecionada a dedo que não para de crescer – já "
@@ -1156,8 +1155,8 @@ msgstr "Avola DX: para quem desenvolve e para quem joga"
 
 #: share/welcome/pages/06-DX.qml:12
 msgid ""
-"The DX edition brings a complete development environment: Docker, Podman and"
-" Distrobox for containers, virtual machines with virt-manager, compilers, "
+"The DX edition brings a complete development environment: Docker, Podman and "
+"Distrobox for containers, virtual machines with virt-manager, compilers, "
 "debuggers, Git tools and much more, ready to use."
 msgstr ""
 "A edição DX traz um ambiente de desenvolvimento completo: Docker, Podman e "
@@ -1176,8 +1175,8 @@ msgstr ""
 
 #: share/welcome/pages/07-PULSE.qml:15
 msgid ""
-"The bar shows how busy your computer is. Click PULSE there for graphs of the"
-" processor with all its cores, the graphics card, memory, disk, network and "
+"The bar shows how busy your computer is. Click PULSE there for graphs of the "
+"processor with all its cores, the graphics card, memory, disk, network and "
 "battery."
 msgstr ""
 "A barra mostra o quanto seu computador está ocupado. Clique em PULSE para "
@@ -1190,9 +1189,9 @@ msgid ""
 "once how a build, a test or a local AI uses your computer, and which app "
 "needs the most."
 msgstr ""
-"Fixe o painel e ele fica aberto enquanto você trabalha. Ao desenvolver, você"
-" vê na hora como uma compilação, um teste ou uma IA local usa o computador, "
-"e qual app consome mais."
+"Fixe o painel e ele fica aberto enquanto você trabalha. Ao desenvolver, você "
+"vê na hora como uma compilação, um teste ou uma IA local usa o computador, e "
+"qual app consome mais."
 
 #: share/welcome/pages/08-Look.qml:11
 msgid "Make it yours"
@@ -1205,8 +1204,8 @@ msgid ""
 "find them all there, and much more."
 msgstr ""
 "Do bem simples ao totalmente exagerado: escolha tema, cores de destaque, "
-"papéis de parede, barra e dock. Clique em \"Avola settings\" na barra e você"
-" encontra tudo ali, e muito mais."
+"papéis de parede, barra e dock. Clique em \"Avola settings\" na barra e você "
+"encontra tudo ali, e muito mais."
 
 #: share/welcome/pages/08-Look.qml:13
 msgid ""
@@ -1224,8 +1223,8 @@ msgstr "Falar em vez de digitar"
 
 #: share/welcome/pages/09-Dictation.qml:12
 msgid ""
-"Press Meta (Windows) + A and talk. Press Meta+A again, and your words appear"
-" where the cursor is. That is ideal for brainstorming, notes and long "
+"Press Meta (Windows) + A and talk. Press Meta+A again, and your words appear "
+"where the cursor is. That is ideal for brainstorming, notes and long "
 "messages."
 msgstr ""
 "Pressione Meta (Windows) + A e fale. Pressione Meta+A de novo, e suas "
@@ -1238,6 +1237,6 @@ msgid ""
 "this computer. Dictation can hardly be more private. Only the first time, "
 "the speech model is downloaded (about 740 MB)."
 msgstr ""
-"Funciona totalmente offline: sem conta, sem nuvem, e sua voz nunca sai deste"
-" computador. É difícil ditar com mais privacidade. Só na primeira vez o "
+"Funciona totalmente offline: sem conta, sem nuvem, e sua voz nunca sai deste "
+"computador. É difícil ditar com mais privacidade. Só na primeira vez o "
 "modelo de voz é baixado (cerca de 740 MB)."

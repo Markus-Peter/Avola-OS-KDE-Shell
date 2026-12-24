@@ -9,14 +9,17 @@ import QtQuick.Controls as QQC2
 import org.kde.plasma.components as PlasmaComponents
 import org.kde.kirigami as Kirigami
 
-RowLayout {
+GridLayout {
     id: sp
+    // narrow (a column of the detached window): the mini screen above the cards
+    columns: width < Kirigami.Units.gridUnit * 28 ? 1 : 2
     property var panel
     property var st: ({ on: false, panels: [] })
     property int picking: 0                    // the panel the app picker adds to
     property var allApps: []
     Layout.fillWidth: true
-    spacing: Kirigami.Units.largeSpacing
+    columnSpacing: Kirigami.Units.largeSpacing
+    rowSpacing: Kirigami.Units.smallSpacing
 
     function refresh() {
         panel.app.exec.run("avola-sidepanels status", (code, out) => {
