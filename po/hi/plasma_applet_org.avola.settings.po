@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Avola OS KDE shell\n"
 "Report-Msgid-Bugs-To: https://github.com/Markus-Peter/Avola-OS-KDE-Shell\n"
-"POT-Creation-Date: 2026-12-24 23:21+0100\n"
+"POT-Creation-Date: 2026-12-24 23:46+0100\n"
 "PO-Revision-Date: 2026-12-23\n"
 "Last-Translator: Claude for Avola OS\n"
 "Language-Team: hi\n"
@@ -118,7 +118,7 @@ msgid "Bar icons"
 msgstr "बार के आइकन"
 
 #: plasmoid/org.avola.settings/contents/ui/BarColoursBox.qml:67
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1285
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1291
 msgid "Text colour"
 msgstr "टेक्स्ट का रंग"
 
@@ -161,11 +161,11 @@ msgstr "परेशान न करें"
 
 #: plasmoid/org.avola.settings/contents/ui/EffectsBox.qml:59
 msgid ""
-"This computer's graphics can't show window effects (no 3D acceleration – "
-"e.g. a virtual machine). KDE keeps them switched off."
+"This computer's graphics can't show window effects (no 3D acceleration – e."
+"g. a virtual machine). KDE keeps them switched off."
 msgstr ""
-"इस कंप्यूटर का ग्राफ़िक्स विंडो इफ़ेक्ट नहीं दिखा सकता (3D एक्सेलेरेशन नहीं "
-"– जैसे कोई वर्चुअल मशीन)। KDE इन्हें बंद रखता है।"
+"इस कंप्यूटर का ग्राफ़िक्स विंडो इफ़ेक्ट नहीं दिखा सकता (3D एक्सेलेरेशन नहीं – जैसे कोई वर्चुअल "
+"मशीन)। KDE इन्हें बंद रखता है।"
 
 #: plasmoid/org.avola.settings/contents/ui/EffectsBox.qml:64
 msgid "Effects"
@@ -474,7 +474,7 @@ msgstr "रंग"
 
 #: plasmoid/org.avola.settings/contents/ui/Panel.qml:309
 #: plasmoid/org.avola.settings/contents/ui/Panel.qml:909
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1292
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1298
 msgid "Theme colour"
 msgstr "थीम का रंग"
 
@@ -586,8 +586,7 @@ msgid ""
 "Blur needs 3D acceleration – this computer can't show it (e.g. a virtual "
 "machine)."
 msgstr ""
-"धुंधलेपन को 3D एक्सेलेरेशन चाहिए – यह कंप्यूटर इसे नहीं दिखा सकता (जैसे कोई "
-"वर्चुअल मशीन)।"
+"धुंधलेपन को 3D एक्सेलेरेशन चाहिए – यह कंप्यूटर इसे नहीं दिखा सकता (जैसे कोई वर्चुअल मशीन)।"
 
 #: plasmoid/org.avola.settings/contents/ui/Panel.qml:624
 msgid "From %1"
@@ -598,7 +597,7 @@ msgid "Busy pointer"
 msgstr "व्यस्त पॉइंटर"
 
 #: plasmoid/org.avola.settings/contents/ui/Panel.qml:664
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1312
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1318
 #: plasmoid/org.avola.settings/contents/ui/ThemeBox.qml:86
 msgid "Login screen"
 msgstr "लॉगिन स्क्रीन"
@@ -812,8 +811,8 @@ msgid ""
 "100 % = KDE's normal. The whole window fades, text too; video players and "
 "games stay solid."
 msgstr ""
-"100 % = KDE का सामान्य। पूरी विंडो हल्की होती है, टेक्स्ट भी; वीडियो प्लेयर "
-"और गेम ठोस रहते हैं।"
+"100 % = KDE का सामान्य। पूरी विंडो हल्की होती है, टेक्स्ट भी; वीडियो प्लेयर और गेम ठोस "
+"रहते हैं।"
 
 #: plasmoid/org.avola.settings/contents/ui/Panel.qml:969
 msgid "Pointer and window borders"
@@ -836,130 +835,130 @@ msgid "Back to the theme's own"
 msgstr "थीम के अपने पर वापस"
 
 #: plasmoid/org.avola.settings/contents/ui/Panel.qml:1019
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1070
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1212
 msgid "Avola's default (%1)"
 msgstr "Avola का डिफ़ॉल्ट (%1)"
 
 #: plasmoid/org.avola.settings/contents/ui/Panel.qml:1026
 msgid ""
-"Wider borders are easier to grab. Meta + right mouse button resizes a window"
-" from anywhere inside it."
+"Wider borders are easier to grab. Meta + right mouse button resizes a window "
+"from anywhere inside it."
 msgstr ""
-"चौड़े किनारे पकड़ने में आसान होते हैं। Meta + माउस का दायाँ बटन विंडो के "
-"अंदर कहीं से भी उसका आकार बदलता है।"
+"चौड़े किनारे पकड़ने में आसान होते हैं। Meta + माउस का दायाँ बटन विंडो के अंदर कहीं से भी "
+"उसका आकार बदलता है।"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1033
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1038
+msgid "Side panels"
+msgstr "साइड पैनल"
+
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1056
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1320
+msgid "Background"
+msgstr "पृष्ठभूमि"
+
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1064
+msgid "Theme"
+msgstr "थीम"
+
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1064
+msgid "Bing of the day"
+msgstr "आज का Bing"
+
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1064
+msgid "Own folder"
+msgstr "अपना फ़ोल्डर"
+
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1079
+msgid "Previous wallpaper"
+msgstr "पिछला वॉलपेपर"
+
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1089
+msgid "Slideshow"
+msgstr "स्लाइड शो"
+
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1097
+msgid "Next wallpaper"
+msgstr "अगला वॉलपेपर"
+
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1101
+msgid "Folder"
+msgstr "फ़ोल्डर"
+
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1155
+msgid "Bing and your own folder stay when you change the theme."
+msgstr "थीम बदलने पर Bing और आपका अपना फ़ोल्डर बने रहते हैं।"
+
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1173
 msgid "Caffeine"
 msgstr "कैफ़ीन"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1038
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1180
 msgid "Keep on"
 msgstr "चालू रखें"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1041
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1183
 msgctxt "caffeine"
 msgid "Off"
 msgstr "बंद"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1042
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1184
 msgctxt "caffeine without an end"
 msgid "No limit"
 msgstr "कोई सीमा नहीं"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1055
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1197
 msgid "Time %1"
 msgstr "समय %1"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1078
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1220
 msgid "On until %1, then the screen may dim, lock and sleep again."
 msgstr "%1 तक चालू, उसके बाद स्क्रीन फिर से मंद, लॉक और स्लीप हो सकती है।"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1079
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1221
 msgid ""
-"Keeps the screen on: no dimming, no lock, no sleep. A right click on the cup"
-" in the bar offers the same times."
+"Keeps the screen on: no dimming, no lock, no sleep. A right click on the cup "
+"in the bar offers the same times."
 msgstr ""
-"स्क्रीन को चालू रखता है: न मंद होना, न लॉक, न स्लीप। बार में कप पर दायाँ "
-"क्लिक यही समय देता है।"
+"स्क्रीन को चालू रखता है: न मंद होना, न लॉक, न स्लीप। बार में कप पर दायाँ क्लिक यही समय "
+"देता है।"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1091
-msgid "Side panels"
-msgstr "साइड पैनल"
-
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1109
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1314
-msgid "Background"
-msgstr "पृष्ठभूमि"
-
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1117
-msgid "Theme"
-msgstr "थीम"
-
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1117
-msgid "Bing of the day"
-msgstr "आज का Bing"
-
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1117
-msgid "Own folder"
-msgstr "अपना फ़ोल्डर"
-
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1132
-msgid "Previous wallpaper"
-msgstr "पिछला वॉलपेपर"
-
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1142
-msgid "Slideshow"
-msgstr "स्लाइड शो"
-
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1150
-msgid "Next wallpaper"
-msgstr "अगला वॉलपेपर"
-
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1154
-msgid "Folder"
-msgstr "फ़ोल्डर"
-
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1208
-msgid "Bing and your own folder stay when you change the theme."
-msgstr "थीम बदलने पर Bing और आपका अपना फ़ोल्डर बने रहते हैं।"
-
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1226
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1232
 msgid "Animations"
 msgstr "ऐनिमेशन"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1240
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1246
 msgid "Theme parts"
 msgstr "थीम के हिस्से"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1292
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1298
 msgid "White / black"
 msgstr "सफ़ेद / काला"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1302
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1308
 msgid "Boot and login (for every user)"
 msgstr "बूट और लॉगिन (सभी उपयोगकर्ताओं के लिए)"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1310
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1316
 msgid "Boot menu"
 msgstr "बूट मेनू"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1315
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1321
 msgid "Granite"
 msgstr "ग्रेनाइट"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1315
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1321
 msgid "Standing stones"
 msgstr "खड़े पत्थर"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1321
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1327
 msgid ""
 "Asks for the admin password. Boot menu at the next start, login at the next "
 "login. The boot splash stays as it is for now."
 msgstr ""
-"एडमिन पासवर्ड माँगता है। बूट मेनू अगली शुरुआत पर, लॉगिन अगले लॉगिन पर। बूट "
-"स्प्लैश अभी जैसा है वैसा रहेगा।"
+"एडमिन पासवर्ड माँगता है। बूट मेनू अगली शुरुआत पर, लॉगिन अगले लॉगिन पर। बूट स्प्लैश अभी "
+"जैसा है वैसा रहेगा।"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1327
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1333
 msgid "Apply"
 msgstr "लागू करें"
 
@@ -1049,8 +1048,8 @@ msgid ""
 "The login screen in this preset's colours – for every user. Asks for the "
 "admin password. (The boot menu is always Avola OS's.)"
 msgstr ""
-"इस प्रीसेट के रंगों में लॉगिन स्क्रीन – सभी उपयोगकर्ताओं के लिए। एडमिन "
-"पासवर्ड माँगता है। (बूट मेनू हमेशा Avola OS का ही रहता है।)"
+"इस प्रीसेट के रंगों में लॉगिन स्क्रीन – सभी उपयोगकर्ताओं के लिए। एडमिन पासवर्ड माँगता है। "
+"(बूट मेनू हमेशा Avola OS का ही रहता है।)"
 
 #: plasmoid/org.avola.settings/contents/ui/ThemeBox.qml:98
 msgid "Image's own"
@@ -1172,9 +1171,7 @@ msgstr "रीसेट करें"
 msgid ""
 "Back to Avola's look: its colours, Avola gold, soft glow. The wallpaper "
 "stays."
-msgstr ""
-"Avola के रूप पर वापस: उसके रंग, Avola सुनहरा, हल्की चमक। वॉलपेपर बना रहता "
-"है।"
+msgstr "Avola के रूप पर वापस: उसके रंग, Avola सुनहरा, हल्की चमक। वॉलपेपर बना रहता है।"
 
 #: plasmoid/org.avola.settings/contents/ui/ThemeGallery.qml:218
 msgid "Update"
@@ -1220,9 +1217,7 @@ msgstr "परीक्षण थीमें"
 msgid ""
 "Install a theme file that isn't signed – for trying themes before they are "
 "published"
-msgstr ""
-"बिना हस्ताक्षर वाली थीम फ़ाइल इंस्टॉल करें – प्रकाशन से पहले थीम आज़माने के "
-"लिए"
+msgstr "बिना हस्ताक्षर वाली थीम फ़ाइल इंस्टॉल करें – प्रकाशन से पहले थीम आज़माने के लिए"
 
 #: plasmoid/org.avola.settings/contents/ui/ThemeGallery.qml:300
 msgid "Install a theme file…"

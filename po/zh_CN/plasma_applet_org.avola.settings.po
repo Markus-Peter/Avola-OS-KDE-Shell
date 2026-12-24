@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Avola OS KDE shell\n"
 "Report-Msgid-Bugs-To: https://github.com/Markus-Peter/Avola-OS-KDE-Shell\n"
-"POT-Creation-Date: 2026-12-24 23:21+0100\n"
+"POT-Creation-Date: 2026-12-24 23:46+0100\n"
 "PO-Revision-Date: 2026-12-23\n"
 "Last-Translator: Claude for Avola OS\n"
 "Language-Team: zh_CN\n"
@@ -116,7 +116,7 @@ msgid "Bar icons"
 msgstr "栏图标"
 
 #: plasmoid/org.avola.settings/contents/ui/BarColoursBox.qml:67
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1285
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1291
 msgid "Text colour"
 msgstr "文字颜色"
 
@@ -159,9 +159,11 @@ msgstr "勿扰"
 
 #: plasmoid/org.avola.settings/contents/ui/EffectsBox.qml:59
 msgid ""
-"This computer's graphics can't show window effects (no 3D acceleration – "
-"e.g. a virtual machine). KDE keeps them switched off."
-msgstr "这台电脑的显卡无法显示窗口特效（没有 3D 加速 – 例如虚拟机）。KDE 会让它们保持关闭。"
+"This computer's graphics can't show window effects (no 3D acceleration – e."
+"g. a virtual machine). KDE keeps them switched off."
+msgstr ""
+"这台电脑的显卡无法显示窗口特效（没有 3D 加速 – 例如虚拟机）。KDE 会让它们保持"
+"关闭。"
 
 #: plasmoid/org.avola.settings/contents/ui/EffectsBox.qml:64
 msgid "Effects"
@@ -470,7 +472,7 @@ msgstr "颜色"
 
 #: plasmoid/org.avola.settings/contents/ui/Panel.qml:309
 #: plasmoid/org.avola.settings/contents/ui/Panel.qml:909
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1292
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1298
 msgid "Theme colour"
 msgstr "主题色"
 
@@ -592,7 +594,7 @@ msgid "Busy pointer"
 msgstr "忙碌指针"
 
 #: plasmoid/org.avola.settings/contents/ui/Panel.qml:664
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1312
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1318
 #: plasmoid/org.avola.settings/contents/ui/ThemeBox.qml:86
 msgid "Login screen"
 msgstr "登录屏幕"
@@ -805,7 +807,9 @@ msgstr "其他"
 msgid ""
 "100 % = KDE's normal. The whole window fades, text too; video players and "
 "games stay solid."
-msgstr "100 % = KDE 的常规效果。整个窗口都会变淡，包括文字；视频播放器和游戏保持不透明。"
+msgstr ""
+"100 % = KDE 的常规效果。整个窗口都会变淡，包括文字；视频播放器和游戏保持不透"
+"明。"
 
 #: plasmoid/org.avola.settings/contents/ui/Panel.qml:969
 msgid "Pointer and window borders"
@@ -828,124 +832,127 @@ msgid "Back to the theme's own"
 msgstr "恢复为主题自带"
 
 #: plasmoid/org.avola.settings/contents/ui/Panel.qml:1019
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1070
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1212
 msgid "Avola's default (%1)"
 msgstr "Avola 的默认值（%1）"
 
 #: plasmoid/org.avola.settings/contents/ui/Panel.qml:1026
 msgid ""
-"Wider borders are easier to grab. Meta + right mouse button resizes a window"
-" from anywhere inside it."
+"Wider borders are easier to grab. Meta + right mouse button resizes a window "
+"from anywhere inside it."
 msgstr "边框越宽越容易抓取。Meta + 鼠标右键可在窗口内任意位置调整窗口大小。"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1033
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1038
+msgid "Side panels"
+msgstr "侧面板"
+
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1056
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1320
+msgid "Background"
+msgstr "背景"
+
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1064
+msgid "Theme"
+msgstr "主题"
+
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1064
+msgid "Bing of the day"
+msgstr "Bing 每日一图"
+
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1064
+msgid "Own folder"
+msgstr "自己的文件夹"
+
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1079
+msgid "Previous wallpaper"
+msgstr "上一张壁纸"
+
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1089
+msgid "Slideshow"
+msgstr "幻灯片"
+
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1097
+msgid "Next wallpaper"
+msgstr "下一张壁纸"
+
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1101
+msgid "Folder"
+msgstr "文件夹"
+
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1155
+msgid "Bing and your own folder stay when you change the theme."
+msgstr "更换主题时，Bing 和你自己的文件夹会保留。"
+
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1173
 msgid "Caffeine"
 msgstr "咖啡因"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1038
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1180
 msgid "Keep on"
 msgstr "保持开启"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1041
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1183
 msgctxt "caffeine"
 msgid "Off"
 msgstr "关"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1042
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1184
 msgctxt "caffeine without an end"
 msgid "No limit"
 msgstr "不限时"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1055
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1197
 msgid "Time %1"
 msgstr "时长 %1"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1078
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1220
 msgid "On until %1, then the screen may dim, lock and sleep again."
 msgstr "开启至 %1,之后屏幕可再次变暗、锁定和睡眠。"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1079
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1221
 msgid ""
-"Keeps the screen on: no dimming, no lock, no sleep. A right click on the cup"
-" in the bar offers the same times."
-msgstr "保持屏幕常亮:不变暗、不锁定、不睡眠。右键点击栏中的杯子可选择相同的时长。"
+"Keeps the screen on: no dimming, no lock, no sleep. A right click on the cup "
+"in the bar offers the same times."
+msgstr ""
+"保持屏幕常亮:不变暗、不锁定、不睡眠。右键点击栏中的杯子可选择相同的时长。"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1091
-msgid "Side panels"
-msgstr "侧面板"
-
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1109
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1314
-msgid "Background"
-msgstr "背景"
-
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1117
-msgid "Theme"
-msgstr "主题"
-
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1117
-msgid "Bing of the day"
-msgstr "Bing 每日一图"
-
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1117
-msgid "Own folder"
-msgstr "自己的文件夹"
-
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1132
-msgid "Previous wallpaper"
-msgstr "上一张壁纸"
-
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1142
-msgid "Slideshow"
-msgstr "幻灯片"
-
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1150
-msgid "Next wallpaper"
-msgstr "下一张壁纸"
-
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1154
-msgid "Folder"
-msgstr "文件夹"
-
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1208
-msgid "Bing and your own folder stay when you change the theme."
-msgstr "更换主题时，Bing 和你自己的文件夹会保留。"
-
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1226
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1232
 msgid "Animations"
 msgstr "动画"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1240
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1246
 msgid "Theme parts"
 msgstr "主题组成部分"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1292
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1298
 msgid "White / black"
 msgstr "白 / 黑"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1302
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1308
 msgid "Boot and login (for every user)"
 msgstr "启动和登录（适用于所有用户）"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1310
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1316
 msgid "Boot menu"
 msgstr "启动菜单"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1315
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1321
 msgid "Granite"
 msgstr "花岗岩"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1315
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1321
 msgid "Standing stones"
 msgstr "立石"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1321
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1327
 msgid ""
 "Asks for the admin password. Boot menu at the next start, login at the next "
 "login. The boot splash stays as it is for now."
-msgstr "需要管理员密码。启动菜单在下次启动时生效，登录在下次登录时生效。启动画面暂时保持不变。"
+msgstr ""
+"需要管理员密码。启动菜单在下次启动时生效，登录在下次登录时生效。启动画面暂时"
+"保持不变。"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1327
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1333
 msgid "Apply"
 msgstr "应用"
 
@@ -1034,7 +1041,9 @@ msgstr "使用此预设"
 msgid ""
 "The login screen in this preset's colours – for every user. Asks for the "
 "admin password. (The boot menu is always Avola OS's.)"
-msgstr "采用此预设颜色的登录屏幕 – 适用于所有用户。需要管理员密码。（启动菜单始终是 Avola OS 自带的。）"
+msgstr ""
+"采用此预设颜色的登录屏幕 – 适用于所有用户。需要管理员密码。（启动菜单始终是 "
+"Avola OS 自带的。）"
 
 #: plasmoid/org.avola.settings/contents/ui/ThemeBox.qml:98
 msgid "Image's own"

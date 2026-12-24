@@ -279,9 +279,9 @@ The nudge now runs at every login, whatever the animations. VM check open.
 
 ## Order of the boxes, and as its own window (Markus 2026-12-24)
 - **Order:** Desktop · Side panels · Look (themes) · **Background** right under the themes (picture, focus blur, watch, moving) ·
-  **Animations** last (KDE's window effects + Burn My Windows, `EffectsBox`; was under Windows). Fold keys `background`, `animations`.
-- **Columns by width:** one (default, 32 grid units wide), two from 44 (Desktop, Side panels | Look, Background, Animations), three
-  from 66, only in the window (Desktop, Animations | Look, Background | Side panels). Positions are worked out in `Panel.qml` (`grid`), not by a
+  **Caffeine** · **Animations** last (KDE's window effects + Burn My Windows, `EffectsBox`; was under Windows). Fold keys `background`, `animations`.
+- **Columns by width:** one (default, 32 grid units wide), two from 44 (Desktop, Side panels | Look, Background, Caffeine, Animations), three
+  from 66, only in the window (Desktop, Caffeine, Animations | Look, Background | Side panels). Positions are worked out in `Panel.qml` (`grid`), not by a
   GridLayout – that leaves holes beside a tall box. KDE saves the pop-up's size when it closes.
 - **As a window:** the button beside the pin ("Open as a window"). `main.qml` shows a second `Panel` in a normal window of
   plasmashell; same settings, same folds. Closing it puts it back into the menu; while it is open, the bar's button brings it to the
@@ -314,7 +314,7 @@ grab and the pointer small on a 4K screen.
 - VM check: does the pointer resize at once in KWin and running apps (X11 apps may need a restart)?
 
 ## Caffeine (Markus 2026-12-24)
-Desktop → "Caffeine" (folds, key `caffeine`), under Pointer and window borders: Off | three times | No limit,
+"Caffeine", its own box above Animations (folds, key `caffeine`): Off | three times | No limit,
 and a slider for each time (15 minutes to 12 hours, 15-minute steps). The same times as in the cup's right-click menu – see
 `docs/avola-menu.md` → "Caffeine's timer".
 

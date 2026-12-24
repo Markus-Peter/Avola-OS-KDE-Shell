@@ -1,5 +1,5 @@
 // The opened panel (Markus 2026-12-19; order of 2026-12-24): Desktop, Side panels, Look (theme gallery, colours, glow …),
-// Background (with the watch), Animations – in one to three columns by width. The same panel is shown in the pop-up and,
+// Background (with the watch), Caffeine, Animations – in one to three columns by width. The same panel is shown in the pop-up and,
 // detached, in its own window (main.qml). Blocks reload their state when the panel
 // opens (app.changed). Every control runs an Avola command, which only sets
 // KDE's own settings.
@@ -267,9 +267,9 @@ Item {
         QQC2.ScrollBar.vertical.policy: QQC2.ScrollBar.vertical.size < 1 ? QQC2.ScrollBar.AlwaysOn : QQC2.ScrollBar.AlwaysOff
 
         // The boxes in one, two or three columns, by width (Markus 2026-12-24) – each box says what is above it:
-        //   1: Desktop, Side panels, Look, Background, Animations
-        //   2: Desktop, Side panels | Look, Background, Animations
-        //   3 (only in the window): Desktop, Animations | Look, Background | Side panels
+        //   1: Desktop, Side panels, Look, Background, Caffeine, Animations
+        //   2: Desktop, Side panels | Look, Background, Caffeine, Animations
+        //   3 (only in the window): Desktop, Caffeine, Animations | Look, Background | Side panels
         // An Item and not a GridLayout: there one tall box leaves a hole beside it.
         Item {
             id: grid
@@ -1028,59 +1028,6 @@ Item {
                     opacity: 0.6
                 }
                 }
-
-                // Caffeine's three times (Markus 2026-12-24) – the same ones as in the cup's right-click menu
-                Sub { text: i18n("Caffeine"); fold: "caffeine"; panel: panel }
-                ColumnLayout {      // folds with its heading
-                    Layout.fillWidth: true
-                    spacing: Math.round(Kirigami.Units.smallSpacing * 0.75)
-                    visible: !panel.isFolded("caffeine")
-                    Field { label: i18n("Keep on")
-                        Seg {
-                            Layout.fillWidth: true
-                            options: [["off", i18nc("caffeine", "Off")]]
-                                .concat(app.caffeineTimes.map((m, i) => ["" + i, app.timeText(m)]), [["on", i18nc("caffeine without an end", "No limit")]])
-                            value: !app.caffeine ? "off" : app.caffeineUntil === 0 ? "on" : "" + app.caffeineTimes.indexOf(app.caffeineChoice)
-                            onPicked: (v) => {
-                                if (v === "off") { if (app.caffeine) app.toggleCaffeine(); }
-                                else app.startCaffeine(v === "on" ? 0 : app.caffeineTimes[parseInt(v)]);
-                            }
-                        }
-                    }
-                    Repeater {
-                        model: 3
-                        Field {
-                            id: timeRow
-                            required property int index
-                            label: i18n("Time %1", index + 1)
-                            Sleek {
-                                id: timeSlider
-                                Layout.fillWidth: true
-                                from: 15; to: 720; step: 15
-                                value: app.caffeineTimes[timeRow.index]
-                                onPressedChanged: if (!pressed) app.setCaffeineTime(timeRow.index, v)
-                            }
-                            PlasmaComponents.Label { text: app.timeText(timeSlider.v); font: Kirigami.Theme.smallFont
-                                                     Layout.preferredWidth: Kirigami.Units.gridUnit * 3.6 }
-                            PlasmaComponents.ToolButton {
-                                readonly property int std: [120, 240, 480][timeRow.index]
-                                icon.name: "edit-undo"
-                                enabled: timeSlider.v !== std
-                                onClicked: { timeSlider.value = std; app.setCaffeineTime(timeRow.index, std); }
-                                PlasmaComponents.ToolTip { text: i18n("Avola's default (%1)", app.timeText(parent.std)) }
-                            }
-                        }
-                    }
-                    PlasmaComponents.Label {
-                        Layout.fillWidth: true
-                        Layout.leftMargin: Kirigami.Units.gridUnit * 4.2 + Kirigami.Units.smallSpacing
-                        wrapMode: Text.WordWrap
-                        text: app.caffeineEnds ? i18n("On until %1, then the screen may dim, lock and sleep again.", app.caffeineEnds)
-                             : i18n("Keeps the screen on: no dimming, no lock, no sleep. A right click on the cup in the bar offers the same times.")
-                        font: Kirigami.Theme.smallFont
-                        opacity: 0.6
-                    }
-                }
             }
 
             // ==== Side panels (Markus 2026-12-21): four small KDE panels at the screen sides =======
@@ -1219,9 +1166,68 @@ Item {
                 }
             }
 
+            // ==== Caffeine, above the animations (Markus 2026-12-24) – the same three times as in the cup's right-click menu ====
+            Box {
+                id: boxCaff
+                x: grid.columns === 3 ? 0 : boxLook.x; y: grid.columns === 3 ? grid.under(boxDesk) : grid.under(boxBack); width: grid.cw; height: implicitHeight
+                title: i18n("Caffeine")
+                icon: "preferences-desktop-screensaver"
+                fold: "caffeine"
+                panel: panel
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: Math.round(Kirigami.Units.smallSpacing * 0.75)
+                    Field { label: i18n("Keep on")
+                        Seg {
+                            Layout.fillWidth: true
+                            options: [["off", i18nc("caffeine", "Off")]]
+                                .concat(app.caffeineTimes.map((m, i) => ["" + i, app.timeText(m)]), [["on", i18nc("caffeine without an end", "No limit")]])
+                            value: !app.caffeine ? "off" : app.caffeineUntil === 0 ? "on" : "" + app.caffeineTimes.indexOf(app.caffeineChoice)
+                            onPicked: (v) => {
+                                if (v === "off") { if (app.caffeine) app.toggleCaffeine(); }
+                                else app.startCaffeine(v === "on" ? 0 : app.caffeineTimes[parseInt(v)]);
+                            }
+                        }
+                    }
+                    Repeater {
+                        model: 3
+                        Field {
+                            id: timeRow
+                            required property int index
+                            label: i18n("Time %1", index + 1)
+                            Sleek {
+                                id: timeSlider
+                                Layout.fillWidth: true
+                                from: 15; to: 720; step: 15
+                                value: app.caffeineTimes[timeRow.index]
+                                onPressedChanged: if (!pressed) app.setCaffeineTime(timeRow.index, v)
+                            }
+                            PlasmaComponents.Label { text: app.timeText(timeSlider.v); font: Kirigami.Theme.smallFont
+                                                     Layout.preferredWidth: Kirigami.Units.gridUnit * 3.6 }
+                            PlasmaComponents.ToolButton {
+                                readonly property int std: [120, 240, 480][timeRow.index]
+                                icon.name: "edit-undo"
+                                enabled: timeSlider.v !== std
+                                onClicked: { timeSlider.value = std; app.setCaffeineTime(timeRow.index, std); }
+                                PlasmaComponents.ToolTip { text: i18n("Avola's default (%1)", app.timeText(parent.std)) }
+                            }
+                        }
+                    }
+                    PlasmaComponents.Label {
+                        Layout.fillWidth: true
+                        Layout.leftMargin: Kirigami.Units.gridUnit * 4.2 + Kirigami.Units.smallSpacing
+                        wrapMode: Text.WordWrap
+                        text: app.caffeineEnds ? i18n("On until %1, then the screen may dim, lock and sleep again.", app.caffeineEnds)
+                             : i18n("Keeps the screen on: no dimming, no lock, no sleep. A right click on the cup in the bar offers the same times.")
+                        font: Kirigami.Theme.smallFont
+                        opacity: 0.6
+                    }
+                }
+            }
+
             // ==== Animations, last (Markus 2026-12-24): KDE's window effects + Burn My Windows (EffectsBox.qml) ====
             Box {
-                x: grid.columns === 3 ? 0 : boxLook.x; y: grid.columns === 3 ? grid.under(boxDesk) : grid.under(boxBack); width: grid.cw; height: implicitHeight
+                x: boxCaff.x; y: grid.under(boxCaff); width: grid.cw; height: implicitHeight
                 id: boxAnim
                 title: i18n("Animations")
                 icon: "preferences-desktop-effects"
