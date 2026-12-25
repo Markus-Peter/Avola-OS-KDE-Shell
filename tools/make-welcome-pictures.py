@@ -283,14 +283,17 @@ def dx(c, mode):             # code, containers, a virtual machine, games
 
 
 
-def guitar(c, electric):     # PLUG's guitars, from Linux-Apps app-plug/tools/plug-mark-paths.json (coloured as in its plug-mark.py)
-    P = json.loads((APPS / 'app-plug/tools/plug-mark-paths.json').read_text())
-    f = lambda k, col: f'<path d="{P[k]}" fill="{col}"/>'
-    b = f('head', c['ink']) + line(P['tunerLines'], c['ink'], .48) + f('tunerBtns', c['ink']) + f('posts', c['bg']) + f('nut', c['gold'])
-    if electric:
-        return (b + f('body', c['gold']) + f('neck', c['ink']) + f('pickups', c['on']) + f('covers', c['card'] if c['on'] == '#FFFFFF' else c['ink'])
-                + f('bridge', c['on']) + f('knobs', c['on']) + f('jackPlate', c['on']) + f('plugPlugged', c['ink']))
-    return b + f('acBody', c['gold']) + f('neck', c['ink']) + f('acHole', c['on']) + line(P['acBridge'], c['on'], 1.23)
+def guitar(c, electric):     # PLUG's guitars (the electric one is the guitar Markus built himself), from Linux-Apps
+    P = json.loads((APPS / 'app-plug/tools/plug-mark-paths.json').read_text())      # layers with roles, 100 x 100
+    col = {'accent': c['gold'], 'ink': c['ink'], 'ground': c['on'], 'mid': c['dim']}
+    of = lambda role: col[P['roles'][role]]
+    b = ''
+    for l in P['electric'] + [x for x in P['plugged'] if 'fill' in x] if electric else P['acoustic']:     # the plug; its cable is plug_page's
+        a = f'fill="{of(l["fill"])}"' if 'fill' in l else 'fill="none"'
+        if 'stroke' in l:
+            a += f' stroke="{of(l["stroke"])}" stroke-width="{l["width"]}" stroke-linejoin="round" stroke-linecap="round"'
+        b += f'<path d="{l["d"]}" {a}/>'
+    return b
 
 
 def note(x, y, s, col, o=1):
@@ -302,18 +305,18 @@ def plug_page(c, mode):      # plugged: the electric guitar on its amplifier, on
         f'<stop offset="{o}" stop-color="{c["gold"]}" stop-opacity="{a}"/>' for o, a in ((0, .34), (.55, .12), (1, 0))) + '</radialGradient></defs>'
     b += line('M285 34V246', c['line'], 2, 'stroke-dasharray="2 9"')
     # left: guitar, cable, amplifier, and out into the net
-    b += line('M78 224C84 262 150 262 172 246C190 232 186 214 206 214', c['ink'], 5)
-    b += at(-38, -20, 5.1, guitar(c, True))
     b += rect(196, 150, 72, 86, 9, c['win'], f'stroke="{c["gold"]}" stroke-width="2.4"') + rect(204, 158, 56, 12, 4, c['card'])
     b += ''.join(f'<circle cx="{211 + 10 * i}" cy="164" r="2.6" fill="{c["gold"] if i == 0 else c["dim"]}"/>' for i in range(4))
     b += f'<circle cx="238" cy="204" r="22" fill="{c["card"]}" stroke="{c["line"]}" stroke-width="2"/><circle cx="238" cy="204" r="8" fill="{c["dim"]}"/>'
+    b += line('M160 184C186 184 184 206 170 222C156 240 180 258 192 240C199 227 190 214 206 214', c['ink'], 4.6)
     b += rect(200, 208, 12, 12, 3, c['ink'])
     b += line('M232 138V108M224 116l8-8 8 8', c['gold'], 3.4)
     b += f'<circle cx="232" cy="72" r="23" fill="{c["win"]}" stroke="{c["gold"]}" stroke-width="2.8"/><ellipse cx="232" cy="72" rx="10" ry="23" fill="none" stroke="{c["gold"]}" stroke-width="2"/>'
     b += line('M209 72H255M213 60H251M213 84H251', c['gold'], 2)
+    b += at(-20, 22, 2.25, guitar(c, True))
     # right: a spotlight, the acoustic guitar, notes, the cable left on the floor
     b += '<ellipse cx="412" cy="138" rx="124" ry="132" fill="url(#u)"/>' + f'<ellipse cx="404" cy="234" rx="92" ry="11" fill="{c["gold"]}" fill-opacity=".16"/>'
-    b += at(270, -12, 5.35, guitar(c, False).replace('fill="none"', 'fill="none"'))
+    b += at(299, 20, 2.25, guitar(c, False))
     b += note(356, 84, 1.5, c['ink']) + note(326, 128, 1.15, c['ink'], .6) + note(498, 146, 1.35, c['ink'], .85) + note(524, 100, 1.0, c['ink'], .5)
     b += line('M540 226C520 212 500 226 508 238C516 250 486 254 474 244', c['dim'], 4)
     return b + at(474, 244, 1, f'<g transform="rotate(200)"><rect x="-1" y="-5.5" width="15" height="11" rx="3" fill="{c["dim"]}"/><rect x="14" y="-2" width="12" height="4" rx="2" fill="{c["dim"]}"/></g>')
