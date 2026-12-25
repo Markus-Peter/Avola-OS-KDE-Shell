@@ -178,6 +178,7 @@ panels().forEach(function (p) {
     if (p.lengthMode == \"fit\") { p.floating = floating; return; }      // the dock
     p.floating = false;                                                   // a full-width bar
     var w = screenGeometry(p.screen).width - 2 * gap;
+    if (!(w > 200)) return;                                               // its screen is unplugged right now
     p.lengthMode = \"custom\";
     p.alignment = \"center\";
     p.maximumLength = w;

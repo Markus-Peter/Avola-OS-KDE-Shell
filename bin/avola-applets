@@ -145,16 +145,19 @@ def cmd_set(name, on):
 var lay = {json.dumps(lay)}, loc = {json.dumps(loc)}, types = {json.dumps(types)};
 var cfg = {json.dumps(st.get("weatherConfig") or {})};
 var known = typeof knownWidgetTypes !== "undefined" ? knownWidgetTypes : [];
-var present = false, target = null;
+// one place per screen: the main screen's bar and, with "every screen", each other one
+var present = {{}}, target = {{}};
 panels().forEach(function (p) {{
-    p.widgets().forEach(function (w) {{ if (types.indexOf(w.type) >= 0) present = true; }});
-    if (p.location === loc && !target) target = p;
+    var n = p.readConfig("avolaScreen", "0") || "0";
+    p.widgets().forEach(function (w) {{ if (types.indexOf(w.type) >= 0) present[n] = true; }});
+    if (p.location === loc && !target[n] && !p.readConfig("avolaSide", "")) target[n] = p;
 }});
-if (!present && target && known.indexOf(types[0]) >= 0) {{
+Object.keys(target).forEach(function (n) {{
+    if (present[n] || known.indexOf(types[0]) < 0) return;
     var order = (ORDER[lay] || ORDER.top)[loc] || ORDER.top.top;
-    var w = place(target, order, types[0]);
+    var w = place(target[n], order, types[0]);
     if (types[0] === "org.kde.plasma.weather" && cfg.keys) {{ restore(w, cfg, []); w.reloadConfig(); }}
-}}
+}});
 """
         evaluate(js)
         # new Avola widgets get the saved button size, strength and roundness

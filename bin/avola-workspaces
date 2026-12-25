@@ -1,0 +1,20 @@
+#!/usr/bin/bash
+# avola-workspaces – every screen with its own workspaces (Markus 2026-12-25, "like COSMIC").
+#
+#   avola-workspaces independent on|off   on: a swipe or shortcut switches only the screen with the mouse
+#   avola-workspaces status               prints: on or off
+#
+# KDE first: KDE's own setting (Plasma 6.7+), System Settings → Window Management → Virtual Desktops →
+# "Switch desktops independently for each screen". Only switched here; KDE's default is off.
+set -euo pipefail
+case ${1:-} in
+    independent)
+        case ${2:-} in on) v=true ;; off) v=false ;; *) echo "usage: avola-workspaces independent on|off" >&2; exit 1 ;; esac
+        kwriteconfig6 --file kwinrc --group Windows --key PerOutputVirtualDesktops --type bool "${v}"
+        busctl --user call org.kde.KWin /KWin org.kde.KWin reconfigure >/dev/null
+        ;;
+    status)
+        [[ $(kreadconfig6 --file kwinrc --group Windows --key PerOutputVirtualDesktops --default false) == true ]] && echo on || echo off
+        ;;
+    *) sed -n '2,8p' "$0"; exit 1 ;;
+esac

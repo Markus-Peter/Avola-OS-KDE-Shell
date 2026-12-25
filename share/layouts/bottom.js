@@ -9,11 +9,26 @@ var launchers = @LAUNCHERS@;
 var clock = typeof knownWidgetTypes !== "undefined" && knownWidgetTypes.indexOf("org.avola.center") >= 0
     ? "org.avola.center" : "org.kde.plasma.digitalclock";
 
-panels().forEach(function (p) { p.remove(); });
+// Which screens get the bars (Markus 2026-12-25, avola-layout screens main|every): avola-layout puts
+// AVOLA_BUILD (Plasma's screen numbers, 0 = the main screen) in front; with AVOLA_ADD the panels that are
+// there stay and only the missing screens are added. The bars of the other screens carry avolaScreen=<n>.
+var addOnly = typeof AVOLA_ADD !== "undefined" && AVOLA_ADD;
+if (!addOnly) panels().forEach(function (p) { p.remove(); });
+(typeof AVOLA_BUILD !== "undefined" ? AVOLA_BUILD : [0]).forEach(function (n) { buildScreen(n); });
 
+function newPanel(n) {
+    var p = new Panel;
+    if (n > 0) {
+        p.writeConfig("avolaScreen", String(n));
+        p.screen = n;
+    }
+    return p;
+}
+
+function buildScreen(screenNo) {
 // One panel across the full bottom (Markus 2026-12-19: the islands tried in 45.20261219.2/.3
 // are gone again; the tray sits inside the panel, so there is no gap before it).
-var panel = new Panel;
+var panel = newPanel(screenNo);
 panel.location = "bottom";
 panel.height = @DOCK_HEIGHT@;           // avola-dock size
 panel.hiding = "@DOCK_HIDING@";         // avola-dock behaviour
@@ -34,6 +49,8 @@ if (hasWidget("org.avola.settings")) panel.addWidget("org.avola.settings");
 var tasks = panel.addWidget("org.kde.plasma.icontasks");
 tasks.currentConfigGroup = ["General"];
 tasks.writeConfig("launchers", launchers);
+// a dock on every screen shows the windows of its own screen (KDE\'s "Show only tasks from the current screen")
+tasks.writeConfig("showOnlyCurrentScreen", typeof AVOLA_EVERY !== "undefined" && AVOLA_EVERY);
 panel.addWidget("org.kde.plasma.marginsseparator");
 // System meters before the tray, then show desktop
 if (show("meters") && hasWidget("org.avola.meters")) panel.addWidget("org.avola.meters");
@@ -43,7 +60,7 @@ panel.addWidget("org.kde.plasma.showdesktop");
 // Slim top bar with the Avola Center, exactly in the middle; it hides like
 // a dock and slides in at the top edge (Markus 2026-12-14): the Center, the weather and the
 // terminal table (Yakuake drops down from the top). Avola settings is in the Avola menu below.
-var top = new Panel;
+var top = newPanel(screenNo);
 top.location = "top";
 top.height = @BAR_HEIGHT@;              // avola-dock barsize (default 1.8 grid units)
 top.floating = false;                  // full-width bars always sit on the screen edge (Markus 2026-12-23)
@@ -56,6 +73,7 @@ top.addWidget("org.kde.plasma.panelspacer");
 addWeather(top);
 addTerminalTable(top);      // Yakuake drops down right under it
 top.addWidget("org.kde.plasma.panelspacer");
+}
 
 // KDE's system tray, with its icons scaled to the panel height (KDE's own "Panel icon size:
 // scale with panel height", scaleIconsToFit, in the tray's inner containment)

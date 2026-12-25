@@ -10,7 +10,7 @@
   avola-sidepanels position <n> float|attach
   avola-sidepanels size <n> <pixels|default>
   avola-sidepanels content <n> apps|plug    what the panel holds: apps (Quick launch) or PLUG's dock strip
-  avola-sidepanels add <n> <app.desktop>    an app from the menu
+  avola-sidepanels add <n> <app.desktop>    an app from the menu (PLUG into an empty panel: its whole strip)
   avola-sidepanels remove <n> <app.desktop>
   avola-sidepanels move <n> <app.desktop> left|right
   avola-sidepanels apps                     JSON: the menu's apps [{id, name, icon}] (for the picker)
@@ -52,6 +52,7 @@ STATE = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") /
 FILE = STATE / "sidepanels.json"
 DRY = os.environ.get("AVOLA_DRY") == "1"
 PLUG = "org.avola.plug"
+PLUG_APP = "io.github.markuspeter.Plug.desktop"
 PLACES = {1: ("left", "top"), 2: ("left", "bottom"), 3: ("right", "top"), 4: ("right", "bottom")}
 GAP = 80      # logical px under the top bar / the middle of the screen (Markus 2026-12-23: fixed, at least 1 cm)
 SHOWS = {"always": "none", "covered": "dodgewindows", "hidden": "autohide"}
@@ -376,6 +377,13 @@ def main(a):
         if cmd == "add":
             if not info:
                 die(_t("no such app in the menu: {app}").format(app=a[2]))
+            if a[2] == PLUG_APP and not lst and plug_installed():
+                # Markus 2026-12-25: PLUG added to an empty panel showed only its icon – he wanted the strip
+                st["panels"][n - 1]["content"] = "plug"
+                save(st)
+                apply(st)
+                print(_t("{name} now holds PLUG.").format(name=st["panels"][n - 1]["name"]))
+                return
             if a[2] not in lst:
                 lst.append(a[2])
         name = info["name"] if info else a[2]

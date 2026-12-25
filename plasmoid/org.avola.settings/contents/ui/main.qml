@@ -196,6 +196,17 @@ PlasmoidItem {
     readonly property string tipText: slug ? ((names[slug] || slug) + " · " + mode)
         : i18n("Breeze · %1 – no theme colours to step through", mode)
 
+    // A screen plugged in or out (Markus 2026-12-25): with "Every screen" a new screen gets its bar and dock, and the
+    // bars' length is worked out again. Only the main screen's menu does it; avola-layout does nothing on "Main screen"
+    readonly property int screenCount: Qt.application.screens.length
+    onScreenCountChanged: screenTimer.restart()
+    Timer {
+        id: screenTimer
+        interval: 3000                      // Plasma puts its own panels in order first
+        onTriggered: if (!Plasmoid.containment || !(Plasmoid.containment.screen > 0))
+            root.exec.run('[ "$(avola-layout screens status)" = every ] && avola-layout sync', () => {})
+    }
+
     // --- Image switcher (Bootc Image Switcher, repo Markus-Peter/Linux-Apps) -------------------
     property bool imagesInstalled: true
     property bool imageReady: false        // newer image in the registry

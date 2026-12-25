@@ -27,6 +27,10 @@ if command -v avola-dock >/dev/null; then
         done
         # Desktop icons (Markus 2026-12-25): off unless switched on, on every screen
         command -v avola-desktop-icons >/dev/null && avola-desktop-icons login >/dev/null 2>&1
+        # Bar and dock on every screen (Markus 2026-12-25): screens that have none yet, and the main screen's pins
+        if [[ $(cat "${XDG_STATE_HOME:-$HOME/.local/state}/avola/screens" 2>/dev/null) == every ]]; then
+            avola-layout sync >/dev/null 2>&1
+        fi
         sleep 1
         avola-dock nudge >/dev/null 2>&1
     ) &

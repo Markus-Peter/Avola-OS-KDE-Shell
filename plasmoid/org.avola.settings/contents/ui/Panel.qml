@@ -40,6 +40,8 @@ Item {
     property string windows: "off"
     property int strength: 30
     property string layoutName: "top"
+    property string screens: "main"        // bar and dock on the main screen or on every screen (avola-layout screens)
+    property bool ownDesktops: false       // KDE's "Switch desktops independently for each screen" (avola-workspaces)
     property string barMode: "always"
     property string dockMode: "covered"
     property int dockSize: 0           // pixels; 0 = default (moved here from the Center card)
@@ -161,6 +163,8 @@ Item {
         app.exec.run("avola-layout status", (c, out) => {
             panel.layoutName = out.trim() === "bottom" ? "bottom" : "top";
         });
+        app.exec.run("avola-layout screens status", (c, out) => panel.screens = out.trim() === "every" ? "every" : "main");
+        app.exec.run("avola-workspaces status", (c, out) => panel.ownDesktops = out.trim() === "on");
         app.exec.run("avola-dock status", (c, out) => {
             const f = out.trim().split(/\s+/);
             if (f.length >= 2) {
@@ -743,6 +747,60 @@ Item {
                     // Run outside Plasma: the switch restarts the shell, which would end it
                     onPicked: (v) => panel.act('systemd-run --user --quiet --collect --unit=avola-layout-switch-$(date +%s) "$(command -v avola-layout)" ' + v)
                 }
+                }
+                // One bar and dock, or one set per screen (Markus 2026-12-25). Run outside Plasma: switching back takes
+                // the other screens' bars away, with this menu if it was opened there
+                Field { label: i18n("Show on")
+                Seg {
+                    Layout.fillWidth: true
+                    equal: true
+                    options: [["main", i18n("Main screen")], ["every", i18n("Every screen")]]
+                    value: panel.screens
+                    enabledAll: !panel.busy
+                    onPicked: (v) => {
+                        panel.screens = v;
+                        panel.act('systemd-run --user --quiet --collect --wait --unit=avola-layout-screens-$(date +%s) "$(command -v avola-layout)" screens ' + v);
+                    }
+                }
+                }
+                PlasmaComponents.Label {
+                    visible: panel.screens === "every"
+                    Layout.fillWidth: true
+                    Layout.leftMargin: Kirigami.Units.gridUnit * 4.2 + Kirigami.Units.smallSpacing
+                    wrapMode: Text.WordWrap
+                    text: i18n("Each dock shows the windows of its own screen. Pinned apps and settings follow the main screen at the next login.")
+                    font: Kirigami.Theme.smallFont
+                    opacity: 0.6
+                }
+                // KDE's own setting (Window Management → Virtual Desktops), only switched here (Markus 2026-12-25)
+                Field { label: i18n("Workspaces")
+                    PlasmaComponents.Switch {
+                        checked: panel.ownDesktops
+                        enabled: !panel.busy
+                        onToggled: {
+                            panel.ownDesktops = checked;
+                            panel.act("avola-workspaces independent " + (checked ? "on" : "off"));
+                        }
+                    }
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        spacing: 0
+                        PlasmaComponents.Label {
+                            Layout.fillWidth: true
+                            wrapMode: Text.WordWrap
+                            text: i18n("Switch desktops independently")
+                            font: Kirigami.Theme.smallFont
+                        }
+                        PlasmaComponents.Label {
+                            Layout.fillWidth: true
+                            wrapMode: Text.WordWrap
+                            text: !panel.ownDesktops ? i18n("Off: all screens change together.")
+                                : app.tiling === "on" ? i18n("On: only the screen with the mouse changes. Tiling may not follow on the other screens.")
+                                : i18n("On: only the screen with the mouse changes, the others stay.")
+                            font: Kirigami.Theme.smallFont
+                            opacity: 0.6
+                        }
+                    }
                 }
                 Field { label: i18n("Top bar")
                 Seg {

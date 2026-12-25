@@ -344,3 +344,21 @@ width, two lines, the hint beside them), icon size, start left/right, arrange. `
 - Home and Trash are link files (`avola-home.desktop`, `avola-trash.desktop`) in the desktop folder; KDE's own links are recognised.
 - While off, "Add to Desktop" and dropped files still land in the folder; they show once it is on.
 - VM check: on/off at once, second screen, Home and Trash open, drag from Files, "Add to Desktop" in the start menu, after a login.
+
+## Bar and dock on every screen, independent workspaces (Markus 2026-12-25)
+
+- **Show on: Main screen | Every screen** (Desktop → Bars and dock) = `avola-layout screens main|every|status`, state
+  `~/.local/state/avola/screens` (default main). Real KDE panels, one set per screen; the copies carry `avolaScreen=<n>`
+  (Plasma's screen number, 0 = main screen). The layout scripts build per screen (`buildScreen(n)`).
+- `avola-layout sync`: adds bars for screens that have none, takes them away on "main", copies the main screen's dock pins,
+  weather and Avola widget settings to the others. No Plasma restart. Runs at every login (`avola-menu-login`) and 3 s after a
+  screen is plugged in or out (`main.qml`, `screenCount`; only the main screen's Avola menu does it).
+- A screen that is unplugged: Plasma itself puts its panels away and brings them back with the screen.
+- With "Every screen" each dock shows only its own screen's windows (KDE's `showOnlyCurrentScreen`).
+- Side panels stay on the main screen.
+- **Workspaces: Switch desktops independently** = `avola-workspaces independent on|off`: KDE's `kwinrc [Windows]
+  PerOutputVirtualDesktops` (System Settings → Window Management → Virtual Desktops), KDE's default off. The touchpad swipe
+  switches the screen with the mouse (KWin `activeOutput`). Kröhnkite 0.9.9.2 knows only `workspace.currentDesktop`, so tiling
+  may go wrong on the other screens – the panel says so while tiling is on.
+- PLUG added to an empty side panel becomes PLUG's whole strip (before: Quick launch with one icon).
+- Tested with a stand-in for Plasma's scripting only (build, sync, unplug, third screen, rebuild, back), not on real screens yet.

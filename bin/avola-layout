@@ -4,6 +4,11 @@
 #   avola-layout top      bar at the top (workspaces, Avola Center clock, tray) + floating dock (default)
 #   avola-layout bottom   classic KDE: one panel at the bottom
 #   avola-layout status   which one is set
+#   avola-layout screens main|every   bar and dock on the main screen only (default) or on every screen
+#   avola-layout screens status       prints main or every
+#   avola-layout sync     bars for screens that have none yet; the bars of the other screens take over the
+#                         main screen's settings (dock pins, weather, Avola's widgets). Run at every login
+#                         and when a screen is plugged in or out (Avola menu)
 #
 # Replaces the panels with the chosen layout. Your current panels are saved
 # first to ~/.local/state/avola/panels-<date>.appletsrc.
@@ -96,8 +101,9 @@ dock_js() { # <height|hiding> <layout>
 }
 
 KEEP_JS='var avolaKeep = {};
-panels().forEach(function (p) { p.widgets().forEach(function (w) {
+panels().forEach(function (p) { var other = p.readConfig("avolaScreen", ""); p.widgets().forEach(function (w) {
     if (String(w.type).indexOf("org.avola.") !== 0) return;
+    if (other && avolaKeep[w.type]) return;      // what the main screen has wins
     w.currentConfigGroup = ["General"];
     var keys = w.configKeys, o = {}, n = 0;
     for (var i = 0; i < keys.length; i++) { o[keys[i]] = w.readConfig(keys[i]); n++; }
@@ -111,15 +117,111 @@ RESTORE_JS='panels().forEach(function (p) { p.widgets().forEach(function (w) {
     if (typeof w.reloadConfig === "function") w.reloadConfig();
 }); });'
 
-run_script() { # <file> <layout>
-    local js
-    js=$(sed -e "s|@LAUNCHERS@|$(launchers)|" \
+# Bar and dock on the main screen or on every screen (Markus 2026-12-25). KDE first: they are real KDE panels,
+# one set per screen (Plasma has no panel that spans or repeats on screens). Plasma itself puts a panel
+# away while its screen is unplugged and brings it back with the screen.
+screens_now() { [[ $(cat "${STATE}/screens" 2>/dev/null) == every ]] && echo every || echo main; }
+
+fill() { # <file> <layout> – the layout script with the saved settings filled in
+    sed -e "s|@LAUNCHERS@|$(launchers)|" \
              -e "s|@DOCK_HEIGHT@|$(dock_js height "$2")|" \
              -e "s|@DOCK_HIDING@|$(dock_js hiding "$2")|" \
              -e "s|@BAR_HIDING@|$(dock_js barhiding "$2")|" \
              -e "s|@BAR_HEIGHT@|$(dock_js barheight "$2")|" \
              -e "s|@FLOATING@|$(dock_js floating "$2")|" \
-             -e "s|@LAUNCHER_ICON@|$(launcher_icon)|" "$1")
+             -e "s|@LAUNCHER_ICON@|$(launcher_icon)|" "$1"
+}
+
+# Plasma desktop script; busctl returns 0 even when the script throws, so only "avola-ok" counts
+evaluate() {
+    local out
+    out=$(busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s \
+          "$1
+print(\"avola-ok\");" 2>&1) || die "$(tf "Plasma refused the script: %s" "${out}")"
+    [[ ${out} == *avola-ok* ]] || die "$(tf "Plasma could not change the panels: %s" "${out#s }")"
+    printf '%s' "${out}"
+}
+
+# The bars of the other screens take over the main screen's settings
+MIRROR_JS='function avolaCopy(from, to, path, skip) {
+    from.currentConfigGroup = path; to.currentConfigGroup = path;
+    var changed = false;
+    from.configKeys.forEach(function (k) {
+        if (skip.indexOf(k) >= 0) return;
+        var v = from.readConfig(k);
+        if (String(to.readConfig(k)) !== String(v)) { to.writeConfig(k, v); changed = true; }
+    });
+    from.configGroups.slice().forEach(function (g) {
+        if (avolaCopy(from, to, path.concat([g]), skip)) changed = true;
+        from.currentConfigGroup = path; to.currentConfigGroup = path;
+    });
+    return changed;
+}
+var avolaMain = {}, avolaOthers = [];
+panels().forEach(function (p) {
+    if (p.readConfig("avolaSide", "")) return;
+    var other = p.readConfig("avolaScreen", "");
+    p.widgets().forEach(function (w) {
+        if (other) avolaOthers.push(w); else if (!avolaMain[w.type]) avolaMain[w.type] = w;
+    });
+});
+avolaOthers.forEach(function (w) {
+    var t = String(w.type), m = avolaMain[t];
+    if (!m) return;
+    var changed = false;
+    if (t.indexOf("org.avola.") === 0) changed = avolaCopy(m, w, ["General"], ["pin", "windowWidth", "windowHeight"]);
+    else if (t === "org.kde.plasma.weather") changed = avolaCopy(m, w, [], []);
+    else if (t === "org.kde.plasma.icontasks") {
+        m.currentConfigGroup = ["General"]; w.currentConfigGroup = ["General"];
+        var v = m.readConfig("launchers");
+        if (String(w.readConfig("launchers")) !== String(v)) { w.writeConfig("launchers", v); changed = true; }
+    }
+    if (changed && typeof w.reloadConfig === "function") w.reloadConfig();
+});'
+
+# Bring the bars in line with "screens" without touching the main screen's panels or restarting Plasma
+sync_screens() {
+    busctl --user status org.kde.plasmashell >/dev/null 2>&1 || return 0
+    local every=false lay out js
+    [[ $(screens_now) == every ]] && every=true
+    lay=$(cat "${STATE}/layout" 2>/dev/null || true); [[ ${lay} == bottom ]] || lay=top
+    js="var AVOLA_EVERY = ${every}, AVOLA_ADD = true, AVOLA_BUILD = [], avolaHave = {}, avolaMainBar = false;
+panels().forEach(function (p) {
+    if (p.readConfig(\"avolaSide\", \"\")) return;
+    var n = parseInt(p.readConfig(\"avolaScreen\", \"0\")) || 0;
+    if (!n) { avolaMainBar = true; return; }
+    if (!AVOLA_EVERY) p.remove(); else avolaHave[n] = true;
+});
+if (AVOLA_EVERY && avolaMainBar) for (var i = 1; i < screenCount; i++) if (!avolaHave[i]) AVOLA_BUILD.push(i);
+panels().forEach(function (p) {
+    if (p.readConfig(\"avolaSide\", \"\")) return;
+    p.widgets().forEach(function (w) {
+        if (w.type !== \"org.kde.plasma.icontasks\") return;
+        w.currentConfigGroup = [\"General\"];
+        if (String(w.readConfig(\"showOnlyCurrentScreen\", false)) === String(AVOLA_EVERY)) return;
+        w.writeConfig(\"showOnlyCurrentScreen\", AVOLA_EVERY);
+        w.reloadConfig();
+    });
+});
+print(\"added=\" + AVOLA_BUILD.length + \";\");
+$(avola-applets js 2>/dev/null || true)
+(function () {
+$(fill "${LAYOUTS}/${lay}.js" "${lay}")
+})();
+${MIRROR_JS}"
+    out=$(evaluate "${js}")
+    if command -v avola-dock >/dev/null; then
+        if [[ ${out} != *"added=0;"* ]]; then avola-dock buttons apply >/dev/null 2>&1 || true; fi
+        avola-dock edge apply >/dev/null 2>&1 || true
+        # the new bars' halo, once they have settled
+        if [[ ${out} != *"added=0;"* ]]; then sleep 1.5; avola-dock nudge >/dev/null 2>&1 || true; fi
+    fi
+}
+
+run_script() { # <file> <layout>
+    local js every=false
+    [[ $(screens_now) == every ]] && every=true
+    js=$(fill "$1" "$2")
     # Which of weather / terminals / meters are switched on, and the weather's saved settings
     # (avola-applets, Avola settings → Desktop → In the bar)
     if command -v avola-applets >/dev/null; then js="$(avola-applets js 2>/dev/null || true)
@@ -128,6 +230,8 @@ ${js}"; fi
     # layout script removes every panel, so they are read first and written back onto the new
     # widgets of the same kind (VM 2026-12-21: a world clock place was gone after a rebuild)
     js="${KEEP_JS}
+var AVOLA_EVERY = ${every}, AVOLA_BUILD = [0];
+if (AVOLA_EVERY) for (var i = 1; i < screenCount; i++) AVOLA_BUILD.push(i);
 ${js}
 ${RESTORE_JS}"
     busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s "${js}" >/dev/null
@@ -164,11 +268,28 @@ case ${1:-} in
         echo "$(tf "Layout: %s" "$1")"
         run_script "${LAYOUTS}/$1.js" "$1"
         ;;
+    screens)
+        case ${2:-status} in
+            status) screens_now; exit 0 ;;
+            main|every) ;;
+            *) die "usage: avola-layout screens main|every|status" ;;
+        esac
+        mkdir -p "${STATE}"
+        echo "$2" > "${STATE}/screens.tmp" && mv "${STATE}/screens.tmp" "${STATE}/screens"
+        exec 9>"${STATE}/screens.lock"; flock -w 20 9 || true
+        sync_screens
+        [[ $2 == every ]] && echo "$(t "Bar and dock: every screen")" || echo "$(t "Bar and dock: main screen")"
+        ;;
+    sync)
+        mkdir -p "${STATE}"
+        exec 9>"${STATE}/screens.lock"; flock -w 20 9 || exit 0
+        sync_screens
+        ;;
     status)
         cat "${STATE}/layout" 2>/dev/null || echo "not set by avola-layout yet"
         ;;
     *)
-        sed -n '2,10p' "$0"
+        sed -n '2,16p' "$0"
         exit 1
         ;;
 esac

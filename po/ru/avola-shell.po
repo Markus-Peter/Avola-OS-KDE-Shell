@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Avola OS KDE shell\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 10:14+0100\n"
+"POT-Creation-Date: 2026-12-25 22:40+0100\n"
 "PO-Revision-Date: 2026-12-23\n"
 "Last-Translator: Claude for Avola OS\n"
 "Language-Team: ru\n"
@@ -53,8 +53,7 @@ msgstr "создатель цветов не ответил"
 #: bin/avola-colours:764
 #, python-brace-format
 msgid "note: colour scheme {scheme} not found – GTK colours unchanged"
-msgstr ""
-"примечание: цветовая схема {scheme} не найдена – цвета GTK не изменены"
+msgstr "примечание: цветовая схема {scheme} не найдена – цвета GTK не изменены"
 
 #: bin/avola-colours:861
 msgid "note: Kvantum is not installed – app controls stay Breeze"
@@ -245,8 +244,8 @@ msgid ""
 "this image has no login helper yet (avola-login-sync) – the login stays "
 "Avola's"
 msgstr ""
-"в этом образе пока нет помощника входа (avola-login-sync) – вход остаётся от"
-" Avola"
+"в этом образе пока нет помощника входа (avola-login-sync) – вход остаётся от "
+"Avola"
 
 #: bin/avola-login:217
 msgid "Login: Avola's own again"
@@ -397,40 +396,40 @@ msgstr "ореол дока: {name} ({n}/{total})"
 msgid "colour must be #rrggbb"
 msgstr "цвет должен быть #rrggbb"
 
-#: bin/avola-sidepanels:169
+#: bin/avola-sidepanels:170
 #, python-brace-format
 msgid "Plasma could not change the side panels: {output}"
 msgstr "Plasma не смогла изменить боковые панели: {output}"
 
-#: bin/avola-sidepanels:307
+#: bin/avola-sidepanels:308
 msgid "the panel number is 1–4"
 msgstr "номер панели – 1–4"
 
-#: bin/avola-sidepanels:362
+#: bin/avola-sidepanels:363
 msgid "size must be 24–96 pixels or default"
 msgstr "размер должен быть 24–96 пикселей или default"
 
-#: bin/avola-sidepanels:368
+#: bin/avola-sidepanels:369
 msgid "PLUG isn't installed yet – it comes with a later Avola update."
 msgstr ""
 "PLUG ещё не установлен – он появится в одном из следующих обновлений Avola."
 
-#: bin/avola-sidepanels:370
+#: bin/avola-sidepanels:371 bin/avola-sidepanels:385
 #, python-brace-format
 msgid "{name} now holds PLUG."
 msgstr "{name} теперь содержит PLUG."
 
-#: bin/avola-sidepanels:370
+#: bin/avola-sidepanels:371
 #, python-brace-format
 msgid "{name} now holds its apps."
 msgstr "{name} снова содержит свои приложения."
 
-#: bin/avola-sidepanels:378
+#: bin/avola-sidepanels:379
 #, python-brace-format
 msgid "no such app in the menu: {app}"
 msgstr "в меню нет такого приложения: {app}"
 
-#: bin/avola-sidepanels:384
+#: bin/avola-sidepanels:392
 #, python-brace-format
 msgid "{name} is not in {name2}."
 msgstr "{name} нет в {name2}."
@@ -516,8 +515,8 @@ msgstr "{folder} {name}: не установлено ({value})"
 
 #: bin/avola-themes:350
 msgid ""
-"boot menu and login: Settings → Theme → \"Use <preset>\" (asks for the admin"
-" password)"
+"boot menu and login: Settings → Theme → \"Use <preset>\" (asks for the admin "
+"password)"
 msgstr ""
 "меню загрузки и вход: Настройки → Тема → «Использовать <предустановку>» "
 "(запрашивает пароль администратора)"
@@ -766,8 +765,8 @@ msgstr "VS Code: тема не установлена:"
 
 #: libexec/avola-theme-apps:267
 msgid ""
-"VS Code: Avola colour theme updated (Ctrl+K Ctrl+T → \"Avola\"; open "
-"windows: reload)"
+"VS Code: Avola colour theme updated (Ctrl+K Ctrl+T → \"Avola\"; open windows:"
+" reload)"
 msgstr ""
 "VS Code: цветовая тема Avola обновлена (Ctrl+K Ctrl+T → «Avola»; открытые "
 "окна: перезагрузить)"
@@ -788,16 +787,15 @@ msgstr "неверный id предустановки"
 msgid ""
 "this system has no theme key – boot menu and login only from signed themes"
 msgstr ""
-"в этой системе нет ключа тем – меню загрузки и вход только из подписанных "
-"тем"
+"в этой системе нет ключа тем – меню загрузки и вход только из подписанных тем"
 
 #: libexec/avola-theme-system:146
 msgid ""
 "no signed theme file there (needs <file> and <file>.sig – test themes can't "
 "change boot and login)"
 msgstr ""
-"там нет подписанного файла темы (нужны <file> и <file>.sig – тестовые темы "
-"не могут менять загрузку и вход)"
+"там нет подписанного файла темы (нужны <file> и <file>.sig – тестовые темы не"
+" могут менять загрузку и вход)"
 
 #: libexec/avola-theme-system:148
 msgid "theme file too big"
@@ -850,11 +848,11 @@ msgstr "Кнопки окон: справа"
 msgid "Window buttons: left"
 msgstr "Кнопки окон: слева"
 
-#: bin/avola-dock:60
+#: bin/avola-dock:60 bin/avola-layout:140
 msgid "Plasma refused the script: %s"
 msgstr "Plasma отклонила скрипт: %s"
 
-#: bin/avola-dock:61
+#: bin/avola-dock:61 bin/avola-layout:141
 msgid "Plasma could not change the panels: %s"
 msgstr "Plasma не смогла изменить панели: %s"
 
@@ -862,65 +860,73 @@ msgstr "Plasma не смогла изменить панели: %s"
 msgid "behaviour must be always, covered or hidden"
 msgstr "поведение должно быть always, covered или hidden"
 
-#: bin/avola-dock:222
+#: bin/avola-dock:223
 msgid "size must be 20–128 pixels or default"
 msgstr "размер должен быть 20–128 пикселей или default"
 
-#: bin/avola-dock:227
+#: bin/avola-dock:228
 msgid "%s: size %s"
 msgstr "%s: размер %s"
 
-#: bin/avola-dock:241
+#: bin/avola-dock:242
 msgid "%s: bar %s"
 msgstr "%s: панель %s"
 
-#: bin/avola-dock:246
+#: bin/avola-dock:247
 msgid "bar size must be 20–96 pixels or default"
 msgstr "размер панели должен быть 20–96 пикселей или default"
 
-#: bin/avola-dock:251
+#: bin/avola-dock:252
 msgid "%s: bar size %s"
 msgstr "%s: размер панели %s"
 
-#: bin/avola-dock:257
+#: bin/avola-dock:258
 msgid "button size must be 50–100 (%)"
 msgstr "размер кнопок должен быть 50–100 (%)"
 
-#: bin/avola-dock:258
+#: bin/avola-dock:259
 msgid "buttons: size %s %%"
 msgstr "кнопки: размер %s %%"
 
-#: bin/avola-dock:261
+#: bin/avola-dock:262
 msgid "button opacity must be 0–100 (%)"
 msgstr "непрозрачность кнопок должна быть 0–100 (%)"
 
-#: bin/avola-dock:263
+#: bin/avola-dock:264
 msgid "KDE original keeps KDE's look – button strength is a theme setting"
 msgstr "исходный KDE сохраняет вид KDE – сила кнопок является настройкой темы"
 
-#: bin/avola-dock:264
+#: bin/avola-dock:265
 msgid "buttons: opacity %s %% (%s)"
 msgstr "кнопки: непрозрачность %s %% (%s)"
 
-#: bin/avola-dock:267
+#: bin/avola-dock:268
 msgid "pill roundness must be 0–100 (%)"
 msgstr "скругление таблеток должно быть 0–100 (%)"
 
-#: bin/avola-dock:268
+#: bin/avola-dock:269
 msgid "buttons: roundness %s %%"
 msgstr "кнопки: скругление %s %%"
 
-#: bin/avola-dock:287
+#: bin/avola-dock:288
 msgid "dock: %s (the top bar always sits on the edge)"
 msgstr "док: %s (верхняя панель всегда у края)"
 
-#: bin/avola-layout:154
+#: bin/avola-layout:258
 msgid "layout file %s/%s.js missing"
 msgstr "нет файла раскладки %s/%s.js"
 
-#: bin/avola-layout:164
+#: bin/avola-layout:268
 msgid "Layout: %s"
 msgstr "Раскладка: %s"
+
+#: bin/avola-layout:281
+msgid "Bar and dock: every screen"
+msgstr "Панель и док: каждый экран"
+
+#: bin/avola-layout:281
+msgid "Bar and dock: main screen"
+msgstr "Панель и док: главный экран"
 
 #: bin/avola-power:41
 msgid "%s didn't work: %s"
@@ -1030,16 +1036,15 @@ msgstr "не удалось включить плавающую раскладк
 
 #: libexec/avola-claude-tab:20
 msgid ""
-"Claude Code is not installed yet – it is set up at the first login when "
-"there is a network."
+"Claude Code is not installed yet – it is set up at the first login when there"
+" is a network."
 msgstr ""
-"Claude Code ещё не установлен – он настраивается при первом входе, когда "
-"есть сеть."
+"Claude Code ещё не установлен – он настраивается при первом входе, когда есть"
+" сеть."
 
 #: libexec/avola-claude-tab:21
 msgid "Install it now with:  curl -fsSL https://claude.ai/install.sh | bash"
-msgstr ""
-"Установите его сейчас:  curl -fsSL https://claude.ai/install.sh | bash"
+msgstr "Установите его сейчас:  curl -fsSL https://claude.ai/install.sh | bash"
 
 #: libexec/avola-system-look:57
 msgid "not allowed: %s"
@@ -1055,14 +1060,14 @@ msgstr "Добро пожаловать в Avola OS"
 
 #: share/welcome/pages/01-Avola.qml:15
 msgid ""
-"Avola wants to be a system you simply use: calm, hard to break, and with "
-"good apps close at hand – for everyday work, for developers and for local "
-"AI. This short tour shows what we add."
+"Avola wants to be a system you simply use: calm, hard to break, and with good"
+" apps close at hand – for everyday work, for developers and for local AI. "
+"This short tour shows what we add."
 msgstr ""
 "Avola хочет быть системой, которой просто пользуются: спокойной, трудно "
 "ломающейся, с хорошими приложениями под рукой – для повседневных дел, для "
-"разработчиков и для локального ИИ. Этот короткий обзор покажет, что добавили"
-" мы."
+"разработчиков и для локального ИИ. Этот короткий обзор покажет, что добавили "
+"мы."
 
 #: share/welcome/pages/01-Avola.qml:16
 msgid ""
@@ -1079,9 +1084,9 @@ msgstr "Неизменяемая система"
 #: share/welcome/pages/02-Immutable.qml:12
 msgid ""
 "Avola is an immutable distro, built on Fedora Atomic: the system part is "
-"read-only. That makes it more secure and hard to break by accident, and "
-"every update is checked for Avola's signature. If an update causes trouble, "
-"you go back to the version before."
+"read-only. That makes it more secure and hard to break by accident, and every"
+" update is checked for Avola's signature. If an update causes trouble, you go"
+" back to the version before."
 msgstr ""
 "Avola – «immutable» (неизменяемый) дистрибутив на основе Fedora Atomic: "
 "системная часть доступна только для чтения. Поэтому она безопаснее и её "
@@ -1090,23 +1095,23 @@ msgstr ""
 
 #: share/welcome/pages/02-Immutable.qml:13
 msgid ""
-"Your own files are not read-only, and going back to an older version does "
-"not bring them back. So take good care of them and make backups – you find "
-"apps for that in PTLA."
+"Your own files are not read-only, and going back to an older version does not"
+" bring them back. So take good care of them and make backups – you find apps "
+"for that in PTLA."
 msgstr ""
-"Ваши собственные файлы не защищены от записи, и возврат к старой версии их "
-"не восстановит. Берегите их и делайте резервные копии – приложения для этого"
-" есть в PTLA."
+"Ваши собственные файлы не защищены от записи, и возврат к старой версии их не"
+" восстановит. Берегите их и делайте резервные копии – приложения для этого "
+"есть в PTLA."
 
 #: share/welcome/pages/03-PTLA.qml:15
 msgid ""
-"Pick apps from a hand-picked list that keeps growing – more than 150 so far."
-" See everything installed on this computer, remove what you don't need, and "
+"Pick apps from a hand-picked list that keeps growing – more than 150 so far. "
+"See everything installed on this computer, remove what you don't need, and "
 "give your app icons the colours of your theme."
 msgstr ""
-"Выбирайте приложения из отобранного вручную списка, который постоянно "
-"растёт: их уже больше 150. Смотрите всё, что установлено на этом компьютере,"
-" удаляйте ненужное и придавайте значкам приложений цвета вашей темы."
+"Выбирайте приложения из отобранного вручную списка, который постоянно растёт:"
+" их уже больше 150. Смотрите всё, что установлено на этом компьютере, "
+"удаляйте ненужное и придавайте значкам приложений цвета вашей темы."
 
 #: share/welcome/pages/03-PTLA.qml:16
 msgid ""
@@ -1114,8 +1119,8 @@ msgid ""
 "else there are the great tools of KDE, Fedora and many others."
 msgstr ""
 "Некоторые приложения – наши собственные, они добавляют то, чего нам не "
-"хватало. Для всего остального есть отличные инструменты KDE, Fedora и многих"
-" других."
+"хватало. Для всего остального есть отличные инструменты KDE, Fedora и многих "
+"других."
 
 #: share/welcome/pages/03-PTLA.qml:38
 msgid "Open PTLA"
@@ -1128,8 +1133,8 @@ msgstr "Много способов устанавливать приложен�
 #: share/welcome/pages/04-Software.qml:12
 msgid ""
 "PTLA is the easy way, but not the only one. KDE's Discover offers all the "
-"apps of Flathub as Flatpaks. Gear Lever puts AppImages into your app menu "
-"and updates them. And Homebrew, which you add in PTLA, brings tools for the "
+"apps of Flathub as Flatpaks. Gear Lever puts AppImages into your app menu and"
+" updates them. And Homebrew, which you add in PTLA, brings tools for the "
 "terminal."
 msgstr ""
 "PTLA – простой путь, но не единственный. Discover от KDE предлагает все "
@@ -1152,8 +1157,8 @@ msgstr "Открыть Discover"
 #: share/welcome/pages/05-SLIDE.qml:15
 msgid ""
 "Your whole system is one image. Update it, keep a version you like, or go "
-"back to the one before. Usually this takes commands in a terminal; SLIDE "
-"does all of that for you with a few clicks."
+"back to the one before. Usually this takes commands in a terminal; SLIDE does"
+" all of that for you with a few clicks."
 msgstr ""
 "Вся ваша система – один образ. Обновите его, сохраните понравившуюся версию "
 "или вернитесь к предыдущей. Обычно для этого нужны команды в терминале, а "
@@ -1169,12 +1174,12 @@ msgstr "Avola DX: для разработчиков и игроков"
 
 #: share/welcome/pages/06-DX.qml:12
 msgid ""
-"The DX edition brings a complete development environment: Docker, Podman and"
-" Distrobox for containers, virtual machines with virt-manager, compilers, "
+"The DX edition brings a complete development environment: Docker, Podman and "
+"Distrobox for containers, virtual machines with virt-manager, compilers, "
 "debuggers, Git tools and much more, ready to use."
 msgstr ""
-"Редакция DX содержит полную среду разработки: Docker, Podman и Distrobox для"
-" контейнеров, виртуальные машины с virt-manager, компиляторы, отладчики, "
+"Редакция DX содержит полную среду разработки: Docker, Podman и Distrobox для "
+"контейнеров, виртуальные машины с virt-manager, компиляторы, отладчики, "
 "инструменты Git и многое другое – всё сразу готово к работе."
 
 #: share/welcome/pages/06-DX.qml:13
@@ -1184,18 +1189,18 @@ msgid ""
 "SLIDE, and your own files stay where they are."
 msgstr ""
 "Есть всё и для игр: Steam уже включён, вместе с GameMode, MangoHud и "
-"Gamescope. Если для вашего компьютера есть образ DX, вы переходите на него в"
-" SLIDE, а ваши файлы остаются на месте."
+"Gamescope. Если для вашего компьютера есть образ DX, вы переходите на него в "
+"SLIDE, а ваши файлы остаются на месте."
 
 #: share/welcome/pages/07-PULSE.qml:15
 msgid ""
-"The bar shows how busy your computer is. Click PULSE there for graphs of the"
-" processor with all its cores, the graphics card, memory, disk, network and "
+"The bar shows how busy your computer is. Click PULSE there for graphs of the "
+"processor with all its cores, the graphics card, memory, disk, network and "
 "battery."
 msgstr ""
 "Панель показывает, насколько загружен компьютер. Щёлкните там PULSE, чтобы "
-"увидеть графики процессора со всеми ядрами, видеокарты, памяти, диска, сети "
-"и батареи."
+"увидеть графики процессора со всеми ядрами, видеокарты, памяти, диска, сети и"
+" батареи."
 
 #: share/welcome/pages/07-PULSE.qml:16
 msgid ""
@@ -1218,8 +1223,8 @@ msgid ""
 "find them all there, and much more."
 msgstr ""
 "От самого простого до совершенно безудержного: выберите тему, акцентные "
-"цвета, обои, панель и док. Нажмите «Avola settings» на панели – всё это там,"
-" и ещё многое другое."
+"цвета, обои, панель и док. Нажмите «Avola settings» на панели – всё это там, "
+"и ещё многое другое."
 
 #: share/welcome/pages/08-Look.qml:13
 msgid ""
@@ -1227,9 +1232,9 @@ msgid ""
 "northern lights, rain and snow, or an exploding star with a running clock. "
 "Too much? One click in the Avola Menu makes everything calm."
 msgstr ""
-"С нашими темами Midgard и Supernova рабочий стол оживает: движущееся "
-"северное сияние, дождь и снег или взрывающаяся звезда с идущими часами. "
-"Слишком много? Один щелчок в Avola Menu – и всё успокоится."
+"С нашими темами Midgard и Supernova рабочий стол оживает: движущееся северное"
+" сияние, дождь и снег или взрывающаяся звезда с идущими часами. Слишком "
+"много? Один щелчок в Avola Menu – и всё успокоится."
 
 #: share/welcome/pages/09-Dictation.qml:11
 msgid "Speak instead of typing"
@@ -1237,8 +1242,8 @@ msgstr "Говорите, а не печатайте"
 
 #: share/welcome/pages/09-Dictation.qml:12
 msgid ""
-"Press Meta (Windows) + A and talk. Press Meta+A again, and your words appear"
-" where the cursor is. That is ideal for brainstorming, notes and long "
+"Press Meta (Windows) + A and talk. Press Meta+A again, and your words appear "
+"where the cursor is. That is ideal for brainstorming, notes and long "
 "messages."
 msgstr ""
 "Нажмите Meta (Windows) + A и говорите. Нажмите Meta+A ещё раз, и ваши слова "
@@ -1248,12 +1253,12 @@ msgstr ""
 #: share/welcome/pages/09-Dictation.qml:13
 msgid ""
 "It works fully offline: no account, no cloud, and your voice never leaves "
-"this computer. Dictation can hardly be more private. Only the first time, "
-"the speech model is downloaded (about 740 MB)."
+"this computer. Dictation can hardly be more private. Only the first time, the"
+" speech model is downloaded (about 740 MB)."
 msgstr ""
 "Всё работает полностью офлайн: без учётной записи, без облака, и ваш голос "
-"никогда не покидает этот компьютер. Диктовать ещё приватнее едва ли "
-"возможно. Только в первый раз загружается речевая модель (около 740 МБ)."
+"никогда не покидает этот компьютер. Диктовать ещё приватнее едва ли возможно."
+" Только в первый раз загружается речевая модель (около 740 МБ)."
 
 #: share/welcome/plug/pages/08-PLUG.qml:16
 msgid "PLUG shows which apps go online, how much they send and where to."
@@ -1264,25 +1269,24 @@ msgstr ""
 #: share/welcome/plug/pages/08-PLUG.qml:17
 msgid ""
 "Even rock stars go <b>unplugged</b> sometimes, and the music still plays. "
-"Your apps can do the same: one click and an app is <b>unplugged</b>. It "
-"stays open, but it can't go online. Two clicks plug it back in."
+"Your apps can do the same: one click and an app is <b>unplugged</b>. It stays"
+" open, but it can't go online. Two clicks plug it back in."
 msgstr ""
 "Даже рок-звёзды иногда играют <b>unplugged</b>, и музыка не смолкает. Твои "
 "приложения тоже так могут: один щелчок – и приложение <b>отключено</b>. Оно "
-"остаётся открытым, но не может выйти в сеть. Два щелчка подключают его "
-"снова."
+"остаётся открытым, но не может выйти в сеть. Два щелчка подключают его снова."
 
 #: share/welcome/plug/pages/08-PLUG.qml:18
 msgid ""
 "A new app has to ask first, and only the admin password lets it in. PLUG is "
-"off until you switch it on, and what it counts stays on your computer. It is"
-" not protection against malware, and commands in a terminal count as the "
+"off until you switch it on, and what it counts stays on your computer. It is "
+"not protection against malware, and commands in a terminal count as the "
 "terminal."
 msgstr ""
 "Новое приложение сначала должно спросить, и пропустит его только пароль "
-"администратора. PLUG выключен, пока ты его не включишь, а то, что он "
-"считает, остаётся на твоём компьютере. Это не защита от вредоносных "
-"программ, а команды в терминале считаются самим терминалом."
+"администратора. PLUG выключен, пока ты его не включишь, а то, что он считает,"
+" остаётся на твоём компьютере. Это не защита от вредоносных программ, а "
+"команды в терминале считаются самим терминалом."
 
 #: share/welcome/plug/pages/08-PLUG.qml:19
 msgid "To open it, press Meta (Windows) and type PLUG."

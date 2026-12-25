@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Avola OS KDE shell\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 10:14+0100\n"
+"POT-Creation-Date: 2026-12-25 22:40+0100\n"
 "PO-Revision-Date: 2026-12-23\n"
 "Last-Translator: Claude for Avola OS\n"
 "Language-Team: en_US\n"
@@ -389,39 +389,39 @@ msgstr ""
 msgid "colour must be #rrggbb"
 msgstr "color must be #rrggbb"
 
-#: bin/avola-sidepanels:169
+#: bin/avola-sidepanels:170
 #, python-brace-format
 msgid "Plasma could not change the side panels: {output}"
 msgstr ""
 
-#: bin/avola-sidepanels:307
+#: bin/avola-sidepanels:308
 msgid "the panel number is 1–4"
 msgstr ""
 
-#: bin/avola-sidepanels:362
+#: bin/avola-sidepanels:363
 msgid "size must be 24–96 pixels or default"
 msgstr ""
 
-#: bin/avola-sidepanels:368
+#: bin/avola-sidepanels:369
 msgid "PLUG isn't installed yet – it comes with a later Avola update."
 msgstr ""
 
-#: bin/avola-sidepanels:370
+#: bin/avola-sidepanels:371 bin/avola-sidepanels:385
 #, python-brace-format
 msgid "{name} now holds PLUG."
 msgstr ""
 
-#: bin/avola-sidepanels:370
+#: bin/avola-sidepanels:371
 #, python-brace-format
 msgid "{name} now holds its apps."
 msgstr ""
 
-#: bin/avola-sidepanels:378
+#: bin/avola-sidepanels:379
 #, python-brace-format
 msgid "no such app in the menu: {app}"
 msgstr ""
 
-#: bin/avola-sidepanels:384
+#: bin/avola-sidepanels:392
 #, python-brace-format
 msgid "{name} is not in {name2}."
 msgstr ""
@@ -505,8 +505,8 @@ msgstr ""
 
 #: bin/avola-themes:350
 msgid ""
-"boot menu and login: Settings → Theme → \"Use <preset>\" (asks for the admin"
-" password)"
+"boot menu and login: Settings → Theme → \"Use <preset>\" (asks for the admin "
+"password)"
 msgstr ""
 
 #: bin/avola-themes:369
@@ -752,11 +752,11 @@ msgstr ""
 
 #: libexec/avola-theme-apps:267
 msgid ""
-"VS Code: Avola colour theme updated (Ctrl+K Ctrl+T → \"Avola\"; open "
-"windows: reload)"
-msgstr ""
-"VS Code: Avola color theme updated (Ctrl+K Ctrl+T → \"Avola\"; open windows:"
+"VS Code: Avola colour theme updated (Ctrl+K Ctrl+T → \"Avola\"; open windows:"
 " reload)"
+msgstr ""
+"VS Code: Avola color theme updated (Ctrl+K Ctrl+T → \"Avola\"; open windows: "
+"reload)"
 
 #: libexec/avola-theme-system:133
 msgid "note: the boot menu is updated at the next start"
@@ -832,11 +832,11 @@ msgstr ""
 msgid "Window buttons: left"
 msgstr ""
 
-#: bin/avola-dock:60
+#: bin/avola-dock:60 bin/avola-layout:140
 msgid "Plasma refused the script: %s"
 msgstr ""
 
-#: bin/avola-dock:61
+#: bin/avola-dock:61 bin/avola-layout:141
 msgid "Plasma could not change the panels: %s"
 msgstr ""
 
@@ -844,65 +844,73 @@ msgstr ""
 msgid "behaviour must be always, covered or hidden"
 msgstr "behavior must be always, covered or hidden"
 
-#: bin/avola-dock:222
+#: bin/avola-dock:223
 msgid "size must be 20–128 pixels or default"
 msgstr ""
 
-#: bin/avola-dock:227
+#: bin/avola-dock:228
 msgid "%s: size %s"
 msgstr ""
 
-#: bin/avola-dock:241
+#: bin/avola-dock:242
 msgid "%s: bar %s"
 msgstr ""
 
-#: bin/avola-dock:246
+#: bin/avola-dock:247
 msgid "bar size must be 20–96 pixels or default"
 msgstr ""
 
-#: bin/avola-dock:251
+#: bin/avola-dock:252
 msgid "%s: bar size %s"
 msgstr ""
 
-#: bin/avola-dock:257
+#: bin/avola-dock:258
 msgid "button size must be 50–100 (%)"
 msgstr ""
 
-#: bin/avola-dock:258
+#: bin/avola-dock:259
 msgid "buttons: size %s %%"
 msgstr ""
 
-#: bin/avola-dock:261
+#: bin/avola-dock:262
 msgid "button opacity must be 0–100 (%)"
 msgstr ""
 
-#: bin/avola-dock:263
+#: bin/avola-dock:264
 msgid "KDE original keeps KDE's look – button strength is a theme setting"
 msgstr ""
 
-#: bin/avola-dock:264
+#: bin/avola-dock:265
 msgid "buttons: opacity %s %% (%s)"
 msgstr ""
 
-#: bin/avola-dock:267
+#: bin/avola-dock:268
 msgid "pill roundness must be 0–100 (%)"
 msgstr ""
 
-#: bin/avola-dock:268
+#: bin/avola-dock:269
 msgid "buttons: roundness %s %%"
 msgstr ""
 
-#: bin/avola-dock:287
+#: bin/avola-dock:288
 msgid "dock: %s (the top bar always sits on the edge)"
 msgstr ""
 
-#: bin/avola-layout:154
+#: bin/avola-layout:258
 msgid "layout file %s/%s.js missing"
 msgstr ""
 
-#: bin/avola-layout:164
+#: bin/avola-layout:268
 msgid "Layout: %s"
 msgstr ""
+
+#: bin/avola-layout:281
+msgid "Bar and dock: every screen"
+msgstr "Bar and dock: every screen"
+
+#: bin/avola-layout:281
+msgid "Bar and dock: main screen"
+msgstr "Bar and dock: main screen"
 
 #: bin/avola-power:41
 msgid "%s didn't work: %s"
@@ -1012,8 +1020,8 @@ msgstr ""
 
 #: libexec/avola-claude-tab:20
 msgid ""
-"Claude Code is not installed yet – it is set up at the first login when "
-"there is a network."
+"Claude Code is not installed yet – it is set up at the first login when there"
+" is a network."
 msgstr ""
 
 #: libexec/avola-claude-tab:21
@@ -1034,9 +1042,9 @@ msgstr ""
 
 #: share/welcome/pages/01-Avola.qml:15
 msgid ""
-"Avola wants to be a system you simply use: calm, hard to break, and with "
-"good apps close at hand – for everyday work, for developers and for local "
-"AI. This short tour shows what we add."
+"Avola wants to be a system you simply use: calm, hard to break, and with good"
+" apps close at hand – for everyday work, for developers and for local AI. "
+"This short tour shows what we add."
 msgstr ""
 
 #: share/welcome/pages/01-Avola.qml:16
@@ -1052,26 +1060,26 @@ msgstr ""
 #: share/welcome/pages/02-Immutable.qml:12
 msgid ""
 "Avola is an immutable distro, built on Fedora Atomic: the system part is "
-"read-only. That makes it more secure and hard to break by accident, and "
-"every update is checked for Avola's signature. If an update causes trouble, "
-"you go back to the version before."
+"read-only. That makes it more secure and hard to break by accident, and every"
+" update is checked for Avola's signature. If an update causes trouble, you go"
+" back to the version before."
 msgstr ""
 
 #: share/welcome/pages/02-Immutable.qml:13
 msgid ""
-"Your own files are not read-only, and going back to an older version does "
-"not bring them back. So take good care of them and make backups – you find "
-"apps for that in PTLA."
+"Your own files are not read-only, and going back to an older version does not"
+" bring them back. So take good care of them and make backups – you find apps "
+"for that in PTLA."
 msgstr ""
 
 #: share/welcome/pages/03-PTLA.qml:15
 msgid ""
-"Pick apps from a hand-picked list that keeps growing – more than 150 so far."
-" See everything installed on this computer, remove what you don't need, and "
+"Pick apps from a hand-picked list that keeps growing – more than 150 so far. "
+"See everything installed on this computer, remove what you don't need, and "
 "give your app icons the colours of your theme."
 msgstr ""
-"Pick apps from a hand-picked list that keeps growing – more than 150 so far."
-" See everything installed on this computer, remove what you don't need, and "
+"Pick apps from a hand-picked list that keeps growing – more than 150 so far. "
+"See everything installed on this computer, remove what you don't need, and "
 "give your app icons the colors of your theme."
 
 #: share/welcome/pages/03-PTLA.qml:16
@@ -1091,8 +1099,8 @@ msgstr ""
 #: share/welcome/pages/04-Software.qml:12
 msgid ""
 "PTLA is the easy way, but not the only one. KDE's Discover offers all the "
-"apps of Flathub as Flatpaks. Gear Lever puts AppImages into your app menu "
-"and updates them. And Homebrew, which you add in PTLA, brings tools for the "
+"apps of Flathub as Flatpaks. Gear Lever puts AppImages into your app menu and"
+" updates them. And Homebrew, which you add in PTLA, brings tools for the "
 "terminal."
 msgstr ""
 
@@ -1109,8 +1117,8 @@ msgstr ""
 #: share/welcome/pages/05-SLIDE.qml:15
 msgid ""
 "Your whole system is one image. Update it, keep a version you like, or go "
-"back to the one before. Usually this takes commands in a terminal; SLIDE "
-"does all of that for you with a few clicks."
+"back to the one before. Usually this takes commands in a terminal; SLIDE does"
+" all of that for you with a few clicks."
 msgstr ""
 
 #: share/welcome/pages/05-SLIDE.qml:37
@@ -1123,8 +1131,8 @@ msgstr ""
 
 #: share/welcome/pages/06-DX.qml:12
 msgid ""
-"The DX edition brings a complete development environment: Docker, Podman and"
-" Distrobox for containers, virtual machines with virt-manager, compilers, "
+"The DX edition brings a complete development environment: Docker, Podman and "
+"Distrobox for containers, virtual machines with virt-manager, compilers, "
 "debuggers, Git tools and much more, ready to use."
 msgstr ""
 
@@ -1137,8 +1145,8 @@ msgstr ""
 
 #: share/welcome/pages/07-PULSE.qml:15
 msgid ""
-"The bar shows how busy your computer is. Click PULSE there for graphs of the"
-" processor with all its cores, the graphics card, memory, disk, network and "
+"The bar shows how busy your computer is. Click PULSE there for graphs of the "
+"processor with all its cores, the graphics card, memory, disk, network and "
 "battery."
 msgstr ""
 
@@ -1159,9 +1167,9 @@ msgid ""
 "colours, wallpapers, bar and dock. Click Avola settings in the bar, and you "
 "find them all there, and much more."
 msgstr ""
-"From very simple to completely over the top: choose the theme, accent "
-"colors, wallpapers, bar and dock. Click Avola settings in the bar, and you "
-"find them all there, and much more."
+"From very simple to completely over the top: choose the theme, accent colors,"
+" wallpapers, bar and dock. Click Avola settings in the bar, and you find them"
+" all there, and much more."
 
 #: share/welcome/pages/08-Look.qml:13
 msgid ""
@@ -1176,16 +1184,16 @@ msgstr ""
 
 #: share/welcome/pages/09-Dictation.qml:12
 msgid ""
-"Press Meta (Windows) + A and talk. Press Meta+A again, and your words appear"
-" where the cursor is. That is ideal for brainstorming, notes and long "
+"Press Meta (Windows) + A and talk. Press Meta+A again, and your words appear "
+"where the cursor is. That is ideal for brainstorming, notes and long "
 "messages."
 msgstr ""
 
 #: share/welcome/pages/09-Dictation.qml:13
 msgid ""
 "It works fully offline: no account, no cloud, and your voice never leaves "
-"this computer. Dictation can hardly be more private. Only the first time, "
-"the speech model is downloaded (about 740 MB)."
+"this computer. Dictation can hardly be more private. Only the first time, the"
+" speech model is downloaded (about 740 MB)."
 msgstr ""
 
 #: share/welcome/plug/pages/08-PLUG.qml:16
@@ -1195,15 +1203,15 @@ msgstr ""
 #: share/welcome/plug/pages/08-PLUG.qml:17
 msgid ""
 "Even rock stars go <b>unplugged</b> sometimes, and the music still plays. "
-"Your apps can do the same: one click and an app is <b>unplugged</b>. It "
-"stays open, but it can't go online. Two clicks plug it back in."
+"Your apps can do the same: one click and an app is <b>unplugged</b>. It stays"
+" open, but it can't go online. Two clicks plug it back in."
 msgstr ""
 
 #: share/welcome/plug/pages/08-PLUG.qml:18
 msgid ""
 "A new app has to ask first, and only the admin password lets it in. PLUG is "
-"off until you switch it on, and what it counts stays on your computer. It is"
-" not protection against malware, and commands in a terminal count as the "
+"off until you switch it on, and what it counts stays on your computer. It is "
+"not protection against malware, and commands in a terminal count as the "
 "terminal."
 msgstr ""
 

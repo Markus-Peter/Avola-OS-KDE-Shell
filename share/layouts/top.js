@@ -9,11 +9,26 @@ var launchers = @LAUNCHERS@;
 var clock = typeof knownWidgetTypes !== "undefined" && knownWidgetTypes.indexOf("org.avola.center") >= 0
     ? "org.avola.center" : "org.kde.plasma.digitalclock";
 
-panels().forEach(function (p) { p.remove(); });
+// Which screens get the bars (Markus 2026-12-25, avola-layout screens main|every): avola-layout puts
+// AVOLA_BUILD (Plasma's screen numbers, 0 = the main screen) in front; with AVOLA_ADD the panels that are
+// there stay and only the missing screens are added. The bars of the other screens carry avolaScreen=<n>.
+var addOnly = typeof AVOLA_ADD !== "undefined" && AVOLA_ADD;
+if (!addOnly) panels().forEach(function (p) { p.remove(); });
+(typeof AVOLA_BUILD !== "undefined" ? AVOLA_BUILD : [0]).forEach(function (n) { buildScreen(n); });
 
+function newPanel(n) {
+    var p = new Panel;
+    if (n > 0) {
+        p.writeConfig("avolaScreen", String(n));
+        p.screen = n;
+    }
+    return p;
+}
+
+function buildScreen(screenNo) {
 // One top bar across the full width (Markus 2026-12-19: the islands tried in 45.20261219.2/.3
 // are gone again; the tray sits inside the bar, so there is no gap before it).
-var bar = new Panel;
+var bar = newPanel(screenNo);
 bar.location = "top";
 bar.height = @BAR_HEIGHT@;              // avola-dock barsize (default 1.8 grid units)
 bar.floating = false;                // the top bar always sits on the screen edge (Markus 2026-12-23)
@@ -47,7 +62,7 @@ addWeather(bar);
 addTerminalTable(bar);
 addTray(bar);
 
-var dock = new Panel;
+var dock = newPanel(screenNo);
 dock.location = "bottom";
 dock.height = @DOCK_HEIGHT@;            // avola-dock size (default: as high as the bar)
 dock.floating = @FLOATING@;           // avola-dock edge – the dock only (float = KDE's floating panel, attach = on the edge)
@@ -57,6 +72,9 @@ dock.hiding = "@DOCK_HIDING@";          // avola-dock behaviour (default: dodgew
 var tasks = dock.addWidget("org.kde.plasma.icontasks");
 tasks.currentConfigGroup = ["General"];
 tasks.writeConfig("launchers", launchers);
+// a dock on every screen shows the windows of its own screen (KDE\'s "Show only tasks from the current screen")
+tasks.writeConfig("showOnlyCurrentScreen", typeof AVOLA_EVERY !== "undefined" && AVOLA_EVERY);
+}
 
 // (The image switcher is part of the Avola menu since 2026-12-19 – no bottom-left panel.)
 
