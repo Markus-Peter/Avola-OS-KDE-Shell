@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Avola OS KDE shell\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 00:15+0100\n"
+"POT-Creation-Date: 2026-12-25 10:14+0100\n"
 "PO-Revision-Date: 2026-12-23\n"
 "Last-Translator: Claude for Avola OS\n"
 "Language-Team: it\n"
@@ -170,6 +170,27 @@ msgstr "nessun tema attivo"
 #: bin/avola-colours:1367
 msgid "added"
 msgstr "aggiunto"
+
+#: bin/avola-desktop-icons:58
+msgid "Plasma could not change the desktop icons"
+msgstr "Plasma non ha potuto modificare le icone del desktop"
+
+#: bin/avola-desktop-icons:152
+msgid "Home"
+msgstr "Cartella personale"
+
+#: bin/avola-desktop-icons:161
+#, python-brace-format
+msgid "There is already a file called {name}"
+msgstr "Esiste già un file chiamato {name}"
+
+#: bin/avola-desktop-icons:182
+msgid "Desktop icons: on"
+msgstr "Icone del desktop: attive"
+
+#: bin/avola-desktop-icons:182
+msgid "Desktop icons: off"
+msgstr "Icone del desktop: disattivate"
 
 #: bin/avola-effects:269
 #, python-brace-format

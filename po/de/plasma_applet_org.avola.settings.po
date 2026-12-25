@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Avola OS KDE shell\n"
 "Report-Msgid-Bugs-To: https://github.com/Markus-Peter/Avola-OS-KDE-Shell\n"
-"POT-Creation-Date: 2026-12-25 00:17+0100\n"
+"POT-Creation-Date: 2026-12-25 10:14+0100\n"
 "PO-Revision-Date: 2026-12-23\n"
 "Last-Translator: Claude for Avola OS\n"
 "Language-Team: de\n"
@@ -118,7 +118,7 @@ msgid "Bar icons"
 msgstr "Leistensymbole"
 
 #: plasmoid/org.avola.settings/contents/ui/BarColoursBox.qml:67
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1291
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1399
 msgid "Text colour"
 msgstr "Textfarbe"
 
@@ -161,11 +161,12 @@ msgstr "Nicht stören"
 
 #: plasmoid/org.avola.settings/contents/ui/EffectsBox.qml:59
 msgid ""
-"This computer's graphics can't show window effects (no 3D acceleration – e."
-"g. a virtual machine). KDE keeps them switched off."
+"This computer's graphics can't show window effects (no 3D acceleration – "
+"e.g. a virtual machine). KDE keeps them switched off."
 msgstr ""
-"Die Grafik dieses Computers kann keine Fenstereffekte zeigen (keine 3D-"
-"Beschleunigung – z. B. eine virtuelle Maschine). KDE lässt sie ausgeschaltet."
+"Die Grafik dieses Computers kann keine Fenstereffekte zeigen (keine "
+"3D-Beschleunigung – z. B. eine virtuelle Maschine). KDE lässt sie "
+"ausgeschaltet."
 
 #: plasmoid/org.avola.settings/contents/ui/EffectsBox.qml:64
 msgid "Effects"
@@ -173,7 +174,7 @@ msgstr "Effekte"
 
 #: plasmoid/org.avola.settings/contents/ui/EffectsBox.qml:69
 #: plasmoid/org.avola.settings/contents/ui/FocusBlurBox.qml:35
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:913
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1021
 msgid "Off"
 msgstr "Aus"
 
@@ -271,7 +272,7 @@ msgid "Effect colour"
 msgstr "Effektfarbe"
 
 #: plasmoid/org.avola.settings/contents/ui/EffectsBox.qml:148
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:365
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:372
 msgid "Accent colour"
 msgstr "Akzentfarbe"
 
@@ -419,170 +420,170 @@ msgstr "Riesig"
 msgid "Very huge"
 msgstr "Sehr riesig"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:93
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:96
 msgid "Breeze"
 msgstr ""
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:93
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:96
 msgid "Smooth"
 msgstr "Weich"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:93
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:96
 msgid "Runes"
 msgstr ""
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:95
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:98
 msgid "Panels"
 msgstr "Leisten"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:95
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:98
 msgid "Icons"
 msgstr "Symbole"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:95
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:995
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:98
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1103
 msgid "Window borders"
 msgstr "Fensterrahmen"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:96
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:99
 msgid "App controls"
 msgstr "App-Bedienelemente"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:96
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:645
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:99
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:652
 msgid "Pointer"
 msgstr "Mauszeiger"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:96
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:99
 msgid "Sounds"
 msgstr "Klänge"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:96
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:99
 msgid "Splash"
 msgstr "Startbild"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:248
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:255
 msgid "Open as a window"
 msgstr "Als Fenster öffnen"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:291
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:298
 msgid "Look"
 msgstr "Aussehen"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:300
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:307
 msgid "Colours"
 msgstr "Farben"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:309
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:909
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1298
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:316
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1017
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1406
 msgid "Theme colour"
 msgstr "Themenfarbe"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:323
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:330
 msgid "Avola has one theme colour – KDE's Breeze"
 msgstr "Avola hat eine Themenfarbe – KDEs Breeze"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:338
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:345
 msgid "%1 – with %2"
 msgstr "%1 – mit %2"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:360
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:367
 msgid "Avola has one"
 msgstr "Avola hat eine"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:392
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:399
 msgid "%1 – this background's own"
 msgstr "%1 – die eigene dieses Hintergrunds"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:393
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:400
 msgid "%1 – this background's contrast accent"
 msgstr "%1 – der Kontrastakzent dieses Hintergrunds"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:413
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:420
 msgid "Contrast accents"
 msgstr "Kontrast-Akzente"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:419
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:426
 msgid "Each background with its earthy partner colour"
 msgstr "Jeder Hintergrund mit seiner erdigen Partnerfarbe"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:431
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:438
 msgid "Mode"
 msgstr "Modus"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:435
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:442
 msgid "Dark"
 msgstr "Dunkel"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:435
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:442
 msgid "Light"
 msgstr "Hell"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:442
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:449
 msgid "Applying…"
 msgstr "Wird angewendet…"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:455
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:462
 msgid "Button strength"
 msgstr "Knopfstärke"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:472
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:479
 msgid "Glow and glass"
 msgstr "Schein und Glas"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:484
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:491
 msgid "Glow / shadow"
 msgstr "Schein / Schatten"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:493
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:506
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:500
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:513
 msgid "Flat"
 msgstr "Flach"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:504
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:511
 msgid "Shadow"
 msgstr "Schatten"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:508
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:515
 msgid "Glow"
 msgstr "Schein"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:510
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:517
 msgid "Intensity"
 msgstr "Intensität"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:528
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:535
 msgid "SEE-THROUGH"
 msgstr "DURCHSICHTIG"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:534
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:726
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:541
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:733
 msgid "Bars and dock"
 msgstr "Leisten und Dock"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:549
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:556
 msgid "Pop-ups"
 msgstr "Pop-ups"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:570
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:577
 msgid "The theme's own (%1 %)"
 msgstr "Das eigene des Themas (%1 %)"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:578
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:585
 #, kde-format
 msgid "This theme keeps its pop-ups at least 60 % solid."
 msgstr "Dieses Thema hält seine Pop-ups mindestens zu 60 % deckend."
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:582
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:589
 msgid "Blur behind"
 msgstr "Unschärfe dahinter"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:605
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:612
 msgid "KDE's default"
 msgstr "KDEs Standard"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:613
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:620
 msgid ""
 "Blur needs 3D acceleration – this computer can't show it (e.g. a virtual "
 "machine)."
@@ -590,231 +591,302 @@ msgstr ""
 "Unschärfe braucht 3D-Beschleunigung – dieser Computer kann sie nicht zeigen "
 "(z. B. eine virtuelle Maschine)."
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:624
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:631
 msgid "From %1"
 msgstr "Von %1"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:654
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:661
 msgid "Busy pointer"
 msgstr "Beschäftigt-Zeiger"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:664
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1318
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:671
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1426
 #: plasmoid/org.avola.settings/contents/ui/ThemeBox.qml:86
 msgid "Login screen"
 msgstr "Anmeldebildschirm"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:671
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:678
 #: plasmoid/org.avola.settings/contents/ui/ThemeGallery.qml:212
 msgid "Use"
 msgstr "Nutzen"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:675
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:682
 msgid "Use this look"
 msgstr "Dieses Aussehen verwenden"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:679
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:686
 msgid ""
 "The login shows your current wallpaper and colours – asks for your password"
 msgstr ""
 "Die Anmeldung zeigt dein aktuelles Hintergrundbild und deine Farben – fragt "
 "nach deinem Passwort"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:683
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:690
 msgid "Avola's own"
 msgstr "Avolas eigener"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:686
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:693
 msgid "The plain Avola login again – asks for your password"
 msgstr "Wieder die schlichte Avola-Anmeldung – fragt nach deinem Passwort"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:692
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:699
 msgid "Sounds and folders"
 msgstr "Klänge und Ordner"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:700
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:707
 msgid "System sounds"
 msgstr "Systemklänge"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:703
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:710
 msgid "KDE's own event sounds on or off – the sound theme stays"
 msgstr "KDEs eigene Ereignisklänge an oder aus – das Klangthema bleibt"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:708
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:715
 msgid "Folder icons show what's inside"
 msgstr "Ordnersymbole zeigen, was drin ist"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:711
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:718
 msgid "Pictures, videos, music, documents – folders in your home folder only"
 msgstr "Bilder, Videos, Musik, Dokumente – nur Ordner in deinem Home-Ordner"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:722
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:729
 msgid "Desktop"
 msgstr "Arbeitsfläche"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:731
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:738
 msgid "Layout"
 msgstr "Anordnung"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:734
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:741
 msgid "Top bar + dock"
 msgstr "Obere Leiste + Dock"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:734
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:809
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:741
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:816
 msgid "Bottom panel"
 msgstr "Untere Leiste"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:740
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:747
 msgid "Top bar"
 msgstr "Obere Leiste"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:743
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:812
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:750
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:819
 #: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:216
 msgid "Always"
 msgstr "Immer"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:743
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:812
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:750
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:819
 #: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:216
 msgid "Hide if covered"
 msgstr "Ausblenden, wenn verdeckt"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:743
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:812
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:750
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:819
 #: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:216
 msgid "Hidden"
 msgstr "Versteckt"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:755
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:762
 msgid "The top bar sits on the screen edge, with a small gap at both sides."
 msgstr ""
 "Die obere Leiste sitzt am Bildschirmrand, mit einem kleinen Abstand an "
 "beiden Seiten."
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:756
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:763
 msgid "The bars sit on the screen edge, with a small gap at both sides."
 msgstr ""
 "Die Leisten sitzen am Bildschirmrand, mit einem kleinen Abstand an beiden "
 "Seiten."
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:761
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:768
 msgid "Bar height"
 msgstr "Leistenhöhe"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:781
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:788
 msgid "Default height"
 msgstr "Standardhöhe"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:785
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:792
 msgid "Button size"
 msgstr "Knopfgröße"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:799
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:806
 msgid "Roundness"
 msgstr "Rundung"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:809
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:816
 msgid "Dock"
 msgstr ""
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:819
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:826
 msgid "Dock position"
 msgstr "Dock-Position"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:823
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:830
 #: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:225
 msgid "Floating"
 msgstr "Schwebend"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:823
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:830
 #: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:225
 msgid "On the edge"
 msgstr "Am Rand"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:828
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:835
 msgid "Dock size"
 msgstr "Dock-Größe"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:828
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:835
 msgid "Panel size"
 msgstr "Leistengröße"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:848
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:855
 msgid "Default size (as high as the top bar)"
 msgstr "Standardgröße (so hoch wie die obere Leiste)"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:855
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:862
 msgid "In the bar"
 msgstr "In der Leiste"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:861
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:868
 msgid "Weather"
 msgstr "Wetter"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:861
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:868
 msgid "KDE's weather – the place is set in its own settings"
 msgstr "KDEs Wetter – der Ort wird in seinen eigenen Einstellungen gesetzt"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:862
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:869
 msgid "Terminals"
 msgstr "Terminals"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:862
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:869
 msgid "Claude CLI and terminal (Yakuake)"
 msgstr "Claude CLI und Terminal (Yakuake)"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:863
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:870
 msgid "Meters"
 msgstr "Messwerte"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:863
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:870
 msgid "CPU · GPU · RAM · CPU ° · GPU ° · Network"
 msgstr "CPU · GPU · RAM · CPU ° · GPU ° · Netz"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:894
-msgid "Windows"
-msgstr "Fenster"
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:901
+msgid "Desktop icons"
+msgstr "Desktop-Symbole"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:899
-msgid "Buttons"
-msgstr "Knöpfe"
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:921
+msgid ""
+"Creative chaos: on. Visitors coming? Switch it off – that only hides the "
+"mess, nothing gets deleted."
+msgstr ""
+"Kreatives Chaos: an. Besuch kommt? Schalte es aus – das versteckt nur die "
+"Unordnung, gelöscht wird nichts."
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:902
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:922
+msgid ""
+"Spotless! You like it clean? Leave it off. You miss the clutter? Switch it "
+"on."
+msgstr ""
+"Blitzblank! Du magst es sauber? Lass es aus. Dir fehlt das Durcheinander? "
+"Schalte es ein."
+
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:929
+#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:213
+msgid "Show"
+msgstr "Zeigen"
+
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:932
+msgid "Home folder"
+msgstr "Persönlicher Ordner"
+
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:932
+msgid "Trash"
+msgstr "Papierkorb"
+
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:932
+msgid "Open folder"
+msgstr "Ordner öffnen"
+
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:963
+msgid "Drag files onto the desktop. Apps: right click in the start menu."
+msgstr "Dateien auf den Desktop ziehen. Apps: Rechtsklick im Startmenü."
+
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:968
+msgid "Icon size"
+msgstr "Symbolgröße"
+
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:979
+msgid "Start at"
+msgstr "Beginn"
+
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:984
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1010
 msgid "Left"
 msgstr "Links"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:902
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:984
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1010
 msgid "Right"
 msgstr "Rechts"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:913
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:989
+msgid "Arrange"
+msgstr "Anordnen"
+
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:994
+msgid "By hand"
+msgstr "Von Hand"
+
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:994
+msgid "By name"
+msgstr "Nach Name"
+
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:994
+msgid "By type"
+msgstr "Nach Typ"
+
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:994
+msgid "By date"
+msgstr "Nach Datum"
+
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1002
+msgid "Windows"
+msgstr "Fenster"
+
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1007
+msgid "Buttons"
+msgstr "Knöpfe"
+
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1021
 msgid "Title bar"
 msgstr "Titelleiste"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:913
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1021
 msgid "Whole window"
 msgstr "Ganzes Fenster"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:918
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1026
 #: plasmoid/org.avola.settings/contents/ui/WatchBox.qml:232
 msgid "Strength"
 msgstr "Stärke"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:932
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1040
 msgid "See-through"
 msgstr "Durchsichtig"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:933
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1041
 msgid "Active"
 msgstr "Aktives"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:945
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1053
 msgid "Others"
 msgstr "Andere"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:960
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1068
 msgid ""
 "100 % = KDE's normal. The whole window fades, text too; video players and "
 "games stay solid."
@@ -822,145 +894,145 @@ msgstr ""
 "100 % = KDEs Normalfall. Das ganze Fenster wird blasser, auch der Text; "
 "Videoplayer und Spiele bleiben deckend."
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:969
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1077
 msgid "Pointer and window borders"
 msgstr "Mauszeiger und Fensterrahmen"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:974
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1082
 msgid "Pointer size"
 msgstr "Zeigergröße"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:992
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1100
 msgid "Avola's default (%1 px)"
 msgstr "Avolas Standard (%1 px)"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1006
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1114
 msgid "Theme's own"
 msgstr "Die eigene des Themas"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1018
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1126
 msgid "Back to the theme's own"
 msgstr "Zurück zur eigenen des Themas"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1019
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1212
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1127
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1320
 msgid "Avola's default (%1)"
 msgstr "Avolas Standard (%1)"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1026
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1134
 msgid ""
-"Wider borders are easier to grab. Meta + right mouse button resizes a window "
-"from anywhere inside it."
+"Wider borders are easier to grab. Meta + right mouse button resizes a window"
+" from anywhere inside it."
 msgstr ""
-"Breitere Rahmen lassen sich leichter greifen. Meta + rechte Maustaste ändert "
-"die Fenstergröße von überall im Fenster."
+"Breitere Rahmen lassen sich leichter greifen. Meta + rechte Maustaste ändert"
+" die Fenstergröße von überall im Fenster."
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1038
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1146
 msgid "Side panels"
 msgstr "Seitenleisten"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1056
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1320
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1164
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1428
 msgid "Background"
 msgstr "Hintergrund"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1064
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1172
 msgid "Theme"
 msgstr "Thema"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1064
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1172
 msgid "Bing of the day"
 msgstr "Bing des Tages"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1064
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1172
 msgid "Own folder"
 msgstr "Eigener Ordner"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1079
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1187
 msgid "Previous wallpaper"
 msgstr "Vorheriges Hintergrundbild"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1089
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1197
 msgid "Slideshow"
 msgstr "Diaschau"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1097
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1205
 msgid "Next wallpaper"
 msgstr "Nächstes Hintergrundbild"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1101
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1209
 msgid "Folder"
 msgstr "Ordner"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1155
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1263
 msgid "Bing and your own folder stay when you change the theme."
 msgstr "Bing und dein eigener Ordner bleiben, wenn du das Thema wechselst."
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1173
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1281
 msgid "Caffeine"
 msgstr "Koffein"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1180
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1288
 msgid "Keep on"
 msgstr "Wach halten"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1183
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1291
 msgctxt "caffeine"
 msgid "Off"
 msgstr "Aus"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1184
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1292
 msgctxt "caffeine without an end"
 msgid "No limit"
 msgstr "Ohne Ende"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1197
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1305
 msgid "Time %1"
 msgstr "Zeit %1"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1220
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1328
 msgid "On until %1, then the screen may dim, lock and sleep again."
 msgstr ""
 "An bis %1, danach darf der Bildschirm wieder dunkler werden, sperren und "
 "schlafen."
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1221
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1329
 msgid ""
-"Keeps the screen on: no dimming, no lock, no sleep. A right click on the cup "
-"in the bar offers the same times."
+"Keeps the screen on: no dimming, no lock, no sleep. A right click on the cup"
+" in the bar offers the same times."
 msgstr ""
 "Hält den Bildschirm an: kein Abdunkeln, keine Sperre, kein Ruhezustand. Ein "
 "Rechtsklick auf die Tasse in der Leiste bietet dieselben Zeiten."
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1232
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1340
 msgid "Animations"
 msgstr "Animationen"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1246
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1354
 msgid "Theme parts"
 msgstr "Thementeile"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1298
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1406
 msgid "White / black"
 msgstr "Weiß / schwarz"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1308
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1416
 msgid "Boot and login (for every user)"
 msgstr "Start und Anmeldung (für alle Benutzer)"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1316
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1424
 msgid "Boot menu"
 msgstr "Startmenü"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1321
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1429
 msgid "Granite"
 msgstr "Granit"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1321
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1429
 msgid "Standing stones"
 msgstr "Steinkreis"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1327
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1435
 msgid ""
 "Asks for the admin password. Boot menu at the next start, login at the next "
 "login. The boot splash stays as it is for now."
@@ -969,7 +1041,7 @@ msgstr ""
 "Anmeldung bei der nächsten Anmeldung. Das Startbild bleibt vorerst, wie es "
 "ist."
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1333
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1441
 msgid "Apply"
 msgstr "Anwenden"
 
@@ -992,10 +1064,6 @@ msgstr "Namen speichern"
 #: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:195
 msgid "Rename"
 msgstr "Umbenennen"
-
-#: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:213
-msgid "Show"
-msgstr "Anzeigen"
 
 #: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:222
 msgid "Position"
@@ -1060,8 +1128,8 @@ msgid ""
 "admin password. (The boot menu is always Avola OS's.)"
 msgstr ""
 "Der Anmeldebildschirm in den Farben dieser Vorlage – für alle Benutzer. "
-"Fragt nach dem Administratorpasswort. (Das Startmenü ist immer das von Avola "
-"OS.)"
+"Fragt nach dem Administratorpasswort. (Das Startmenü ist immer das von Avola"
+" OS.)"
 
 #: plasmoid/org.avola.settings/contents/ui/ThemeBox.qml:98
 msgid "Image's own"
@@ -1269,8 +1337,8 @@ msgstr "Eine Uhr im Hintergrundbild"
 msgid ""
 "Comes with the accent wallpapers of Supernova 2026.12.4 and later themes"
 msgstr ""
-"Kommt mit den Akzent-Hintergrundbildern von Supernova 2026.12.4 und späteren "
-"Themen"
+"Kommt mit den Akzent-Hintergrundbildern von Supernova 2026.12.4 und späteren"
+" Themen"
 
 #: plasmoid/org.avola.settings/contents/ui/WatchBox.qml:51
 #: plasmoid/org.avola.settings/contents/ui/WatchBox.qml:57
@@ -1350,3 +1418,9 @@ msgstr "%1 Std."
 msgctxt "hours and minutes, short"
 msgid "%1 h %2 min"
 msgstr "%1 Std. %2 Min."
+
+#~ msgid "On it"
+#~ msgstr "Darauf"
+
+#~ msgid "Always there"
+#~ msgstr "Immer da"

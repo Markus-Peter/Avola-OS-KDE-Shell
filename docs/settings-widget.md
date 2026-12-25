@@ -331,3 +331,16 @@ Plasma's button takes its margins from its own background; `PillButton.qml` puts
 the text touched the border ("Reset", "Unlock colours", the watch's preview chips). `PillButton` now sets its own: 0.7 grid units at the
 sides when round (0.4 when square), 1.25 × small spacing above and below; `tight: true` for the theme cards; icon-only pills are square.
 PLUG has a copy of this file (Linux-Apps `app-plug/`).
+
+## Desktop icons (Markus 2026-12-25)
+Desktop → "Desktop icons" (folds, key `icons`), after "In the bar". Off = one row with a wink; on: Home folder | Trash | Open folder (one
+width, two lines, the hint beside them), icon size, start left/right, arrange. `Seg` has `equal: true` for buttons of one width.
+- **KDE first:** Avola's desktop is KDE's Folder View (`org.kde.plasma.folder`); `bin/avola-desktop-icons` only switches its settings. **Off** = its
+  filter "Show files matching" with the pattern `/avola-off`, which no file name can match: nothing is deleted or moved, wallpaper, watch
+  and widgets stay. Not done by changing the desktop's type to "Desktop": scripts can't, only KDE's dialog.
+- A filter the user had is kept in `~/.local/state/avola/desktop-icons.json` and put back when switched on.
+- **Default off.** First login after the update (`avola-menu-login` → `login`): off, unless something other than Home/Trash links is in the
+  desktop folder – then nothing changes. Every login repeats "off" for new screens.
+- Home and Trash are link files (`avola-home.desktop`, `avola-trash.desktop`) in the desktop folder; KDE's own links are recognised.
+- While off, "Add to Desktop" and dropped files still land in the folder; they show once it is on.
+- VM check: on/off at once, second screen, Home and Trash open, drag from Files, "Add to Desktop" in the start menu, after a login.

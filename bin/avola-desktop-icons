@@ -1,0 +1,208 @@
+#!/usr/bin/python3
+"""avola-desktop-icons – icons on the desktop, on or off (Markus 2026-12-25: "I'm not a fan of desktop
+icons, but some people are, so we should give this option").
+
+  avola-desktop-icons on | off
+  avola-desktop-icons home on|off       a shortcut to the home folder
+  avola-desktop-icons trash on|off      a shortcut to the trash
+  avola-desktop-icons size <px>         22 32 48 64 96 128 256 (KDE's own steps)
+  avola-desktop-icons side left|right   where the icons start
+  avola-desktop-icons sort hand|name|type|date
+  avola-desktop-icons open              the desktop folder in the file manager
+  avola-desktop-icons login             (every login) the choice for every screen; decides it the first time
+  avola-desktop-icons status            JSON for Avola settings
+
+KDE first: Avola's desktop is KDE's own "Folder View", which shows the desktop folder. All of this only
+switches its settings (right click on the desktop → Desktop and Wallpaper → Icons, Filter). Off = its
+filter "Show files matching" with a name no file can have: the icons are hidden, no file is touched, and
+the wallpaper stays. A filter the user had is put back. Home and Trash are plain link files in that
+folder; only such links are ever removed.
+First time: off – unless something is on the desktop already, then nothing changes.
+"""
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+# translations (Markus 2026-12-23): gettext domain "avola-shell" – the desktop's language (KDE: System
+# Settings → Region & Language), English when there is no translation
+import gettext as _gettext
+_t = next((t.gettext for d in (os.path.expanduser("~/.local/share/locale"), None)
+           for t in [_gettext.translation("avola-shell", d, fallback=True)]
+           if type(t) is not _gettext.NullTranslations), lambda s: s)
+
+FILE = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "avola/desktop-icons.json"
+NOTHING = "/avola-off"                                   # no file name can contain a slash
+SIZES = [22, 32, 48, 64, 96, 128, 256]                   # KDE's iconSize 0 … 6
+SORTS = {"hand": -1, "name": 0, "date": 2, "type": 6}    # KDirModel's columns, -1 = unsorted
+KEYS = {"filterMode": 0, "filterPattern": "*", "iconSize": 3, "alignment": 0, "sortMode": 0}
+TRASH_NAMES = Path("/usr/share/kio_desktop/directory.trash")   # KDE's own translations of "Trash"
+
+
+def die(msg):
+    print(msg, file=sys.stderr)
+    sys.exit(1)
+
+
+def evaluate(js):
+    """Runs a Plasma desktop script; only a printed "avola-ok" counts (busctl returns 0 even when it throws)."""
+    r = subprocess.run(["busctl", "--user", "--json=short", "call", "org.kde.plasmashell", "/PlasmaShell",
+                        "org.kde.PlasmaShell", "evaluateScript", "s", js + '\nprint("avola-ok");'],
+                       capture_output=True, text=True)
+    try:
+        out = json.loads(r.stdout)["data"][0]
+    except (ValueError, KeyError, IndexError):
+        out = ""
+    if "avola-ok" not in out:
+        die(_t("Plasma could not change the desktop icons"))
+    return out.replace("avola-ok", "")
+
+
+def read():
+    """The first desktop's settings, KDE's defaults where nothing is set."""
+    out = evaluate(f"""var d = desktops()[0], o = {{}}, k = {json.dumps(list(KEYS))};
+d.currentConfigGroup = ["General"];
+k.forEach(function (x) {{ var v = d.readConfig(x); if (v !== undefined && v !== null && String(v) !== "") o[x] = String(v); }});
+print(JSON.stringify(o));""")
+    try:
+        got = json.loads(out[out.index("{"):out.rindex("}") + 1])
+    except ValueError:
+        got = {}
+    return {k: (type(v)(got[k]) if k in got else v) for k, v in KEYS.items()}
+
+
+def write(vals):
+    """Every desktop (all screens)."""
+    js = "".join(f"    d.writeConfig({json.dumps(k)}, {json.dumps(v)});\n" for k, v in vals.items())
+    evaluate(f'desktops().forEach(function (d) {{\n    d.currentConfigGroup = ["General"];\n{js}}});')
+
+
+def load():
+    try:
+        return json.loads(FILE.read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def save(st):
+    FILE.parent.mkdir(parents=True, exist_ok=True)
+    FILE.write_text(json.dumps(st))
+
+
+def switch(on):
+    st, now = load(), read()
+    hidden = now["filterPattern"] == NOTHING
+    if not on:
+        if not hidden:               # remember the user's own filter
+            st["filter"] = [now["filterMode"], now["filterPattern"]]
+        write({"filterPattern": NOTHING, "filterMode": 1})
+    elif hidden or st.get("on") is False:
+        mode, pattern = st.get("filter") or [0, "*"]
+        write({"filterMode": mode, "filterPattern": pattern})
+    st["on"] = on
+    save(st)
+
+
+def folder():
+    p = subprocess.run(["xdg-user-dir", "DESKTOP"], capture_output=True, text=True).stdout.strip()
+    return Path(p) if p else Path.home() / "Desktop"
+
+
+def entry(path):
+    """The [Desktop Entry] keys of a link file, {} for anything else."""
+    out, inside = {}, False
+    if path.suffix != ".desktop" or not path.is_file():
+        return out
+    for line in path.read_text(errors="replace").splitlines():
+        if line.startswith("["):
+            inside = line.strip() == "[Desktop Entry]"
+        elif inside and "=" in line:
+            k, v = line.split("=", 1)
+            out[k.strip()] = v.strip()
+    return out if out.get("Type") == "Link" else {}
+
+
+def links():
+    """{'home': [files], 'trash': [files]} – ours and KDE's own alike."""
+    out, home = {"home": [], "trash": []}, str(Path.home())
+    d = folder()
+    for f in sorted(d.iterdir()) if d.is_dir() else []:
+        e = entry(f)
+        url = next((v for k, v in e.items() if k.split("[")[0] == "URL"), "")
+        url = url.removeprefix("file://").replace("$HOME", home).rstrip("/") if not url.startswith("trash:") else "trash"
+        if url == "trash":
+            out["trash"].append(f)
+        elif url == home:
+            out["home"].append(f)
+    return out
+
+
+def link(what, on):
+    have = links()[what]
+    if not on:
+        for f in have:
+            f.unlink()               # only the shortcut
+        return
+    if have:
+        return
+    d = folder()
+    d.mkdir(parents=True, exist_ok=True)
+    if what == "home":
+        name = _t("Home")
+        text = f"Name={name}\nIcon=user-home\nURL[$e]=file://$HOME\n"
+    else:
+        names = ["Name=Trash"]
+        if TRASH_NAMES.is_file():
+            names = [ln for ln in TRASH_NAMES.read_text(errors="replace").splitlines() if ln.startswith("Name")] or names
+        text = "\n".join(names) + "\nIcon=user-trash-full\nEmptyIcon=user-trash\nURL=trash:/\n"
+    target = d / f"avola-{what}.desktop"
+    if target.exists() or target.is_symlink():
+        die(_t("There is already a file called {name}").format(name=target.name))
+    target.write_text("[Desktop Entry]\nType=Link\n" + text)
+
+
+def login():
+    st = load()
+    if "on" not in st:
+        d, own = folder(), [f for fs in links().values() for f in fs]
+        things = [f for f in d.iterdir() if not f.name.startswith(".") and f not in own] if d.is_dir() else []
+        if things:                   # somebody uses it: leave everything as it is
+            save({"on": True})
+            return
+        switch(False)
+    elif not st["on"]:
+        write({"filterPattern": NOTHING, "filterMode": 1})      # a new screen starts with KDE's defaults
+
+
+def main(a):
+    cmd, arg = (a + ["", ""])[:2]
+    if cmd in ("on", "off") and not arg:
+        switch(cmd == "on")
+        print(_t("Desktop icons: on") if cmd == "on" else _t("Desktop icons: off"))
+    elif cmd in ("home", "trash") and arg in ("on", "off"):
+        link(cmd, arg == "on")
+    elif cmd == "size" and arg.isdigit() and int(arg) in SIZES:
+        write({"iconSize": SIZES.index(int(arg))})
+    elif cmd == "side" and arg in ("left", "right"):
+        write({"alignment": int(arg == "right")})
+    elif cmd == "sort" and arg in SORTS:
+        write({"sortMode": SORTS[arg]})
+    elif cmd == "open":
+        folder().mkdir(parents=True, exist_ok=True)
+        subprocess.Popen(["xdg-open", str(folder())], start_new_session=True,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    elif cmd == "login":
+        login()
+    elif cmd == "status":
+        now, have = read(), links()
+        print(json.dumps({
+            "on": now["filterPattern"] != NOTHING, "home": bool(have["home"]), "trash": bool(have["trash"]),
+            "size": SIZES[now["iconSize"]] if 0 <= now["iconSize"] < len(SIZES) else 64,
+            "side": "right" if now["alignment"] == 1 else "left",
+            "sort": next((k for k, v in SORTS.items() if v == now["sortMode"]), "")}))
+    else:
+        die(__doc__)
+
+
+main(sys.argv[1:])

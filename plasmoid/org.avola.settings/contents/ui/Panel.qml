@@ -53,6 +53,9 @@ Item {
                                         ["Large", i18n("Large")], ["VeryLarge", i18n("Very large")],
                                         ["Huge", i18n("Huge")], ["VeryHuge", i18n("Very huge")]]
     property var sizes: ({ pointer: 24, pointerDefault: 32, border: "auto", borderDefault: "Large" })   // avola-sizes status
+    // Desktop icons (avola-desktop-icons status, Markus 2026-12-25)
+    property var icons: ({ on: false, home: false, trash: false, size: 64, side: "left", sort: "name" })
+    readonly property var iconSizes: [22, 32, 48, 64, 96, 128, 256]
     property bool borderMoved: false       // the slider was moved since the status was read
     readonly property string borderNow: borderMoved ? borderSizes[borderSlider.v][0] : sizes.border
     function nearestIndex(list, x) {
@@ -185,6 +188,10 @@ Item {
             panel.borderMoved = false;
             pointerSlider.value = panel.nearestIndex(panel.pointerSizes, panel.sizes.pointer);
             borderSlider.value = panel.borderIndex(panel.sizes.border);
+        });
+        app.exec.run("avola-desktop-icons status", (c, out) => {
+            try { panel.icons = JSON.parse(out); } catch (e) { return; }
+            iconSlider.value = panel.nearestIndex(panel.iconSizes, panel.icons.size);
         });
         app.exec.run("avola-wallpaper info", (c, out) => {
             try {
@@ -888,6 +895,107 @@ Item {
                     id: barColours
                     panel: panel
                 }
+                }
+
+                // Desktop icons (Markus 2026-12-25) – KDE's own Folder View settings, switched by avola-desktop-icons
+                Sub { text: i18n("Desktop icons"); fold: "icons"; panel: panel }
+                ColumnLayout {      // folds with its heading
+                    Layout.fillWidth: true
+                    spacing: Math.round(Kirigami.Units.smallSpacing * 0.75)
+                    visible: !panel.isFolded("icons")
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: Kirigami.Units.smallSpacing * 2
+                        PlasmaComponents.Switch {
+                            checked: panel.icons.on
+                            enabled: !panel.busy
+                            onToggled: {
+                                panel.icons = Object.assign({}, panel.icons, { on: checked });
+                                panel.act("avola-desktop-icons " + (checked ? "on" : "off"));
+                            }
+                        }
+                        PlasmaComponents.Label {      // with a wink (Markus: "you want a clean desktop, leave it off, but you can clutter it as well")
+                            Layout.fillWidth: true
+                            wrapMode: Text.WordWrap
+                            text: panel.icons.on
+                                ? i18n("Creative chaos: on. Visitors coming? Switch it off – that only hides the mess, nothing gets deleted.")
+                                : i18n("Spotless! You like it clean? Leave it off. You miss the clutter? Switch it on.")
+                            font: Kirigami.Theme.smallFont
+                            opacity: 0.8
+                        }
+                    }
+                    // Three buttons of one width, two lines high, and the hint beside them (Markus 2026-12-25: "a small,
+                    // neat menu", no text below)
+                    Field { label: i18n("Show")
+                        visible: panel.icons.on
+                        Repeater {
+                            model: [["home", i18n("Home folder")], ["trash", i18n("Trash")], ["open", i18n("Open folder")]]
+                            PillButton {
+                                id: ib
+                                required property var modelData
+                                readonly property bool opens: modelData[0] === "open"
+                                Layout.preferredWidth: Kirigami.Units.gridUnit * 4.2
+                                Layout.maximumWidth: Kirigami.Units.gridUnit * 4.2
+                                Layout.preferredHeight: Math.round(Kirigami.Units.gridUnit * 1.9)
+                                topPadding: 2; bottomPadding: 2
+                                leftPadding: Math.round(Kirigami.Units.gridUnit * 0.3); rightPadding: leftPadding
+                                text: modelData[1]
+                                checked: !opens && !!panel.icons[modelData[0]]
+                                enabled: opens || !panel.busy
+                                onClicked: opens ? app.exec.run("avola-desktop-icons open")
+                                         : panel.act("avola-desktop-icons " + modelData[0] + (panel.icons[modelData[0]] ? " off" : " on"))
+                                contentItem: PlasmaComponents.Label {
+                                    text: ib.text
+                                    font: Kirigami.Theme.smallFont
+                                    wrapMode: Text.WordWrap
+                                    maximumLineCount: 2
+                                    elide: Text.ElideRight
+                                    lineHeight: 0.9
+                                    horizontalAlignment: Text.AlignHCenter
+                                    verticalAlignment: Text.AlignVCenter
+                                }
+                            }
+                        }
+                        PlasmaComponents.Label {
+                            Layout.fillWidth: true
+                            Layout.leftMargin: Kirigami.Units.smallSpacing
+                            wrapMode: Text.WordWrap
+                            text: i18n("Drag files onto the desktop. Apps: right click in the start menu.")
+                            font: Kirigami.Theme.smallFont
+                            opacity: 0.6
+                        }
+                    }
+                    Field { label: i18n("Icon size")
+                        visible: panel.icons.on
+                        Sleek {
+                            id: iconSlider
+                            Layout.fillWidth: true
+                            from: 0; to: panel.iconSizes.length - 1; step: 1
+                            onPressedChanged: if (!pressed) panel.act("avola-desktop-icons size " + panel.iconSizes[v])
+                        }
+                        PlasmaComponents.Label { text: panel.iconSizes[iconSlider.v] + " px"; font: Kirigami.Theme.smallFont
+                                                 Layout.minimumWidth: Kirigami.Units.gridUnit * 2.2 }
+                    }
+                    Field { label: i18n("Start at")
+                        visible: panel.icons.on
+                        Seg {
+                            Layout.fillWidth: true
+                            equal: true
+                            options: [["left", i18n("Left")], ["right", i18n("Right")]]
+                            value: panel.icons.side
+                            onPicked: (v) => panel.act("avola-desktop-icons side " + v)
+                        }
+                    }
+                    Field { label: i18n("Arrange")
+                        visible: panel.icons.on
+                        Seg {
+                            Layout.fillWidth: true
+                            equal: true
+                            options: [["hand", i18n("By hand")], ["name", i18n("By name")], ["type", i18n("By type")], ["date", i18n("By date")]]
+                            value: panel.icons.sort
+                            onPicked: (v) => panel.act("avola-desktop-icons sort " + v)
+                        }
+                    }
                 }
 
                 // Windows (Markus 2026-12-21): their buttons, theme colour and effects together

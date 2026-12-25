@@ -25,6 +25,8 @@ if command -v avola-dock >/dev/null; then
             [[ ${out} == *avola-ready* ]] && break
             sleep 0.5
         done
+        # Desktop icons (Markus 2026-12-25): off unless switched on, on every screen
+        command -v avola-desktop-icons >/dev/null && avola-desktop-icons login >/dev/null 2>&1
         sleep 1
         avola-dock nudge >/dev/null 2>&1
     ) &

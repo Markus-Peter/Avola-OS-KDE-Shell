@@ -13,6 +13,7 @@ RowLayout {
     property var options: []          // [[value, label], …]
     property string value: ""
     property bool enabledAll: true
+    property bool equal: false         // all buttons the same width (Markus 2026-12-25)
     signal picked(string value)
 
     spacing: 3
@@ -23,7 +24,7 @@ RowLayout {
             required property var modelData
             Layout.fillWidth: true
             // longer text gets more room (up to ~5 grid units, then it wraps onto a 2nd line)
-            Layout.preferredWidth: Math.min(lbl.implicitWidth, Kirigami.Units.gridUnit * 5) + leftPadding + rightPadding
+            Layout.preferredWidth: seg.equal ? 1 : Math.min(lbl.implicitWidth, Kirigami.Units.gridUnit * 5) + leftPadding + rightPadding
             // one height for every choice row (Markus 2026-12-21: a two-line label made them huge)
             Layout.alignment: Qt.AlignVCenter
             text: modelData[1]
