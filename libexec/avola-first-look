@@ -22,6 +22,19 @@ if [[ ! -f ${STATE}/splash-fix.done && -d /usr/share/plasma/look-and-feel/avola-
     date > "${STATE}/splash-fix.done"
 fi
 
+# Once: users of KDE's Breeze window frame get Avola's (the same frame with line, square and cross in circles, Markus
+# 2026-12-26). A theme's own frame stays, and so does a later choice of "Breeze" in System Settings.
+if [[ ! -f ${STATE}/window-frame.done ]] && compgen -G '/usr/lib*/qt6/plugins/org.kde.kdecoration3/org.avola.breeze.so' >/dev/null; then
+    cur=$(kreadconfig6 --file kwinrc --group org.kde.kdecoration2 --key library 2>/dev/null)
+    if [[ -z ${cur} || ${cur} == org.kde.breeze ]]; then
+        kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key library org.avola.breeze
+        kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key theme Avola
+        busctl --user call org.kde.KWin /KWin org.kde.KWin reconfigure >/dev/null 2>&1 || true
+        echo "$(date) window frame: ${cur:-default} -> org.avola.breeze" >> "${STATE}/first-look.log"
+    fi
+    date > "${STATE}/window-frame.done"
+fi
+
 [[ -f ${STATE}/first-look.done ]] && exit 0
 exec >> "${STATE}/first-look.log" 2>&1
 echo "== $(date)"

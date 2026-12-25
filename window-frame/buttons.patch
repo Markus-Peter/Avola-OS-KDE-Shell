@@ -1,0 +1,126 @@
+diff --git a/kdecoration/breezebutton.cpp b/kdecoration/breezebutton.cpp
+index 83971c9..98a584e 100644
+--- a/kdecoration/breezebutton.cpp
++++ b/kdecoration/breezebutton.cpp
+@@ -175,26 +175,25 @@ void Button::drawIcon(QPainter *painter) const
+ 
+         switch (type()) {
+         case DecorationButtonType::Close: {
+-            painter->drawLine(QPointF(5, 5), QPointF(13, 13));
+-            painter->drawLine(13, 5, 5, 13);
++            painter->drawLine(QPointF(5.8, 5.8), QPointF(12.2, 12.2));
++            painter->drawLine(QPointF(12.2, 5.8), QPointF(5.8, 12.2));
+             break;
+         }
+ 
+         case DecorationButtonType::Maximize: {
+             if (isChecked()) {
+-                pen.setJoinStyle(Qt::RoundJoin);
+-                painter->setPen(pen);
+-
+-                painter->drawPolygon(QVector<QPointF>{QPointF(4, 9), QPointF(9, 4), QPointF(14, 9), QPointF(9, 14)});
++                // Avola: two squares
++                painter->drawRect(QRectF(5, 7, 6, 6));
++                painter->drawPolyline(QVector<QPointF>{QPointF(7, 7), QPointF(7, 5), QPointF(13, 5), QPointF(13, 11), QPointF(11, 11)});
+ 
+             } else {
+-                painter->drawPolyline(QVector<QPointF>{QPointF(4, 11), QPointF(9, 6), QPointF(14, 11)});
++                painter->drawRect(QRectF(5.5, 5.5, 7, 7)); // Avola: a square
+             }
+             break;
+         }
+ 
+         case DecorationButtonType::Minimize: {
+-            painter->drawPolyline(QVector<QPointF>{QPointF(4, 7), QPointF(9, 12), QPointF(14, 7)});
++            painter->drawLine(QPointF(5.5, 9), QPointF(12.5, 9)); // Avola: a line
+             break;
+         }
+ 
+@@ -309,25 +308,13 @@ QColor Button::foregroundColor() const
+     if (!d) {
+         return QColor();
+ 
+-    } else if (isPressed()) {
+-        return d->titleBarColor();
+-
+-    } else if (type() == DecorationButtonType::Close && d->internalSettings()->outlineCloseButton()) {
+-        return d->titleBarColor();
+-
+     } else if ((type() == DecorationButtonType::KeepBelow || type() == DecorationButtonType::KeepAbove || type() == DecorationButtonType::Shade
+                 || type() == DecorationButtonType::ExcludeFromCapture)
+                && isChecked()) {
+         return d->titleBarColor();
+ 
+-    } else if (m_animation->state() == QAbstractAnimation::Running) {
+-        return KColorUtils::mix(d->fontColor(), d->titleBarColor(), m_opacity);
+-
+-    } else if (isHovered()) {
+-        return d->titleBarColor();
+-
+     } else {
+-        return d->fontColor();
++        return d->fontColor(); // Avola: the symbol keeps its colour, only the circle changes
+     }
+ }
+ 
+@@ -342,48 +329,24 @@ QColor Button::backgroundColor() const
+     auto c = d->window();
+     QColor redColor(c->color(ColorGroup::Warning, ColorRole::Foreground));
+ 
+-    if (isPressed()) {
+-        if (type() == DecorationButtonType::Close) {
+-            return redColor.darker();
+-        } else {
+-            return KColorUtils::mix(d->titleBarColor(), d->fontColor(), 0.3);
+-        }
+-
+-    } else if ((type() == DecorationButtonType::KeepBelow || type() == DecorationButtonType::KeepAbove || type() == DecorationButtonType::Shade)
+-               && isChecked()) {
++    if ((type() == DecorationButtonType::KeepBelow || type() == DecorationButtonType::KeepAbove || type() == DecorationButtonType::Shade) && isChecked()) {
+         return d->fontColor();
+     } else if (type() == DecorationButtonType::ExcludeFromCapture && isChecked()) {
+         return redColor;
+-    } else if (m_animation->state() == QAbstractAnimation::Running) {
+-        if (type() == DecorationButtonType::Close) {
+-            if (d->internalSettings()->outlineCloseButton()) {
+-                return c->isActive() ? KColorUtils::mix(redColor, redColor.lighter(), m_opacity) : KColorUtils::mix(redColor.lighter(), redColor, m_opacity);
+-
+-            } else {
+-                QColor color(redColor.lighter());
+-                color.setAlpha(color.alpha() * m_opacity);
+-                return color;
+-            }
+-
+-        } else {
+-            QColor color(d->fontColor());
+-            color.setAlpha(color.alpha() * m_opacity);
+-            return color;
+-        }
++    }
+ 
++    // Avola: every button stands in a soft circle of the title's colour, a little stronger under the mouse
++    qreal strength = 0.08;
++    if (isPressed()) {
++        strength = 0.26;
++    } else if (m_animation->state() == QAbstractAnimation::Running) {
++        strength += 0.09 * m_opacity;
+     } else if (isHovered()) {
+-        if (type() == DecorationButtonType::Close) {
+-            return c->isActive() ? redColor.lighter() : redColor;
+-        } else {
+-            return d->fontColor();
+-        }
+-
+-    } else if (type() == DecorationButtonType::Close && d->internalSettings()->outlineCloseButton()) {
+-        return c->isActive() ? redColor : d->fontColor();
+-
+-    } else {
+-        return QColor();
++        strength = 0.17;
+     }
++    QColor color(d->fontColor());
++    color.setAlphaF(color.alphaF() * strength);
++    return color;
+ }
+ 
+ //________________________________________________________________

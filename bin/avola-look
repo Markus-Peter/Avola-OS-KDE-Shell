@@ -200,8 +200,10 @@ def apply_part(parts, part, level, scheme, mode):
             kwrite("kwinrc", "org.kde.kdecoration2", "library", "org.kde.kwin.aurorae")
             kwrite("kwinrc", "org.kde.kdecoration2", "theme", f"__aurorae__svg__{tid}")
         else:
-            kwrite("kwinrc", "org.kde.kdecoration2", "library", "org.kde.breeze")
-            kwrite("kwinrc", "org.kde.kdecoration2", "theme", "Breeze")
+            # Avola's window frame (Breeze with line, square and cross in circles, window-frame/), else KDE's Breeze
+            ours = any(Path("/").glob("usr/lib*/qt6/plugins/org.kde.kdecoration3/org.avola.breeze.so"))
+            kwrite("kwinrc", "org.kde.kdecoration2", "library", "org.avola.breeze" if ours else "org.kde.breeze")
+            kwrite("kwinrc", "org.kde.kdecoration2", "theme", "Avola" if ours else "Breeze")
         run("busctl", "--user", "call", "org.kde.KWin", "/KWin", "org.kde.KWin", "reconfigure")
     elif part == "kvantum":
         if tid:

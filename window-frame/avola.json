@@ -1,0 +1,21 @@
+{
+    "KPlugin": {
+        "Description": "KDE's Breeze window frame with Avola's buttons: line, square and cross in a soft circle",
+        "Description[de]": "KDEs Breeze-Fensterrahmen mit Avolas Knöpfen: Strich, Quadrat und Kreuz in einem zarten Kreis",
+        "Description[es]": "El marco de ventana Brisa de KDE con los botones de Avola: línea, cuadrado y cruz en un círculo suave",
+        "Description[fr]": "Le cadre de fenêtre Breeze de KDE avec les boutons d'Avola : trait, carré et croix dans un cercle discret",
+        "Description[hi]": "KDE का Breeze विंडो फ़्रेम, Avola के बटनों के साथ: हल्के घेरे में रेखा, वर्ग और क्रॉस",
+        "Description[it]": "La cornice Brezza di KDE con i pulsanti di Avola: linea, quadrato e croce in un cerchio tenue",
+        "Description[pt_BR]": "A moldura Breeze do KDE com os botões do Avola: linha, quadrado e cruz em um círculo suave",
+        "Description[ru]": "Рамка окон Breeze от KDE с кнопками Avola: черта, квадрат и крестик в мягком круге",
+        "Description[zh_CN]": "KDE 的 Breeze 窗口边框，配 Avola 的按钮：柔和圆圈中的横线、方框和叉号",
+        "EnabledByDefault": true,
+        "Name": "Avola"
+    },
+    "X-KDE-ConfigModule": "kcm_breezedecoration",
+    "org.kde.kdecoration3": {
+        "blur": false,
+        "recommendedBorderSize": "None",
+        "styles": ["shadow", "titled"]
+    }
+}
