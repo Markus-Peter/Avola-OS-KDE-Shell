@@ -42,6 +42,7 @@ Item {
     property string layoutName: "top"
     property string screens: "main"        // bar and dock on the main screen or on every screen (avola-layout screens)
     property bool ownDesktops: false       // KDE's "Switch desktops independently for each screen" (avola-workspaces)
+    property string openApps: "all"        // open apps in the dock: on every workspace or only the current one's (KDE's setting)
     property string barMode: "always"
     property string dockMode: "covered"
     property int dockSize: 0           // pixels; 0 = default (moved here from the Center card)
@@ -173,6 +174,7 @@ Item {
             panel.layoutName = out.trim() === "bottom" ? "bottom" : "top";
         });
         app.exec.run("avola-layout screens status", (c, out) => panel.screens = out.trim() === "every" ? "every" : "main");
+        app.exec.run("avola-layout openapps status", (c, out) => panel.openApps = out.trim() === "here" ? "here" : "all");
         app.exec.run("avola-workspaces status", (c, out) => panel.ownDesktops = out.trim() === "on");
         app.exec.run("avola-dock status", (c, out) => {
             const f = out.trim().split(/\s+/);
@@ -828,6 +830,30 @@ Item {
                             opacity: 0.6
                         }
                     }
+                }
+                // KDE's "Show only tasks from the current desktop" on every dock, only switched here (Markus 2026-12-26)
+                Field { label: i18n("Open apps")
+                Seg {
+                    Layout.fillWidth: true
+                    equal: true
+                    options: [["all", i18n("All workspaces")], ["here", i18n("This workspace")]]
+                    value: panel.openApps
+                    enabledAll: !panel.busy
+                    onPicked: (v) => {
+                        panel.openApps = v;
+                        panel.act("avola-layout openapps " + v);
+                    }
+                }
+                }
+                PlasmaComponents.Label {
+                    Layout.fillWidth: true
+                    Layout.leftMargin: Kirigami.Units.gridUnit * 4.2 + Kirigami.Units.smallSpacing
+                    wrapMode: Text.WordWrap
+                    text: panel.openApps === "all"
+                        ? i18n("The dock shows every open app. A click takes you to its window, on another workspace too.")
+                        : i18n("The dock shows only the apps open on the workspace you are on.")
+                    font: Kirigami.Theme.smallFont
+                    opacity: 0.6
                 }
                 Field { label: i18n("Top bar")
                 Seg {

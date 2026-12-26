@@ -53,6 +53,8 @@ tasks.currentConfigGroup = ["General"];
 tasks.writeConfig("launchers", launchers);
 // a dock on every screen shows the windows of its own screen (KDE's "Show only tasks from the current screen")
 tasks.writeConfig("showOnlyCurrentScreen", typeof AVOLA_EVERY !== "undefined" && AVOLA_EVERY);
+// open apps on every workspace, or only the current one's (avola-layout openapps; KDE's "Show only tasks from the current desktop")
+tasks.writeConfig("showOnlyCurrentDesktop", typeof AVOLA_HERE !== "undefined" && AVOLA_HERE);
 panel.addWidget("org.kde.plasma.marginsseparator");
 // System meters before the tray, then show desktop
 if (show("meters") && hasWidget("org.avola.meters")) panel.addWidget("org.avola.meters");

@@ -76,6 +76,8 @@ tasks.currentConfigGroup = ["General"];
 tasks.writeConfig("launchers", launchers);
 // a dock on every screen shows the windows of its own screen (KDE's "Show only tasks from the current screen")
 tasks.writeConfig("showOnlyCurrentScreen", typeof AVOLA_EVERY !== "undefined" && AVOLA_EVERY);
+// open apps on every workspace, or only the current one's (avola-layout openapps; KDE's "Show only tasks from the current desktop")
+tasks.writeConfig("showOnlyCurrentDesktop", typeof AVOLA_HERE !== "undefined" && AVOLA_HERE);
 }
 
 // (The image switcher is part of the Avola menu since 2026-12-19 – no bottom-left panel.)

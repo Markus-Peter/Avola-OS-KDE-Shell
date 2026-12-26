@@ -377,6 +377,16 @@ width, two lines, the hint beside them), icon size, start left/right, arrange. `
   for a single app (`avolaList` in `avola-layout`). The next `sync` repairs a damaged dock.
 - Tested with a stand-in for Plasma's scripting (it copies that list behaviour), not on real screens yet.
 
+## Open apps in the dock: all workspaces or this one (Markus 2026-12-26)
+
+- **Open apps: All workspaces | This workspace** (Desktop → Bars and dock) = `avola-layout openapps all|here|status`. Switches KDE's own "Show only tasks from the
+  current desktop" (`showOnlyCurrentDesktop`) on every dock; side panels are left alone. Default **all**, so an app that is open elsewhere has its halo on every workspace.
+- KDE's setting is the truth: `status` reads it from the main dock, and a change made in the dock's own settings stays. `~/.local/state/avola/openapps` marks that the
+  default was set; `openapps login` (`avola-menu-login`) sets it once for docks from before. Rebuilds and new screens take the value over. The same on every screen, also with "Each its own".
+- Screens: uses only `readConfig`/`writeConfig`/`widgets()`/`reloadConfig`, which are safe on an unplugged screen's panel (next section), so its dock gets the change too.
+- With "Every screen" a dock still shows only its own screen's windows. A click on an open app goes to its window; a new window is in the right-click menu.
+- Tested with the stand-in for Plasma (`tests/screens-test.sh`), not on a real session yet.
+
 ## ⚠ Panels of an unplugged screen (Markus's laptop, 2026-12-26: Plasma's shell crashed 15 times)
 
 - Plasma keeps the panels of an unplugged screen in `panels()`, with `p.screen` = the old number (≥ `screenCount`). Touching their `height`, `hiding`, `floating`,

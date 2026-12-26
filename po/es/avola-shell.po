@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Avola OS KDE shell\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 09:56+0100\n"
+"POT-Creation-Date: 2026-12-26 11:52+0100\n"
 "PO-Revision-Date: 2026-12-23\n"
 "Last-Translator: Claude for Avola OS\n"
 "Language-Team: es\n"
@@ -407,35 +407,35 @@ msgstr "el color debe ser #rrggbb"
 msgid "Plasma could not change the side panels: {output}"
 msgstr "Plasma no pudo cambiar los paneles laterales: {output}"
 
-#: bin/avola-sidepanels:308
+#: bin/avola-sidepanels:312
 msgid "the panel number is 1–4"
 msgstr "el número de panel es 1–4"
 
-#: bin/avola-sidepanels:363
+#: bin/avola-sidepanels:367
 msgid "size must be 24–96 pixels or default"
 msgstr "el tamaño debe ser 24–96 píxeles o default"
 
-#: bin/avola-sidepanels:369
+#: bin/avola-sidepanels:373
 msgid "PLUG isn't installed yet – it comes with a later Avola update."
 msgstr ""
 "PLUG aún no está instalado – llega con una próxima actualización de Avola."
 
-#: bin/avola-sidepanels:371 bin/avola-sidepanels:385
+#: bin/avola-sidepanels:375 bin/avola-sidepanels:389
 #, python-brace-format
 msgid "{name} now holds PLUG."
 msgstr "{name} ahora contiene PLUG."
 
-#: bin/avola-sidepanels:371
+#: bin/avola-sidepanels:375
 #, python-brace-format
 msgid "{name} now holds its apps."
 msgstr "{name} vuelve a contener sus apps."
 
-#: bin/avola-sidepanels:379
+#: bin/avola-sidepanels:383
 #, python-brace-format
 msgid "no such app in the menu: {app}"
 msgstr "no existe esa app en el menú: {app}"
 
-#: bin/avola-sidepanels:392
+#: bin/avola-sidepanels:396
 #, python-brace-format
 msgid "{name} is not in {name2}."
 msgstr "{name} no está en {name2}."
@@ -860,95 +860,103 @@ msgstr "Botones de ventana: a la derecha"
 msgid "Window buttons: left"
 msgstr "Botones de ventana: a la izquierda"
 
-#: bin/avola-dock:60 bin/avola-layout:145
+#: bin/avola-dock:67 bin/avola-layout:180
 msgid "Plasma refused the script: %s"
 msgstr "Plasma rechazó el script: %s"
 
-#: bin/avola-dock:61 bin/avola-layout:146
+#: bin/avola-dock:68 bin/avola-layout:181
 msgid "Plasma could not change the panels: %s"
 msgstr "Plasma no pudo cambiar los paneles: %s"
 
-#: bin/avola-dock:123
+#: bin/avola-dock:130
 msgid "behaviour must be always, covered or hidden"
 msgstr "el comportamiento debe ser always, covered o hidden"
 
-#: bin/avola-dock:223
+#: bin/avola-dock:230
 msgid "size must be 20–128 pixels or default"
 msgstr "el tamaño debe ser 20–128 píxeles o default"
 
-#: bin/avola-dock:228
+#: bin/avola-dock:235
 msgid "%s: size %s"
 msgstr "%s: tamaño %s"
 
-#: bin/avola-dock:242
+#: bin/avola-dock:249
 msgid "%s: bar %s"
 msgstr "%s: barra %s"
 
-#: bin/avola-dock:247
+#: bin/avola-dock:254
 msgid "bar size must be 20–96 pixels or default"
 msgstr "el tamaño de la barra debe ser 20–96 píxeles o default"
 
-#: bin/avola-dock:252
+#: bin/avola-dock:259
 msgid "%s: bar size %s"
 msgstr "%s: tamaño de la barra %s"
 
-#: bin/avola-dock:258
+#: bin/avola-dock:265
 msgid "button size must be 50–100 (%)"
 msgstr "el tamaño de los botones debe ser 50–100 (%)"
 
-#: bin/avola-dock:259
+#: bin/avola-dock:266
 msgid "buttons: size %s %%"
 msgstr "botones: tamaño %s %%"
 
-#: bin/avola-dock:262
+#: bin/avola-dock:269
 msgid "button opacity must be 0–100 (%)"
 msgstr "la opacidad de los botones debe ser 0–100 (%)"
 
-#: bin/avola-dock:264
+#: bin/avola-dock:271
 msgid "KDE original keeps KDE's look – button strength is a theme setting"
 msgstr ""
 "KDE original conserva el aspecto de KDE – la intensidad de los botones es un "
 "ajuste del tema"
 
-#: bin/avola-dock:265
+#: bin/avola-dock:272
 msgid "buttons: opacity %s %% (%s)"
 msgstr "botones: opacidad %s %% (%s)"
 
-#: bin/avola-dock:268
+#: bin/avola-dock:275
 msgid "pill roundness must be 0–100 (%)"
 msgstr "el redondeo de las píldoras debe ser 0–100 (%)"
 
-#: bin/avola-dock:269
+#: bin/avola-dock:276
 msgid "buttons: roundness %s %%"
 msgstr "botones: redondeo %s %%"
 
-#: bin/avola-dock:288
+#: bin/avola-dock:295
 msgid "dock: %s (the top bar always sits on the edge)"
 msgstr "dock: %s (la barra superior siempre queda en el borde)"
 
-#: bin/avola-layout:277
+#: bin/avola-layout:317
 msgid "layout file %s/%s.js missing"
 msgstr "falta el archivo de disposición %s/%s.js"
 
-#: bin/avola-layout:287
+#: bin/avola-layout:327
 msgid "Layout: %s"
 msgstr "Disposición: %s"
 
-#: bin/avola-layout:300
+#: bin/avola-layout:340
 msgid "Bar and dock: every screen"
 msgstr "Barra y dock: cada pantalla"
 
-#: bin/avola-layout:300
+#: bin/avola-layout:340
 msgid "Bar and dock: main screen"
 msgstr "Barra y dock: pantalla principal"
 
-#: bin/avola-layout:321
+#: bin/avola-layout:361
 msgid "Every screen has its own bar now"
 msgstr "Cada pantalla tiene ahora su propia barra"
 
-#: bin/avola-layout:321
+#: bin/avola-layout:361
 msgid "All bars follow the main screen"
 msgstr "Todas las barras siguen a la pantalla principal"
+
+#: bin/avola-layout:371
+msgid "Open apps in the dock: all workspaces"
+msgstr "Aplicaciones abiertas en el dock: todos los espacios de trabajo"
+
+#: bin/avola-layout:371
+msgid "Open apps in the dock: this workspace"
+msgstr "Aplicaciones abiertas en el dock: este espacio de trabajo"
 
 #: bin/avola-power:41
 msgid "%s didn't work: %s"

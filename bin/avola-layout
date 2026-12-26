@@ -8,6 +8,8 @@
 #   avola-layout screens status       prints main or every
 #   avola-layout bars same|own|status  the other screens' bars follow the main screen (default), or each keeps its
 #                         own dock pins, widgets and "In the bar" switches (sizes stay the same everywhere)
+#   avola-layout openapps all|here|status   open apps (their halo) in the dock on every workspace (default), or only
+#                         those of the current one – KDE's "Show only tasks from the current desktop", on all docks
 #   avola-layout sync     bars for screens that have none yet; the bars of the other screens take over the
 #                         main screen's settings (dock pins, weather, Avola's widgets). Run at every login
 #                         and when a screen is plugged in or out (Avola menu)
@@ -127,6 +129,39 @@ screens_now() { [[ $(cat "${STATE}/screens" 2>/dev/null) == every ]] && echo eve
 bars_now() { [[ $(cat "${STATE}/bars" 2>/dev/null) == own ]] && echo own || echo same; }
 own_js() { [[ $(screens_now) == every && $(bars_now) == own ]] && echo true || echo false; }
 
+# Open apps in the dock: on every workspace, or only the current one's (Markus 2026-12-26). KDE's own setting is the truth
+# (it can also be changed in the dock's settings); the file only says that Avola's default was set once.
+# Only readConfig/writeConfig and widgets() – safe on the panels of an unplugged screen (KDE bug 529480).
+OPENAPPS_JS='function avolaDocks(main) {
+    var found = [];
+    panels().forEach(function (p) {
+        if (p.readConfig("avolaSide", "") || (main && p.readConfig("avolaScreen", ""))) return;
+        p.widgets().forEach(function (w) { if (w.type === "org.kde.plasma.icontasks") { w.currentConfigGroup = ["General"]; found.push(w); } });
+    });
+    return found;
+}'
+openapps_now() {
+    local v out
+    v=$(cat "${STATE}/openapps" 2>/dev/null || true)
+    [[ -n ${v} ]] || { echo all; return 0; }
+    out=$( (evaluate "${OPENAPPS_JS}
+avolaDocks(true).slice(0, 1).forEach(function (w) { print(w.readConfig(\"showOnlyCurrentDesktop\", true) ? \"open=here;\" : \"open=all;\"); });") 2>/dev/null || true)
+    case ${out} in *open=here*) v=here ;; *open=all*) v=all ;; esac
+    [[ ${v} == here ]] && echo here || echo all
+}
+openapps_js() { [[ $(openapps_now) == here ]] && echo true || echo false; }
+openapps_save() { mkdir -p "${STATE}"; echo "$1" > "${STATE}/openapps.tmp" && mv "${STATE}/openapps.tmp" "${STATE}/openapps"; }
+openapps_set() { # all|here – on every dock, those of an unplugged screen too
+    evaluate "${OPENAPPS_JS}
+avolaDocks(false).forEach(function (w) {
+    var here = $([[ $1 == here ]] && echo true || echo false);
+    if (w.readConfig(\"showOnlyCurrentDesktop\", true) === here) return;
+    w.writeConfig(\"showOnlyCurrentDesktop\", here);
+    w.reloadConfig();
+});" >/dev/null
+    openapps_save "$1"
+}
+
 fill() { # <file> <layout> – the layout script with the saved settings filled in
     sed -e "s|@LAUNCHERS@|$(launchers)|" \
              -e "s|@DOCK_HEIGHT@|$(dock_js height "$2")|" \
@@ -203,7 +238,7 @@ sync_screens() {
     local every=false lay out js
     [[ $(screens_now) == every ]] && every=true
     lay=$(cat "${STATE}/layout" 2>/dev/null || true); [[ ${lay} == bottom ]] || lay=top
-    js="var AVOLA_OWN = $(own_js), AVOLA_EVERY = ${every}, AVOLA_ADD = true, AVOLA_BUILD = [], avolaHave = {}, avolaMainBar = false;
+    js="var AVOLA_HERE = $(openapps_js), AVOLA_OWN = $(own_js), AVOLA_EVERY = ${every}, AVOLA_ADD = true, AVOLA_BUILD = [], avolaHave = {}, avolaMainBar = false;
 panels().forEach(function (p) {
     if (p.readConfig(\"avolaSide\", \"\")) return;
     var n = parseInt(p.readConfig(\"avolaScreen\", \"0\")) || 0;
@@ -250,13 +285,15 @@ ${js}"; fi
     # Keep the settings of Avola's own widgets (world clock places, terminal buttons, …): the
     # layout script removes every panel, so they are read first and written back onto the new
     # widgets of the same kind (VM 2026-12-21: a world clock place was gone after a rebuild)
-    js="var AVOLA_OWN = $(own_js);
+    local here; here=$(openapps_now)
+    js="var AVOLA_HERE = $([[ ${here} == here ]] && echo true || echo false), AVOLA_OWN = $(own_js);
 ${KEEP_JS}
 var AVOLA_EVERY = ${every}, AVOLA_BUILD = [0];
 if (AVOLA_EVERY) for (var i = 1; i < screenCount; i++) AVOLA_BUILD.push(i);
 ${js}
 ${RESTORE_JS}"
     busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s "${js}" >/dev/null
+    openapps_save "${here}"
     # The new widgets get the saved bar-button size and opacity (avola-dock buttons)
     if command -v avola-dock >/dev/null; then avola-dock buttons apply >/dev/null 2>&1 || true; fi
     # On the edge: the bars' gap at the screen sides (avola-dock edge)
@@ -323,6 +360,16 @@ case ${1:-} in
         fi
         [[ $2 == own ]] && echo "$(t "Every screen has its own bar now")" || echo "$(t "All bars follow the main screen")"
         ;;
+    openapps)
+        case ${2:-status} in
+            status) openapps_now; exit 0 ;;
+            login) [[ -e ${STATE}/openapps ]] || openapps_set all; exit 0 ;;     # the default once, for docks from before
+            all|here) ;;
+            *) die "usage: avola-layout openapps all|here|status" ;;
+        esac
+        openapps_set "$2"
+        [[ $2 == all ]] && echo "$(t "Open apps in the dock: all workspaces")" || echo "$(t "Open apps in the dock: this workspace")"
+        ;;
     sync)
         mkdir -p "${STATE}"
         exec 9>"${STATE}/screens.lock"; flock -w 20 9 || exit 0
@@ -332,7 +379,7 @@ case ${1:-} in
         cat "${STATE}/layout" 2>/dev/null || echo "not set by avola-layout yet"
         ;;
     *)
-        sed -n '2,18p' "$0"
+        sed -n '2,20p' "$0"
         exit 1
         ;;
 esac

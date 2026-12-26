@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Avola OS KDE shell\n"
 "Report-Msgid-Bugs-To: https://github.com/Markus-Peter/Avola-OS-KDE-Shell\n"
-"POT-Creation-Date: 2026-12-23 22:41+0100\n"
+"POT-Creation-Date: 2026-12-26 11:52+0100\n"
 "PO-Revision-Date: 2026-12-23\n"
 "Last-Translator: Claude for Avola OS\n"
 "Language-Team: pt_BR\n"
@@ -38,7 +38,7 @@ msgstr "Controles de mídia"
 msgid "Reminder"
 msgstr "Lembrete"
 
-#: plasmoid/org.avola.center/contents/ui/Clock.qml:46
+#: plasmoid/org.avola.center/contents/ui/Clock.qml:25
 msgid "ddd d MMM"
 msgstr "ddd d MMM"
 
