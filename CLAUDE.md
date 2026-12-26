@@ -118,6 +118,8 @@ specified in `docs/desktop-layout.md` – read it before building any of it.
   `avola-workspaces independent on|off` (KDE's own setting); `avola-layout bars same|own` (2026-12-26). Read the last two sections of `docs/settings-widget.md`.
 - **Avola's window frame** (Markus 2026-12-26): `window-frame/` – KDE's Breeze frame with line, square and cross in circles, compiled in the
   image build; KDE's Breeze stays beside it. Read `window-frame/README.md`.
+- **Panel scripts: `avolaPanels()`, never plain `panels()`, when a panel's size, place or behaviour is touched** – an unplugged screen's
+  panel crashes Plasma (2026-12-26). `bash tests/screens-test.sh` after every change; read the last section of `docs/settings-widget.md`.
 - Commands talk to Plasma over D-Bus with `busctl --user` (always installed),
   write settings with `kwriteconfig6`, never edit files under `/usr`.
 - Layouts are Plasma desktop scripts (`share/layouts/*.js`), run through

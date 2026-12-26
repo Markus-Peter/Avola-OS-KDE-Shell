@@ -50,13 +50,20 @@ STATE=${XDG_STATE_HOME:-$HOME/.local/state}/avola
 
 die() { echo "avola-dock: $*" >&2; exit 1; }
 
+# avolaPanels() instead of panels() wherever a panel's own properties are touched (height, hiding, floating, lengthMode,
+# alignment, offset, lengths): Plasma keeps the panels of an unplugged screen (screen = its old number), and reading or writing
+# one of those properties on them crashes Plasma's shell (KDE bug 529480; 15 crashes on Markus's laptop, 2026-12-26).
+# readConfig/writeConfig, location, screen and widgets() are safe. tests/screens-test.sh checks it.
+SHOWN_JS='function avolaPanels() { return panels().filter(function (p) { return p.screen < screenCount; }); }'
+
 # Plasma desktop script; busctl returns 0 even when the script throws, so only the
 # printed "avola-ok" counts (same as avola-wallpaper)
 evaluate() {
     busctl --user status org.kde.plasmashell >/dev/null 2>&1 || return 0
     local out
     out=$(busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s \
-          "$1
+          "${SHOWN_JS}
+$1
 print(\"avola-ok\");" 2>&1) || die "$(tf "Plasma refused the script: %s" "${out}")"
     [[ ${out} == *avola-ok* ]] || die "$(tf "Plasma could not change the panels: %s" "${out#s }")"
 }
@@ -141,7 +148,7 @@ apply() {
     bar=$(get bar "$(bar_default)")
     # Every top panel gets the bar's height and hiding, every bottom panel the dock's
     js="var height = ${height}, barHeight = $(bar_height "$(layout)"), hiding = \"$(hiding "${behaviour}")\", barHiding = \"$(hiding "${bar}")\";
-panels().forEach(function (p) {
+avolaPanels().forEach(function (p) {
     if (p.readConfig(\"avolaSide\", \"\")) return;      // the side panels have their own settings
     if (p.location == \"top\") { p.height = barHeight; p.hiding = barHiding; return; }
     if (p.location != \"bottom\") return;
@@ -172,13 +179,13 @@ apply_edge() {
     # (KDE's own custom panel length, centred). Floating | On the edge (Avola settings → Dock position)
     # is for the dock alone. Side panels have their own Position (avola-sidepanels).
     evaluate "var floating = ${f}, gap = $(side_gap);
-panels().forEach(function (p) {
+avolaPanels().forEach(function (p) {
     if (p.readConfig(\"avolaSide\", \"\")) return;
     if (p.location != \"top\" && p.location != \"bottom\") return;
     if (p.lengthMode == \"fit\") { p.floating = floating; return; }      // the dock
     p.floating = false;                                                   // a full-width bar
     var w = screenGeometry(p.screen).width - 2 * gap;
-    if (!(w > 200)) return;                                               // its screen is unplugged right now
+    if (!(w > 200)) return;
     p.lengthMode = \"custom\";
     p.alignment = \"center\";
     p.maximumLength = w;
@@ -205,9 +212,9 @@ nudge() {
         kwriteconfig6 --notify --file kdeglobals --group KDE --key AnimationDurationFactor 1
         sleep 1
     fi
-    evaluate "panels().forEach(function (p) { if (p.floating) { p.writeConfig(\"avolaRefloat\", \"1\"); p.floating = false; } });"
+    evaluate "avolaPanels().forEach(function (p) { if (p.floating) { p.writeConfig(\"avolaRefloat\", \"1\"); p.floating = false; } });"
     sleep 0.3
-    evaluate "panels().forEach(function (p) { if (p.readConfig(\"avolaRefloat\", \"\") == \"1\") { p.floating = true; p.writeConfig(\"avolaRefloat\", \"\"); } });"
+    evaluate "avolaPanels().forEach(function (p) { if (p.readConfig(\"avolaRefloat\", \"\") == \"1\") { p.floating = true; p.writeConfig(\"avolaRefloat\", \"\"); } });"
     [[ -n ${off} ]] || return 0
     sleep 2
     kwriteconfig6 --notify --file kdeglobals --group KDE --key AnimationDurationFactor "${f}"
@@ -286,6 +293,9 @@ case ${1:-} in
         reglow
         [[ ${v} == float ]] && { sleep 1; nudge; }   # after KDE's float animation
         echo "$(tf "dock: %s (the top bar always sits on the edge)" "${v}")"
+        ;;
+    apply)      # size and behaviour again, for the bars of a screen that is back (avola-layout sync)
+        apply
         ;;
     nudge)      # float the floating panels again, so their halo is drawn right (see nudge())
         nudge

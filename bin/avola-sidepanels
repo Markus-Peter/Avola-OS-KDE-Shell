@@ -195,7 +195,10 @@ def apply(st):
                      "hiding": hiding_of(p), "floating": p["position"] != "attach",
                      "size": int(p["size"] or 0), "name": p["name"],
                      "urls": [app_url(a) for a in p["apps"]]})
+    # avolaPanels: only panels whose screen is connected – Plasma crashes when a script touches the size or place
+    # of an unplugged screen's panel (KDE bug 529480, see bin/avola-dock)
     js = """var want = %s, gap = %d;
+function avolaPanels() { return panels().filter(function (p) { return p.screen < screenCount; }); }
 var byN = {};
 panels().forEach(function (p) {
     var n = parseInt(p.readConfig("avolaSide", "0"));
@@ -205,6 +208,7 @@ panels().forEach(function (p) {
 });
 var types = typeof knownWidgetTypes !== "undefined" ? knownWidgetTypes : [];   // a list, not a function
 var apps = types.indexOf("org.kde.plasma.quicklaunch") >= 0 ? "org.kde.plasma.quicklaunch" : "org.kde.plasma.icontasks";
+want = want.filter(function (w) { return !byN[w.n] || byN[w.n].screen < screenCount; });
 want.forEach(function (w) {
     var p = byN[w.n], kind = w.plug ? "%s" : apps;
     if (!p) {
@@ -260,7 +264,7 @@ function hidingOf(p) {
 var reserving = {};
 ["left", "right"].forEach(function (edge) {
     var best = null, tie = false;
-    panels().forEach(function (p) {
+    avolaPanels().forEach(function (p) {
         if (p.location != edge || hidingOf(p) != "none") return;
         if (!best || p.height > best.height) { best = p; tie = false; }
         else if (p.height == best.height) tie = true;
@@ -274,7 +278,7 @@ var reserving = {};
 want.forEach(function (w) {
     var p = byN[w.n], g = screenGeometry(p.screen), pad = p.floating ? 8 : 0;
     var barEnd = 0, moved = 0, bottom = g.height;
-    panels().forEach(function (b) {
+    avolaPanels().forEach(function (b) {
         if (b.screen != p.screen) return;
         var seen = b.height + (b.floating ? 8 : 0);
         if (b.location == "top") {

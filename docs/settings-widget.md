@@ -376,3 +376,12 @@ width, two lines, the hint beside them), icon size, start left/right, arrange. `
 - **Fixed:** the other screens' dock showed one blank icon. Plasma's `writeConfig` needs a list for a list setting; as one text ("a,b") the task manager took all pins
   for a single app (`avolaList` in `avola-layout`). The next `sync` repairs a damaged dock.
 - Tested with a stand-in for Plasma's scripting (it copies that list behaviour), not on real screens yet.
+
+## ⚠ Panels of an unplugged screen (Markus's laptop, 2026-12-26: Plasma's shell crashed 15 times)
+
+- Plasma keeps the panels of an unplugged screen in `panels()`, with `p.screen` = the old number (≥ `screenCount`). Touching their `height`, `hiding`, `floating`,
+  `lengthMode`, `alignment`, `offset` or lengths crashes plasmashell (`Panel::panelConfig()` gives an empty group; KDE bug 529480, open in 6.8.4). Safe:
+  `screen`, `location`, `id`, `readConfig`/`writeConfig`, `widgets()`, `remove()`.
+- **So: `avolaPanels()` instead of `panels()` wherever one of those properties is used** (`bin/avola-dock`, `bin/avola-sidepanels`). What such a panel misses is
+  applied when its screen is back: `avola-layout sync` runs `avola-dock apply` and `edge apply`.
+- `bash tests/screens-test.sh` (needs node) plays it through with a stand-in for Plasma that crashes at the same spots. Run it after every change to a panel script.

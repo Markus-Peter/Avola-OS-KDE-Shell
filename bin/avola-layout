@@ -230,6 +230,9 @@ ${MIRROR_JS}"
     out=$(evaluate "${js}")
     if command -v avola-dock >/dev/null; then
         if [[ ${out} != *"added=0;"* ]]; then avola-dock buttons apply >/dev/null 2>&1 || true; fi
+        # a screen that is back may have missed a change: Avola leaves the bars of an unplugged screen alone,
+        # touching them crashes Plasma (bin/avola-dock, avolaPanels)
+        [[ ${every} == true ]] && { avola-dock apply >/dev/null 2>&1 || true; }
         avola-dock edge apply >/dev/null 2>&1 || true
         # the new bars' halo, once they have settled
         if [[ ${out} != *"added=0;"* ]]; then sleep 1.5; avola-dock nudge >/dev/null 2>&1 || true; fi
