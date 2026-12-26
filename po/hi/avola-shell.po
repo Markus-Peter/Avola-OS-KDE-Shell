@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Avola OS KDE shell\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 22:40+0100\n"
+"POT-Creation-Date: 2026-12-26 09:56+0100\n"
 "PO-Revision-Date: 2026-12-23\n"
 "Last-Translator: Claude for Avola OS\n"
 "Language-Team: hi\n"
@@ -13,12 +13,12 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: bin/avola-applets:75
+#: bin/avola-applets:112
 #, python-brace-format
 msgid "Plasma is not reachable: {e}"
 msgstr "Plasma तक नहीं पहुँचा जा सका: {e}"
 
-#: bin/avola-applets:78
+#: bin/avola-applets:115
 #, python-brace-format
 msgid "Plasma could not change the panel: {output}"
 msgstr "Plasma पैनल नहीं बदल सका: {output}"
@@ -261,7 +261,7 @@ msgid "{part}: {level} ({tid}) is not installed – using KDE's own"
 msgstr ""
 "{part}: {level} ({tid}) इंस्टॉल नहीं है – KDE का अपना इस्तेमाल हो रहा है"
 
-#: bin/avola-look:286
+#: bin/avola-look:288
 msgid ""
 "a downloaded theme is active – its parts come from avola-colours (nothing "
 "changed)"
@@ -269,12 +269,12 @@ msgstr ""
 "एक डाउनलोड की गई थीम सक्रिय है – इसके हिस्से avola-colours से आते हैं (कुछ "
 "नहीं बदला)"
 
-#: bin/avola-look:299
+#: bin/avola-look:301
 #, python-brace-format
 msgid "{part}: shown as {used}"
 msgstr "{part}: {used} के रूप में दिखाया गया"
 
-#: bin/avola-look:365
+#: bin/avola-look:367
 msgid "a look is set already – left as it is"
 msgstr "एक रूप पहले से तय है – वैसे ही छोड़ा गया"
 
@@ -845,11 +845,11 @@ msgstr "विंडो बटन: दाईं ओर"
 msgid "Window buttons: left"
 msgstr "विंडो बटन: बाईं ओर"
 
-#: bin/avola-dock:60 bin/avola-layout:140
+#: bin/avola-dock:60 bin/avola-layout:145
 msgid "Plasma refused the script: %s"
 msgstr "Plasma ने स्क्रिप्ट अस्वीकार की: %s"
 
-#: bin/avola-dock:61 bin/avola-layout:141
+#: bin/avola-dock:61 bin/avola-layout:146
 msgid "Plasma could not change the panels: %s"
 msgstr "Plasma पैनल नहीं बदल सका: %s"
 
@@ -909,21 +909,29 @@ msgstr "बटन: गोलाई %s %%"
 msgid "dock: %s (the top bar always sits on the edge)"
 msgstr "डॉक: %s (ऊपरी बार हमेशा किनारे पर रहती है)"
 
-#: bin/avola-layout:258
+#: bin/avola-layout:277
 msgid "layout file %s/%s.js missing"
 msgstr "लेआउट फ़ाइल %s/%s.js नहीं है"
 
-#: bin/avola-layout:268
+#: bin/avola-layout:287
 msgid "Layout: %s"
 msgstr "लेआउट: %s"
 
-#: bin/avola-layout:281
+#: bin/avola-layout:300
 msgid "Bar and dock: every screen"
 msgstr "बार और डॉक: हर स्क्रीन"
 
-#: bin/avola-layout:281
+#: bin/avola-layout:300
 msgid "Bar and dock: main screen"
 msgstr "बार और डॉक: मुख्य स्क्रीन"
+
+#: bin/avola-layout:321
+msgid "Every screen has its own bar now"
+msgstr "अब हर स्क्रीन का अपना बार है"
+
+#: bin/avola-layout:321
+msgid "All bars follow the main screen"
+msgstr "सभी बार मुख्य स्क्रीन जैसे हैं"
 
 #: bin/avola-power:41
 msgid "%s didn't work: %s"

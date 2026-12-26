@@ -90,8 +90,12 @@ Item {
     property var glass: ({ blur: 15, blurKde: true, blurDefault: 15, canBlur: true, active: 100, inactive: 100, min: 50 })
     property real glowMaxMm: 7.5
     readonly property bool isAvola: (themeBox.st.theme || "kde") === "kde"
-    // In the bar (avola-applets): weather, terminals, meters – on unless switched off
-    property var applets: ({ weather: true, terminals: true, meters: true })
+    // In the bar (avola-applets): weather, terminals, meters, clock – on unless switched off
+    property var applets: ({ weather: true, terminals: true, meters: true, clock: true })
+    property string clockStyle: "stack"
+    property string bars: "same"           // every screen's bar the same, or each its own (avola-layout bars)
+    readonly property bool ownBars: panel.screens === "every" && panel.bars === "own"
+    readonly property string onScreen: " --screen " + (app ? app.barScreen || 0 : 0)
     property bool busy: false
     property string message: ""
 
@@ -126,9 +130,14 @@ Item {
                 activeSlider.value = panel.glass.active; inactiveSlider.value = panel.glass.inactive;
             } catch (e) {}
         });
-        app.exec.run("avola-applets status", (c, out) => {
+        app.exec.run("avola-layout bars status", (c, out) => panel.bars = out.trim() === "own" ? "own" : "same");
+        app.exec.run("avola-applets status" + panel.onScreen, (c, out) => {
             const a = {};
-            out.split("\n").forEach(l => { const p = l.trim().split(/\s+/); if (p.length === 2) a[p[0]] = p[1] !== "off"; });
+            out.split("\n").forEach(l => {
+                const p = l.trim().split(/\s+/);
+                if (p[0] === "clockstyle") panel.clockStyle = p[1] === "line" ? "line" : "stack";
+                else if (p.length === 2) a[p[0]] = p[1] !== "off";
+            });
             panel.applets = a;
         });
         panel.app.refreshPalettes();
@@ -763,12 +772,30 @@ Item {
                     }
                 }
                 }
+                // Each screen's bar its own (Markus 2026-12-26): the laptop's bar with less in it than the big screen's
+                Field { label: i18n("Bars")
+                visible: panel.screens === "every"
+                Seg {
+                    Layout.fillWidth: true
+                    equal: true
+                    options: [["same", i18n("All the same")], ["own", i18n("Each its own")]]
+                    value: panel.bars
+                    enabledAll: !panel.busy
+                    onPicked: (v) => {
+                        if (v === panel.bars) return;
+                        panel.bars = v;
+                        panel.act('systemd-run --user --quiet --collect --wait --unit=avola-layout-bars-$(date +%s) "$(command -v avola-layout)" bars ' + v);
+                    }
+                }
+                }
                 PlasmaComponents.Label {
                     visible: panel.screens === "every"
                     Layout.fillWidth: true
                     Layout.leftMargin: Kirigami.Units.gridUnit * 4.2 + Kirigami.Units.smallSpacing
                     wrapMode: Text.WordWrap
-                    text: i18n("Each dock shows the windows of its own screen. Pinned apps and settings follow the main screen at the next login.")
+                    text: panel.ownBars
+                        ? i18n("Each bar and dock keeps its own pinned apps and widgets. Open Avola settings on the screen whose bar you want to change. Sizes stay the same everywhere.")
+                        : i18n("Each dock shows the windows of its own screen. Pinned apps and settings follow the main screen at the next login.")
                     font: Kirigami.Theme.smallFont
                     opacity: 0.6
                 }
@@ -922,8 +949,17 @@ Item {
                     Layout.fillWidth: true
                     spacing: Math.round(Kirigami.Units.smallSpacing * 0.75)
                     visible: !panel.isFolded("bar")
+                PlasmaComponents.Label {
+                    visible: panel.ownBars
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
+                    text: app && app.barScreen > 0 ? i18n("For this screen's bar") : i18n("For the main screen's bar")
+                    font: Kirigami.Theme.smallFont
+                    color: Kirigami.Theme.highlightColor
+                }
                 Repeater {
-                    model: [["weather", i18n("Weather"), i18n("KDE's weather – the place is set in its own settings")],
+                    model: [["clock", i18n("Clock"), i18n("Time and date, with calendar and world clocks")],
+                            ["weather", i18n("Weather"), i18n("KDE's weather – the place is set in its own settings")],
                             ["terminals", i18n("Terminals"), i18n("Claude CLI and terminal (Yakuake)")],
                             ["meters", i18n("Meters"), i18n("CPU · GPU · RAM · CPU ° · GPU ° · Network")]]
                     RowLayout {
@@ -934,7 +970,7 @@ Item {
                             font: Kirigami.Theme.smallFont
                             checked: panel.applets[modelData[0]] !== false
                             enabled: !panel.busy
-                            onToggled: panel.act("avola-applets " + modelData[0] + " " + (checked ? "on" : "off"))
+                            onToggled: panel.act("avola-applets " + modelData[0] + " " + (checked ? "on" : "off") + panel.onScreen)
                         }
                         PlasmaComponents.Label {
                             Layout.fillWidth: true
@@ -945,6 +981,18 @@ Item {
                             opacity: 0.6
                         }
                     }
+                }
+
+                Field { label: i18n("Clock")
+                visible: panel.applets.clock !== false
+                Seg {
+                    Layout.fillWidth: true
+                    equal: true
+                    options: [["stack", i18n("Two lines")], ["line", i18n("One line")]]
+                    value: panel.clockStyle
+                    enabledAll: !panel.busy
+                    onPicked: (v) => { panel.clockStyle = v; panel.act("avola-applets clockstyle " + v + panel.onScreen); }
+                }
                 }
 
                 // Colours in the bar (Markus 2026-12-20): bar icons Text colour | Accent | Partner, dock

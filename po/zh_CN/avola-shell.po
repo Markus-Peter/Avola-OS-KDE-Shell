@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Avola OS KDE shell\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 22:40+0100\n"
+"POT-Creation-Date: 2026-12-26 09:56+0100\n"
 "PO-Revision-Date: 2026-12-23\n"
 "Last-Translator: Claude for Avola OS\n"
 "Language-Team: zh_CN\n"
@@ -13,12 +13,12 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: bin/avola-applets:75
+#: bin/avola-applets:112
 #, python-brace-format
 msgid "Plasma is not reachable: {e}"
 msgstr "无法连接 Plasma：{e}"
 
-#: bin/avola-applets:78
+#: bin/avola-applets:115
 #, python-brace-format
 msgid "Plasma could not change the panel: {output}"
 msgstr "Plasma 无法更改面板：{output}"
@@ -257,18 +257,18 @@ msgstr "登录：当前颜色（未找到图片 – 仅颜色）"
 msgid "{part}: {level} ({tid}) is not installed – using KDE's own"
 msgstr "{part}：{level}（{tid}）未安装 – 使用 KDE 自己的"
 
-#: bin/avola-look:286
+#: bin/avola-look:288
 msgid ""
 "a downloaded theme is active – its parts come from avola-colours (nothing "
 "changed)"
 msgstr "当前是下载的主题 – 其组件来自 avola-colours（未做更改）"
 
-#: bin/avola-look:299
+#: bin/avola-look:301
 #, python-brace-format
 msgid "{part}: shown as {used}"
 msgstr "{part}：显示为 {used}"
 
-#: bin/avola-look:365
+#: bin/avola-look:367
 msgid "a look is set already – left as it is"
 msgstr "已设置外观 – 保持不变"
 
@@ -828,11 +828,11 @@ msgstr "窗口按钮：右侧"
 msgid "Window buttons: left"
 msgstr "窗口按钮：左侧"
 
-#: bin/avola-dock:60 bin/avola-layout:140
+#: bin/avola-dock:60 bin/avola-layout:145
 msgid "Plasma refused the script: %s"
 msgstr "Plasma 拒绝了脚本：%s"
 
-#: bin/avola-dock:61 bin/avola-layout:141
+#: bin/avola-dock:61 bin/avola-layout:146
 msgid "Plasma could not change the panels: %s"
 msgstr "Plasma 无法更改面板：%s"
 
@@ -892,21 +892,29 @@ msgstr "按钮：圆角 %s %%"
 msgid "dock: %s (the top bar always sits on the edge)"
 msgstr "程序坞：%s（顶栏始终贴边）"
 
-#: bin/avola-layout:258
+#: bin/avola-layout:277
 msgid "layout file %s/%s.js missing"
 msgstr "缺少布局文件 %s/%s.js"
 
-#: bin/avola-layout:268
+#: bin/avola-layout:287
 msgid "Layout: %s"
 msgstr "布局：%s"
 
-#: bin/avola-layout:281
+#: bin/avola-layout:300
 msgid "Bar and dock: every screen"
 msgstr "栏和 Dock：每个屏幕"
 
-#: bin/avola-layout:281
+#: bin/avola-layout:300
 msgid "Bar and dock: main screen"
 msgstr "栏和 Dock：主屏幕"
+
+#: bin/avola-layout:321
+msgid "Every screen has its own bar now"
+msgstr "现在每个屏幕都有自己的栏"
+
+#: bin/avola-layout:321
+msgid "All bars follow the main screen"
+msgstr "所有栏都跟随主屏幕"
 
 #: bin/avola-power:41
 msgid "%s didn't work: %s"

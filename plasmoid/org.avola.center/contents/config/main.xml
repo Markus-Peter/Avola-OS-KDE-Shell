@@ -28,6 +28,10 @@
     <entry name="buttonRadius" type="Int">
       <default>100</default>
     </entry>
+    <!-- Clock in the bar (Markus 2026-12-26): stack = time above the date (narrow), line = both in one line -->
+    <entry name="clockStyle" type="String">
+      <default>stack</default>
+    </entry>
     <!-- The pin (Markus 2026-12-22): the panel stays open until clicked again (Pin.qml) -->
     <entry name="pin" type="Bool">
       <default>false</default>

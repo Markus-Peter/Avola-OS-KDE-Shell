@@ -25,7 +25,9 @@ function newPanel(n) {
     return p;
 }
 
+var currentScreen = 0;
 function buildScreen(screenNo) {
+currentScreen = screenNo;
 // One top bar across the full width (Markus 2026-12-19: the islands tried in 45.20261219.2/.3
 // are gone again; the tray sits inside the bar, so there is no gap before it).
 var bar = newPanel(screenNo);
@@ -51,7 +53,7 @@ if (hasWidget("org.avola.settings")) bar.addWidget("org.avola.settings");
 
 // Middle: the Center clock between two of KDE's flexible spacers
 bar.addWidget("org.kde.plasma.panelspacer");
-bar.addWidget(clock);
+if (show("clock")) bar.addWidget(clock);
 bar.addWidget("org.kde.plasma.panelspacer");
 
 // Right: system meters, KDE's weather, the terminal table (Yakuake drops down under it) and
@@ -72,7 +74,7 @@ dock.hiding = "@DOCK_HIDING@";          // avola-dock behaviour (default: dodgew
 var tasks = dock.addWidget("org.kde.plasma.icontasks");
 tasks.currentConfigGroup = ["General"];
 tasks.writeConfig("launchers", launchers);
-// a dock on every screen shows the windows of its own screen (KDE\'s "Show only tasks from the current screen")
+// a dock on every screen shows the windows of its own screen (KDE's "Show only tasks from the current screen")
 tasks.writeConfig("showOnlyCurrentScreen", typeof AVOLA_EVERY !== "undefined" && AVOLA_EVERY);
 }
 
@@ -127,9 +129,12 @@ function hasWidget(id) {
     return typeof knownWidgetTypes !== "undefined" && knownWidgetTypes.indexOf(id) >= 0;
 }
 
-// Avola settings → Desktop → "In the bar" (avola-applets): weather, terminals and meters can be
+// Avola settings → Desktop → "In the bar" (avola-applets): weather, terminals, meters and clock can be
 // switched off; avola-layout puts APPLETS and the weather's saved settings in front of this script.
 function show(name) {
+    // bars "each its own" (avola-layout bars own): what this screen's bar has
+    var own = typeof APPLETS_SCREENS !== "undefined" ? APPLETS_SCREENS[String(currentScreen)] : null;
+    if (own && own[name] !== undefined) return own[name] !== false;
     return typeof APPLETS === "undefined" || APPLETS[name] !== false;
 }
 function addWeather(panel) {

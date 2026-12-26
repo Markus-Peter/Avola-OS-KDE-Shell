@@ -199,6 +199,8 @@ PlasmoidItem {
     // A screen plugged in or out (Markus 2026-12-25): with "Every screen" a new screen gets its bar and dock, and the
     // bars' length is worked out again. Only the main screen's menu does it; avola-layout does nothing on "Main screen"
     readonly property int screenCount: Qt.application.screens.length
+    // The screen this menu's bar is on (0 = main screen): with bars "each its own" the switches mean this bar
+    readonly property int barScreen: Plasmoid.containment && Plasmoid.containment.screen > 0 ? Plasmoid.containment.screen : 0
     onScreenCountChanged: screenTimer.restart()
     Timer {
         id: screenTimer

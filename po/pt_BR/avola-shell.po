@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Avola OS KDE shell\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 22:40+0100\n"
+"POT-Creation-Date: 2026-12-26 09:56+0100\n"
 "PO-Revision-Date: 2026-12-23\n"
 "Last-Translator: Claude for Avola OS\n"
 "Language-Team: pt_BR\n"
@@ -13,12 +13,12 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: bin/avola-applets:75
+#: bin/avola-applets:112
 #, python-brace-format
 msgid "Plasma is not reachable: {e}"
 msgstr "O Plasma não está acessível: {e}"
 
-#: bin/avola-applets:78
+#: bin/avola-applets:115
 #, python-brace-format
 msgid "Plasma could not change the panel: {output}"
 msgstr "o Plasma não conseguiu mudar o painel: {output}"
@@ -265,19 +265,19 @@ msgstr "Login: as cores atuais (nenhuma imagem encontrada – só cores)"
 msgid "{part}: {level} ({tid}) is not installed – using KDE's own"
 msgstr "{part}: {level} ({tid}) não está instalado – usando o do KDE"
 
-#: bin/avola-look:286
+#: bin/avola-look:288
 msgid ""
 "a downloaded theme is active – its parts come from avola-colours (nothing "
 "changed)"
 msgstr ""
 "um tema baixado está ativo – suas partes vêm do avola-colours (nada mudou)"
 
-#: bin/avola-look:299
+#: bin/avola-look:301
 #, python-brace-format
 msgid "{part}: shown as {used}"
 msgstr "{part}: mostrado como {used}"
 
-#: bin/avola-look:365
+#: bin/avola-look:367
 msgid "a look is set already – left as it is"
 msgstr "já há uma aparência definida – fica como está"
 
@@ -854,11 +854,11 @@ msgstr "Botões das janelas: à direita"
 msgid "Window buttons: left"
 msgstr "Botões das janelas: à esquerda"
 
-#: bin/avola-dock:60 bin/avola-layout:140
+#: bin/avola-dock:60 bin/avola-layout:145
 msgid "Plasma refused the script: %s"
 msgstr "o Plasma recusou o script: %s"
 
-#: bin/avola-dock:61 bin/avola-layout:141
+#: bin/avola-dock:61 bin/avola-layout:146
 msgid "Plasma could not change the panels: %s"
 msgstr "o Plasma não conseguiu mudar os painéis: %s"
 
@@ -920,21 +920,29 @@ msgstr "botões: arredondamento %s %%"
 msgid "dock: %s (the top bar always sits on the edge)"
 msgstr "dock: %s (a barra superior fica sempre na borda)"
 
-#: bin/avola-layout:258
+#: bin/avola-layout:277
 msgid "layout file %s/%s.js missing"
 msgstr "arquivo de layout %s/%s.js ausente"
 
-#: bin/avola-layout:268
+#: bin/avola-layout:287
 msgid "Layout: %s"
 msgstr "Layout: %s"
 
-#: bin/avola-layout:281
+#: bin/avola-layout:300
 msgid "Bar and dock: every screen"
 msgstr "Barra e dock: cada tela"
 
-#: bin/avola-layout:281
+#: bin/avola-layout:300
 msgid "Bar and dock: main screen"
 msgstr "Barra e dock: tela principal"
+
+#: bin/avola-layout:321
+msgid "Every screen has its own bar now"
+msgstr "Cada tela tem agora sua própria barra"
+
+#: bin/avola-layout:321
+msgid "All bars follow the main screen"
+msgstr "Todas as barras seguem a tela principal"
 
 #: bin/avola-power:41
 msgid "%s didn't work: %s"

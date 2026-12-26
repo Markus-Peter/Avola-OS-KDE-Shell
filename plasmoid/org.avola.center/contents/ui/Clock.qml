@@ -17,8 +17,13 @@ RowLayout {
 
     Item {
         id: clock
+        readonly property int linePx: Math.max(10, Math.round(height * 0.38))
         readonly property bool lit: mouse.containsMouse || (bar.app && bar.app.expanded)
-        Layout.minimumWidth: Math.max(row.implicitWidth + Kirigami.Units.gridUnit * 2, Kirigami.Units.gridUnit * 11)
+        // as narrow as the text (Markus 2026-12-26: the clock took too much room on the laptop)
+        readonly property bool stacked: !!bar.app && bar.app.stacked
+        readonly property string time: bar.app ? Qt.formatTime(bar.app.now, Qt.locale().timeFormat(Locale.ShortFormat)) : ""
+        readonly property string date: bar.app ? Qt.formatDate(bar.app.now, i18n("ddd d MMM")) : ""
+        Layout.minimumWidth: Math.ceil((stacked ? column.implicitWidth : row.implicitWidth) + Kirigami.Units.gridUnit * 1.1)
         Layout.preferredWidth: Layout.minimumWidth
         Layout.fillHeight: true
 
@@ -34,16 +39,40 @@ RowLayout {
 
         RowLayout {
             id: row
+            visible: !clock.stacked
             anchors.centerIn: parent
-            spacing: Kirigami.Units.smallSpacing * 2
+            spacing: Kirigami.Units.smallSpacing
 
             PlasmaComponents.Label {
-                text: bar.app ? Qt.formatTime(bar.app.now, Qt.locale().timeFormat(Locale.ShortFormat)) : ""
+                text: clock.time
+                font.pixelSize: clock.linePx
                 font.weight: Font.Bold
+                font.features: { "tnum": 1 }
             }
-            PlasmaComponents.Label { text: "·"; opacity: 0.6 }
+            PlasmaComponents.Label { text: "·"; font.pixelSize: clock.linePx; opacity: 0.6 }
             PlasmaComponents.Label {
-                text: bar.app ? Qt.formatDate(bar.app.now, i18n("ddd d MMM")) : ""
+                text: clock.date
+                font.pixelSize: clock.linePx
+                opacity: 0.85
+            }
+        }
+
+        ColumnLayout {
+            id: column
+            visible: clock.stacked
+            anchors.centerIn: parent
+            spacing: -Math.round(clock.height * 0.05)
+            PlasmaComponents.Label {
+                Layout.alignment: Qt.AlignHCenter
+                text: clock.time
+                font.pixelSize: Math.max(9, Math.round(clock.height * 0.37))
+                font.weight: Font.Bold
+                font.features: { "tnum": 1 }
+            }
+            PlasmaComponents.Label {
+                Layout.alignment: Qt.AlignHCenter
+                text: clock.date
+                font.pixelSize: Math.max(8, Math.round(clock.height * 0.29))
                 opacity: 0.85
             }
         }

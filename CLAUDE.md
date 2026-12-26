@@ -115,7 +115,7 @@ specified in `docs/desktop-layout.md` – read it before building any of it.
 - **Every new app of our own gets its page in the "Welcome to Avola" tour right away** (Markus 2026-12-24): a page
   and a picture like the others (dark and light), translated, added to `Exec`'s page list. See `docs/welcome-tour.md`.
 - **Bar and dock on every screen + independent workspaces** (Markus 2026-12-25): `avola-layout screens main|every`, `avola-layout sync`,
-  `avola-workspaces independent on|off` (KDE's own setting). Read the last section of `docs/settings-widget.md`.
+  `avola-workspaces independent on|off` (KDE's own setting); `avola-layout bars same|own` (2026-12-26). Read the last two sections of `docs/settings-widget.md`.
 - **Avola's window frame** (Markus 2026-12-26): `window-frame/` – KDE's Breeze frame with line, square and cross in circles, compiled in the
   image build; KDE's Breeze stays beside it. Read `window-frame/README.md`.
 - Commands talk to Plasma over D-Bus with `busctl --user` (always installed),

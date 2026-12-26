@@ -27,6 +27,9 @@ PlasmoidItem {
     // Pill roundness (Settings → Panels): share of a full round end, 0 = square, 1 = round
     readonly property real pillRound: Math.max(0, Math.min(1, (Plasmoid.configuration.buttonRadius ?? 100) / 100))
 
+    // Time above the date, or both in one line (Avola settings → In the bar → Clock)
+    readonly property bool stacked: (Plasmoid.configuration.clockStyle || "stack") !== "line"
+
     // --- Time, shared by bar and card --------------------------------------
     property date now: new Date()
     property date today: new Date()          // changes once a day (calendar)

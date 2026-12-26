@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Avola OS KDE shell\n"
 "Report-Msgid-Bugs-To: https://github.com/Markus-Peter/Avola-OS-KDE-Shell\n"
-"POT-Creation-Date: 2026-12-25 22:38+0100\n"
+"POT-Creation-Date: 2026-12-26 09:56+0100\n"
 "PO-Revision-Date: 2026-12-23\n"
 "Last-Translator: Claude for Avola OS\n"
 "Language-Team: zh_CN\n"
@@ -116,7 +116,7 @@ msgid "Bar icons"
 msgstr "栏图标"
 
 #: plasmoid/org.avola.settings/contents/ui/BarColoursBox.qml:67
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1457
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1505
 msgid "Text colour"
 msgstr "文字颜色"
 
@@ -169,7 +169,7 @@ msgstr "特效"
 
 #: plasmoid/org.avola.settings/contents/ui/EffectsBox.qml:69
 #: plasmoid/org.avola.settings/contents/ui/FocusBlurBox.qml:35
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1079
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1127
 msgid "Off"
 msgstr "关"
 
@@ -267,7 +267,7 @@ msgid "Effect colour"
 msgstr "特效颜色"
 
 #: plasmoid/org.avola.settings/contents/ui/EffectsBox.qml:148
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:376
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:385
 msgid "Accent colour"
 msgstr "强调色"
 
@@ -414,645 +414,688 @@ msgstr "巨大"
 msgid "Very huge"
 msgstr "极大"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:98
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:102
 msgid "Breeze"
 msgstr ""
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:98
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:102
 msgid "Smooth"
 msgstr "平滑"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:98
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:102
 msgid "Runes"
 msgstr ""
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:100
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:104
 msgid "Panels"
 msgstr "面板"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:100
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:104
 msgid "Icons"
 msgstr "图标"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:100
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1161
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:104
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1209
 msgid "Window borders"
 msgstr "窗口边框"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:101
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:105
 msgid "App controls"
 msgstr "应用控件"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:101
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:656
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:105
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:665
 msgid "Pointer"
 msgstr "指针"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:101
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:105
 msgid "Sounds"
 msgstr "声音"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:101
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:105
 msgid "Splash"
 msgstr "启动画面"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:259
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:268
 msgid "Open as a window"
 msgstr "作为窗口打开"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:302
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:311
 msgid "Look"
 msgstr "外观"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:311
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:320
 msgid "Colours"
 msgstr "颜色"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:320
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1075
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1464
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:329
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1123
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1512
 msgid "Theme colour"
 msgstr "主题色"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:334
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:343
 msgid "Avola has one theme colour – KDE's Breeze"
 msgstr "Avola 只有一种主题色 – KDE 的 Breeze"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:349
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:358
 msgid "%1 – with %2"
 msgstr "%1 – 配 %2"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:371
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:380
 msgid "Avola has one"
 msgstr "Avola 只有一种"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:403
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:412
 msgid "%1 – this background's own"
 msgstr "%1 – 此背景自带的"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:404
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:413
 msgid "%1 – this background's contrast accent"
 msgstr "%1 – 此背景的对比强调色"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:424
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:433
 msgid "Contrast accents"
 msgstr "对比强调色"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:430
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:439
 msgid "Each background with its earthy partner colour"
 msgstr "每个背景都配有它的大地色搭配色"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:442
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:451
 msgid "Mode"
 msgstr "模式"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:446
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:455
 msgid "Dark"
 msgstr "深色"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:446
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:455
 msgid "Light"
 msgstr "浅色"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:453
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:462
 msgid "Applying…"
 msgstr "正在应用…"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:466
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:475
 msgid "Button strength"
 msgstr "按钮强度"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:483
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:492
 msgid "Glow and glass"
 msgstr "光晕与玻璃"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:495
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:504
 msgid "Glow / shadow"
 msgstr "光晕 / 阴影"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:504
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:517
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:513
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:526
 msgid "Flat"
 msgstr "扁平"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:515
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:524
 msgid "Shadow"
 msgstr "阴影"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:519
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:528
 msgid "Glow"
 msgstr "光晕"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:521
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:530
 msgid "Intensity"
 msgstr "强度"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:539
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:548
 msgid "SEE-THROUGH"
 msgstr "透明度"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:545
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:737
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:554
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:746
 msgid "Bars and dock"
 msgstr "栏和程序坞"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:560
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:569
 msgid "Pop-ups"
 msgstr "弹出窗口"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:581
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:590
 msgid "The theme's own (%1 %)"
 msgstr "主题自带（%1 %）"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:589
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:598
 #, kde-format
 msgid "This theme keeps its pop-ups at least 60 % solid."
 msgstr "此主题让弹出窗口至少保持 60 % 不透明。"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:593
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:602
 msgid "Blur behind"
 msgstr "背后模糊"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:616
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:625
 msgid "KDE's default"
 msgstr "KDE 默认"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:624
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:633
 msgid ""
 "Blur needs 3D acceleration – this computer can't show it (e.g. a virtual "
 "machine)."
 msgstr "模糊需要 3D 加速 – 这台电脑无法显示（例如虚拟机）。"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:635
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:644
 msgid "From %1"
 msgstr "来自 %1"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:665
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:674
 msgid "Busy pointer"
 msgstr "忙碌指针"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:675
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1484
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:684
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1532
 #: plasmoid/org.avola.settings/contents/ui/ThemeBox.qml:86
 msgid "Login screen"
 msgstr "登录屏幕"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:682
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:691
 #: plasmoid/org.avola.settings/contents/ui/ThemeGallery.qml:212
 msgid "Use"
 msgstr "使用"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:686
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:695
 msgid "Use this look"
 msgstr "使用此外观"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:690
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:699
 msgid ""
 "The login shows your current wallpaper and colours – asks for your password"
 msgstr "登录界面显示你当前的壁纸和颜色 – 会要求输入密码"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:694
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:703
 msgid "Avola's own"
 msgstr "Avola 自带的"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:697
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:706
 msgid "The plain Avola login again – asks for your password"
 msgstr "恢复简洁的 Avola 登录界面 – 会要求输入密码"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:703
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:712
 msgid "Sounds and folders"
 msgstr "声音和文件夹"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:711
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:720
 msgid "System sounds"
 msgstr "系统声音"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:714
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:723
 msgid "KDE's own event sounds on or off – the sound theme stays"
 msgstr "开启或关闭 KDE 自己的事件声音 – 声音主题保持不变"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:719
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:728
 msgid "Folder icons show what's inside"
 msgstr "文件夹图标显示其中的内容"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:722
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:731
 msgid "Pictures, videos, music, documents – folders in your home folder only"
 msgstr "图片、视频、音乐、文档 – 仅限你主文件夹中的文件夹"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:733
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:742
 msgid "Desktop"
 msgstr "桌面"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:742
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:751
 msgid "Layout"
 msgstr "布局"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:745
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:754
 msgid "Top bar + dock"
 msgstr "顶栏 + 程序坞"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:745
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:874
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:754
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:901
 msgid "Bottom panel"
 msgstr "底部面板"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:753
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:762
 msgid "Show on"
 msgstr "显示在"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:757
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:766
 msgid "Main screen"
 msgstr "主屏幕"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:757
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:766
 msgid "Every screen"
 msgstr "每个屏幕"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:771
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:776
+msgid "Bars"
+msgstr "栏"
+
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:781
+msgid "All the same"
+msgstr "全部相同"
+
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:781
+msgid "Each its own"
+msgstr "各自独立"
+
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:797
+msgid ""
+"Each bar and dock keeps its own pinned apps and widgets. Open Avola settings "
+"on the screen whose bar you want to change. Sizes stay the same everywhere."
+msgstr "每个栏和 Dock 保留自己的固定应用和小部件。请在要更改其栏的屏幕上打开 Avola settings。大小在各处保持一致。"
+
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:798
 msgid ""
 "Each dock shows the windows of its own screen. Pinned apps and settings "
 "follow the main screen at the next login."
 msgstr "每个 Dock 显示自己屏幕上的窗口。固定的应用和设置会在下次登录时与主屏幕一致。"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:776
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:803
 msgid "Workspaces"
 msgstr "工作区"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:791
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:818
 msgid "Switch desktops independently"
 msgstr "各屏幕独立切换桌面"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:797
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:824
 msgid "Off: all screens change together."
 msgstr "关：所有屏幕一起切换。"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:798
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:825
 msgid ""
 "On: only the screen with the mouse changes. Tiling may not follow on the "
 "other screens."
 msgstr "开：只切换鼠标所在的屏幕。其他屏幕上的平铺可能无法跟随。"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:799
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:826
 msgid "On: only the screen with the mouse changes, the others stay."
 msgstr "开：只切换鼠标所在的屏幕，其他屏幕不变。"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:805
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:832
 msgid "Top bar"
 msgstr "顶栏"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:808
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:877
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:835
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:904
 #: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:216
 msgid "Always"
 msgstr "始终"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:808
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:877
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:835
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:904
 #: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:216
 msgid "Hide if covered"
 msgstr "被覆盖时隐藏"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:808
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:877
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:835
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:904
 #: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:216
 msgid "Hidden"
 msgstr "隐藏"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:820
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:847
 msgid "The top bar sits on the screen edge, with a small gap at both sides."
 msgstr "顶栏贴在屏幕边缘，两侧留有小间距。"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:821
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:848
 msgid "The bars sit on the screen edge, with a small gap at both sides."
 msgstr "各栏贴在屏幕边缘，两侧留有小间距。"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:826
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:853
 msgid "Bar height"
 msgstr "栏高度"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:846
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:873
 msgid "Default height"
 msgstr "默认高度"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:850
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:877
 msgid "Button size"
 msgstr "按钮大小"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:864
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:891
 msgid "Roundness"
 msgstr "圆角"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:874
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:901
 msgid "Dock"
 msgstr "程序坞"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:884
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:911
 msgid "Dock position"
 msgstr "程序坞位置"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:888
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:915
 #: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:225
 msgid "Floating"
 msgstr "浮动"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:888
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:915
 #: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:225
 msgid "On the edge"
 msgstr "贴边"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:893
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:920
 msgid "Dock size"
 msgstr "程序坞大小"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:893
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:920
 msgid "Panel size"
 msgstr "面板大小"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:913
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:940
 msgid "Default size (as high as the top bar)"
 msgstr "默认大小（与顶栏一样高）"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:920
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:947
 msgid "In the bar"
 msgstr "栏中"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:926
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:956
+msgid "For this screen's bar"
+msgstr "用于此屏幕的栏"
+
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:956
+msgid "For the main screen's bar"
+msgstr "用于主屏幕的栏"
+
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:961
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:986
+msgid "Clock"
+msgstr "时钟"
+
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:961
+msgid "Time and date, with calendar and world clocks"
+msgstr "时间和日期，带日历和世界时钟"
+
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:962
 msgid "Weather"
 msgstr "天气"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:926
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:962
 msgid "KDE's weather – the place is set in its own settings"
 msgstr "KDE 的天气 – 地点在它自己的设置中设定"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:927
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:963
 msgid "Terminals"
 msgstr "终端"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:927
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:963
 msgid "Claude CLI and terminal (Yakuake)"
 msgstr "Claude CLI 和终端（Yakuake）"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:928
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:964
 msgid "Meters"
 msgstr "仪表"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:928
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:964
 msgid "CPU · GPU · RAM · CPU ° · GPU ° · Network"
 msgstr "CPU · GPU · 内存 · CPU ° · GPU ° · 网络"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:959
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:991
+msgid "Two lines"
+msgstr "两行"
+
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:991
+msgid "One line"
+msgstr "一行"
+
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1007
 msgid "Desktop icons"
 msgstr "桌面图标"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:979
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1027
 msgid ""
 "Creative chaos: on. Visitors coming? Switch it off – that only hides the "
 "mess, nothing gets deleted."
 msgstr "创意混乱:已开启。有客人来?关掉就好,只是把杂乱藏起来,什么都不会删除。"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:980
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1028
 msgid ""
 "Spotless! You like it clean? Leave it off. You miss the clutter? Switch it "
 "on."
 msgstr "一尘不染!喜欢干净?那就关着。想念杂乱?打开它。"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:987
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1035
 #: plasmoid/org.avola.settings/contents/ui/SidePanelsBox.qml:213
 msgid "Show"
 msgstr "显示"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:990
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1038
 msgid "Home folder"
 msgstr "主文件夹"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:990
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1038
 msgid "Trash"
 msgstr "回收站"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:990
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1038
 msgid "Open folder"
 msgstr "打开文件夹"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1021
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1069
 msgid "Drag files onto the desktop. Apps: right click in the start menu."
 msgstr "把文件拖到桌面。应用:在开始菜单中右键点击。"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1026
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1074
 msgid "Icon size"
 msgstr "图标大小"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1037
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1085
 msgid "Start at"
 msgstr "起始位置"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1042
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1068
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1090
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1116
 msgid "Left"
 msgstr "左"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1042
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1068
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1090
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1116
 msgid "Right"
 msgstr "右"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1047
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1095
 msgid "Arrange"
 msgstr "排列"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1052
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1100
 msgid "By hand"
 msgstr "手动"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1052
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1100
 msgid "By name"
 msgstr "按名称"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1052
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1100
 msgid "By type"
 msgstr "按类型"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1052
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1100
 msgid "By date"
 msgstr "按日期"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1060
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1108
 msgid "Windows"
 msgstr "窗口"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1065
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1113
 msgid "Buttons"
 msgstr "按钮"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1079
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1127
 msgid "Title bar"
 msgstr "标题栏"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1079
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1127
 msgid "Whole window"
 msgstr "整个窗口"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1084
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1132
 #: plasmoid/org.avola.settings/contents/ui/WatchBox.qml:232
 msgid "Strength"
 msgstr "强度"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1098
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1146
 msgid "See-through"
 msgstr "透明度"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1099
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1147
 msgid "Active"
 msgstr "活动"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1111
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1159
 msgid "Others"
 msgstr "其他"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1126
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1174
 msgid ""
 "100 % = KDE's normal. The whole window fades, text too; video players and "
 "games stay solid."
 msgstr "100 % = KDE 的常规效果。整个窗口都会变淡，包括文字；视频播放器和游戏保持不透明。"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1135
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1183
 msgid "Pointer and window borders"
 msgstr "指针和窗口边框"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1140
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1188
 msgid "Pointer size"
 msgstr "指针大小"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1158
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1206
 msgid "Avola's default (%1 px)"
 msgstr "Avola 的默认值（%1 像素）"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1172
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1220
 msgid "Theme's own"
 msgstr "主题自带"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1184
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1232
 msgid "Back to the theme's own"
 msgstr "恢复为主题自带"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1185
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1378
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1233
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1426
 msgid "Avola's default (%1)"
 msgstr "Avola 的默认值（%1）"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1192
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1240
 msgid ""
 "Wider borders are easier to grab. Meta + right mouse button resizes a window "
 "from anywhere inside it."
 msgstr "边框越宽越容易抓取。Meta + 鼠标右键可在窗口内任意位置调整窗口大小。"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1204
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1252
 msgid "Side panels"
 msgstr "侧面板"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1222
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1486
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1270
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1534
 msgid "Background"
 msgstr "背景"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1230
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1278
 msgid "Theme"
 msgstr "主题"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1230
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1278
 msgid "Bing of the day"
 msgstr "Bing 每日一图"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1230
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1278
 msgid "Own folder"
 msgstr "自己的文件夹"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1245
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1293
 msgid "Previous wallpaper"
 msgstr "上一张壁纸"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1255
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1303
 msgid "Slideshow"
 msgstr "幻灯片"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1263
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1311
 msgid "Next wallpaper"
 msgstr "下一张壁纸"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1267
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1315
 msgid "Folder"
 msgstr "文件夹"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1321
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1369
 msgid "Bing and your own folder stay when you change the theme."
 msgstr "更换主题时，Bing 和你自己的文件夹会保留。"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1339
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1387
 msgid "Caffeine"
 msgstr "咖啡因"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1346
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1394
 msgid "Keep on"
 msgstr "保持开启"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1349
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1397
 msgctxt "caffeine"
 msgid "Off"
 msgstr "关"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1350
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1398
 msgctxt "caffeine without an end"
 msgid "No limit"
 msgstr "不限时"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1363
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1411
 msgid "Time %1"
 msgstr "时长 %1"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1386
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1434
 msgid "On until %1, then the screen may dim, lock and sleep again."
 msgstr "开启至 %1,之后屏幕可再次变暗、锁定和睡眠。"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1387
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1435
 msgid ""
 "Keeps the screen on: no dimming, no lock, no sleep. A right click on the cup "
 "in the bar offers the same times."
 msgstr "保持屏幕常亮:不变暗、不锁定、不睡眠。右键点击栏中的杯子可选择相同的时长。"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1398
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1446
 msgid "Animations"
 msgstr "动画"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1412
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1460
 msgid "Theme parts"
 msgstr "主题组成部分"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1464
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1512
 msgid "White / black"
 msgstr "白 / 黑"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1474
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1522
 msgid "Boot and login (for every user)"
 msgstr "启动和登录（适用于所有用户）"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1482
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1530
 msgid "Boot menu"
 msgstr "启动菜单"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1487
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1535
 msgid "Granite"
 msgstr "花岗岩"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1487
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1535
 msgid "Standing stones"
 msgstr "立石"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1493
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1541
 msgid ""
 "Asks for the admin password. Boot menu at the next start, login at the next "
 "login. The boot splash stays as it is for now."
 msgstr "需要管理员密码。启动菜单在下次启动时生效，登录在下次登录时生效。启动画面暂时保持不变。"
 
-#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1499
+#: plasmoid/org.avola.settings/contents/ui/Panel.qml:1547
 msgid "Apply"
 msgstr "应用"
 
@@ -1390,29 +1433,29 @@ msgstr "动态壁纸 – 雾、水、星星、雨和雪会动"
 msgid "Breeze · %1 – no theme colours to step through"
 msgstr "Breeze · %1 – 没有可切换的主题色"
 
-#: plasmoid/org.avola.settings/contents/ui/main.qml:248
+#: plasmoid/org.avola.settings/contents/ui/main.qml:250
 msgid "Log out"
 msgstr "注销"
 
-#: plasmoid/org.avola.settings/contents/ui/main.qml:248
+#: plasmoid/org.avola.settings/contents/ui/main.qml:250
 msgid "Restart"
 msgstr "重启"
 
-#: plasmoid/org.avola.settings/contents/ui/main.qml:248
+#: plasmoid/org.avola.settings/contents/ui/main.qml:250
 msgid "Shut down"
 msgstr "关机"
 
-#: plasmoid/org.avola.settings/contents/ui/main.qml:273
+#: plasmoid/org.avola.settings/contents/ui/main.qml:275
 msgctxt "minutes, short"
 msgid "%1 min"
 msgstr "%1 分钟"
 
-#: plasmoid/org.avola.settings/contents/ui/main.qml:273
+#: plasmoid/org.avola.settings/contents/ui/main.qml:275
 msgctxt "hours, short"
 msgid "%1 h"
 msgstr "%1 小时"
 
-#: plasmoid/org.avola.settings/contents/ui/main.qml:274
+#: plasmoid/org.avola.settings/contents/ui/main.qml:276
 msgctxt "hours and minutes, short"
 msgid "%1 h %2 min"
 msgstr "%1 小时 %2 分钟"

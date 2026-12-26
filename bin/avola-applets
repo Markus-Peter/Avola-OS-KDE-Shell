@@ -2,14 +2,19 @@
 """avola-applets – which of the bar's extra widgets are in the bar (Avola settings → Desktop →
 "In the bar", Markus 2026-12-19).
 
-  avola-applets status                    prints: weather on|off, terminals on|off, meters on|off
-  avola-applets <weather|terminals|meters> on|off
+  avola-applets status                    prints: weather, terminals, meters, clock on|off, clockstyle stack|line
+  avola-applets <weather|terminals|meters|clock> on|off
+  avola-applets clockstyle stack|line     time above the date (narrow), or both in one line
+  avola-applets same                      forget what single screens had (avola-layout bars same)
   avola-applets js                        JS lines for the layout scripts (avola-layout)
 
 KDE first: a switch only takes KDE's own widget out of the panel or puts it back at its place
 (Plasma's desktop scripting: addWidget, index, remove) – nothing is drawn by us. KDE's weather
 keeps its settings (place, units): they are saved when it is switched off and written back when
-it comes back. State: ~/.local/state/avola/applets.json.
+it comes back, and so does the clock's (world clocks). State: ~/.local/state/avola/applets.json.
+
+With bars on every screen that are "each its own" (avola-layout bars own, Markus 2026-12-26) a trailing
+"--screen <n>" (Plasma's screen number, 0 = the main screen) means only that screen's bar; otherwise all bars change.
 """
 import json
 import os
@@ -26,11 +31,13 @@ _t = next((t.gettext for d in (os.path.expanduser("~/.local/share/locale"), None
 
 STATE = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "avola"
 FILE = STATE / "applets.json"
-NAMES = ("weather", "terminals", "meters")
+NAMES = ("weather", "terminals", "meters", "clock")
+CONFIGS = {"weather": "weatherConfig", "clock": "clockConfig"}      # settings kept while switched off
 TYPES = {
     "weather": ["org.kde.plasma.weather"],
     "terminals": ["org.avola.terminaltable"],
     "meters": ["org.avola.meters"],
+    "clock": ["org.avola.center", "org.kde.plasma.digitalclock"],
 }
 
 
@@ -46,8 +53,38 @@ def load():
         st = {}
     for n in NAMES:
         st.setdefault(n, True)
-    st.setdefault("weatherConfig", {})
+    for c in CONFIGS.values():
+        st.setdefault(c, {})
+    st.setdefault("clockStyle", "stack")
+    st.setdefault("screens", {})            # "1": {"meters": false, …} – only with bars "each its own"
     return st
+
+
+def own():
+    """Every screen's bar with its own widgets? (avola-layout screens every + bars own)"""
+    try:
+        return ((STATE / "screens").read_text().strip() == "every"
+                and (STATE / "bars").read_text().strip() == "own")
+    except OSError:
+        return False
+
+
+def get(st, name, screen):
+    """What counts for this screen (None = all bars are the same)."""
+    return st["screens"].get(screen or "0", {}).get(name, st[name])
+
+
+def put(st, name, value, screen):
+    if screen and screen != "0":
+        st["screens"].setdefault(screen, {})[name] = value
+    else:
+        if screen is None:
+            for d in st["screens"].values():
+                d.pop(name, None)
+        if screen == "0":                   # the others keep what they show now
+            for n in st["screens"]:
+                st["screens"][n].setdefault(name, st[name])
+        st[name] = value
 
 
 def save(st):
@@ -134,16 +171,50 @@ function place(p, order, type) {
 """
 
 
-def cmd_set(name, on):
+def screens_known():
+    out = evaluate('var s = {}; panels().forEach(function (p) { s[p.readConfig("avolaScreen", "0") || "0"] = 1; });'
+                   'print("SCREENS " + Object.keys(s).join(" "));')
+    return next((line.split()[1:] for line in str(out).splitlines() if line.startswith("SCREENS")), [])
+
+
+def cmd_style(style, screen):
+    st = load()
+    if screen == "0":
+        for n in screens_known():
+            if n != "0":
+                st["screens"].setdefault(n, {})
+    evaluate(f"""
+var only = {json.dumps(screen)};
+panels().forEach(function (p) {{
+    if (only !== null && (p.readConfig("avolaScreen", "0") || "0") !== only) return;
+    p.widgets().forEach(function (w) {{
+        if (w.type !== "org.avola.center") return;
+        w.currentConfigGroup = ["General"];
+        w.writeConfig("clockStyle", {json.dumps(style)});
+        w.reloadConfig();
+    }});
+}});
+""")
+    put(st, "clockStyle", style, screen)
+    save(st)
+    print(f"clockstyle: {style}")
+
+
+def cmd_set(name, on, screen):
     st = load()
     types = TYPES[name]
     lay = layout()
+    ckey = CONFIGS.get(name)
+    if screen == "0":
+        for n in screens_known():
+            if n != "0":
+                st["screens"].setdefault(n, {})
     if on:
         # which panel: the top bar, except the meters in the bottom layout (bottom panel)
         loc = "bottom" if (lay == "bottom" and name == "meters") else "top"
         js = JS_HELPERS + f"""
 var lay = {json.dumps(lay)}, loc = {json.dumps(loc)}, types = {json.dumps(types)};
-var cfg = {json.dumps(st.get("weatherConfig") or {})};
+var cfg = {json.dumps((get(st, ckey, screen) if ckey else None) or {})}, only = {json.dumps(screen)};
 var known = typeof knownWidgetTypes !== "undefined" ? knownWidgetTypes : [];
 // one place per screen: the main screen's bar and, with "every screen", each other one
 var present = {{}}, target = {{}};
@@ -153,10 +224,11 @@ panels().forEach(function (p) {{
     if (p.location === loc && !target[n] && !p.readConfig("avolaSide", "")) target[n] = p;
 }});
 Object.keys(target).forEach(function (n) {{
-    if (present[n] || known.indexOf(types[0]) < 0) return;
+    var type = types.filter(function (t) {{ return known.indexOf(t) >= 0; }})[0];
+    if (present[n] || !type || (only !== null && n !== only)) return;
     var order = (ORDER[lay] || ORDER.top)[loc] || ORDER.top.top;
-    var w = place(target[n], order, types[0]);
-    if (types[0] === "org.kde.plasma.weather" && cfg.keys) {{ restore(w, cfg, []); w.reloadConfig(); }}
+    var w = place(target[n], order, type);
+    if (cfg.keys) {{ restore(w, cfg, []); w.reloadConfig(); }}
 }});
 """
         evaluate(js)
@@ -164,11 +236,13 @@ Object.keys(target).forEach(function (n) {{
         subprocess.run(["avola-dock", "buttons", "apply"], capture_output=True)
     else:
         js = JS_HELPERS + f"""
-var types = {json.dumps(types)}, saved = null;
+var types = {json.dumps(types)}, saved = null, savedMain = false, only = {json.dumps(screen)};
 panels().forEach(function (p) {{
+    var n = p.readConfig("avolaScreen", "0") || "0";
+    if (only !== null && n !== only) return;
     p.widgets().forEach(function (w) {{
         if (types.indexOf(w.type) < 0) return;
-        if (w.type === "org.kde.plasma.weather" && !saved) saved = dump(w, []);
+        if (!saved || (n === "0" && !savedMain)) {{ saved = dump(w, []); savedMain = n === "0"; }}
         w.remove();
     }});
 }});
@@ -176,37 +250,52 @@ print("CONFIG " + JSON.stringify(saved));
 """
         out = evaluate(js)
         for line in str(out).splitlines():
-            if line.startswith("CONFIG ") and name == "weather":
+            if line.startswith("CONFIG ") and ckey:
                 try:
                     c = json.loads(line[7:])
                     if c:
-                        st["weatherConfig"] = c
+                        put(st, ckey, c, screen)
                 except Exception:
                     pass
-    st[name] = on
+    put(st, name, on, screen)
     save(st)
     print(f"{name}: {'on' if on else 'off'}")
 
 
 def main(a):
     if not a or a[0] in ("-h", "--help"):
-        print(__doc__.split("\n\n")[0])
+        print("\n\n".join(__doc__.split("\n\n")[:2]))
         return
+    screen = None
+    if len(a) >= 3 and a[-2] == "--screen" and a[-1].isdigit():
+        screen = a[-1] if own() else None
+        a = a[:-2]
     if a[0] == "status":
         st = load()
         for n in NAMES:
-            print(f"{n} {'on' if st[n] else 'off'}")
+            print(f"{n} {'on' if get(st, n, screen) else 'off'}")
+        print(f"clockstyle {get(st, 'clockStyle', screen)}")
+        return
+    if a == ["same"]:
+        st = load()
+        st["screens"] = {}
+        save(st)
+        return
+    if a[0] == "clockstyle" and len(a) == 2 and a[1] in ("stack", "line"):
+        cmd_style(a[1], screen)
         return
     if a[0] == "js":
         # read by avola-layout: which widgets the layout script adds, and the weather's settings
         st = load()
         print("var APPLETS = " + json.dumps({n: bool(st[n]) for n in NAMES}) + ";")
+        print("var APPLETS_SCREENS = " + json.dumps(
+            {s: {n: bool(get(st, n, s)) for n in NAMES} for s in st["screens"]} if own() else {}) + ";")
         print("var WEATHER_CONFIG = " + json.dumps(st.get("weatherConfig") or {}) + ";")
         return
     if a[0] in NAMES and len(a) == 2 and a[1] in ("on", "off"):
-        cmd_set(a[0], a[1] == "on")
+        cmd_set(a[0], a[1] == "on", screen)
         return
-    die("usage: avola-applets status | <weather|terminals|meters> on|off")
+    die("usage: avola-applets status | <weather|terminals|meters|clock> on|off | clockstyle stack|line [--screen n]")
 
 
 if __name__ == "__main__":

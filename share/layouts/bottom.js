@@ -25,7 +25,9 @@ function newPanel(n) {
     return p;
 }
 
+var currentScreen = 0;
 function buildScreen(screenNo) {
+currentScreen = screenNo;
 // One panel across the full bottom (Markus 2026-12-19: the islands tried in 45.20261219.2/.3
 // are gone again; the tray sits inside the panel, so there is no gap before it).
 var panel = newPanel(screenNo);
@@ -49,7 +51,7 @@ if (hasWidget("org.avola.settings")) panel.addWidget("org.avola.settings");
 var tasks = panel.addWidget("org.kde.plasma.icontasks");
 tasks.currentConfigGroup = ["General"];
 tasks.writeConfig("launchers", launchers);
-// a dock on every screen shows the windows of its own screen (KDE\'s "Show only tasks from the current screen")
+// a dock on every screen shows the windows of its own screen (KDE's "Show only tasks from the current screen")
 tasks.writeConfig("showOnlyCurrentScreen", typeof AVOLA_EVERY !== "undefined" && AVOLA_EVERY);
 panel.addWidget("org.kde.plasma.marginsseparator");
 // System meters before the tray, then show desktop
@@ -66,7 +68,7 @@ top.height = @BAR_HEIGHT@;              // avola-dock barsize (default 1.8 grid 
 top.floating = false;                  // full-width bars always sit on the screen edge (Markus 2026-12-23)
 top.hiding = "@BAR_HIDING@";            // avola-dock bar (default: hidden until the top edge is touched)
 top.addWidget("org.kde.plasma.panelspacer");
-top.addWidget(clock);
+if (show("clock")) top.addWidget(clock);
 top.addWidget("org.kde.plasma.panelspacer");
 // KDE's own Weather widget (kdeplasma-addons) – the place is set in its own settings.
 // Not right next to the clock, so the clock stays exactly in the middle.
@@ -122,9 +124,12 @@ function hasWidget(id) {
     return typeof knownWidgetTypes !== "undefined" && knownWidgetTypes.indexOf(id) >= 0;
 }
 
-// Avola settings → Desktop → "In the bar" (avola-applets): weather, terminals and meters can be
+// Avola settings → Desktop → "In the bar" (avola-applets): weather, terminals, meters and clock can be
 // switched off; avola-layout puts APPLETS and the weather's saved settings in front of this script.
 function show(name) {
+    // bars "each its own" (avola-layout bars own): what this screen's bar has
+    var own = typeof APPLETS_SCREENS !== "undefined" ? APPLETS_SCREENS[String(currentScreen)] : null;
+    if (own && own[name] !== undefined) return own[name] !== false;
     return typeof APPLETS === "undefined" || APPLETS[name] !== false;
 }
 function addWeather(panel) {

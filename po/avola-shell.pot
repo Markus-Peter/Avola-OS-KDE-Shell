@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Avola OS KDE shell\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 22:40+0100\n"
+"POT-Creation-Date: 2026-12-26 09:56+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,12 +17,12 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: bin/avola-applets:75
+#: bin/avola-applets:112
 #, python-brace-format
 msgid "Plasma is not reachable: {e}"
 msgstr ""
 
-#: bin/avola-applets:78
+#: bin/avola-applets:115
 #, python-brace-format
 msgid "Plasma could not change the panel: {output}"
 msgstr ""
@@ -261,18 +261,18 @@ msgstr ""
 msgid "{part}: {level} ({tid}) is not installed – using KDE's own"
 msgstr ""
 
-#: bin/avola-look:286
+#: bin/avola-look:288
 msgid ""
 "a downloaded theme is active – its parts come from avola-colours (nothing "
 "changed)"
 msgstr ""
 
-#: bin/avola-look:299
+#: bin/avola-look:301
 #, python-brace-format
 msgid "{part}: shown as {used}"
 msgstr ""
 
-#: bin/avola-look:365
+#: bin/avola-look:367
 msgid "a look is set already – left as it is"
 msgstr ""
 
@@ -832,11 +832,11 @@ msgstr ""
 msgid "Window buttons: left"
 msgstr ""
 
-#: bin/avola-dock:60 bin/avola-layout:140
+#: bin/avola-dock:60 bin/avola-layout:145
 msgid "Plasma refused the script: %s"
 msgstr ""
 
-#: bin/avola-dock:61 bin/avola-layout:141
+#: bin/avola-dock:61 bin/avola-layout:146
 msgid "Plasma could not change the panels: %s"
 msgstr ""
 
@@ -896,20 +896,28 @@ msgstr ""
 msgid "dock: %s (the top bar always sits on the edge)"
 msgstr ""
 
-#: bin/avola-layout:258
+#: bin/avola-layout:277
 msgid "layout file %s/%s.js missing"
 msgstr ""
 
-#: bin/avola-layout:268
+#: bin/avola-layout:287
 msgid "Layout: %s"
 msgstr ""
 
-#: bin/avola-layout:281
+#: bin/avola-layout:300
 msgid "Bar and dock: every screen"
 msgstr ""
 
-#: bin/avola-layout:281
+#: bin/avola-layout:300
 msgid "Bar and dock: main screen"
+msgstr ""
+
+#: bin/avola-layout:321
+msgid "Every screen has its own bar now"
+msgstr ""
+
+#: bin/avola-layout:321
+msgid "All bars follow the main screen"
 msgstr ""
 
 #: bin/avola-power:41

@@ -362,3 +362,17 @@ width, two lines, the hint beside them), icon size, start left/right, arrange. `
   may go wrong on the other screens – the panel says so while tiling is on.
 - PLUG added to an empty side panel becomes PLUG's whole strip (before: Quick launch with one icon).
 - Tested with a stand-in for Plasma's scripting only (build, sync, unplug, third screen, rebuild, back), not on real screens yet.
+
+## Clock switch, narrower clock, bars "each its own" (Markus 2026-12-26)
+
+- **Clock** is a fourth switch under "In the bar" (`avola-applets clock on|off`): takes the Avola Center out of the bar and puts it back with its settings
+  (world clocks). **Clock: Two lines | One line** = `avola-applets clockstyle stack|line`, config `clockStyle` of `org.avola.center`; two lines is the default.
+  The pill is only as wide as its text (before: at least 11 grid units).
+- **Bars: All the same | Each its own** (only with "Every screen") = `avola-layout bars same|own|status`, state `~/.local/state/avola/bars`, default same.
+  With "own" the dock pins and widgets of the other screens are no longer copied from the main screen (`avola-layout sync`), and the "In the bar" switches and
+  the clock style mean the bar on whose screen the menu was opened (`--screen <n>`, `barScreen` in `main.qml`; kept under `screens` in `applets.json`). Bar height,
+  dock size, visibility, roundness and colours stay the same everywhere. A new screen starts as a copy of the main screen. Back to "same": the other screens'
+  bars are made anew from the main screen's.
+- **Fixed:** the other screens' dock showed one blank icon. Plasma's `writeConfig` needs a list for a list setting; as one text ("a,b") the task manager took all pins
+  for a single app (`avolaList` in `avola-layout`). The next `sync` repairs a damaged dock.
+- Tested with a stand-in for Plasma's scripting (it copies that list behaviour), not on real screens yet.
